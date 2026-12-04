@@ -119,7 +119,8 @@ Status words as in the README. "Blocks" = WoL does not load or its AI does not p
 | `removeConversionRestriction` | upstream | degrades (`ConvertGuardian` converts only treasure guardians) | **done**, not confirmed (one inconclusive test on the stock game; not driven in WoL) |
 | `removeFameRestriction` | upstream | cosmetic (no Fame, XP or shipment costs on the politician screens) | **done**, not tested in game (WoL has no Fame or XP icons) |
 | `enabletechrenameeffect` | WoL | none in current data (no `SetTechName` effect) | **done** as `techRenameEffect`, which also reads this name; confirmed (#17, `techRenameEffect-wol*.mp4`) |
-| `loadingScreenCount 28`, `flagoverrideeffect`, `optionhighpolycliff`, `alpha2coverage`, `map` / `uhcSyncTrack` | upstream / WoL | cosmetic | pending |
+| `loadingScreenCount 28` | upstream / WoL | cosmetic (only the first 3 of WoL's 28 loading pictures show) | **done** (`src/features/loadingscreens.cpp`, 2026-12-04), not tested in game |
+| `flagoverrideeffect`, `optionhighpolycliff`, `alpha2coverage`, `map` / `uhcSyncTrack` | upstream / WoL | cosmetic | pending |
 
 The data scan behind the table (2026-11-02): WoL has 3,634 protos, 10,542 techs and 168 civs;
 nothing in its data keeps the stock exe from loading (unknown types and effects are dropped).
@@ -196,7 +197,7 @@ patch).
 | CivSpecificTextTechRollover | 0x4C7481, 0x81A5CB | tech rollover text per civ | pending (cosmetic) |
 | FlagOverride | 11 sites (0x451FAF, 0x4B9ED4, 0x5EE665, ...) | `flagoverrideeffect` | pending (cosmetic key) |
 | HighPolyCliff | 25 calls of `BDataSet::getData` (0x7B6F79..0x7C0B82, 0x82E9CE) | `optionhighpolycliff` | pending (cosmetic key) |
-| MoreLoadingScreens | 0x538A3E, 0x538A59, 0x648D4D | `loadingScreenCount` | pending (cosmetic key) |
+| MoreLoadingScreens | 0x538A3E, 0x538A59, 0x648D4D | `loadingScreenCount`: the immediates of `rand() % 3` (`mov ecx,3`), the clamp `cmp esi,2` and its `mov esi,2` | **done** (`loadingScreenCount`), not tested in game |
 | SyncTracker | 20 sites (0x494D4F, 0x4E237C.., 0x6AE5A8..) | `uhcSyncTrack` | pending (cosmetic key) |
 | BroadsideNoTurn | 0x4C0EB8, 0x4C142C, 0x5030FE, 0x503579 | `unrandomizeBroadsideAttack` (commented out in WoL's cfg) | not needed |
 | ProtoUnitExtension | 0x51D7E0, 0x6206C0, 0x698BFF, 0x69B34F, 0x86FDE4; the proto ctor/dtor/copy calls | extends the proto object (`multiarmor`, ...) | done our way (`multiarmor`) |

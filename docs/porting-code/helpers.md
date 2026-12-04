@@ -311,6 +311,15 @@ inline constexpr Site kSelectionCap7{"SelectionCap7", 0x004FEB94, kSelectionCap7
 inline constexpr std::uint8_t kSelectionCap8Bytes[] = {0xB8, 0x32, 0x00, 0x00, 0x00};
 inline constexpr Site kSelectionCap8{"SelectionCap8", 0x00503DCE, kSelectionCap8Bytes, sizeof(kSelectionCap8Bytes)};
 
+inline constexpr std::uint8_t kLoadingScreenModuloBytes[] = {0xB9, 0x03, 0x00, 0x00, 0x00};
+inline constexpr Site kLoadingScreenModulo{"LoadingScreenModulo", 0x00538A3D, kLoadingScreenModuloBytes, sizeof(kLoadingScreenModuloBytes)};
+
+inline constexpr std::uint8_t kLoadingScreenClampCmpBytes[] = {0x83, 0xFE, 0x02};
+inline constexpr Site kLoadingScreenClampCmp{"LoadingScreenClampCmp", 0x00538A57, kLoadingScreenClampCmpBytes, sizeof(kLoadingScreenClampCmpBytes)};
+
+inline constexpr std::uint8_t kLoadingScreenClampMovBytes[] = {0xBE, 0x02, 0x00, 0x00, 0x00};
+inline constexpr Site kLoadingScreenClampMov{"LoadingScreenClampMov", 0x00648D4C, kLoadingScreenClampMovBytes, sizeof(kLoadingScreenClampMovBytes)};
+
 inline constexpr std::uint8_t kTeamDropdownSpBytes[] = {0x68, 0x31, 0x8D, 0x00, 0x00};
 inline constexpr Site kTeamDropdownSp{"TeamDropdownSp", 0x007A0709, kTeamDropdownSpBytes, sizeof(kTeamDropdownSpBytes)};
 
@@ -4055,6 +4064,7 @@ bool AddDanceCivs(const std::vector<std::string>& names, const char* feature);
 // which applies after that key.
 bool AddFirstTcShipmentPoint();
 Outcome ApplySelectionLimit(const Config& config);
+Outcome ApplyLoadingScreenCount(const Config& config);
 Outcome ApplyModelCacheLimit(const Config& config);
 Outcome ApplyDmgPartBoneFix(const Config& config);
 Outcome ApplyFaithResource(const Config& config);
@@ -4246,6 +4256,7 @@ inline constexpr Feature kFeatures[] = {
     {"impactBoneFix", ApplyImpactBoneFix},
     {"customImpactTypes", ApplyCustomImpactTypes},
     {"selectionLimit", ApplySelectionLimit},
+    {"loadingScreenCount", ApplyLoadingScreenCount},
     {"modelCacheLimit", ApplyModelCacheLimit},
     {"dmgPartBoneFix", ApplyDmgPartBoneFix},
     {"faithResource", ApplyFaithResource},
@@ -4357,7 +4368,7 @@ inline constexpr const char* kHandledKeys[] = {
     "displayedrange", "linkedresource", "aurastacking", "enabletechrenameeffect", "nocorpsedopples", "dancebonuscivs", "startingtc", "civfirsttc", "firsttc", "scenariocivs",
     "transforminventory", "notrainnearenemytc", "overhealhitpointbars", "overhealsources", "overhealdecay", "steadyhitpointbars", "inventorybars", "showgatherrate", "multiplierdecimals", "attacktypeicons", "minuistats",
     "buildingworkrateauras", "xserrorlog", "datalint", "menuoptions", "rendereroption", "perfstats", "perfautoexec", "perfexecfile", "bufferedfilereads", "fastvertexfill", "fastlastinline",
-    "perffilelog", "multipleinstances", "lanautostart", "playericon", "randomcivlobby", "civlessplayerguard", "editorsearch", "preloaddll", "customsyscalls", "customcheats", "asiancivs", "twoscoutcivs", "marketunits", "explorerunits", "nativecivs", "bigbuttoncivs", "nobigbuttonblds", "ageupbuildings", "politicianplacesfix", "politicianenablestech", "enablefarmanim", "enablerectfarmanim", "farmingradius", "wondercivunittype", "trainsingleabstracttype", "selectionlimit", "enableallteams", "kbunitsyscalls", "customprotounitcommands", "multiarmor", "betterfreedynamicunit", "nowalkfarm", "repairwallglobal", "compatmode", "gatherfix", "roffix", "stunmovingtargetfix", "nodamageonunbuiltfoundations", "truckattackresourcefix", "fallenherotacticsfix", "impactbonefix", "customimpacttypes", "deadreplacementatzeroinventory", "modelcachelimit", "dmgpartbonefix", "faithresource",
+    "perffilelog", "multipleinstances", "lanautostart", "playericon", "randomcivlobby", "civlessplayerguard", "editorsearch", "preloaddll", "customsyscalls", "customcheats", "asiancivs", "twoscoutcivs", "marketunits", "explorerunits", "nativecivs", "bigbuttoncivs", "nobigbuttonblds", "ageupbuildings", "politicianplacesfix", "politicianenablestech", "enablefarmanim", "enablerectfarmanim", "farmingradius", "wondercivunittype", "trainsingleabstracttype", "selectionlimit", "loadingscreencount", "enableallteams", "kbunitsyscalls", "customprotounitcommands", "multiarmor", "betterfreedynamicunit", "nowalkfarm", "repairwallglobal", "compatmode", "gatherfix", "roffix", "stunmovingtargetfix", "nodamageonunbuiltfoundations", "truckattackresourcefix", "fallenherotacticsfix", "impactbonefix", "customimpacttypes", "deadreplacementatzeroinventory", "modelcachelimit", "dmgpartbonefix", "faithresource",
     "techgadgets", "incomerates", "gatherboth", "editorautosave", "selectfattened", "nurseryfactor", "progresspiedemo",
     "garrisonconvert", "cultureui", "showbuttonhotkeys", "civspecifictechtext", "roundrobintrain",
     "increasingtrainblocks", "civnotdeleteable",

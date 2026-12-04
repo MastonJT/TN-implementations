@@ -13798,7 +13798,6 @@ implemented yet; ignored`, and nothing changes:
 | `flagoverrideeffect` | WoL's flags. |
 | `optionhighpolycliff` | Higher-detail cliffs. |
 | `alpha2coverage` | A graphics option. |
-| `loadingScreenCount` | More loading screens. |
 | `map` | The hotkey for `uhcSyncTrack()`, WoL's sync tracker. |
 
 `tacticSwitching` is not implemented either, and `wol.cfg` does not use it. Their patch sites are

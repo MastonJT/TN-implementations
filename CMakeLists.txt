@@ -138,6 +138,7 @@ set(UHC_SOURCES
   src/features/lastinline.cpp
   src/features/renderer.cpp
   src/features/selection.cpp
+  src/features/loadingscreens.cpp
   src/features/selectfattened.cpp
   src/features/modelcache.cpp
   src/features/dmgpartbone.cpp

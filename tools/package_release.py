@@ -257,6 +257,7 @@ customSyscalls [files]        load .upl plugins and their XS syscalls
 customCheats                  the cheats plugins register work in the chat
 asianCivs Civ ... [log]       these civs count as Asian civs (consulate, wonders)
 selectionLimit N              a selection holds up to N units (stock 50)
+loadingScreenCount N          the loading screen picks one of N pictures (stock 3)
 enableAllTeams                Team 3 and Team 4 in the single-player setup
 twoScoutCivs Civ ...          these civs get the two-hero interface
 nativeCivs Civ ...            these civs count as native civs (dances, council)

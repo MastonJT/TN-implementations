@@ -143,6 +143,10 @@ SITES = [
     ("SelectionCap6", 0x4FE663, 5),
     ("SelectionCap7", 0x4FEB94, 5),
     ("SelectionCap8", 0x503DCE, 5),
+    # loadingScreenCount: rand() % 3 (mov ecx,3), the clamp cmp esi,2 and its cold mov esi,2
+    ("LoadingScreenModulo", 0x538A3D, 5),
+    ("LoadingScreenClampCmp", 0x538A57, 3),
+    ("LoadingScreenClampMov", 0x648D4C, 5),
     # enableAllTeams: push 8D31h ("?"), the last entry of the single-player team list FUN_007A0628
     ("TeamDropdownSp", 0x7A0709, 5),
     # enableAllTeams: the Team 2 entry before it, whose frame offsets the hook repeats (verify only):
