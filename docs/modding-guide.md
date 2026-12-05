@@ -9242,7 +9242,9 @@ roundRobinTrain [log]
   one whose tech was researched last wins (a tag with a tech beats one without). A tech lost, or another tag taking
   over, starts the cycle again from its first unit; units already queued keep their units.
 - **`free="true"`:** that unit takes no place in the queue: it comes out, free, with the unit of the place before it,
-  and goes to the gather point with it.
+  and goes to its own gather point: the military one for a Line Infantry, while the Settler it came with goes to the
+  economy one (the game picks one gather point per group, from its first unit, so the free units get an order of
+  their own).
 - **Population:** a replacement with more population than the multipleblockunit comes out anyway, as the stock army
   blocks. It comes out even if the player could not train it himself (its age is not checked).
 - **Saved games** keep the queue, every queued unit's place and the cycles.
