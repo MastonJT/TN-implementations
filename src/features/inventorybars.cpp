@@ -1,7 +1,8 @@
 // inventoryBars [UnitType] [always] [noSites] [trees] [other=RRGGBB] [log]: while Alt is held, a unit with a resource
 // inventory shows a second floating bar under its HP bar: what it still holds, as a share of what it was created with,
 // in the colour of the resource it holds most of (other=: the colour of a resource that is not gold, wood or food).
-// Mines, bushes and carcasses, which have no HP bar, get one too unless noSites; trees only with trees.
+// Mines, bushes and carcasses, which have no HP bar, get one too unless noSites; trees only with trees. A proto with
+// the UnlimitedSupply flag (a mill, a plantation) gets none: what it holds never runs out.
 //
 // Stock: holding Alt shows the HP bar of every unit whose proto has the HP bar flag (proto flag 5), with the profile
 // option 57h on (FUN_00451F9D: the modifier query 0x473E37(2) into BL at 0x452EBD, read at 0x511D80). Each unit with
@@ -43,6 +44,11 @@ constexpr unsigned kMaxLogLines = 40;
 
 using ProtoIsTypeFn = bool(__thiscall*)(const char* proto, std::int32_t typeId);
 const auto kProtoIsType = reinterpret_cast<ProtoIsTypeFn>(0x0044D7FA);
+// FUN_0045EE02, thiscall(proto, bit): a proto flag. 24h is UnlimitedSupply (the gather tick skips the take, 0x4ED062):
+// a mill, a plantation, a rice paddy never runs out, so a bar of what it holds says nothing.
+using ProtoFlagFn = bool(__thiscall*)(const char* proto, std::int32_t bit);
+const auto kProtoFlag = reinterpret_cast<ProtoFlagFn>(0x0045EE02);
+constexpr std::int32_t kProtoFlagUnlimited = 0x24;
 
 // ARGB per resource ID: 0 Gold, 1 Wood, 2 Food; any other (Fame, XP, a mod's own) the last one.
 constexpr std::uint32_t kColours[] = {0xFFFFD23C, 0xFFB4783C, 0xFFE8503C};
@@ -94,6 +100,15 @@ void QueueInventoryBar(const char* unit, const float* position, bool altHeld) {
     return;
   }
   if (g_typeGiven && (g_type < 0 || !kProtoIsType(proto, g_type))) {
+    return;
+  }
+  if (kProtoFlag(proto, kProtoFlagUnlimited)) {
+    if (g_log && g_logLines < kMaxLogLines && g_loggedProtos.insert(Field<std::int32_t>(proto, 0x04)).second) {
+      ++g_logLines;
+      const char* name = Field<const char*>(proto, 0x10);
+      uhc::Log(L"inventoryBars: unit %d (%hs) has UnlimitedSupply: no bar; logged once per proto",
+               Field<std::int32_t>(unit, 0x10), name == nullptr ? "?" : name);
+    }
     return;
   }
   const std::int32_t count = static_cast<std::int32_t>(Global(kResourceCount));
@@ -261,7 +276,7 @@ Outcome ApplyInventoryBars(const Config& config) {
     }
   }
   if (!VerifyAll("inventoryBars", {&sites::kIsA, &sites::kIsATrue, &sites::kInventoryNoHpBar,
-                                   &sites::kSteadyBarFallback, &sites::kVisualSize}) ||
+                                   &sites::kSteadyBarFallback, &sites::kVisualSize, &sites::kProtoFlag}) ||
       !OnDatabaseLoad(&ResetForDataLoad) || (g_typeGiven && !RequestAbstractUnitType(g_typeName.c_str(), &g_type)) ||
       !RequestAbstractUnitType("Tree", &g_treeType) ||
       !AddFloatingBarQueued(&BarQueued, "inventoryBars") || !AddFloatingBarKind(kKind, &BarVertices, "inventoryBars")) {

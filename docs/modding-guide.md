@@ -11169,6 +11169,9 @@ inventoryBars [UnitType] [always] [noSites] [trees] [other=RRGGBB] [log]
   what it holds now as a share of what it was created with, in the colour of the resource it holds most of: gold yellow,
   wood brown, food red, any other resource `other=RRGGBB` (default light blue). A fattened sheep or cow above its
   `InitialResource` shows a full bar.
+- **Undepletable resources:** a proto with `<Flag>UnlimitedSupply</Flag>` (a mill, a plantation, a rice paddy: the
+  gather tick never takes from it) gets no bar, since what it holds never runs out. With `log`, once per proto:
+  `inventoryBars: unit 52 (Mill) has UnlimitedSupply: no bar`.
 - **Units with no HP bar:** mines, bushes and carcasses get the bar where their HP bar would be, a little higher. Only
   what the player sees now: a mine under the fog shows nothing. `noSites` turns this part off. Trees are left out (a
   forest would be a wall of bars); `trees` adds them.
