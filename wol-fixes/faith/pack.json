@@ -3,7 +3,7 @@
  "name": "faith",
  "title": "Faith",
  "description": "Faith as a resource of its own: villagers pray at their church or mosque, with a praying animation.",
- "version": "0.12.1",
+ "version": "0.13.0",
  "files": [
   "apply_fix.py",
   "pack.json",

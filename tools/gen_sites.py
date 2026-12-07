@@ -1140,6 +1140,11 @@ SITES = [
     ("NetCommandPlayers", 0x5683B9, 8),
     ("NetCommandUnits", 0x5696E1, 8),
     ("NetCommandQueue", 0x568A1A, 8),
+    # Move start animation: resolved on the unit's current visual and sent through the stock cinematic command.
+    ("MoveStartResolveAnim", 0x49DCD4, 0x13),
+    ("MoveStartSendAnim", 0x82F689, 0x18),
+    ("MoveStartQueueCall", 0x83366B, 5),
+    ("MoveStartUiQueueCall", 0x8461B7, 5),  # the world view's right-click path to the same queue
     # killSpawn: the head of the placement test PLACE FUN_0050703D (world vtable +14h, thiscall, 11 arguments,
     # ret 2Ch), sub esp,1A8h / push ebx / push ebp / xor ebx,ebx / mov ebp,ecx; verify only
     ("KillSpawnPlace", 0x50703D, 0x0C),
@@ -2497,6 +2502,15 @@ SITES = [
     # receiving player (applyEffects 0x94DBE6, the pass after a load 0x94DF10, removeEffects 0x94DDC8).
     ("PerCivApplyHead", 0x7F7E97, 0x0C),
     ("PerCivRemoveHead", 0x7F8168, 0x0B),
+    # perCivEffects, the rollover lines: in FUN_0071006D (the advanced info of the card, card tree, home city tech
+    # and tech rollovers), the effect's line call mov edx,[eax] / lea ecx,[esp+14h] / push ecx / push ebp /
+    # mov ecx,eax / call [edx+18h] (13 B, replaced), then cmp al,1 / jne 710129h (verified: where the hook goes on).
+    ("PerCivEffectLine", 0x7100EC, 0x11),
+    # perCivEffects, the unit counts: in the population sum FUN_0094D6CD(node, player) and the build limit test
+    # FUN_0094D50A(node, player, a), right after each takes an effect: mov esi,eax (mov ebp,eax) / mov al,[reg+8] /
+    # cmp al,6 (7 B, replaced), then je (verified: the hooks go on at it with the flags of the cmp).
+    ("PerCivPopSum", 0x94D714, 9),
+    ("PerCivBuildLimit", 0x94D55C, 9),
     # partisans: the kill handler's civ test of the guerrilla, mov ecx,[esi+44h] / call 4B4EBDh / cmp al,1 /
     # je 6A3F04h (16 B, no branch lands inside), plus mov ecx,[esi+5Ch] it continues at 0x4B533F; the cold block
     # it jumps to (count > 0, the kill's first flag, built, call 9C07D6h, jmp 4B533Fh) and the spawn's head and
@@ -2551,6 +2565,19 @@ SITES = [
     ("CivTextTableCall2", 0xA3F479, 5),
     ("CivTextResolver", 0x470446, 0x27),
     ("LocalPlayerObject", 0x407E8A, 0x13),
+    # civSpecificTechText, the card rollovers: every call (call rel32) of the two card rollover builders, which take
+    # the home city as their second argument (its civ [hc+30h]): FUN_007103CE from "Build a Deck" 0x9A0714, the
+    # shipment panel 0x9A61B7 and the deck dialog 0x9A7A1E; FUN_00710991 from the card tree ("View All Cards")
+    # 0x9A23EF. A scan of the exe finds no other call or pointer to either.
+    ("CivTextCardDeckBuilder", 0x9A0714, 5),
+    ("CivTextCardShipPanel", 0x9A61B7, 5),
+    ("CivTextCardDeckDialog", 0x9A7A1E, 5),
+    ("CivTextCardTree", 0x9A23EF, 5),
+    # The rollover civ (rolloverciv.h, civSpecificTechText and perCivEffects): the two calls of the home city tech
+    # rollover FUN_00710239 cdecl(out, hc, tech, list, a5, a6): the purchase dialog's 0x710F96 at 0x710FC4 (from
+    # 0x99D43F) and the selection panel's shipment queue at 0x69C4DF. No other call or pointer.
+    ("RolloverCivHcTechBuy", 0x710FC4, 5),
+    ("RolloverCivHcTechQueue", 0x69C4DF, 5),
 
     # gatherBoth (FUN_004ECD87, the gather tick): mov ebp,[ecx+10h] / cmp ebp,-1 / jne 6A8AABh (12 B at 0x4ECE9A,
     # replaced; no branch lands inside), then mov eax,[esi+70h] / push eax / add ecx,4 / call 44EFFFh at 0x4ECEA6

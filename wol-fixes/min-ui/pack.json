@@ -3,7 +3,7 @@
  "name": "min-ui",
  "title": "Minimised unit panel",
  "description": "The minimised unit panel with all the unit's stats, drawn stat icons and unit type icons.",
- "version": "0.12.1",
+ "version": "0.13.0",
  "files": [
   "apply_fix.py",
   "pack.json",

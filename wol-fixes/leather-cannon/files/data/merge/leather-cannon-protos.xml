@@ -1,0 +1,121 @@
+<Proto>
+	<Unit id="25000" name="LeatherCannon">
+		<DBID>25000</DBID>
+		<DisplayNameID>9000091</DisplayNameID>
+		<EditorNameID>9000091</EditorNameID>
+		<PopulationCount>5</PopulationCount>
+		<ObstructionRadiusX>0.9900</ObstructionRadiusX>
+		<ObstructionRadiusZ>0.9900</ObstructionRadiusZ>
+		<FormationCategory>Protected</FormationCategory>
+		<MaxVelocity>4.0000</MaxVelocity>
+		<MaxRunVelocity>6.0000</MaxRunVelocity>
+		<MovementType>land</MovementType>
+		<TurnRate>3.0000</TurnRate>
+		<AnimFile>WoL\units\artillery\leather_cannon\leather_cannon.xml</AnimFile>
+		<ImpactType>Wood</ImpactType>
+		<Icon>WoL\units\artillery\leather_cannon\leather_cannon_icon_64x64</Icon>
+		<PortraitIcon>WoL\units\artillery\leather_cannon\leather_cannon_portrait</PortraitIcon>
+		<RolloverTextID>9000092</RolloverTextID>
+		<ShortRolloverTextID>9000093</ShortRolloverTextID>
+		<InitialHitpoints>200.0000</InitialHitpoints>
+		<MaxHitpoints>200.0000</MaxHitpoints>
+		<LOS>30.0000</LOS>
+		<ProjectileProtoUnit>Cannonball</ProjectileProtoUnit>
+		<UnitAIType>RangedCombative</UnitAIType>
+		<TrainPoints>45.0000</TrainPoints>
+		<Bounty>50.0000</Bounty>
+		<BuildBounty>50.0000</BuildBounty>
+		<Cost resourcetype="Wood">100.0000</Cost>
+		<Cost resourcetype="Gold">400.0000</Cost>
+		<AllowedAge>2</AllowedAge>
+		<Armor type="Ranged" value="0.7500" />
+		<UnitType>LogicalTypeHealed</UnitType>
+		<UnitType>LogicalTypeNeededForVictory</UnitType>
+		<UnitType>LogicalTypeHandUnitsAutoAttack</UnitType>
+		<UnitType>LogicalTypeLandMilitary</UnitType>
+		<UnitType>LogicalTypeValidSPCUnitsDeadCondition</UnitType>
+		<UnitType>LogicalTypeGarrisonInShips</UnitType>
+		<UnitType>LogicalTypeRangedUnitsAutoAttack</UnitType>
+		<UnitType>LogicalTypeVillagersAttack</UnitType>
+		<UnitType>LogicalTypeHandUnitsAttack</UnitType>
+		<UnitType>LogicalTypeRangedUnitsAttack</UnitType>
+		<UnitType>LogicalTypeMinimapFilterMilitary</UnitType>
+		<UnitType>AbstractConsulateSiegeFortress</UnitType>
+		<UnitType>ConvertsHerds</UnitType>
+		<UnitType>CountsTowardMilitaryScore</UnitType>
+		<UnitType>Ranged</UnitType>
+		<UnitType>HasBountyValue</UnitType>
+		<UnitType>Unit</UnitType>
+		<UnitType>UnitClass</UnitType>
+		<UnitType>Military</UnitType>
+		<UnitType>AbstractArtillery</UnitType>
+		<Flag>ConstrainOrientation</Flag>
+		<Flag>OrientUnitWithGround</Flag>
+		<Flag>RotateInPlace</Flag>
+		<Flag>RotateInPlace</Flag>
+		<Flag>CollidesWithProjectiles</Flag>
+		<Flag>CollidesWithProjectiles</Flag>
+		<Flag>ApplyHandicapTraining</Flag>
+		<Flag>ApplyHandicapTraining</Flag>
+		<Flag>CorpseDecays</Flag>
+		<Flag>CorpseDecays</Flag>
+		<Flag>ShowGarrisonButton</Flag>
+		<Flag>ShowGarrisonButton</Flag>
+		<Flag>DontRotateObstruction</Flag>
+		<Flag>DontRotateObstruction</Flag>
+		<Flag>ObscuredByUnits</Flag>
+		<Flag>ObscuredByUnits</Flag>
+		<Flag>Tracked</Flag>
+		<Command column="0" page="10">Garrison</Command>
+		<Command column="1" page="10">Stop</Command>
+		<Command column="2" page="10">Delete</Command>
+		<Command column="3" page="10">Patrol</Command>
+		<Tactics>leather_cannon.tactics</Tactics>
+		<ProtoAction>
+			<Name>CannonAttack</Name>
+			<Damage>100.000000</Damage>
+			<DamageType>Siege</DamageType>
+			<MinRange>0.000000</MinRange>
+			<MaxRange>26.000000</MaxRange>
+			<ROF>4.000000</ROF>
+			<DamageCap>200.000000</DamageCap>
+			<DamageBonus type="AbstractInfantry">3.000000</DamageBonus>
+			<DamageArea>3.000000</DamageArea>
+			<DamageFlags>GAIAEnemy</DamageFlags>
+			<DamageBonus type="Building">2.000000</DamageBonus>
+			<DamageBonus type="Ship">3.000000</DamageBonus>
+			<DamageBonus type="xpArrowKnight">0.500000</DamageBonus>
+		</ProtoAction>
+	</Unit>
+	<Unit id="25001" name="LeatherCannonball">
+		<DBID>25001</DBID>
+		<DisplayNameID>22888</DisplayNameID>
+		<ObstructionRadiusX>0.1000</ObstructionRadiusX>
+		<ObstructionRadiusZ>0.1000</ObstructionRadiusZ>
+		<MaxVelocity>60.0000</MaxVelocity>
+		<MovementType>air</MovementType>
+		<AnimFile>WoL\units\artillery\leather_cannon\leather_cannon_ball.xml</AnimFile>
+		<Lifespan>10.0000</Lifespan>
+		<LOS>0.0000</LOS>
+		<UnitType>Projectile</UnitType>
+		<UnitType>EmbellishmentClass</UnitType>
+		<Flag>InvulnerableIfGaia</Flag>
+		<Flag>NoUnitAI</Flag>
+		<Flag>Invulnerable</Flag>
+		<Flag>NoIdleActions</Flag>
+		<Flag>DoNotDieAtZeroHitpoints</Flag>
+		<Flag>NoHPBar</Flag>
+		<Flag>NonAutoFormedUnit</Flag>
+		<Flag>DoNotShowOnMiniMap</Flag>
+		<Flag>NotSelectable</Flag>
+		<Flag>NotSearchable</Flag>
+		<Flag>NoTieToGround</Flag>
+		<Flag>DoNotCreateUnitGroupAutomatically</Flag>
+		<Flag>NoBloodOnDeath</Flag>
+		<Flag>Projectile</Flag>
+		<Flag>NonCollideable</Flag>
+		<Flag>DestroyProjectile</Flag>
+		<Flag>DontRotateObstruction</Flag>
+		<Flag>NotPlayerPlaceable</Flag>
+	</Unit>
+</Proto>

@@ -449,7 +449,7 @@ civNotDeleteable [log]        civs.xml <NotDeleteable>: finished buildings its h
 pillageGold [log]             AbstractCanPillage units steal <PillageAmount> gold from buildings' owners
 transformSpan [log]           transformspan on a TransformUnit effect turns the units back
 hcTargetTechs [log]           tech flags HCTargetEnemy and HCTargetAll
-perCivEffects [log]           onlyciv on a tech <Effect>: it works only for that civ
+perCivEffects [log]           onlyciv on a tech <Effect>: it works (and shows) only for that civ
 detonationDeath [log]         <DetonationProtoAction> fires an action when a unit dies
 accuracyTechs [log]           a Data tech effect may change an action's Accuracy
 cratePriority <Civ|all> <Res> <Res> <Res>   a civ's order of gathering crates (repeatable;
@@ -475,6 +475,7 @@ attackOrderApproach [Type ...] [log]  artillery (AbstractArtillery, or the types
                               dies it takes the nearest enemy in sight or attack-moves on; other units unchanged
 autoScout [Tactic [Return]] [noAvoid] [noBack] [log]  units in that tactic explore the map on their own,
                               away from enemy towers, backing off when hit; an order switches it off
+moveStartAnimation Proto Tactic Anim   plays a one-shot clip before an idle selection starts marching
 autoGatherFrom [log]          a unit idle for a few seconds gathers from what its gather action's
                               <AutogatherFrom> names, if one is within the action's range
 buildingGather [log]          a building with a Gather action gathers from what is within its range

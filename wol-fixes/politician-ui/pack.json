@@ -3,7 +3,7 @@
  "name": "politician-ui",
  "title": "Politician techs",
  "description": "The age-up dialog shows the techs each immigrant politician makes available, with icons.",
- "version": "0.12.1",
+ "version": "0.13.0",
  "files": [
   "apply_fix.py",
   "pack.json",

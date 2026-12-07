@@ -1478,6 +1478,8 @@ END
 
 Contract: [civSpecificTechText](../porting-to-another-dll.md#civspecifictechtext).
 
+Besides the core helpers, it needs: [`rolloverciv.h`](helpers.md#rollover-civ).
+
 Sites: `BStringFromWide` `0x401A12` (40 B), `CivById` `0x405C2E` (24 B), `LocalPlayerObject` `0x407E8A` (19 B), `CivTextTableCall` `0x447727` (5 B), `CivOfPlayer` `0x4539D3` (16 B), `CivTextResolver` `0x470446` (39 B), `CivTextTableCall2` `0xA3F479` (5 B).
 
 ### src/civtechtext.h
@@ -1511,8 +1513,12 @@ void NoteTechTextId(std::int32_t id);
 // 0x470446 for the current civ, with a stand-in proto that has the flag, and the result is kept per (ID, civ). The
 // caller then reads that copy instead of the table's entry.
 //
-// The civ: in a game, the local player's (what the game uses for a unit's text); outside a game (the home city, the
-// deck builder from the menu) the first civ whose key is E, so the E block shows. UI text only.
+// The civ: in a card's rollover, the civ of the home city it is built for; elsewhere in a game, the local player's
+// (what the game uses for a unit's text); elsewhere outside a game the first civ whose key is E, so the E block shows.
+// UI text only.
+//
+// The card rollovers and the home city tech rollover take the home city they are built for; rolloverciv.h keeps its
+// civ while they run, so the menus' deck screens, where there is no player, show the home city's block too.
 #include <windows.h>
 
 #include <cstdint>
@@ -1525,6 +1531,7 @@ void NoteTechTextId(std::int32_t id);
 #include "../generated/sites.h"
 #include "../log.h"
 #include "../patch.h"
+#include "../rolloverciv.h"
 
 namespace {
 
@@ -1664,8 +1671,13 @@ std::int32_t FirstECiv(char* database) {
   return g_eCiv;
 }
 
-// The civ whose block shows: the local player's in a game, else the first civ keyed E.
+// The civ whose block shows: the home city's in a card rollover, else the local player's in a game, else the first
+// civ keyed E.
 std::int32_t CurrentCiv(char* database) {
+  const std::int32_t homeCityCiv = uhc::RolloverHomeCityCiv();
+  if (homeCityCiv >= 0 && kCivById(database, nullptr, homeCityCiv) != nullptr) {
+    return homeCityCiv;
+  }
   char* game = *reinterpret_cast<char**>(kGameGlobal);
   if (game != nullptr && Field<const void*>(game, 0x13C) != nullptr) {
     char* player = kLocalPlayer(game, nullptr);
@@ -1760,7 +1772,11 @@ Outcome ApplyCivSpecificTechText(const Config& config) {
     g_on = false;
     return Outcome::kFailed;
   }
-  Log(L"civSpecificTechText: culture blocks {K^...^} resolved in tech names and rollovers%ls",
+  // The card rollovers follow their home city's civ. Without those sites (another DLL wrote one) the key still works,
+  // with the local player's civ in a game and the E block in the menus.
+  const bool cards = InstallRolloverCiv("civSpecificTechText", log);
+  Log(L"civSpecificTechText: culture blocks {K^...^} resolved in tech names and rollovers%ls%ls",
+      cards ? L"; card rollovers by their home city's civ" : L"; card rollovers NOT hooked (the E block in the menus)",
       log ? L", every text logged" : L"");
   return Outcome::kApplied;
 }

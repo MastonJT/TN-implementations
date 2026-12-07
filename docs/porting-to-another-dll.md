@@ -1581,6 +1581,12 @@ Code: [combat](porting-code/combat.md#stealthtargeting).
 - **Test:** a ship in stealth with enemy ships in range: it must take no damage, and its visibility mask
   `[[unit+B4h]+ACh]` must keep only its owner's and allies' bits.
 
+### moveStartAnimation
+
+Use the implementation in [Interface](porting-code/interface.md#movestartanimation). Wire it to the
+network queue and the shared world tick. The data supplies a named one-shot clip for the configured
+proto and tactic. Test a move from rest and another move when the unit is already marching.
+
 ### autoScout
 
 Code: [interface](porting-code/interface.md#autoscout). It needs `AddWorldTick`

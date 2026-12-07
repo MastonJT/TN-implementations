@@ -14,6 +14,17 @@
 //   decision taken at an apply is kept per effect and player, and the removal follows it: what was skipped is not
 //   removed, what was applied is.
 // - A civ name that is not in civs.xml: one log line with the tech, and the effect works for no one.
+// - The rollovers' effect lines (the advanced info FUN_0071006D, with the detailed help option on: the card, card
+//   tree and home city tech rollovers, and the tech rollover 0x4C737C through its chunk 0x6401B7) are each an
+//   effect's virtual +18h, called from one place, 0x7100F6. The hook at 0x7100EC skips a listed effect's line when
+//   the rollover's civ is not the named one: the home city's while a home city rollover is built (rolloverciv.h; an
+//   enemy's deck shows the enemy's lines), else the local player's first civ in a game. With neither (no game, no
+//   home city) the line shows, as in the stock game. UI only.
+// - The units a tech gives are counted before it is sent or researched: their population by FUN_0094D6CD (the card's
+//   "Pop: N", the shipment panel's grey, the send, the research checks) and their build limits by FUN_0094D50A. Both
+//   walk the tech's effects for a player; hooks at 0x94D714 and 0x94D55C leave out a listed effect of another civ
+//   than that player's, so a Brazilian sending a card with an Austro-Hungarian Hussar needs no room for it. The
+//   player is the one the game asks about (the card's owner, the researcher), never the local player.
 #include <windows.h>
 
 #include <cstdint>
@@ -29,11 +40,15 @@
 #include "../log.h"
 #include "../namelists.h"
 #include "../patch.h"
+#include "../rolloverciv.h"
 
 extern "C" {
 void UhcPerCivParseHook();
 void UhcPerCivApplyHook();
 void UhcPerCivRemoveHook();
+void UhcPerCivLineHook();
+void UhcPerCivPopHook();
+void UhcPerCivLimitHook();
 std::uint32_t g_uhcPerCivCount = 0;  // entries in g_effects, read by the hooks without the lock
 }
 
@@ -46,9 +61,11 @@ constexpr int kMaxLogLines = 300;
 using XmlAttribute = bool(__thiscall*)(const void* node, const char* name, const void** out);
 using XmlText = const char*(__thiscall*)(const void* text);
 using CivIdByName = std::int32_t(__thiscall*)(char* database, const char* name);
+using LocalPlayerFn = char*(__fastcall*)(char* game, void* unusedEdx);
 const auto kXmlAttribute = reinterpret_cast<XmlAttribute>(0x00598F37);
 const auto kXmlText = reinterpret_cast<XmlText>(0x00402733);
 const auto kCivIdByName = reinterpret_cast<CivIdByName>(0x0058E71F);
+const auto kLocalPlayer = reinterpret_cast<LocalPlayerFn>(0x00407E8A);  // 0 without a world
 
 struct Entry {
   std::string civ;            // as written in the data
@@ -64,6 +81,8 @@ std::unordered_map<const void*, Entry> g_effects;
 std::map<std::pair<const void*, std::int32_t>, bool> g_applied;  // (effect, player ID) -> applied at the last apply
 bool g_log = false;
 int g_logLines = 0;
+bool g_lines = false;  // the rollover line filter is installed
+bool g_counts = false;  // the population and build limit counts are filtered
 
 template <typename T>
 T Field(const void* base, std::uint32_t offset) {
@@ -115,6 +134,21 @@ void Note(const wchar_t* what, const Entry& entry, std::int32_t player, std::int
     uhc::Log(L"perCivEffects: %ls tech %d (%ls), onlyciv %hs, player %d (civ %d)", what, entry.tech,
              TechName(entry.tech), entry.civ.c_str(), player, civ);
   }
+}
+
+// The civ whose effect lines a rollover shows: the home city's in a home city rollover, else the local player's
+// first civ in a game; -1 when there is neither.
+std::int32_t RolloverCiv() {
+  const std::int32_t homeCityCiv = uhc::RolloverHomeCityCiv();
+  if (homeCityCiv >= 0) {
+    return homeCityCiv;
+  }
+  char* game = *reinterpret_cast<char**>(kGameGlobal);
+  if (game == nullptr || Field<const void*>(game, 0x13C) == nullptr) {
+    return -1;
+  }
+  const char* player = kLocalPlayer(game, nullptr);
+  return player == nullptr ? -1 : uhc::FirstCivOfPlayer(player);
 }
 
 }  // namespace
@@ -193,6 +227,35 @@ bool __cdecl UhcPerCivAllowRemove(const void* effect, const char* player) {
   return remove;
 }
 
+// From the rollover line hook: false leaves out this effect's line (the effect is listed and the rollover is for
+// another civ, or it names no civ).
+bool __cdecl UhcPerCivShowLine(const void* effect) {
+  std::lock_guard<std::mutex> guard(g_lock);
+  const auto found = g_effects.find(effect);
+  if (found == g_effects.end()) {
+    return true;
+  }
+  Entry& entry = found->second;
+  const std::int32_t want = CivId(entry);
+  const std::int32_t civ = RolloverCiv();
+  const bool show = want >= 0 && (civ < 0 || civ == want);
+  Note(show ? L"rollover line shown," : L"rollover line hidden,", entry, -1, civ);
+  return show;
+}
+
+// From the population and build limit hooks: false when this listed effect gives the player nothing (another civ,
+// or a name that is no civ), so its units are not counted. Simulation: reads only that player and the data.
+bool __cdecl UhcPerCivUnitsCount(const void* effect, const char* player) {
+  std::lock_guard<std::mutex> guard(g_lock);
+  const auto found = g_effects.find(effect);
+  if (found == g_effects.end() || player == nullptr) {
+    return true;
+  }
+  Entry& entry = found->second;
+  const std::int32_t want = CivId(entry);
+  return want >= 0 && uhc::FirstCivOfPlayer(player) == want;
+}
+
 }  // extern "C"
 
 namespace uhc {
@@ -216,7 +279,22 @@ Outcome ApplyPerCivEffects(const Config& config) {
       !WriteJmp(sites::kPerCivRemoveHead.va, reinterpret_cast<const void*>(&UhcPerCivRemoveHook), 6)) {
     return Outcome::kFailed;
   }
-  Log(L"perCivEffects: the Effect attribute onlyciv is on (multiplayer unverified)");
+  // The rollover lines: optional. Without the line site the effects still apply by civ and every line shows; without
+  // the rollover civ sites the lines follow the local player's civ.
+  g_lines = VerifyAll("perCivEffects (rollover lines)", {&sites::kPerCivEffectLine, &sites::kLocalPlayerObject}) &&
+            WriteJmp(sites::kPerCivEffectLine.va, reinterpret_cast<const void*>(&UhcPerCivLineHook), 0x0D);
+  const bool homeCity = g_lines && InstallRolloverCiv("perCivEffects", g_log);
+  // The counts of the units a tech gives (population, build limits): optional too. Without them a player still needs
+  // room for another civ's units before sending such a card, as before.
+  g_counts = VerifyAll("perCivEffects (unit counts)", {&sites::kPerCivPopSum, &sites::kPerCivBuildLimit}) &&
+             WriteJmp(sites::kPerCivPopSum.va, reinterpret_cast<const void*>(&UhcPerCivPopHook), 7) &&
+             WriteJmp(sites::kPerCivBuildLimit.va, reinterpret_cast<const void*>(&UhcPerCivLimitHook), 7);
+  Log(L"perCivEffects: the Effect attribute onlyciv is on (multiplayer unverified); rollover lines %ls; unit counts "
+      L"%ls",
+      !g_lines ? L"NOT filtered (every civ's lines show)"
+               : homeCity ? L"by the rollover's civ (a home city's, else the local player's)"
+                          : L"by the local player's civ (home city rollovers NOT hooked)",
+      g_counts ? L"by the player's civ (population, build limits)" : L"NOT filtered (another civ's units count)");
   return Outcome::kApplied;
 }
 

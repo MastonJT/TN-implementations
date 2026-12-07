@@ -3,7 +3,7 @@
  "name": "research-on-the-move",
  "title": "Research on the move",
  "description": "The Mapuche council researches while it walks, fights or does anything else.",
- "version": "0.12.1",
+ "version": "0.13.0",
  "files": [
   "apply_fix.py",
   "pack.json",

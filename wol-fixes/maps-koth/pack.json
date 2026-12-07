@@ -3,7 +3,7 @@
  "name": "maps-koth",
  "title": "King of the Hill maps",
  "description": "King of the Hill on the 113 random maps that lacked it and have room for it.",
- "version": "0.12.1",
+ "version": "0.13.0",
  "files": [
   "apply_fix.py",
   "pack.json",

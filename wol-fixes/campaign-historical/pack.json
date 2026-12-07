@@ -3,7 +3,7 @@
  "name": "campaign-historical",
  "title": "Campaign, historical version",
  "description": "The campaign's sides, flags, troops and texts closer to history (on top of the campaign fix).",
- "version": "0.12.1",
+ "version": "0.13.0",
  "files": [
   "apply_fix.py",
   "pack.json",

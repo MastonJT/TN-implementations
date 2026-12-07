@@ -3,7 +3,7 @@
  "name": "homecity-models",
  "title": "Home city models",
  "description": "The home city models moved to art\\WoL\\homecity, and the old copies taken out.",
- "version": "0.12.1",
+ "version": "0.13.0",
  "files": [
   "apply_fix.py",
   "pack.json",

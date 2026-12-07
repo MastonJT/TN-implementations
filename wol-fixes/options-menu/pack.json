@@ -3,7 +3,7 @@
  "name": "options-menu",
  "title": "Range rings option",
  "description": "A \"Show Range Rings\" check box in the options menu, which shows at once, also during a match.",
- "version": "0.12.1",
+ "version": "0.13.0",
  "files": [
   "apply_fix.py",
   "pack.json",

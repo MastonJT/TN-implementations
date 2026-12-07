@@ -103,6 +103,9 @@ Each pack shows its status (not applied, applied, partial, not downloaded), its 
 **Apply** downloads it (and the packs it uses), runs it, and writes its keys to the cfg, marked with its name
 (`partisans  // pack: guerrilla`). **Remove** undoes it and takes out the keys no other pack or option needs.
 
+To install the **Cuban Leather Cannon**, select it in Packs and press **Apply**. Then place **Leather Cannon**
+in the WoL Scenario Editor. The pack configures its quick rammer transitions along with its art and unit data.
+
 **Search.** The box above the list keeps only the packs whose title, name, description or keys match (Esc shows
 them all). A ticked pack the search hides stays ticked: the line says "3 ticked (2 hidden by the search)", and Apply
 acts on it too. **Select all** during a search asks whether to tick only the packs shown, or all of them.

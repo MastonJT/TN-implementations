@@ -3,7 +3,7 @@
  "name": "select-fattened",
  "title": "Select fattened livestock",
  "description": "A button and a hotkey (Shift+Ctrl+F) that select the livestock at their maximum food.",
- "version": "0.12.1",
+ "version": "0.13.0",
  "files": [
   "apply_fix.py",
   "pack.json",

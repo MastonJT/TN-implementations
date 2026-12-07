@@ -1,5 +1,5 @@
 {
- "version": "0.12.1",
+ "version": "0.13.0",
  "groups": [
   "Performance",
   "Vulkan",
@@ -2624,7 +2624,7 @@
    "key": "perCivEffects",
    "group": "Techs and transforms",
    "summary": "onlyciv=\"<Civ>\" on any tech <Effect> (Data, Data2, TechStatus, SetName...) makes that effect work only for a receiving player of that civ: a shared tech or card, or each...",
-   "description": "onlyciv=\"<Civ>\" on any tech <Effect> (Data, Data2, TechStatus, SetName...) makes that effect work only for a receiving player of that civ: a shared tech or card, or each member of a team tech, on its own. An effect without it works as before; a civ name not in civs.xml is logged, and that effect works for no one. Changes the simulation: every player needs the same setting. Add \"log\" to log each effect applied or skipped.",
+   "description": "onlyciv=\"<Civ>\" on any tech <Effect> (Data, Data2, TechStatus, SetName...) makes that effect work only for a receiving player of that civ: a shared tech or card, or each member of a team tech, on its own. An effect without it works as before; a civ name not in civs.xml is logged, and that effect works for no one. The effect lines at the end of a rollover (with \"Enable robust rollover\" on) leave out such an effect of another civ: the civ of the card's home city, else the player's. Its units need no population room or build limit space from a player of another civ. Changes the simulation: every player needs the same setting. Add \"log\" to log each effect applied or skipped.",
    "example": [],
    "recommended": false,
    "recommended_args": null,
@@ -2967,6 +2967,35 @@
    "aliases": []
   },
   {
+   "key": "moveStartAnimation",
+   "group": "Interface",
+   "summary": "Play a one-shot animation from the unit's anim file before sending a ground move order.",
+   "description": "Play a one-shot animation from the unit's anim file before sending a ground move order. Set the proto, the tactic and the anim name. The selected units must all match and be idle. Add the named animation to the unit's anim file and keep its normal walk, jog and run entries. An optional fourth argument names an arrival clip played when the unit returns to idle.",
+   "example": [
+    "LeatherCannon Bombard Bombard_push_start Bombard_push_stop"
+   ],
+   "recommended": false,
+   "recommended_args": null,
+   "dinput8_only": false,
+   "simulation": null,
+   "guide": "modding-guide.md#movestartanimation",
+   "perf": "",
+   "needs": [
+    {
+     "kind": "pack",
+     "pack": "leather-cannon",
+     "optional": true,
+     "why": "the example cannon and both rammer clips"
+    },
+    {
+     "kind": "manual",
+     "link": "docs",
+     "why": "for other units, the one-shot clip and its entry in the unit's anim file"
+    }
+   ],
+   "aliases": []
+  },
+  {
    "key": "cultureUI",
    "group": "Interface",
    "summary": "Interface styles per culture: the in-game interface (minimised) takes other textures by the local player's civ. data\\uhc\\cultureui.xml (or a file.xml named here) lists...",
@@ -3018,8 +3047,8 @@
   }
  ],
  "stats": {
-  "handled_keys": 187,
-  "in_catalog": 181,
+  "handled_keys": 188,
+  "in_catalog": 182,
   "excluded": [
    "perfautoexec",
    "perfexecfile",

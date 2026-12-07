@@ -3,7 +3,7 @@
  "name": "_common",
  "title": "Shared code of the packs",
  "description": "The applier the file packs share (not a pack to apply).",
- "version": "0.12.1",
+ "version": "0.13.0",
  "files": [
   "zipfix.py",
   "pack.json"

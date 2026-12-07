@@ -3,7 +3,7 @@
  "name": "culture-ui",
  "title": "Interface per culture",
  "description": "The in-game interface (minimised) per family of civs, with a second look from the Great War on.",
- "version": "0.12.1",
+ "version": "0.13.0",
  "files": [
   "apply_fix.py",
   "pack.json",

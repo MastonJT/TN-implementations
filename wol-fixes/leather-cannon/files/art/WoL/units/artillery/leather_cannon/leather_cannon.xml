@@ -1,0 +1,337 @@
+<animfile>
+	<definebone>bone_launchpoint</definebone>
+	<definebone>bone_fuse</definebone>
+	<definebone>bone_cart</definebone>
+	<definebone>bone_wheelcannonR</definebone>
+	<definebone>bone_wheelcannonL</definebone>
+	<definebone>bone_hat</definebone>
+	<definebone>Bip01 Head</definebone>
+	<attachment>attachment_battlefield_smoke
+
+    <component>battlefield_smoke
+
+      <assetreference type="ParticleSystem">
+				<file>units\artillery\cannon\battlefield_smoke.particle</file>
+			</assetreference>
+		</component>
+		<anim>Idle
+
+      <component>battlefield_smoke</component>
+		</anim>
+	</attachment>
+	<definebone>LeatherDeath_Hat</definebone>
+	<attachment>leather_cannon_hat
+		<definebone>LeatherHatMount</definebone>
+		<component>hat
+			<logic type="Tech">
+				<none><assetreference type="GrannyModel"><file>WoL\units\artillery\leather_cannon\leather_cannon_hat_a3</file></assetreference></none>
+				<FieldGun><assetreference type="GrannyModel"><file>WoL\units\artillery\leather_cannon\leather_cannon_hat_a4</file></assetreference></FieldGun>
+			</logic>
+		</component>
+		<anim>Idle<component>hat</component></anim>
+	</attachment>
+	<component>falconet
+
+    <logic type="LowPoly">
+			<normal>
+				<logic type="Tech">
+					<none>
+						<assetreference type="GrannyModel">
+							<file>WoL\units\artillery\leather_cannon\leather_cannon_hatless_a3</file>
+						</assetreference>
+					</none>
+					<FieldGun>
+						<assetreference type="GrannyModel">
+							<file>WoL\units\artillery\leather_cannon\leather_cannon_hatless_a4</file>
+						</assetreference>
+					</FieldGun>
+				</logic>
+			</normal>
+			<lowpoly>
+				<logic type="Tech">
+					<none>
+						<assetreference type="GrannyModel">
+							<file>WoL\units\artillery\leather_cannon\leather_cannon_hatless_a3</file>
+						</assetreference>
+					</none>
+					<FieldGun>
+						<assetreference type="GrannyModel">
+							<file>WoL\units\artillery\leather_cannon\leather_cannon_hatless_a4</file>
+						</assetreference>
+					</FieldGun>
+				</logic>
+			</lowpoly>
+		</logic>
+		<decal>
+			<effecttype>default</effecttype>
+			<texture isfakeshadow="1">shadows_selections\shadow_circle_128x128</texture>
+			<selectedtexture>shadows_selections\selection_oval_32x64</selectedtexture>
+			<width>2.00</width>
+			<height>4.00</height>
+		</decal>
+		<watersplash>
+			<texture>units\artillery\cannon\wheel_B</texture>
+			<width>1.75</width>
+			<height>2.00</height>
+		</watersplash>
+		<attach a="leather_cannon_hat" frombone="LeatherHatMount" tobone="LeatherDeath_Hat" syncanims="0"/>
+	</component>
+	<component>falconet Stripped
+
+    <logic type="LowPoly">
+			<normal>
+				<logic type="Tech">
+					<none>
+						<assetreference type="GrannyModel">
+							<file>WoL\units\artillery\leather_cannon\leather_cannon_hatless_a3</file>
+						</assetreference>
+					</none>
+					<FieldGun>
+						<assetreference type="GrannyModel">
+							<file>WoL\units\artillery\leather_cannon\leather_cannon_hatless_a4</file>
+						</assetreference>
+					</FieldGun>
+				</logic>
+			</normal>
+			<lowpoly>
+				<logic type="Tech">
+					<none>
+						<assetreference type="GrannyModel">
+							<file>WoL\units\artillery\leather_cannon\leather_cannon_hatless_a3</file>
+						</assetreference>
+					</none>
+					<FieldGun>
+						<assetreference type="GrannyModel">
+							<file>WoL\units\artillery\leather_cannon\leather_cannon_hatless_a4</file>
+						</assetreference>
+					</FieldGun>
+				</logic>
+			</lowpoly>
+		</logic>
+		<decal>
+			<effecttype>default</effecttype>
+			<texture>shadows_selections\shadow_circle_128x128</texture>
+			<selectedtexture>shadows_selections\selection_oval_32x64</selectedtexture>
+			<width>2.00</width>
+			<height>4.00</height>
+		</decal>
+		<watersplash>
+			<texture>units\artillery\cannon\wheel_B</texture>
+			<width>1.75</width>
+			<height>2.00</height>
+		</watersplash>
+		<attach a="leather_cannon_hat" frombone="LeatherHatMount" tobone="LeatherDeath_Hat" syncanims="0"/>
+	</component>
+	<anim>Walk
+
+    <assetreference type="GrannyAnim">
+			<file>WoL\units\artillery\leather_cannon\leather_cannon_walk</file>
+		</assetreference>
+		<component>falconet</component>
+	</anim>
+	<anim>Jog
+
+    <assetreference type="GrannyAnim">
+			<file>WoL\units\artillery\leather_cannon\leather_cannon_walk</file>
+		</assetreference>
+		<component>falconet</component>
+	</anim>
+	<anim>Run
+
+    <assetreference type="GrannyAnim">
+			<file>WoL\units\artillery\leather_cannon\leather_cannon_walk</file>
+		</assetreference>
+		<component>falconet</component>
+	</anim>
+	<anim>idle
+
+    <assetreference type="GrannyAnim">
+			<file>WoL\units\artillery\leather_cannon\leather_cannon_idle</file>
+		</assetreference>
+		<component>falconet</component>
+	</anim>
+	<anim>bored
+
+    <assetreference type="GrannyAnim">
+			<file>WoL\units\artillery\leather_cannon\leather_cannon_idle</file>
+		</assetreference>
+		<component>falconet</component>
+	</anim>
+	<anim>Death_by_melee
+
+    <assetreference type="GrannyAnim">
+			<file>WoL\units\artillery\leather_cannon\leather_cannon_combatdeath</file>
+			<tag type="SpecificSoundSet" checkvisible="1" set="RagdollImpact">0.63</tag>
+			<tag type="SpecificSoundSet" checkvisible="1" set="CartBreak">0.05</tag>
+			<tag type="SpecificSoundSet" checkvisible="1" set="Thud">0.60</tag>
+			<tag type="Particles" particlename="cannonball_impact_wood">0.01</tag>
+			<tag type="Particles" particlename="cannonball_impact_dirt">0.22</tag>
+			<tag type="Particles" particlename="cannonball_impact_dirt">0.36</tag>
+		</assetreference>
+		<component>falconet</component>
+	</anim>
+	<anim>Death_by_range
+
+    <assetreference type="GrannyAnim">
+			<file>WoL\units\artillery\leather_cannon\leather_cannon_combatdeath</file>
+			<tag type="SpecificSoundSet" checkvisible="1" set="RagdollImpact">0.64</tag>
+			<tag type="SpecificSoundSet" checkvisible="1" set="CartBreak">0.05</tag>
+			<tag type="SpecificSoundSet" checkvisible="1" set="Thud">0.60</tag>
+			<tag type="Particles" particlename="cannonball_impact_wood">0.01</tag>
+			<tag type="Particles" particlename="cannonball_impact_dirt">0.22</tag>
+			<tag type="Particles" particlename="cannonball_impact_dirt">0.36</tag>
+		</assetreference>
+		<component>falconet</component>
+	</anim>
+	<anim>Cheer
+
+    <assetreference type="GrannyAnim">
+			<file>WoL\units\artillery\leather_cannon\leather_cannon_combatidle</file>
+		</assetreference>
+		<component>falconet</component>
+	</anim>
+	<anim>Limber
+
+    <assetreference type="GrannyAnim">
+			<file>WoL\units\artillery\leather_cannon\leather_cannon_limber</file>
+		</assetreference>
+		<component>falconet</component>
+	</anim>
+	<anim>Unlimber
+
+    <assetreference type="GrannyAnim">
+			<file>WoL\units\artillery\leather_cannon\leather_cannon_unlimber</file>
+		</assetreference>
+		<component>falconet</component>
+	</anim>
+	<anim>Bombard_ranged_idle
+
+    <assetreference type="GrannyAnim">
+			<file>WoL\units\artillery\leather_cannon\leather_cannon_combatidle</file>
+		</assetreference>
+		<component>falconet</component>
+	</anim>
+	<anim>Bombard_ranged_attack
+
+    <assetreference type="GrannyAnim">
+			<file>WoL\units\artillery\leather_cannon\leather_cannon_attack</file>
+			<tag type="Attack">0.08</tag>
+			<tag type="SpecificSoundSet" checkvisible="1" set="FalconetShoot">0.08</tag>
+			<tag type="Particles" particlename="smallcannonmuzzle">0.08</tag>
+		</assetreference>
+		<component>falconet</component>
+		<attach a="attachment_battlefield_smoke" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0" />
+	</anim>
+	<anim>Bombard_aim
+
+    <assetreference type="GrannyAnim">
+			<file>WoL\units\artillery\leather_cannon\leather_cannon_combatidle</file>
+		</assetreference>
+		<component>falconet</component>
+	</anim>
+	<anim>Bombard_reload
+
+    <assetreference type="GrannyAnim">
+			<file>WoL\units\artillery\leather_cannon\leather_cannon_reload</file>
+		</assetreference>
+		<component>falconet</component>
+	</anim>
+	<anim>Bombard_bored
+
+    <assetreference type="GrannyAnim">
+			<file>WoL\units\artillery\leather_cannon\leather_cannon_bombard_bored</file>
+		</assetreference>
+		<component>falconet</component>
+	</anim>
+	<anim>Bombard_walk
+
+    <assetreference type="GrannyAnim">
+			<file>WoL\units\artillery\leather_cannon\leather_cannon_bombard_full_stride</file>
+		</assetreference>
+		<component>falconet</component>
+	</anim>
+	<anim>Bombard_jog
+
+    <assetreference type="GrannyAnim">
+			<file>WoL\units\artillery\leather_cannon\leather_cannon_bombard_full_stride</file>
+		</assetreference>
+		<component>falconet</component>
+	</anim>
+	<anim>Bombard_run
+
+    <assetreference type="GrannyAnim">
+			<file>WoL\units\artillery\leather_cannon\leather_cannon_bombard_full_stride</file>
+		</assetreference>
+		<component>falconet</component>
+	</anim>
+	<anim>Bombard_limber
+
+    <assetreference type="GrannyAnim">
+			<file>WoL\units\artillery\leather_cannon\leather_cannon_limber</file>
+		</assetreference>
+		<component>falconet</component>
+	</anim>
+	<anim>Bombard_unlimber
+
+    <assetreference type="GrannyAnim">
+			<file>WoL\units\artillery\leather_cannon\leather_cannon_unlimber</file>
+		</assetreference>
+		<component>falconet</component>
+	</anim>
+	<anim>Bombard_cheer
+
+    <assetreference type="GrannyAnim">
+			<file>WoL\units\artillery\leather_cannon\leather_cannon_combatidle</file>
+		</assetreference>
+		<component>falconet</component>
+	</anim>
+	<anim>Bombard_Recoil
+
+    <assetreference type="GrannyAnim">
+			<file>WoL\units\artillery\leather_cannon\leather_cannon_recoil1</file>
+		</assetreference>
+		<assetreference type="GrannyAnim">
+			<file>WoL\units\artillery\leather_cannon\leather_cannon_recoil2</file>
+		</assetreference>
+		<assetreference type="GrannyAnim">
+			<file>WoL\units\artillery\leather_cannon\leather_cannon_recoil3</file>
+		</assetreference>
+		<component>falconet</component>
+	</anim>
+	<anim>Bombard_death
+
+    <assetreference type="GrannyAnim">
+			<file>WoL\units\artillery\leather_cannon\leather_cannon_bombard_death</file>
+			<weight>80</weight>
+			<tag type="SpecificSoundSet" checkvisible="1" set="RagdollImpact">0.63</tag>
+			<tag type="SpecificSoundSet" checkvisible="1" set="CartBreak">0.05</tag>
+			<tag type="SpecificSoundSet" checkvisible="1" set="Thud">0.60</tag>
+			<tag type="Particles" particlename="cannonball_impact_wood">0.01</tag>
+			<tag type="Particles" particlename="cannonball_impact_dirt">0.22</tag>
+			<tag type="Particles" particlename="cannonball_impact_dirt">0.36</tag>
+		</assetreference>
+		<assetreference type="GrannyAnim">
+			<file>WoL\units\artillery\leather_cannon\lcdie</file>
+			<weight>20</weight>
+			<tag type="SpecificSoundSet" checkvisible="1" set="RagdollImpact">0.8861</tag>
+			<tag type="SpecificSoundSet" checkvisible="1" set="CartBreak">0.0347</tag>
+			<tag type="SpecificSoundSet" checkvisible="1" set="Thud">0.8861</tag>
+			<tag type="Particles" particlename="cannonball_impact_wood">0.0069</tag>
+			<tag type="Particles" particlename="cannonball_impact_dirt">0.1528</tag>
+			<tag type="Particles" particlename="cannonball_impact_dirt">0.2500</tag>
+		</assetreference>
+		<component>falconet</component>
+	</anim>
+	<anim>Bombard_push_start
+		<assetreference type="GrannyAnim">
+			<file>WoL\units\artillery\leather_cannon\leather_cannon_bombard_push_start</file>
+		</assetreference>
+		<component>falconet</component>
+	</anim>
+	<anim>Bombard_push_stop
+		<assetreference type="GrannyAnim">
+			<file>WoL\units\artillery\leather_cannon\leather_cannon_bombard_push_stop</file>
+		</assetreference>
+		<component>falconet</component>
+	</anim>
+</animfile>

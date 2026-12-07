@@ -3,7 +3,7 @@
  "name": "redbeach-terrain",
  "title": "Red Beach terrain",
  "description": "The Red Beach ground recoloured maroon, so player 2's red stands out.",
- "version": "0.12.1",
+ "version": "0.13.0",
  "files": [
   "apply_fix.py",
   "pack.json",

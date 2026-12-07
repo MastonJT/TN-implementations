@@ -3,7 +3,7 @@
  "name": "building-bones",
  "title": "Building model bones",
  "description": "107 building models with the bones their damage templates name (fewer crashes).",
- "version": "0.12.1",
+ "version": "0.13.0",
  "files": [
   "apply_fix.py",
   "pack.json",

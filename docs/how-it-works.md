@@ -1892,6 +1892,36 @@ Spanish ones it had applied and held back the German one it had skipped.
 (Data effects carry flag 20h from their constructor) through the dispatcher, where the same filter applies. Player and
 tech-level effects are not re-run on a load (the dispatcher returns at `a` = 1), with or without the key.
 
+**The rollover lines.** With the detailed help on, a rollover ends with one line per effect, the "advanced info"
+FUN_0071006D(out, entry, list), which walks the tech's effects (`[[entry]+24h]`, count `+28h`, 0x405C2E) and asks each
+for its line by its virtual `+18h`(entry, BString*) at 0x7100F6, at most 12 lines. Its callers are the card rollover
+0x7103CE (0x710927), the card tree rollover 0x710991 (0x710F3E), the home city tech rollover 0x710239 (0x71039A) and the
+tech rollover 0x4C737C through its chunk 0x6401B7 (the command, native and trade route panels): every effect line of
+every rollover comes through that one call. The key replaces the 13 bytes from 0x7100EC (`mov edx,[eax] / lea
+ecx,[esp+14h] / push ecx / push ebp / mov ecx,eax / call [edx+18h]`) with a `jmp`; the hook, with entries in the table,
+asks `UhcPerCivShowLine(effect)`: a listed effect whose civ is not the rollover's civ (or that names no civ) goes on at
+0x710129, the loop's next effect, as an effect with no line does; any other re-executes the six instructions and goes on
+at 0x7100F9 (`cmp al,1`). The rollover's civ: while a home city rollover is built (the card, card tree and home city
+tech builders, through the shared thunks of `rolloverciv.h`, see `civSpecificTechText`), the home city's `[hc+30h]`, so
+an enemy's deck shows the enemy's lines and the menus show the home city's; else in a game the local player's first civ
+(0x407E8A, `FirstCivOfPlayer`); else (no game, no home city) the line shows, as in stock. Display only: the effects are
+applied as before. The site is optional: when it does not match, the key logs `rollover lines NOT filtered` and every
+line shows.
+
+**The units a tech gives.** Before a card is sent or a tech researched, the game counts the units its effects give
+for one player. FUN_0094D6CD(node, player) sums their population: through FUN_008566CF(hc, card) (`[hc+8]`, the card's
+owner) for the shipment panel's "Pop" line and red card (0x9A5BD1) and the send's checks (0x85AA7C, 0x85ACE6,
+0x85AEEA, 0x858474), and directly for the research checks (0x9E6114, 0x9E6232, 0x9E62EA, 0x9E68E1, 0x63FE9C,
+0x68FE07). FUN_0094D50A(node, player, a) tests their build limits (through 0x85670F for cards, 0x66AD51, 0x68FDF7).
+Both walk the tech's effects (`[def+24h]`, 0x405C2E) and take the unit-giving Data / Data2 effects (type 6 or 10h,
+subtypes 37h, 4Fh, 5Dh, 61h). Each loop gets a `jmp` over its first 7 bytes after the effect is fetched (`mov
+esi,eax / mov al,[esi+8] / cmp al,6` at 0x94D714, the same with EBP at 0x94D55C): a listed effect whose civ is not
+the player's first civ (or that names no civ) goes on at the loop's next effect (0x94D7FB, 0x94D69B, where EBX is
+still the index), as an effect of another type does; any other re-executes the three instructions and goes on at the
+stock `je`, with the flags of `cmp al,6`. The player is the function's argument, never the local player, so the send
+and the research checks agree on every machine. The menus pass no player (`[hc+8]` = 0): the sum is 0 there, as in
+stock.
+
 **Earlier text corrected.** `multiarmor` above says normal techs reach `applyData` through `playerApply` -> 0x8D842B;
 that is the path of a Player target. A ProtoUnit target goes through protoUnitApply 0x7F86C0 (trace of 2026-11-27, see
 `engine-symbols.md`, "Tech effects: parse, apply, removal and the load"), as `AddTechProtoSubtype` says.
@@ -1902,7 +1932,8 @@ that is the path of a Player target. A ProtoUnit target goes through protoUnitAp
   saves ECX around its C call and touches nothing else before the stock instruction.
 <!-- private:begin -->
 - No WoL DLL site is touched: its `uhc.dll` patches 0x6205C9 (the factory call) and the Data effect's vtable slots, and
-  its `WoL.dll` patches 0x7F8114, inside the dispatcher after these heads.
+  its `WoL.dll` patches 0x7F8114, inside the dispatcher after these heads. The line site 0x7100EC and the six rollover
+  calls verified stock beside both (2026-12-04).
 <!-- private:end -->
 <!-- public:begin
 - Hooks above the effect classes: the Data effect's vtable slots, which `multiarmor` and other DLLs replace, are left
@@ -1913,7 +1944,12 @@ public:end -->
 - Deterministic: the decision reads only the receiving player and the data; the tables are keyed by pointer but only
   looked up, never walked.
 - Cost: one compare per effect applied or removed with no `onlyciv` in the data; a hash lookup under a lock with some.
-  Effects are applied when a tech activates, not per frame.
+  Effects are applied when a tech activates, not per frame. The line hook runs only while a rollover is built, once per
+  effect of its tech (the same compare, then a lookup).
+- The line hook never relocates code: it re-executes the six instructions it replaces (the effect's own virtual call
+  included) and leaves through an explicit `jmp` to 0x7100F9 or 0x710129. EAX (the effect) is kept for the stock call;
+  ECX and EDX are written by the stock code right there. Display only: the decision reads the local player or the
+  viewed home city, never the simulation.
 
 | Site | What it does |
 |---|---|
@@ -1921,6 +1957,10 @@ public:end -->
 | `0x6204B1` (verify only) | the parse's call in the `<Effect>` handler: the frame the hook reads the tech from |
 | `0x7F7E97` (6 B) | apply dispatcher head: skip a listed effect for a player of another civ |
 | `0x7F8168` (6 B) | removal head: remove only what the last apply to that player applied |
+| `0x7100EC` (13 B) | the rollovers' effect line call: leave out a listed effect's line in a rollover for another civ |
+| `0x94D714` (7 B) | the population sum FUN_0094D6CD: do not count a listed effect of another civ than the player's |
+| `0x94D55C` (7 B) | the build limit test FUN_0094D50A: the same |
+| `0x9A0714`, `0x9A61B7`, `0x9A7A1E`, `0x9A23EF`, `0x710FC4`, `0x69C4DF` (5 B each) | the home city rollover builders' calls, through the shared thunks of `rolloverciv.h` (optional) |
 
 - **Observed in game:** see the tests in the modding guide.
 
@@ -5249,10 +5289,27 @@ The game resolves a text's culture blocks `{K^...^}` in 0x470446 (cdecl(text, pr
 a string by ID goes through the table getter 0x44767F, called only at 0x447727 (in 0x447719) and 0xA3F479: both calls
 come to a function that runs the getter and, when the ID is one of a tech's texts (a bit set built from the database's
 tech tree `[db+5D9Ch]`, NodeData `+8`, `+0Ch`, `+10h`, rebuilt when the tree changes) and its text holds `^}`, returns a
-copy resolved by 0x470446 with a stand-in proto that has the flag. The civ is the local player's (0x407E8A, 0x4539D3), or
-outside a game the first civ keyed `E`; the copy is cached per (ID, civ). **Why it is safe:** display text only; the
-getter's other callers get the same entry as before, and a slim lock keeps the cache to one thread at a time (a
-second thread gets the stock text).
+copy resolved by 0x470446 with a stand-in proto that has the flag. The civ is, in a card's rollover, the civ of the
+home city it is built for; else the local player's (0x407E8A, 0x4539D3); else, outside a game, the first civ keyed `E`.
+The copy is cached per (ID, civ).
+
+**The card rollovers.** FUN_007103CE ("Build a Deck" 0x9A0714, the shipment panel 0x9A61B7, the deck dialog 0x9A7A1E),
+FUN_00710991 (the card tree, "View All Cards", 0x9A23EF) and the home city tech rollover FUN_00710239 (the purchase
+dialog's 0x710F96 at 0x710FC4, the selection panel's shipment queue 0x69C4DF) are cdecl and take the home city as their
+second argument; the first two already pass its civ `[hc+30h]` to 0x470446 for a unit's text (0x7104B2). A scan of the
+exe finds no other call of them and no pointer. Each of the six `call`s goes to a thunk (`hooks/rolloverciv_hooks.asm`,
+shared with `perCivEffects` through `rolloverciv.h`, installed once by whichever key asks first) that calls
+`UhcRolloverCivEnter(return address, hc)`, drops the caller's return address (kept on the DLL's own stack) so the builder
+finds its arguments where the caller put them, calls the builder, then `UhcRolloverCivLeave` restores the civ before the
+call and gives the return address back, which the thunk swaps with the builder's result before its `ret`. While a
+builder runs, the getter uses `[hc+30h]` (when 0x405C2E knows that civ) on the thread that entered it. In the menus,
+where there is no player, the deck screens then show the home city's block; in a game the home city is normally the
+local player's, so nothing changes there. The six sites are optional: when one does not match (another DLL wrote it),
+the key logs `card rollovers NOT hooked` and works as before.
+
+**Why it is safe:** display text only; the getter's other callers get the same entry as before, and a slim lock keeps
+the cache to one thread at a time (a second thread gets the stock text). The thunks keep EBX, ESI, EDI and EBP, the
+builders read neither ECX nor EDX on entry, and the caller pops the arguments as before.
 ### linkedResource
 
 Three hooks and a tick. The head of the inventory recreate 0x9BFE5A adds a tagged unit to an ID-ordered map. The tick, four
@@ -6604,6 +6661,26 @@ as the two re-executed instructions leave them, and the code after 0x493048 does
 before the function's own pushes: ESP, EBX, ESI, EDI and EBP are untouched on both paths, and -1 leaves through the same
 `ret 1Ch` as the stock failure path 0x4974C1. The mask and the state bit are simulation state, computed for every player
 on every machine; the key reads no local player and no clock.
+
+### moveStartAnimation
+
+The queue's entry at `0x568A1A` sees `ECX` as the queue and the command and two flags on the stack.
+The trampoline reproduces the eight overwritten bytes and resumes at `0x568A22` with the stock
+flags. A ground move submitted by the scenario path at `0x83366B` or the world view's right-click
+path at `0x8461B7` can be held before it enters the queue.
+Only the game thread and the issuing player handle its pending entry. The game owns the command
+again as soon as it is submitted through the stock queue.
+
+The feature resolves the configured clip on each unit's own visual with `0x49DCD4`. It submits a
+stock cinematic command using `0x82F689` and watches for action type `26h` to finish at the shared
+world tick. That tick releases the original command, including its units and waypoints. A new order
+for the same selection can replace the destination during the clip. Stop and tactic changes remove
+their units from the pending move. `nurseryFactor` verifies the stock queue before this key installs
+its wrapper.
+
+A fourth argument can name an arrival clip. The world tick watches the units from the released
+command and sends the clip once a unit that actually travelled returns to Idle in the configured
+tactic. An action other than Move, MoveByGroup or Idle ends the watch.
 
 ### autoScout
 

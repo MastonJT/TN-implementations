@@ -3,7 +3,7 @@
  "name": "mapuche",
  "title": "Mapuche council",
  "description": "A per-game limit on the Mapuche council's shipment techs, and one council tech swapped.",
- "version": "0.12.1",
+ "version": "0.13.0",
  "files": [
   "apply_fix.py",
   "pack.json",

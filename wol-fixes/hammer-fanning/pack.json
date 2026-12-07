@@ -3,7 +3,7 @@
  "name": "hammer-fanning",
  "title": "Hammer fanning",
  "description": "The explorers' two pistol abilities get their own six-shot animation and fire every shot.",
- "version": "0.12.1",
+ "version": "0.13.0",
  "files": [
   "apply_fix.py",
   "pack.json",

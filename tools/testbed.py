@@ -127,6 +127,7 @@ import subprocess
 import sys
 import time
 import zlib
+from functools import cache
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "re"))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -135,7 +136,6 @@ import debugger as D  # noqa: E402
 REPO = pathlib.Path(__file__).resolve().parents[1]
 STEAM_BIN = pathlib.Path(r"C:\Program Files (x86)\Steam\steamapps\common\Age Of Empires 3\bin")
 STOCK_SHA256 = "b1a1dab7264d2db72e8f8ae1df1e419eecc223b40db00c9d1013a3bc77611d9d"
-DOCUMENTS = pathlib.Path(os.path.expanduser("~")) / "Documents"
 STEAM_WOL = STEAM_BIN.parent / "Wars of Liberty"
 WOL_SHA256 = "0a277f14e08df516fe1abd3fd9f8175b40664f3371793afff507f652d5067726"
 WOL_DLL_SHA256 = "c070d138c2b4ead70ef07f44dae57a6667ffc53b59a178ddade39db48e01efb2"
@@ -212,6 +212,22 @@ class INPUT(ctypes.Structure):
 
 # --- the bed and the game process ---------------------------------------------------------------
 
+@cache
+def _documents_folder():
+    """The current user's Documents folder, including Windows folder redirection."""
+    csidl_personal = 0x0005
+    shgfp_type_current = 0
+    max_path = 260
+    get_folder_path = ctypes.WinDLL("shell32").SHGetFolderPathW
+    get_folder_path.argtypes = [wt.HWND, ctypes.c_int, wt.HANDLE, wt.DWORD, wt.LPWSTR]
+    get_folder_path.restype = ctypes.c_long  # HRESULT
+    path = ctypes.create_unicode_buffer(max_path)
+    result = get_folder_path(None, csidl_personal, None, shgfp_type_current, path)
+    if result != 0 or not path.value:
+        sys.exit(f"testbed: could not locate Windows Documents (SHGetFolderPathW HRESULT 0x{result & 0xFFFFFFFF:08X})")
+    return pathlib.Path(path.value)
+
+
 def bed_folder(arg):
     bed = pathlib.Path(arg or os.environ.get("UHC_TESTBED", r"C:\AoE3-UHC-Test")).resolve()
     if "steamapps" in (part.lower() for part in bed.parts):
@@ -255,7 +271,7 @@ def bed_profile(bed):
         if m:
             games = m.group(1).strip().rstrip("\\")
     profile = {"sha256": digest, "build": KNOWN_EXES.get(digest[:8]), "cfg": cfg, "ai": ai, "rm": rm,
-               "my_games": DOCUMENTS / games}
+               "my_games": _documents_folder() / games}
     if profile["build"] is None:
         print(f"testbed: warning: {bed / 'age3y.exe'} is an unknown build ({digest[:8]}); see docs/binaries.md")
     _PROFILES[bed] = profile
@@ -446,7 +462,7 @@ def profile_isolate(bed, off=False):
         sys.exit(f"testbed: no string 42265 in {bed}\\data\\stringtabley.xml")
     old = m.group(1)
     own = old.rstrip("\\") + f" {bed.name}\\"
-    target = DOCUMENTS / own.rstrip("\\")
+    target = _documents_folder() / own.rstrip("\\")
     if not target.exists():
         shutil.copytree(shared, target, ignore=shutil.ignore_patterns("Screenshots", "*.log"))
         print(f"testbed: copied {shared} -> {target}")

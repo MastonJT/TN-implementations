@@ -3,7 +3,7 @@
  "name": "map-descriptions",
  "title": "Map descriptions",
  "description": "Standard descriptions for the 208 random maps, in the lobby and on the loading screen.",
- "version": "0.12.1",
+ "version": "0.13.0",
  "files": [
   "apply_fix.py",
   "pack.json",

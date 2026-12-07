@@ -3,7 +3,7 @@
  "name": "dismount",
  "title": "Chasseur dismount",
  "description": "The Chasseur a Cheval gets a stance on foot: he gets off his horse, fights on foot and mounts again.",
- "version": "0.12.1",
+ "version": "0.13.0",
  "files": [
   "apply_fix.py",
   "pack.json",

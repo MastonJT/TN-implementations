@@ -3,7 +3,7 @@
  "name": "editor",
  "title": "Editor search fields",
  "description": "Search fields in the scenario editor's unit, tech and trigger lists.",
- "version": "0.12.1",
+ "version": "0.13.0",
  "files": [
   "apply_fix.py",
   "pack.json",

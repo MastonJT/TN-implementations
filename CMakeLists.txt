@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.25)
 # The version is shown in UHC.log and in the file's properties; bump it for every release
 # (docs/developer-guide.md, "Making a release").
-project(UHC VERSION 0.12.1 LANGUAGES CXX ASM_MASM)
+project(UHC VERSION 0.13.0 LANGUAGES CXX ASM_MASM)
 
 if(NOT CMAKE_SIZEOF_VOID_P EQUAL 4)
   message(FATAL_ERROR "age3y.exe is 32-bit: configure with -A Win32")
@@ -56,6 +56,7 @@ set(UHC_SOURCES
   src/floatingbars.cpp
   src/uigadgets.cpp
   src/progresspie.cpp
+  src/rolloverciv.cpp
   src/features/progresspiedemo.cpp
   src/features/abilityslots.cpp
   src/features/abstracttypes.cpp
@@ -80,6 +81,7 @@ set(UHC_SOURCES
   src/features/cantslow.cpp
   src/features/stealthtarget.cpp
   src/features/autoscout.cpp
+  src/features/movestart.cpp
   src/features/autogatherfrom.cpp
   src/features/buildinggather.cpp
   src/features/herdwalkaway.cpp
@@ -260,6 +262,7 @@ set(UHC_SOURCES
   src/hooks/heal_hooks.asm
   src/hooks/hotkey_hooks.asm
   src/hooks/buttonhotkeys_hooks.asm
+  src/hooks/rolloverciv_hooks.asm
   src/hooks/lifespan_hooks.asm
   src/hooks/limit_hooks.asm
   src/hooks/civdeck_hooks.asm
@@ -312,6 +315,7 @@ set(UHC_SOURCES
   src/hooks/cantslow_hooks.asm
   src/hooks/stealthtarget_hooks.asm
   src/hooks/autoscout_hooks.asm
+  src/hooks/movestart_hooks.asm
   src/hooks/panelbuttons_hooks.asm
   src/hooks/transformchecks_hooks.asm
   src/hooks/customwalls_hooks.asm

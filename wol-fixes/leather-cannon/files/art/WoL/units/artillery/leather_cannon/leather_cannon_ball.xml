@@ -1,0 +1,26 @@
+<animfile>
+	<attachment>attachment_cannon_ball_trail
+    <component>cannon_ball_trail
+      <assetreference type="ParticleSystem">
+				<file>effects\projectiles\cannon_ball_trail.particle</file>
+			</assetreference>
+		</component>
+		<anim>Idle
+      <component>cannon_ball_trail</component>
+		</anim>
+	</attachment>
+	<component>ball
+    <assetreference type="GrannyModel">
+			<file>WoL\units\artillery\leather_cannon\leather_cannon_ball</file>
+		</assetreference>
+		<watersplash>
+			<texture>effects\projectiles\cannonball_splash</texture>
+			<width>1.40</width>
+			<height>1.40</height>
+		</watersplash>
+	</component>
+	<anim>Idle
+    <component>ball</component>
+		<attach a="attachment_cannon_ball_trail" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0" />
+	</anim>
+</animfile>

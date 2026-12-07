@@ -3,7 +3,7 @@
  "name": "art-dmg-bones-20261123",
  "title": "Damage template bones",
  "description": "Adds the missing bone lines to 132 anim files, so damage templates find the bones they name.",
- "version": "0.12.1",
+ "version": "0.13.0",
  "files": [
   "apply_fix.py",
   "pack.json",
