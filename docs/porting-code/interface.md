@@ -1038,12 +1038,13 @@ Contract: [noCorpseDopples](../porting-to-another-dll.md#nocorpsedopples).
 
 Besides the core helpers, it needs: [`unittypes.h`](helpers.md#extra-abstract-unit-types).
 
-Sites: `NoCorpseDoppleAliveCall` `0x4868FA` (21 B), `NoCorpseDoppleSkip` `0x486A30` (23 B), `DoppleUpdateCall` `0x49198B` (5 B), `NoCorpseDoppleCreate` `0x49534D` (36 B), `DoppleInitProto` `0x4E4701` (6 B), `NoCorpseDoppleGaiaCheck` `0x4F1088` (17 B).
+Sites: `NoCorpseDoppleAliveCall` `0x4868FA` (21 B), `NoCorpseDoppleSkip` `0x486A30` (23 B), `NoCorpseFogFlags` `0x486B1A` (80 B), `NoCorpseFogKeepNone` `0x486BF6` (5 B), `NoCorpseFogTest` `0x48A9EF` (59 B), `DoppleUpdateCall` `0x49198B` (5 B), `NoCorpseDoppleCreate` `0x49534D` (36 B), `DoppleInitProto` `0x4E4701` (6 B), `NoCorpseDoppleGaiaCheck` `0x4F1088` (17 B), `NoCorpseFogRules` `0x55F5B2` (30 B), `NoCorpseFogFalse` `0x55F6DD` (8 B).
 
 ### src/features/dopples.cpp
 
 ```cpp
-// noCorpseDopples [UnitType] [expire=<seconds>] [log]: a dead unit of the marker type leaves no dopple.
+// noCorpseDopples [UnitType] [expire=<seconds>] [keepFog] [log]: a dead unit of the marker type leaves no
+// dopple, and is not drawn under the fog of war.
 //
 // A dopple is the copy of a unit that a player keeps seeing under the fog of war after the unit
 // left his view. The per-unit visibility update FUN_0048679A creates one when a unit leaves a
@@ -1068,6 +1069,27 @@ Sites: `NoCorpseDoppleAliveCall` `0x4868FA` (21 B), `NoCorpseDoppleSkip` `0x486A
 // out); the call at 0x49198B goes to a wrapper that also says true past that age. [dopple+0] is the game time
 // it was made and [dopple+12Ch] its proto ID. Simulation time and data only, in the simulation update, so
 // every machine ends the same dopples.
+//
+// The carcass itself: a hunt is usually not Doppled but VisibleUnderFogOnlyAfterSeen (some mods' boars also
+// VisibleUnderFogIfGaia), so the unit (not a copy) stays drawn under the fog once seen, dead or alive. The
+// visibility update computes the unit's masks in FUN_00486B1A (thiscall(proto, ...), ret 38h), which gets the
+// isAlive result as its argument 3 and the unit's "seen by" mask &[[unit+B4h]+B4h] as its argument 8. It
+// turns VisibleUnderFog (flag 8), a live gaia DoppleOnlyWhenDead (55h) unit and a gaia VisibleUnderFogIfGaia
+// (9) unit into "kept under the fog" (0x486B51..0x486BF6), and keeps a VisibleUnderFogOnlyAfterSeen (79h)
+// unit for every player in the "seen by" mask (0x486D59, 0x486DBC, 0x49329C, each reading no mask when the
+// argument is 0). The fog flags hook at 0x486B51, for a dead unit of the marker type called from the unit
+// update (return address 0x48691E; the dopples' own caller 0x4A9D7F is left alone), zeroes argument 8 and
+// skips to "not kept" (0x486BF6): the carcass then counts as in view only where a player sees it now, like
+// any unit without those flags. The engine updates a carcass's visibility when sight around it changes
+// (checked in game: its "in view" bit for the player goes when he leaves, comes back when he returns). A live
+// one keeps the stock flags.
+//
+// FUN_0048A9EF (bool thiscall(unit, player)) asks the same question for some callers from the stored masks:
+// true when the unit is in his view, else the rules at 0x55F5B2 (VisibleUnderFog, IfGaia, and for a player
+// who saw it OnlyAfterSeen or Doppled). The rules hook there returns false for a dead unit of the marker type,
+// so those callers agree. It was not reached in the tests (the render does not ask it). keepFog leaves both
+// hooks out (the dopple skip only). Both read simulation data only (the proto, the stock alive result, vtable
+// slot A4h), so every machine computes the same masks.
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
@@ -1097,6 +1119,10 @@ const auto kProtoById = reinterpret_cast<ProtoByIdFn>(0x0045316E);
 const auto kProtoIsType = reinterpret_cast<ProtoIsTypeFn>(0x0044D7FA);
 
 std::uint32_t g_expireMs = 0;
+bool g_fogLog = false;
+// Units already logged by the fog hook, which asks every frame.
+std::vector<std::int32_t> g_fogLogged;
+std::vector<std::int32_t> g_fogLoggedProtos;
 // By proto ID: 0 not asked yet, 1 marked, 2 not. Cleared on each database load.
 std::vector<std::uint8_t> g_marked;
 
@@ -1121,7 +1147,11 @@ extern std::int32_t g_uhcNoCorpseDoppleLog;
 
 namespace {
 
-void NewDatabase(char*) { g_marked.clear(); }
+void NewDatabase(char*) {
+  g_marked.clear();
+  g_fogLogged.clear();
+  g_fogLoggedProtos.clear();
+}
 
 bool IsMarked(const char* database, std::int32_t protoId) {
   if (protoId < 0 || g_uhcNoCorpseDoppleType < 0) {
@@ -1170,6 +1200,65 @@ std::int32_t g_uhcNoCorpseDoppleType = -1;  // marker unittype ID, set on each d
 std::int32_t g_uhcNoCorpseDoppleLog = 0;    // 1 with "noCorpseDopples ... log"
 
 void UhcNoCorpseDoppleHook();
+void UhcNoCorpseFogHook();
+void UhcNoCorpseFogFlagsHook();
+
+using IsAliveFn = bool(__thiscall*)(const char* unit);
+
+// Called by the fog hook for a unit no longer in a player's view: nonzero hides it.
+std::int32_t __stdcall UhcNoCorpseFogHidden(const char* unit) {
+  const char* proto = Field<const char*>(unit, 0x5C);
+  const char* game = *reinterpret_cast<char* const*>(kGameGlobal);
+  const char* database = game == nullptr ? nullptr : Field<const char*>(game, 0x140);
+  if (proto == nullptr || database == nullptr || !IsMarked(database, Field<std::int32_t>(proto, 0x04))) {
+    return 0;
+  }
+  const auto isAlive = reinterpret_cast<IsAliveFn>(Field<const void*>(Field<const char*>(unit, 0x00), 0xA4));
+  if (isAlive(unit)) {
+    return 0;
+  }
+  if (g_fogLog && g_logged < kMaxLogLines) {
+    const std::int32_t id = Field<std::int32_t>(unit, 0x10);
+    bool seen = false;
+    for (std::int32_t logged : g_fogLogged) {
+      seen = seen || logged == id;
+    }
+    if (!seen) {
+      g_fogLogged.push_back(id);
+      ++g_logged;
+      uhc::Log(L"noCorpseDopples: unit %d (%hs) is dead and out of view; not drawn under the fog", id,
+               ProtoName(unit));
+    }
+  }
+  return 1;
+}
+
+// Called by the fog flags hook for a dead unit: nonzero when its proto is of the marker type.
+std::int32_t __stdcall UhcNoCorpseFogMarked(const char* proto) {
+  const char* game = *reinterpret_cast<char* const*>(kGameGlobal);
+  const char* database = game == nullptr ? nullptr : Field<const char*>(game, 0x140);
+  if (proto == nullptr || database == nullptr) {
+    return 0;
+  }
+  const std::int32_t protoId = Field<std::int32_t>(proto, 0x04);
+  if (!IsMarked(database, protoId)) {
+    return 0;
+  }
+  if (g_fogLog && g_logged < kMaxLogLines) {
+    bool seen = false;
+    for (std::int32_t logged : g_fogLoggedProtos) {
+      seen = seen || logged == protoId;
+    }
+    if (!seen) {
+      g_fogLoggedProtos.push_back(protoId);
+      ++g_logged;
+      const char* name = Field<const char*>(proto, 0x10);
+      uhc::Log(L"noCorpseDopples: a dead %hs is not kept under the fog (first one; the next ones are not logged)",
+               name == nullptr ? "?" : name);
+    }
+  }
+  return 1;
+}
 
 // Called by the hook for every dopple it skips (only with "log"). `player` lost sight of `unit`.
 void __stdcall UhcNoCorpseDoppleLog(const char* unit, std::int32_t player) {
@@ -1196,9 +1285,12 @@ Outcome ApplyNoCorpseDopples(const Config& config) {
   std::string typeName = "AbstractNoCorpseDopple";
   bool typeGiven = false;
   bool log = false;
+  bool fog = true;
   for (const std::string& arg : *args) {
     if (_stricmp(arg.c_str(), "log") == 0) {
       log = true;
+    } else if (_stricmp(arg.c_str(), "keepFog") == 0) {
+      fog = false;
     } else if (_strnicmp(arg.c_str(), "expire=", 7) == 0) {
       const float seconds = static_cast<float>(std::atof(arg.c_str() + 7));
       if (!(seconds > 0.0f) || seconds > kMaxExpireSeconds) {
@@ -1211,7 +1303,7 @@ Outcome ApplyNoCorpseDopples(const Config& config) {
       typeName = arg;
       typeGiven = true;
     } else {
-      Log(L"noCorpseDopples: unexpected argument %hs (expected: [UnitType] [expire=<seconds>] [log]); feature not applied",
+      Log(L"noCorpseDopples: unexpected argument %hs (expected: [UnitType] [expire=<seconds>] [keepFog] [log]); feature not applied",
           arg.c_str());
       return Outcome::kFailed;
     }
@@ -1224,20 +1316,34 @@ Outcome ApplyNoCorpseDopples(const Config& config) {
   if (g_expireMs != 0 && !VerifyAll("noCorpseDopples expire", {&sites::kDoppleUpdateCall, &sites::kDoppleInitProto})) {
     return Outcome::kFailed;
   }
+  if (fog && !VerifyAll("noCorpseDopples fog", {&sites::kNoCorpseFogTest, &sites::kNoCorpseFogRules,
+                                                 &sites::kNoCorpseFogFalse, &sites::kNoCorpseFogFlags,
+                                                 &sites::kNoCorpseFogKeepNone})) {
+    return Outcome::kFailed;
+  }
   if (!RequestAbstractUnitType(typeName.c_str(), &g_uhcNoCorpseDoppleType)) {
     return Outcome::kFailed;
   }
   g_uhcNoCorpseDoppleLog = log ? 1 : 0;
+  g_fogLog = log;
   // Replaces mov eax,[esp+2Ch] / mov ecx,[esp+54h] at 0x49534D; the hook re-executes them.
   if (!WriteJmp(sites::kNoCorpseDoppleCreate.va, reinterpret_cast<const void*>(&UhcNoCorpseDoppleHook), 8)) {
     return Outcome::kFailed;
   }
-  if (g_expireMs != 0 && (!OnDatabaseLoad(&NewDatabase) ||
-                          !WriteCall(sites::kDoppleUpdateCall.va, reinterpret_cast<const void*>(&DoppleUpdate)))) {
+  if ((g_expireMs != 0 || fog) && !OnDatabaseLoad(&NewDatabase)) {
     return Outcome::kFailed;
   }
-  Log(L"noCorpseDopples: dead units of unittype %hs leave no dopple in the fog of war%ls (multiplayer unverified)",
-      typeName.c_str(), log ? L", every skipped dopple logged" : L"");
+  if (g_expireMs != 0 && !WriteCall(sites::kDoppleUpdateCall.va, reinterpret_cast<const void*>(&DoppleUpdate))) {
+    return Outcome::kFailed;
+  }
+  // Replaces cmp ecx,20h / jge 55F6DDh at 0x55F5B2; the hook continues after them (the jge never jumps).
+  // Replaces cmp dword [edi+54h],8 / jbe at 0x486B51; the hook re-executes them.
+  if (fog && (!WriteJmp(sites::kNoCorpseFogRules.va, reinterpret_cast<const void*>(&UhcNoCorpseFogHook), 9) ||
+              !WriteJmp(sites::kNoCorpseFogFlags.va + 0x37, reinterpret_cast<const void*>(&UhcNoCorpseFogFlagsHook), 6))) {
+    return Outcome::kFailed;
+  }
+  Log(L"noCorpseDopples: dead units of unittype %hs leave no dopple%ls in the fog of war%ls (multiplayer unverified)",
+      typeName.c_str(), fog ? L" and are not drawn" : L"", log ? L", every skipped dopple logged" : L"");
   return Outcome::kApplied;
 }
 
@@ -1259,11 +1365,18 @@ EXTERNDEF g_uhcNoCorpseDoppleType:SDWORD   ; marker unittype ID, set on each dat
 EXTERNDEF g_uhcNoCorpseDoppleLog:SDWORD    ; 1 with "noCorpseDopples ... log"
 
 UhcNoCorpseDoppleLog PROTO STDCALL unit:DWORD, player:DWORD
+UhcNoCorpseFogHidden PROTO STDCALL unit:DWORD
+UhcNoCorpseFogMarked PROTO STDCALL protoPtr:DWORD
 
 .data
 protoIsType     dd 0044D7FAh    ; bool thiscall(proto, int unitTypeId): proto IDs and abstract types
 doppleCreate    dd 00495355h    ; mov edx,[esi+10h] / push eax / ... / call 4DB3D0h (create the dopples)
 noDopple        dd 00486A30h    ; the stock exit when no dopple is made: on to the next player
+fogRules        dd 0055F5BBh    ; mov edi,1 / shl edi,cl / mov ebx,eax / ...: the fog rules
+fogFalse        dd 0055F6DDh    ; pop edi / pop esi / xor al,al / pop ebx / ret 4
+flagsFogTest    dd 00486B57h    ; mov ecx,[edi+50h] / mov dl,[ecx+1] / and edx,1 / ...
+flagsDoppleTest dd 00486B6Ah    ; push 55h / ...: the DoppleOnlyWhenDead test
+flagsKeepNone   dd 00486BF6h    ; mov byte ptr [esp+38h],0: not kept under the fog
 
 .code
 
@@ -1306,6 +1419,74 @@ stock:
     mov ecx, dword ptr [esp+54h]    ; stolen 0x495351
     jmp doppleCreate
 UhcNoCorpseDoppleHook ENDP
+
+; Replaces 0x55F5B2..0x55F5BA (cmp ecx,20h / jge 55F6DDh), the entry of the fog rules of
+; FUN_0048A9EF (bool thiscall(unit, player), "visible or remembered under fog"). It is entered
+; only from 0x48AA1C, when unit ESI is not in player ECX's view right now (ECX in 0..31, checked
+; at 0x48AA00, so the stolen cmp/jge never jumps). EAX = the unit's visibility record [unit+B4h],
+; EDX = 1 << player; the rules read EAX, ECX and ESI. A unit whose proto is of the marker type and
+; that is not alive returns false at once, through the stock exit 0x55F6DD (pop edi/esi, al = 0,
+; pop ebx, ret 4): the VisibleUnderFog, VisibleUnderFogIfGaia, VisibleUnderFogOnlyAfterSeen and
+; Doppled rules do not keep it under the fog. Any other unit runs the stock rules.
+UhcNoCorpseFogHook PROC
+    TRACE_ONCE "noCorpseDopples fog (0x55F5B2)"
+    cmp g_uhcNoCorpseDoppleType, 0
+    jl fogStock
+    push eax
+    push ecx
+    push edx
+    push esi
+    call UhcNoCorpseFogHidden       ; stdcall(unit): nonzero for a dead unit of the marker type
+    test eax, eax
+    pop edx
+    pop ecx
+    pop eax
+    jne fogHidden
+fogStock:
+    jmp fogRules
+fogHidden:
+    jmp fogFalse
+UhcNoCorpseFogHook ENDP
+
+; Replaces 0x486B51..0x486B56 (cmp dword [edi+54h],8 / jbe 486B6Ah) in FUN_00486B1A, the
+; visibility computation (thiscall(proto, ...), ret 38h; EDI = the proto). Its unit caller, the
+; visibility update FUN_0048679A (return address 0x48691E), passes the stock isAlive result as
+; argument 3, the byte [esp+38h] here, and the unit's "seen by" mask &[[unit+B4h]+B4h] as argument
+; 8, [esp+4Ch] here. From here to 0x486BF6 the stock code turns argument 3 into "kept under the
+; fog": 1 for VisibleUnderFog, a live gaia DoppleOnlyWhenDead unit or a gaia VisibleUnderFogIfGaia
+; unit, else 0 (0x486BF6). Later each VisibleUnderFogOnlyAfterSeen test (0x486D59, 0x486DBC,
+; 0x49329C) keeps the unit for a player whose bit is in that mask, and reads no mask when the
+; argument is 0 (0x493345, 0x4933AC, 0x67DAB9), as for the dopples' caller 0x4A9D7F. For a dead
+; unit whose proto is of the marker type the hook zeroes argument 8 and goes to 0x486BF6: the unit
+; is kept by no flag and is seen only where a player sees it. Dopples and every other unit run the
+; stock tests. EAX, ECX and EDX are kept.
+UhcNoCorpseFogFlagsHook PROC
+    TRACE_ONCE "noCorpseDopples fog flags (0x486B51)"
+    cmp g_uhcNoCorpseDoppleType, 0
+    jl flagsStock
+    cmp dword ptr [esp+2Ch], 0048691Eh  ; called by the unit visibility update
+    jne flagsStock
+    cmp byte ptr [esp+38h], 0       ; alive
+    jne flagsStock
+    push eax
+    push ecx
+    push edx
+    push edi
+    call UhcNoCorpseFogMarked       ; stdcall(proto): nonzero for a proto of the marker type
+    test eax, eax
+    pop edx
+    pop ecx
+    pop eax
+    je flagsStock
+    mov dword ptr [esp+4Ch], 0      ; no "seen by" mask: VisibleUnderFogOnlyAfterSeen keeps nothing
+    jmp flagsKeepNone               ; 0x486BF6: mov byte [esp+38h],0
+flagsStock:
+    cmp dword ptr [edi+54h], 8      ; stolen 0x486B51
+    jbe flagsNoFog
+    jmp flagsFogTest                ; 0x486B57: the VisibleUnderFog bit
+flagsNoFog:
+    jmp flagsDoppleTest             ; 0x486B6A: DoppleOnlyWhenDead
+UhcNoCorpseFogFlagsHook ENDP
 
 END
 ```

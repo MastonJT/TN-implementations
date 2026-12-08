@@ -2134,7 +2134,7 @@ Contract: [roundRobinTrain](../porting-to-another-dll.md#roundrobintrain).
 
 Besides the core helpers, it needs: [`civtags.h`](helpers.md#civ-tags), [`savedmarkers.h`](helpers.md#state-kept-for-a-saved-game), [`worldtick.h`](helpers.md#world-tick).
 
-Sites: `IdListAppend` `0x401F74` (18 B), `RoundRobinQueueResize` `0x408308` (10 B), `ActionListAt` `0x44CCA7` (12 B), `PlayerProtoEntry` `0x45311B` (8 B), `ProtoById` `0x45316E` (30 B), `RoundRobinQueueBuilderHead` `0x45ECFF` (12 B), `RoundRobinDestroyUnit` `0x4726B2` (12 B), `RoundRobinTechNodeGet` `0x4804B3` (12 B), `UnitCreate` `0x498ACC` (9 B), `RoundRobinTrainNotify` `0x49DE8B` (12 B), `RoundRobinUnitBirth` `0x4BA7BB` (12 B), `RoundRobinTrainPanelCall` `0x4BC7A3` (5 B), `RoundRobinUnitStance` `0x4F0B81` (12 B), `TechByName` `0x600BE1` (16 B), `RoundRobinQueueBarCall` `0x69D6CE` (5 B), `KbQueuedAdd` `0x86A932` (12 B), `KbQueuedRemove` `0x86A94C` (12 B), `TechActive` `0x94AF27` (51 B), `RoundRobinTechUnresearchHead` `0x94CDB3` (12 B), `RoundRobinTechActivateHead` `0x94CF27` (12 B), `RoundRobinPlaceUnit` `0x9C65D8` (12 B), `RoundRobinActionOrderId` `0x9C8690` (12 B), `RoundRobinTrainCount` `0x9EA23F` (12 B), `RoundRobinSpawnHead` `0x9EA5F8` (10 B), `TrainEnqueueTail` `0x9EB2F6` (12 B), `TrainEntryCancelHead` `0x9EB363` (8 B), `TrainCancelRefundLoop` `0x9EB56B` (13 B), `RoundRobinSpawnEntryOffset` `0x9EB848` (4 B), `RoundRobinSpawnCall` `0x9EB91C` (26 B).
+Sites: `IdListAppend` `0x401F74` (18 B), `RoundRobinQueueResize` `0x408308` (10 B), `ActionListAt` `0x44CCA7` (12 B), `PlayerProtoEntry` `0x45311B` (8 B), `ProtoById` `0x45316E` (30 B), `RoundRobinQueueBuilderHead` `0x45ECFF` (12 B), `RoundRobinDestroyUnit` `0x4726B2` (12 B), `RoundRobinTechNodeGet` `0x4804B3` (12 B), `UnitCreate` `0x498ACC` (9 B), `RoundRobinTrainNotify` `0x49DE8B` (12 B), `RoundRobinUnitBirth` `0x4BA7BB` (12 B), `RoundRobinTrainPanelCall` `0x4BC7A3` (5 B), `RoundRobinUnitStance` `0x4F0B81` (12 B), `TechByName` `0x600BE1` (16 B), `RoundRobinQueueBarCall` `0x69D6CE` (5 B), `KbQueuedAdd` `0x86A932` (12 B), `KbQueuedRemove` `0x86A94C` (12 B), `TechActive` `0x94AF27` (51 B), `RoundRobinTechUnresearchHead` `0x94CDB3` (12 B), `RoundRobinTechActivateHead` `0x94CF27` (12 B), `RoundRobinPlaceUnit` `0x9C65D8` (12 B), `RoundRobinActionOrderId` `0x9C8690` (12 B), `GatherPointOrder` `0x9C9147` (35 B), `RoundRobinTrainCount` `0x9EA23F` (12 B), `RoundRobinSpawnHead` `0x9EA5F8` (10 B), `TrainEnqueueTail` `0x9EB2F6` (12 B), `TrainEntryCancelHead` `0x9EB363` (8 B), `TrainCancelRefundLoop` `0x9EB56B` (13 B), `RoundRobinSpawnEntryOffset` `0x9EB848` (4 B), `RoundRobinSpawnCall` `0x9EB91C` (26 B).
 
 ### src/features/roundrobintrain.cpp
 
@@ -2171,7 +2171,9 @@ Sites: `IdListAppend` `0x401F74` (18 B), `RoundRobinQueueResize` `0x408308` (10 
 //   a tag with a tech beats one without. A tech lost, or another tag taking over, restarts the cycle from its first
 //   unit. Entries already queued keep their units.
 // - free="true": those units take no place in the queue. They spawn, free, with the unit of the place before them
-//   (the head of FUN_009EA5F8, which every finished entry passes through) and go to the gather point with it.
+//   (the head of FUN_009EA5F8, which every finished entry passes through). They get a gather point order of their
+//   own (0x9C9147): the stock order picks the economy or military gather point from the first unit of its list, so
+//   a free Line Infantry goes to the military point and the Settler with it to the economy one.
 // - Population: a replacement with more population than the multipleblockunit spawns anyway, as the stock army blocks.
 // - The queue panels (0x4BC7A3 the selected building, 0x69D6CE the training panel): a Train action whose entries hold
 //   several units (a Shift batch or a block across a cycle step) is shown as one item per run of the same unit.
@@ -2291,6 +2293,9 @@ using ActionOrderIdFn = std::int32_t(__thiscall*)(const char* action);
 using TrainNotifyFn = void(__thiscall*)(char* player, std::int32_t trainerId, std::int32_t orderId, const char* action,
                                         std::int32_t eventType, std::int32_t createdId, float f);
 using IdAppendFn = std::int32_t(__thiscall*)(IdList* list, const std::int32_t* id);
+// The Train action's gather point order (0x9C9147, also partisans.cpp): reads the action's +0Ch handle and +10h
+// trainer; picks the economy or military gather point from the first unit of the list (AbstractVillager or not).
+using GatherOrderFn = void(__thiscall*)(char* action, IdList* units, char together);
 using QueueBuilderFn = std::int32_t(__thiscall*)(const char* actionMgr, QueueArray* arr);
 using QueueResizeFn = bool(__thiscall*)(QueueArray* arr, std::int32_t newCount, std::int32_t zeroFlag);
 using ActionAtFn = char*(__thiscall*)(const char* actionList, std::int32_t index);
@@ -2321,6 +2326,8 @@ const auto kUnitBirth = reinterpret_cast<UnitBirthFn>(0x004BA7BB);
 const auto kActionOrderId = reinterpret_cast<ActionOrderIdFn>(0x009C8690);
 const auto kTrainNotify = reinterpret_cast<TrainNotifyFn>(0x0049DE8B);
 const auto kIdAppend = reinterpret_cast<IdAppendFn>(0x00401F74);
+const auto kGatherOrder = reinterpret_cast<GatherOrderFn>(0x009C9147);
+constexpr std::int32_t kSkipGatherFlag = 0x93;  // trainer flag: the Train spawn gives no gather point order (0x9EB7C9)
 const auto kQueueBuilder = reinterpret_cast<QueueBuilderFn>(0x0045ECFF);
 const auto kQueueResize = reinterpret_cast<QueueResizeFn>(0x00408308);
 const auto kActionAt = reinterpret_cast<ActionAtFn>(0x0044CCA7);
@@ -2453,6 +2460,7 @@ std::int32_t TypeId(const char* db, const char* name) {
 
 bool g_log = false;
 int g_logLines = 0;
+IdList g_freeSpawned = {nullptr, 0, 0};  // one entry's free units, for their own gather point order (reused)
 
 void LogLine(const wchar_t* format, ...) {
   if (!g_log || g_logLines >= kMaxLogLines) {
@@ -3494,15 +3502,29 @@ extern "C" void __stdcall UhcRoundRobinOnSpawn(char* action, std::int32_t offset
   if (player == nullptr || world == nullptr) {
     return;
   }
+  // The stock order picks one gather point (economy or military) for the whole list from its first unit, and the
+  // free units come first (this hook runs before the paid unit's spawn). So they go in a list of their own, with an
+  // order of their own: a free Line Infantry goes to the military gather point, the Settler after it to the economy
+  // one. Not when the trainer has flag 93h, whose spawn the caller gives no order (0x9EB7C9): they stay in its list.
+  const bool ownOrder = !kUnitFlag(trainer, kSkipGatherFlag);
+  IdList* into = spawned;
+  if (ownOrder) {
+    g_freeSpawned.count = 0;
+    into = &g_freeSpawned;
+  }
   int made = 0;
   for (const FreeSpawn& free : step.freeAfter) {
     for (std::int32_t c = 0; c < free.count; ++c) {
-      made += SpawnOneUnit(world, action, player, trainer, nullptr, free.protoId, a5, spawned, false, false) ? 1 : 0;
+      made += SpawnOneUnit(world, action, player, trainer, nullptr, free.protoId, a5, into, false, false) ? 1 : 0;
     }
   }
-  LogLine(L"roundRobinTrain: p%d %d: %d free unit(s) with place %u of tag #%d", Field<std::int32_t>(player, 0),
+  if (ownOrder && g_freeSpawned.count > 0) {
+    kGatherOrder(action, &g_freeSpawned, 0);
+    g_freeSpawned.count = 0;
+  }
+  LogLine(L"roundRobinTrain: p%d %d: %d free unit(s) with place %u of tag #%d%ls", Field<std::int32_t>(player, 0),
           UnitId(trainer), made, pend.seq % static_cast<std::uint32_t>(tag.steps.size()) + 1,
-          static_cast<int>(&tag - g_tags.data()));
+          static_cast<int>(&tag - g_tags.data()), ownOrder ? L", their own gather point order" : L"");
 }
 
 extern "C" void __stdcall UhcRoundRobinOnTechActive(const char* techNode, const char* player) {
@@ -3672,7 +3694,7 @@ Outcome ApplyRoundRobinTrain(const Config& config) {
                   &sites::kRoundRobinUnitBirth, &sites::kRoundRobinActionOrderId, &sites::kRoundRobinTrainNotify,
                   &sites::kRoundRobinTechNodeGet, &sites::kActionListAt, &sites::kKbQueuedAdd,
                   &sites::kKbQueuedRemove, &sites::kTechActive, &sites::kTechByName, &sites::kIdListAppend,
-                  &sites::kPlayerProtoEntry, &sites::kProtoById, &sites::kUnitCreate})) {
+                  &sites::kGatherPointOrder, &sites::kPlayerProtoEntry, &sites::kProtoById, &sites::kUnitCreate})) {
     return Outcome::kFailed;
   }
 

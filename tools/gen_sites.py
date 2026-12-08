@@ -686,6 +686,20 @@ SITES = [
     # noCorpseDopples: the stock isAlive call in the same function, mov eax,[esi] / ... /
     # mov eax,[eax+0A4h] / call 502853h (jmp eax); the hook calls unit vtable slot A4h the same way
     ("NoCorpseDoppleAliveCall", 0x4868FA, 0x15),
+    # noCorpseDopples fog: FUN_0048A9EF (bool thiscall(unit, player), visible now or kept under the fog), from
+    # its head through test [eax+0ACh],edx / je 55F5B2h / the "true" exit; the je is the only way to the rules
+    ("NoCorpseFogTest", 0x48A9EF, 0x3B),
+    # noCorpseDopples fog: the rules' entry, the hook site (cmp ecx,20h / jge 55F6DDh) and the first rule,
+    # mov edi,1 / shl edi,cl / mov ebx,eax / test [ebx+0B0h],edi / je 55F6DDh
+    ("NoCorpseFogRules", 0x55F5B2, 0x1E),
+    # noCorpseDopples fog: the "false" exit, pop edi / pop esi / xor al,al / pop ebx / ret 4
+    ("NoCorpseFogFalse", 0x55F6DD, 8),
+    # noCorpseDopples fog: FUN_00486B1A (the visibility computation, thiscall(proto, ...), ret 38h; the isAlive
+    # result is its third argument) from its head through the VisibleUnderFog test: the hook site is
+    # cmp dword [edi+54h],8 / jbe 486B6Ah at +37h (0x486B51), where [esp+38h] is that argument
+    ("NoCorpseFogFlags", 0x486B1A, 0x50),
+    # noCorpseDopples fog: mov byte [esp+38h],0, "not kept under the fog", where the flag tests end
+    ("NoCorpseFogKeepNone", 0x486BF6, 5),
     # danceBonusCivs, the four dance readers. Each gate: mov eax,[reg+20h] / mov eax,[eax] (the
     # player's first civ ID), the hooked cmp eax,[0C6FB50h] (XPIroquois, the first of the four
     # native compares) and the je the hook continues at. Each branch: the native civs' path the

@@ -1418,7 +1418,7 @@ transformInventory [all] [scale] [<UnitType>] [log]
 
 | Key | What it does | WoL's DLL | WoL also needs | In-game status |
 |---|---|---|---|---|
-| [`noCorpseDopples`](#nocorpsedopples) | A dead unit of a marked type (a hunt's carcass) leaves no frozen copy in the fog of war. Live units are still remembered. | **new** | Nothing: WoL's hunts are `Doppled`; `noCorpseDopples Huntable` covers them. | confirmed (single player) |
+| [`noCorpseDopples`](#nocorpsedopples) | A dead unit of a marked type (a hunt's carcass) disappears into the fog of war: no frozen copy, and the carcass itself is not drawn under the fog. Live units are still remembered. | **new** | Nothing: `noCorpseDopples Huntable` covers every hunt, `Doppled` or `VisibleUnderFog*`. | confirmed (single player) |
 | [`steadyHitpointBars`](#steadyhitpointbars) | The floating HP bars stay at one height over each unit instead of jumping when it attacks, gallops or idles. | **new** | Nothing. | confirmed (single player, UI) |
 | [`multiplierDecimals`](#multiplierdecimals) | The attack rows' bonus multipliers show two decimals, as the data has them: `1.25x` instead of a rounded `1.3x`, in both panels and their tooltips. | **new** (WoL's DLL writes the same digit) | Nothing. | confirmed (single player, UI) |
 | [`politicianPlacesFix`](#politicianplacesfix) | The age-up dialog shows only as many politicians as its layout has places, instead of crashing on a fifth politician with WoL's four-place dialog. | **new** | Nothing; a fifth place in `uipoliticianEuropeandlg.xml` shows five. | confirmed (single player, UI) |
@@ -1435,7 +1435,8 @@ transformInventory [all] [scale] [<UnitType>] [log]
 Rangers watch two herds; at 18 s three deer and three bison are killed, and at 26 s the Rangers walk
 away, so the spot falls into the fog. The dead deer leave no copy (`left player 1's view dead; no
 dopple`); the dead bison, not named by the rule, stay in the fog as frozen carcasses.
-[Full video (MP4)](media/noCorpseDopples-wol.mp4).
+[Full video (MP4)](media/noCorpseDopples-wol.mp4). Filmed on 2026-11-06, before the key also hid the
+carcass itself under the fog; on that data (`Doppled` hunts) the result is the same today.
 
 ![noCorpseDopples in WoL, key off](media/noCorpseDopples-wol-control.gif)
 
@@ -1443,12 +1444,13 @@ dopple`); the dead bison, not named by the rule, stay in the fog as frozen carca
 bison alike. [Full video (MP4)](media/noCorpseDopples-wol-control.mp4).
 
 ```
-noCorpseDopples [<UnitType>] [log]      default AbstractNoCorpseDopple
+noCorpseDopples [<UnitType>] [expire=<seconds>] [keepFog] [log]      default AbstractNoCorpseDopple
 ```
 
 - **In WoL today:** a *dopple* is the copy of a unit that a player keeps seeing in the fog of war after the
   unit left his view. Only protos with `<Flag>Doppled</Flag>` get one: 1,076 in WoL, buildings, mines,
-  trees and most of its hunts, so that a herd stays where it was last seen. The game makes it when the
+  trees and, in 2026-11, most of its hunts, so that a herd stays where it was last seen (WoL's hunts
+  are back on `VisibleUnderFogOnlyAfterSeen` since 2026-12-08, its boars also `Doppled`). The game makes it when the
   unit leaves the player's view, for him and for the players who share his vision, and removes it only
   when the player sees the unit or the spot again. It never asks whether the unit is alive. So a carcass
   that still holds food when it leaves a player's view stays in his fog in its death pose, long after
@@ -1457,18 +1459,30 @@ noCorpseDopples [<UnitType>] [log]      default AbstractNoCorpseDopple
   gets no dopple when it leaves a player's view, for any player: it simply disappears into the
   fog. A live unit of that type is still doppled. A carcass that is fully gathered was never
   doppled: the game takes it out of the world before it decays.
+- **The carcass under the fog** (since 2026-12-08, on unless `keepFog`): a proto with
+  `VisibleUnderFogOnlyAfterSeen` (most hunts), `VisibleUnderFog` or `VisibleUnderFogIfGaia` stays drawn
+  under the fog itself, not as a copy: once a player has seen it, the game keeps it in his fog, alive or
+  dead. For a dead unit of `<UnitType>` the key ignores those three flags (and `DoppleOnlyWhenDead`): the
+  carcass is drawn only while a player actually sees it, and disappears into the fog when he looks away.
+  A live one keeps the flags, so a herd seen once stays visible under the fog. `keepFog` turns this part
+  off (the dopple skip only, the behaviour before 2026-12-08).
 - **WoL needs:** nothing: `noCorpseDopples Huntable` covers every hunt (`Huntable` is a built-in type). A
   proto name works too (`noCorpseDopples Deer`). With the default marker, or any new name, add it to the
   protos in `data\protoy.xml`.
 - **Do not mark livestock** or other `DoppleOnlyWhenDead` protos: that flag exists to leave a
   corpse dopple, and the key removes it.
+- **Do not mark buildings** or other units that should stay drawn as ruins: a dead unit of the type is
+  no longer kept under the fog by its `VisibleUnderFog*` flags.
 - **`log`:** one line per dopple it skips, up to 1000 lines per session.
 - **Log:** at startup `noCorpseDopples: dead units of unittype X leave no dopple in the fog of war
   (multiplayer unverified)` (with `log`: `…of war, every skipped dopple logged (multiplayer
   unverified)`); when the data loads, `unit types: X -> <ID> …` (`already defined` for `Huntable`
   or a proto name); in a game, `hook reached: noCorpseDopples (0x49534D)` the first time any
-  doppled unit (a building, a tree, …) leaves a player's view. With `log`: `noCorpseDopples: unit N
-  (Deer, hp 0.0) left player 1's view dead; no dopple`.
+  doppled unit (a building, a tree, …) leaves a player's view, and `hook reached: noCorpseDopples fog
+  flags (0x486B51)` at the first visibility update. Without `keepFog` the startup line reads `…leave no
+  dopple and are not drawn in the fog of war…`. With `log`: `noCorpseDopples: unit N
+  (Deer, hp 0.0) left player 1's view dead; no dopple`, and once per proto `noCorpseDopples: a dead Deer is
+  not kept under the fog (first one; the next ones are not logged)`.
 - **Limits:**
   - the dopple of a **live** animal that is then killed and eaten out of the player's sight still
     shows the live animal until he looks at the spot again. Removing dopples when a unit leaves
@@ -1476,12 +1490,36 @@ noCorpseDopples [<UnitType>] [log]      default AbstractNoCorpseDopple
   - a saved game made without the key keeps the corpse dopples it already had;
   - `MutateDopples` protos (none in WoL's data) refresh their dopples through another path
     that the key does not cover.
-- **Simulation:** probably not, but unverified. Dopples belong to the game state, which every
-  machine keeps the same way; the key only reads that state (unit types, hitpoints). Give every
-  player the same setting. With a new marker it also adds a unit type.
+- **Simulation:** probably not, but unverified. Dopples and the units' visibility masks belong to the
+  game state, which every machine keeps the same way; the key only reads that state (unit types,
+  hitpoints). The masks also answer what a player can see (AI queries, targets), so a carcass out of
+  sight is now unseen there too. Give every player the same setting. With a new marker it also adds a
+  unit type.
 - **Status:** confirmed in single player, in WoL (2026-11-04), with `noCorpseDopples Deer log` on WoL's own
   data: the dead deer left no copy, and the dead bison, not named, stayed in the fog. Without the key,
   all of them stayed.
+- **Tested in WoL (2026-12-08, the carcass under the fog):** WoL's data with `noCorpseDopples Huntable log`
+  (Deer: `VisibleUnderFogOnlyAfterSeen`; Boar: `VisibleUnderFogIfGaia`, `VisibleUnderFogOnlyAfterSeen` and
+  `Doppled`). A Musketeer watches two Deer and two Boar; one of each is killed, then he walks away and,
+  after 45 s, comes back. Out of sight, the dead Deer and Boar lost player 1's "in view" bit
+  (`[[unit+B4h]+ACh]` 3 → 1) while the live ones kept it, and the dead Boar got no dopple; back in view,
+  both carcasses were drawn again. With `keepFog`, both carcasses stayed in the fog. Pictures from the
+  game's own `screenshot()` (no video: this machine has no ffmpeg and the window does not capture).
+  Not tested: multiplayer, a saved game, beside WoL's old DLL.
+
+![noCorpseDopples: the carcasses under the fog, key on](media/noCorpseDopples-fog-wol.jpg)
+
+*In WoL, with `noCorpseDopples Huntable log`, the Musketeer away:* only the live Boar (top) and the live
+Deer stay drawn under the fog; the dead Deer and Boar, lower left, are gone.
+
+![noCorpseDopples: the carcasses under the fog, keepFog](media/noCorpseDopples-fog-wol-control.jpg)
+
+*The same scene with `keepFog` (the key before 2026-12-08):* the dead Deer and Boar, lower left, stay in
+the fog in their death pose.
+
+![noCorpseDopples: back in view](media/noCorpseDopples-fog-wol-back.jpg)
+
+*Key on, the Musketeer back:* the carcasses are drawn again while he sees them.
 
 ![noCorpseDopples expire in WoL](media/noCorpseDopples-expire-wol.gif)
 

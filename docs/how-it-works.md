@@ -3297,6 +3297,36 @@ takes after a creation. Any other unit re-executes the two `mov`s and continues 
   verified).
 - **Not covered:** the `MutateDopples` refresh (no stock proto uses it), the dopples a saved
   game already holds, and the dopple of a live unit that later dies out of sight.
+
+**The carcass under the fog** (not with `keepFog`). Most hunts are not `Doppled` but
+`VisibleUnderFogOnlyAfterSeen`: the unit itself, not a copy, stays drawn in the fog once seen. The
+visibility update computes the unit's masks (`[[unit+B4h]+ACh]` in view, `+B0h`, `+B4h` seen by) in
+FUN_00486B1A (`thiscall(proto, ...)`, `ret 38h`), called at `0x486919` with the isAlive result as
+argument 3 and `&[[unit+B4h]+B4h]` as argument 8. Its head turns argument 3 into a "kept under the
+fog" byte: 1 for `VisibleUnderFog` (flag 8), a live gaia `DoppleOnlyWhenDead` unit or a gaia
+`VisibleUnderFogIfGaia` (9) unit, else 0 (`0x486B51`..`0x486BF6`). Its per-player loop then keeps the
+unit for a player whose tile is fogged when that byte is set, or when the proto has
+`VisibleUnderFogOnlyAfterSeen` (79h) and the player's bit is in the mask of argument 8 (`0x486D59`,
+`0x486DBC`, `0x49329C`; with argument 8 = 0 no mask is read, `0x493345`, `0x4933AC`, `0x67DAB9`).
+A `jmp` over the 6 bytes at `0x486B51` (`cmp dword [edi+54h],8 / jbe`): when the return address is
+`0x48691E` (the unit update; the dopples' own caller `0x4A9D7F` passes alive = 0 and no mask, and
+is left alone), argument 3 is 0 and the proto is of the marker type, the hook writes 0 over
+argument 8 and goes to `0x486BF6`. The carcass is then in a player's view only where he sees it,
+like a unit with none of those flags. Otherwise it re-executes the `cmp` and continues at `0x486B57`
+or `0x486B6A`. The engine runs the update for a carcass when sight around it changes, so its bit
+goes when the player looks away and comes back when he returns (in game, 2026-12-08).
+
+A second `jmp`, over `cmp ecx,20h / jge` at `0x55F5B2`, covers FUN_0048A9EF (`bool
+thiscall(unit, player)`, `ret 4`), which some callers ask instead of the masks: true when the unit
+is in the player's view (`[rec+ACh]`), else the rules at `0x55F5B2` (`VisibleUnderFog` on an explored
+spot, `VisibleUnderFogIfGaia` for gaia, `VisibleUnderFogOnlyAfterSeen` or `Doppled` for a player who
+saw it). For a dead unit of the marker type it returns false through the stock exit `0x55F6DD`.
+The `jge` never jumps (the head checked the player at `0x48AA00`). It was not reached in the test:
+the render reads the masks.
+
+**Why it is safe (fog).** Both hooks keep every register but the flags they replace; argument 8 is
+the caller's copy on the stack. The inputs are the proto, the stock alive result and the unit's own
+state, all simulation data, so every machine computes the same masks.
   No WoL proto uses `MutateDopples` either. <!-- private -->
 
 `expire=` wraps the call 0x49198B of the manager update; past the age it answers true and 0x5038E0 removes the dopple. `[dopple+0]` is the time it was made, kept in the save, and only simulation data decides, so every machine ends the same dopples.

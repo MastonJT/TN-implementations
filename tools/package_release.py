@@ -350,7 +350,8 @@ cardAge [log]                 Data subtype CardAge on a Tech target: change a ho
                               sending age and panel row, per player
 techIcon [log]                Data subtype TechIcon (icon='...') on a Tech target: change a
                               tech or card's icon per player (others see it in their home city)
-noCorpseDopples [UnitType] [expire=S] [log]   dead marked units (hunt carcasses) leave no dopple
+noCorpseDopples [UnitType] [expire=S] [keepFog] [log]   dead marked units (hunt carcasses) leave no
+                              dopple and are not drawn under the fog
 danceBonusCivs Civ ... [log]  fire pit train/XP/gather/regen dances for more civs
 startingTC [UnitType] [log]   marked buildings count as a player's first town center
                               (FirstTC in placementrules), like TownCenter
