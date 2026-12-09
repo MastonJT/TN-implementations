@@ -2569,6 +2569,47 @@ read), no x87 value is live (the angle was stored at 0x4CEC0D, the coordinates a
 EBX, ESI and EDI are callee-saved in the C function. The names are `std::string`s that only change during a data load. The
 hook chooses a sound only: nothing in the simulation reads it.
 
+### broadsideArc and broadsideBothSides
+
+**Stock.** The broadside unit action's update calls 0x4C1020(target ID) and then the fire step FUN_004C1290 (0x4C0EB6,
+0x4C0EDB), without reading the first one's result. 0x4C1020 flattens the unit's forward ([[unit+48h]+0Ch], or
+[unit+20h]) and the direction to the target, measures the angle to the bow and to the stern (0x423832, the acos of a dot
+product), builds the perpendicular of the target's direction and turns the unit toward the nearer beam through 0x4C0FF8:
+above 0.0349 rad (2 degrees) a facing goal for the turn controller 0x48BFFF, else a snap. The fire step takes the side
+from the sign of `dx*[unit+28h] - dz*[unit+20h]` (the normalized direction to the target against the forward): >= 0 the
+slots 0..`[ua+80h]`-1 (MuzzleR), < 0 the rest (MuzzleL). For each slot of the side whose time `[ua+74h][i]` is set and
+not after `[world+108h]` (0x4C1366..0x4C1382): the muzzle (attach type `[0xD6F6A8]` or `[0xD6F6B0]`, index the low byte
+of `[ua+68h][i]`) through 0x4A98C2(type, index, &pos `[esp+18h]`, &`[esp+30h]`, &`[esp+3Ch]`, &`[esp+24h]`, 1, 1)
+(`ret 20h`), the shot's effect 0x4CEB37(target, pos, `[esp+3Ch]`, `[esp+30h]`, `[esp+24h]`), the launch object's start
+`[[ua+94h]+38h]` = pos (made by 0x4DBA02 when missing), the launch 0x499422(unit, target, 0, 0, object), the time zeroed.
+A slot not yet due clears `[esp+13h]` (0x4C1388); at the end (0x4C139A) a set byte times the next volley (0x4CEF3D ->
+0x4CEE48), else the step returns (0x4C13A6). No angle limit exists, and the other side's slots are never fired.
+
+**broadsideArc.** A `jmp` replaces `test al,al / je 4C138Dh` (8 B) at 0x4CE9E3, right after the muzzle lookup: a failed
+lookup still goes to 0x4C138D; otherwise `UhcBroadsideArcAllows(ua, slot, target, &pos)` measures, on the ground plane, the
+angle between the slot's beam (the unit vector whose cross with the forward is +1 for the right side, -1 for the left: the
+fire step's own convention) and the line from the muzzle to the target's position, and compares its cosine with the tag's.
+Fire: 0x4CE9EB (the effect and the launch as stock). Hold: 0x4C1388, the stock path of a slot not yet due, so the slot stays
+loaded and the side's next volley waits for it. The update keeps turning the ship toward the beam, so a held slot fires
+once it bears. The tag is kept per {proto ID, action name index} through the shared action tag hook, cleared on each data
+load.
+
+**broadsideBothSides.** A `jmp` replaces `cmp byte ptr [esp+13h],1 / pop ebp / je 4CEF3Dh` (12 B) at 0x4C139A, the end of
+the side loop (also reached from 0x4DBA31). `UhcBroadsideOtherSide(ua, target)` runs, then the three stock instructions
+(the jumps to 0x4CEF3D and 0x4C13A6 explicit). For a tagged action whose launch object exists and is not an ability's
+(the fire step's own test, 0x4CEF47), it recomputes the stock side, takes the other side's due slots, and when there are
+some, finds a target: 0x4A1C55 (units within MaxRange `[ua+24h]` + the obstruction + 12 m), the world's target finder
+`[world+184h]` set up as the auto-attack does (0x492716, `+8Ch`, `+8Eh`, `+93h`) and run (0x49A098), and its first entry
+whose attack choice is this action (`[entry+4]` = `[[ua+4]+0]`), alive, not garrisoned, on that side (and within the
+action's `<BroadsideArc>` of the beam, measured from the ship's centre), in range (virtual `+0CCh`) and seen (0x48A9EF). Each
+due slot of that side is then fired with the stock calls above (0x4A98C2, 0x4CEB37, `[obj+38h]`, 0x499422; `broadsideArc`
+per muzzle), and its time zeroed. No target: the unit waits 250 ms of game time (a map by unit ID, cleared on a data load
+or when the game time goes back). The power counter `[ua+64h]` is not touched.
+
+**Why it is safe.** Both hooks replace whole instructions and leave through explicit jumps to the stock targets; no x87 value
+is live at either site, and the callees are stdcall and keep EBX, ESI, EDI, EBP. The calls the second key makes are the fire
+step's own, with the same arguments. Everything is read from game state; every machine needs the same cfg and data.
+
 ### abilitySlots
 
 **Abilities.** `data\abilities\abilities.xml` is loaded into the ability manager `[world+56Ch]`,

@@ -2063,6 +2063,12 @@ inline constexpr Site kBroadsideSound{"BroadsideSound", 0x004CECBD, kBroadsideSo
 inline constexpr std::uint8_t kBroadsideSoundNameBytes[] = {0x53, 0x68, 0x69, 0x70, 0x43, 0x61, 0x6E, 0x6E, 0x6F, 0x6E, 0x53, 0x68, 0x6F, 0x6F, 0x74, 0x00};
 inline constexpr Site kBroadsideSoundName{"BroadsideSoundName", 0x00BA1D5C, kBroadsideSoundNameBytes, sizeof(kBroadsideSoundNameBytes)};
 
+inline constexpr std::uint8_t kBroadsideArcTestBytes[] = {0x84, 0xC0, 0x0F, 0x84, 0xA2, 0x29, 0xFF, 0xFF};
+inline constexpr Site kBroadsideArcTest{"BroadsideArcTest", 0x004CE9E3, kBroadsideArcTestBytes, sizeof(kBroadsideArcTestBytes)};
+
+inline constexpr std::uint8_t kBroadsideSideEndBytes[] = {0x80, 0x7C, 0x24, 0x13, 0x01, 0x5D, 0x0F, 0x84, 0x97, 0xDB, 0x00, 0x00, 0x5F, 0x5B, 0x5E};
+inline constexpr Site kBroadsideSideEnd{"BroadsideSideEnd", 0x004C139A, kBroadsideSideEndBytes, sizeof(kBroadsideSideEndBytes)};
+
 inline constexpr std::uint8_t kUnitResourceAuraEntryBytes[] = {0xA1, 0x34, 0x62, 0xC6, 0x00, 0x83, 0xEC, 0x10};
 inline constexpr Site kUnitResourceAuraEntry{"UnitResourceAuraEntry", 0x009D033E, kUnitResourceAuraEntryBytes, sizeof(kUnitResourceAuraEntryBytes)};
 

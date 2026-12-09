@@ -3472,6 +3472,8 @@ Attacks, armor, and what a hit does.
 | [`handReachCharge`](#handreachcharge) | A hand attack with more reach than 2.5 m (the Nowkar's 4 m lance, the Jamal after `HCAzzagayah`) walks in to its minimum range in a charge instead of stopping at its full reach, so the riders behind it find room to strike over it; a rider blocked inside its reach strikes from where it stands. | **new** | Nothing: it works on the reach the data already gives. | confirmed (single player) |
 | [`powerShots`](#powershots) | An ability's attack (an explorer's "Hammer Fanning") with `<PowerShots>N</PowerShots>` fires a shot at each Attack tag of its animation, up to N a use, instead of only the first. | **new** | The tag on the abilities' attacks (the Explorer's `SharpshooterAttack` and `CrackshotAttack`): the `wol-fixes/hammer-fanning` pack. | confirmed (single player) |
 | [`turretArc`](#turretarc) | An attack with `<Turret>` turns its gun on the mount toward a target inside the turret's arc, the unit's body still; beyond the arc the unit turns until the target sits at the gun's rest. | **new** | `<Turret>` on the attack in its tactics, a model with a turning gun bone and its aim file (aoe3-blender-tools' `make_gun_camel.py`: the gatling camel pack). | confirmed (single player) |
+| [`broadsideArc`](#broadsidearc) | A `BroadsideAttack` action with `<BroadsideArc>D</BroadsideArc>` fires each cannon only when its target is within D degrees of that cannon's beam. | **new** | The tag on the ships' broadside actions that want it (in their tactics `<action>` or a `<ProtoAction>`). | not yet tested in game |
+| [`broadsideBothSides`](#broadsidebothsides) | A `BroadsideAttack` action with `<BroadsideBothSides>1</BroadsideBothSides>` also fires its other side, at a target of its own on that side. | **new** | The tag on the ships' broadside actions that want it. | not yet tested in game |
 | [`broadsideMuzzleLimit`](#broadsidemuzzlelimit) | Lets a ship's broadside fire from up to N muzzles per side instead of 6. | **new** | A ship model with more than 6 muzzles per side: `ypTekkousen` has 10. | confirmed (single player) |
 | [`broadsideSoundSet`](#broadsidesoundset) | A `BroadsideAttack` action plays the sound set of its `<BroadsideSoundSet>` at each shot instead of `ShipCannonShoot`. | **new** | The tag on the rocket ships' actions in `frigate.tactics` (`RangedAttackRocket`, `BroadsideAttackRocket`). | confirmed (single player) |
 | [`cantBeSlowed`](#cantbeslowed) | A unit with the type `CantBeSlowed` ignores `TargetSpeedBoost`; the attacker's type `CannotSnare` was retired on 2026-11-21 (take the snare out of the attack in its tactics). | **new** | The type on the protos that want it. | confirmed |
@@ -5199,6 +5201,75 @@ at once.* [Full video (MP4)](media/turretArc-turn-wol-control.mp4).
     backward away from it, the corpse fades with nothing floating) and the mounted death (the gun falls with the
     camel). `GatlingCamel` with the same DLL: `yaws -90..90, rest 0`, aims and turns as before, its death unchanged.
   - Not tested: multiplayer.
+
+#### broadsideArc
+
+*A ship's cannons fire only at what is in front of them, within a few degrees of square, so the ship turns its side to the target before it fires.*
+
+```
+broadsideArc [log]
+```
+
+- **Stock:** a ship attacking with a `BroadsideAttack` action (the normal ranged attack of most ships) is turned every update
+  to put its target abeam (the nearer beam, gradually above 2 degrees), but its fire step runs at once, whatever the turn: it
+  takes the side from which side of the bow the target is, and fires every loaded cannon of that side. There is no angle
+  limit, so a target dead ahead or astern gets a full broadside, fired while the ship is still turning.
+- **The tag:** in a tactics `<action>` of type `BroadsideAttack` (after its `<name>`), or in a `<ProtoAction>` of
+  `protoy.xml` (the last one read wins), the half-arc in degrees, 1 to 90:
+
+  ```xml
+  <action>
+      <name stringid="38133">RangedAttack</name>
+      <type>BroadsideAttack</type>
+      ...
+      <BroadsideArc>15</BroadsideArc>
+  </action>
+  ```
+
+- **What it does:** before each cannon fires, the angle between its side's beam and the line from that cannon's muzzle to the
+  target (on the ground plane) is measured. Above the arc, the cannon holds: its slot stays loaded and the side's next volley
+  is not timed until it has fired, so it fires as soon as the turn brings it to bear. The cannons nearest the target's end of
+  the ship bear first, so a volley ripples along the side as the ship comes round. A ship that cannot turn holds every cannon
+  that does not bear. Actions without the tag fire as stock; an ability's `BroadsideAttack` (`PowerBroadside`, a long-range
+  bombardment) is a separate action and is not concerned unless it is tagged.
+- **Log:** `broadsideArc: applied`, `hook reached: broadsideArc (0x4CE9E3)` at the first broadside shot. With `log`: each tag
+  read (at most 200) and each cannon's decision (at most 400):
+  `broadsideArc: 61200 ms unit 412 (Frigate/RangedAttack) slot 3 (right) -> target 388: 22.4 deg off the beam, arc 15: holds`.
+  A value outside 1 to 90 is logged when the data loads and ignored.
+- **Simulation:** changes when and where shots are fired; every machine needs the same cfg and data. Read from game state only.
+- **Saved games:** nothing to keep: the tags are read again when the data loads.
+- **With other keys:** [`broadsideBothSides`](#broadsidebothsides) (the other side's cannons are held by the same arc),
+  [`broadsideMuzzleLimit`](#broadsidemuzzlelimit), [`broadsideSoundSet`](#broadsidesoundset).
+- **Not tested in game yet** (2026-12-09: built, no test bed on the machine that wrote it).
+
+#### broadsideBothSides
+
+*A ship surrounded by enemies fires both its broadsides, each side at its own target.*
+
+```
+broadsideBothSides [log]
+```
+
+- **Stock:** a `BroadsideAttack` action has one target, so only the side facing it fires; the other side's cannons stay
+  loaded and silent, whatever is beside them.
+- **The tag:** `<BroadsideBothSides>1</BroadsideBothSides>` in the same places as [`broadsideArc`](#broadsidearc)'s
+  (`0` removes it).
+- **What it does:** after the stock side has fired, the other side's loaded cannons look for a target of their own: the game's
+  own target finder (the auto-attack's priorities, as [`multiLaunchpoint`](#multilaunchpoint) uses it) ranks the units near
+  the ship, and the first one that this action would attack, alive, seen by the player, in range and on that side of the
+  ship (within the action's `<BroadsideArc>` of the beam, when it has one) is taken. Each loaded cannon of that side then
+  fires at it as the stock side does (its muzzle, its effect and sound, one projectile each; with `broadsideArc`, a cannon
+  that does not bear holds). Both sides keep the stock timing: they load together and the next volley is timed when the main
+  side has fired. A side with no target looks again 250 ms of game time later. The ship still turns toward its main target
+  only. An ability's volley is not concerned.
+- **Balance:** a ship with enemies on both sides deals up to twice the damage of a stock one.
+- **Log:** `broadsideBothSides: applied`, `hook reached: broadsideBothSides (0x4C139A)` at the first broadside. With `log`:
+  each tag and each volley of the other side (at most 400):
+  `broadsideBothSides: 61200 ms unit 412 (Frigate/RangedAttack) main target 388 on the right; left side -> target 391 (Galleon): 5 fired, 0 held by the arc`.
+- **Simulation:** adds shots and target searches; every machine needs the same cfg and data. Read from game state only (the
+  250 ms wait is kept per unit ID and game time, and starts again after a load).
+- **Saved games:** nothing to keep.
+- **Not tested in game yet** (2026-12-09).
 
 #### broadsideMuzzleLimit
 

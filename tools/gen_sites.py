@@ -1627,6 +1627,12 @@ SITES = [
     # / add edx,14h (the continuation; no branch lands inside), and the name it pushes, "ShipCannonShoot" with its NUL
     ("BroadsideSound", 0x4CECBD, 8),
     ("BroadsideSoundName", 0xBA1D5C, 0x10),
+    # broadsideArc: in FUN_004C1290 (the broadside fire step), test al,al / je 4C138Dh after the muzzle lookup
+    # 0x4A98C2 of a slot (replaced, 8 B)
+    ("BroadsideArcTest", 0x4CE9E3, 8),
+    # broadsideBothSides: the end of the side loop, cmp byte ptr [esp+13h],1 / pop ebp / je 4CEF3Dh (replaced, 12 B),
+    # then pop edi / pop ebx / pop esi at 0x4C13A6, the continuation
+    ("BroadsideSideEnd", 0x4C139A, 0x0F),
     # unitResourceAuras: the aura update's mov eax,[0C66234h] and the sub esp,10h it continues at
     ("UnitResourceAuraEntry", 0x9D033E, 8),
     # unitResourceAuras, verify only: the aura's scan (thiscall(action, IdList*)), inventory add
