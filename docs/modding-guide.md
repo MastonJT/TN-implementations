@@ -31,6 +31,8 @@ A new test video counts as a change: a feature filmed again in WoL moves back to
 
 | Date and time | Key | What changed | Status |
 |---|---|---|---|
+| Wednesday 2026-12-09 12:04 | [`broadsideArc`](#broadsidearc) | Added. A `BroadsideAttack` action with `<BroadsideArc>D</BroadsideArc>` fires each cannon only when its target is within D degrees of that cannon's beam. | The tag on the ships' broadside actions that want it (in their tactics `<action>` or a `<ProtoAction>`). |
+| Wednesday 2026-12-09 12:04 | [`broadsideBothSides`](#broadsidebothsides) | Added. A `BroadsideAttack` action with `<BroadsideBothSides>1</BroadsideBothSides>` also fires its other side, at a target of its own on that side. | The tag on the ships' broadside actions that want it. |
 | Sunday 2026-12-06 15:58 | [`moveStartAnimation`](#movestartanimation) | Added. Plays a one-shot animation before the selected idle units begin marching. | The named clip in the unit's anim file. The Cuban Leather Cannon pack supplies the example below. |
 | Tuesday 2026-12-01 14:44 | [`randomCivLobby`](#randomcivlobby) | Added. A LAN lobby's Home Cities dialog starts with "Random": when the player is Ready, a civ is drawn among the civs of their own home cities, and that home city is chosen for them; everyone sees the result. | Nothing; civs added later are included on their own. |
 | Tuesday 2026-12-01 14:44 | [`civlessPlayerGuard`](bug-fixes.md#civlessplayerguard) | Added. At the start of a game, a player whose civ the game cannot set (a Random Personality AI whose civs the other players hold) gets a civ drawn with the game's synced random numbers, instead of the game closing. | Nothing. |
@@ -5206,6 +5208,8 @@ at once.* [Full video (MP4)](media/turretArc-turn-wol-control.mp4).
 
 *A ship's cannons fire only at what is in front of them, within a few degrees of square, so the ship turns its side to the target before it fires.*
 
+**Added:** Wednesday 2026-12-09 12:04
+
 ```
 broadsideArc [log]
 ```
@@ -5245,6 +5249,8 @@ broadsideArc [log]
 #### broadsideBothSides
 
 *A ship surrounded by enemies fires both its broadsides, each side at its own target.*
+
+**Added:** Wednesday 2026-12-09 12:04
 
 ```
 broadsideBothSides [log]
