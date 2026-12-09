@@ -5265,13 +5265,18 @@ broadsideBothSides [log]
   the ship, and the first one that this action would attack, alive, seen by the player, in range and on that side of the
   ship (within the action's `<BroadsideArc>` of the beam, when it has one) is taken. Each loaded cannon of that side then
   fires at it as the stock side does (its muzzle, its effect and sound, one projectile each; with `broadsideArc`, a cannon
-  that does not bear holds). Both sides keep the stock timing: they load together and the next volley is timed when the main
-  side has fired. A side with no target looks again 250 ms of game time later. The ship still turns toward its main target
+  that does not bear holds). Both sides load together and the next volley is timed when the main side has fired.
+  A side with no target looks again 250 ms of game time later. The ship still turns toward its main target
   only. An ability's volley is not concerned.
-- **Balance:** a ship with enemies on both sides deals up to twice the damage of a stock one.
+- **Reload:** after a volley in which the other side fired too, the next reload is a third longer (x 4/3 when the whole
+  other side fired; when only some of its cannons did, x 1 + 1/3 of the share that fired). A volley of one side keeps the
+  stock reload.
+- **Balance:** a ship with enemies on both sides fires up to twice the shots per volley but reloads a third longer, so
+  it deals up to 1.5 times the damage of a stock one.
 - **Log:** `broadsideBothSides: applied`, `hook reached: broadsideBothSides (0x4C139A)` at the first broadside. With `log`:
-  each tag and each volley of the other side (at most 400):
-  `broadsideBothSides: 61200 ms unit 412 (Frigate/RangedAttack) main target 388 on the right; left side -> target 391 (Galleon): 5 fired, 0 held by the arc`.
+  each tag, each volley of the other side and each longer reload (at most 400 lines):
+  `broadsideBothSides: 61200 ms unit 412 (Frigate/RangedAttack) main target 388 on the right; left side -> target 391 (Galleon): 5 fired, 0 held by the arc`,
+  `broadsideBothSides: 61900 ms unit 412 (Frigate/RangedAttack) volley of 5 right + 5 left: reload x 1.33 (rate of fire 3000 ms, last cannon in 6720 ms)`.
 - **Simulation:** adds shots and target searches; every machine needs the same cfg and data. Read from game state only (the
   250 ms wait is kept per unit ID and game time, and starts again after a load).
 - **Saved games:** nothing to keep.

@@ -10,6 +10,7 @@ include common.inc
 
 UhcBroadsideArcAllows PROTO STDCALL :DWORD, :DWORD, :DWORD, :DWORD
 UhcBroadsideOtherSide PROTO STDCALL :DWORD, :DWORD
+UhcBroadsideVolleyTimed PROTO STDCALL :DWORD
 
 .data
 arcFire         dd 004CE9EBh    ; lea ecx,[esp+24h]: the shot's effect, then the launch
@@ -45,7 +46,9 @@ UhcBroadsideArcHook ENDP
 
 ; Replaces cmp byte ptr [esp+13h],1 / pop ebp / je 4CEF3Dh (12 bytes) at 0x4C139A, the end of the side's loop (also
 ; reached from 0x4DBA31 when no launch object could be made). UhcBroadsideOtherSide fires the other side's due slots;
-; then the stock instructions run as they were: the byte tested, EBP popped, the next volley timed or the step left.
+; then the byte is tested and EBP popped as stock. When every slot fired, UhcBroadsideVolleyTimed times the next volley
+; itself if both sides fired (0x4CEE48, then each delay stretched) and the step is left as 0x4CEF66 leaves it; otherwise
+; the stock timing runs (0x4CEF3D, which also handles an ability's volley).
 UhcBroadsideBothHook PROC
     TRACE_ONCE "broadsideBothSides (0x4C139A)"
     push ebx                            ; the main target
@@ -53,10 +56,14 @@ UhcBroadsideBothHook PROC
     call UhcBroadsideOtherSide          ; EBX, ESI, EDI, EBP kept
     cmp byte ptr [esp+13h], 1
     pop ebp
-    je bothTimed
-    jmp bothReturn
-bothTimed:
+    jne bothLeave
+    push esi                            ; the unit action
+    call UhcBroadsideVolleyTimed        ; EAX = 1 timed here, 0 stock; EBX, ESI, EDI, EBP kept
+    test eax, eax
+    jnz bothLeave
     jmp bothVolley
+bothLeave:
+    jmp bothReturn
 UhcBroadsideBothHook ENDP
 
 END

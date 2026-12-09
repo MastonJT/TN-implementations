@@ -2595,8 +2595,13 @@ once it bears. The tag is kept per {proto ID, action name index} through the sha
 load.
 
 **broadsideBothSides.** A `jmp` replaces `cmp byte ptr [esp+13h],1 / pop ebp / je 4CEF3Dh` (12 B) at 0x4C139A, the end of
-the side loop (also reached from 0x4DBA31). `UhcBroadsideOtherSide(ua, target)` runs, then the three stock instructions
-(the jumps to 0x4CEF3D and 0x4C13A6 explicit). For a tagged action whose launch object exists and is not an ability's
+the side loop (also reached from 0x4DBA31). `UhcBroadsideOtherSide(ua, target)` runs, then the byte is tested and EBP popped as
+stock (the jumps to 0x4CEF3D and 0x4C13A6 explicit). When the byte is set, `UhcBroadsideVolleyTimed(ua)` runs first: for a
+tagged action whose volley is not an ability's, it counts the slots at 0 on each side (the ones fired since the last
+timing: the stock loop skips them without clearing the byte), and when the shares fired, fired right / right slots +
+fired left / left slots, add up to more than 1, it calls 0x4CEE48 itself (each slot pair's time = now + the sync random
+0x4228DF(2, 0.25 x `[ua+84h]`, 1.75 x `[ua+84h]`)), multiplies each new delay by 1 + (that sum - 1) / 3 in integers, and
+leaves through 0x4C13A6 as 0x4CEF66 does. Otherwise 0x4CEF3D runs as stock. For a tagged action whose launch object exists and is not an ability's
 (the fire step's own test, 0x4CEF47), it recomputes the stock side, takes the other side's due slots, and when there are
 some, finds a target: 0x4A1C55 (units within MaxRange `[ua+24h]` + the obstruction + 12 m), the world's target finder
 `[world+184h]` set up as the auto-attack does (0x492716, `+8Ch`, `+8Eh`, `+93h`) and run (0x49A098), and its first entry
