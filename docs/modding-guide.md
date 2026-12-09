@@ -3644,6 +3644,7 @@ detonationDeath [log]
   for an explosion proto or a model: a proto would put a real unit into the simulation (population, stats, sync) only
   to get a picture, and an impact effect already brings the picture and the sound.
 - **Techs:** the action is the player's copy, so a tech that changes its damage counts.
+- **One civ only (2026-12-09):** an action that is not active for the unit's player does not detonate: no blast, no threshold, no decay (log: `its action X is not active for its player, no blast`). Give the shared protos (`TownCenter`, `Barracks`...) the tag and an action with `<active>0</active>` in their tactics files, listed in no tactic, and turn it on for one civ with a `Data` effect of subtype `ActionEnable` in that civ's start tech. WoL does this for the Serbians' buildings (`SerbianDetonation`, `Age0Serbians`). Not filmed yet.
 - **The other three tags (2026-11-05):**
   - `<DetonationCommand>Name</DetonationCommand>`: the unit detonates when it is **deleted**. Give the proto a command of
     that name whose `<command>` in `protounitcommands.xml` is `uiDeleteSelectedUnit`, the same console command the stock

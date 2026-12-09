@@ -16563,6 +16563,7 @@ const auto kTerrainImpact = reinterpret_cast<TerrainImpactFn>(0x004CB11C);
 using EffectByNameFn = std::int32_t(__thiscall*)(void* manager, const void* name);
 const auto kEffectByName = reinterpret_cast<EffectByNameFn>(0x0058F017);
 constexpr std::size_t kActionImpactEffect = 0x70;  // the <impacteffect> ID, -1 for none
+constexpr std::size_t kActionFlags = 0x64;  // the action's flag bits; bit 0 is <active>, which ActionEnable sets per player
 constexpr std::size_t kGameEffects = 0xBB8;        // the impact effect manager
 constexpr std::uint32_t kDeleteSetHpCall = 0x007CD0CF;
 constexpr std::uint32_t kDeleteKillCall = 0x007CD0DC;
@@ -16629,6 +16630,14 @@ bool Bit(const char* owner, std::size_t array, std::uint32_t bit) {
 }
 
 const char* Game() { return *reinterpret_cast<const char* const*>(0x00C66234); }
+
+// Whether the player's copy of the action is active: <active>0</active> in the tactics file turns it off for
+// every player, and a tech's Data effect of subtype ActionEnable turns it on for its player only (the same bit
+// unitresource.cpp reads). An inactive action does not detonate, so one civ's tech can give a shared proto its blast.
+bool Active(const char* action) {
+  const auto* flags = *reinterpret_cast<const std::uint8_t* const*>(action + kActionFlags);
+  return flags == nullptr || (flags[0] & 1) != 0;
+}
 
 // The action of the player's copy with that name, by its ID in the database's list of names.
 char* FindAction(const char* proto, Detonation& detonation) {
@@ -16872,6 +16881,14 @@ void Detonate(char* unit, std::uint32_t a, std::uint32_t b, std::uint32_t c, Cau
   if (action == nullptr) {
     return;
   }
+  if (!Active(action)) {
+    if (g_log && g_logLines < kMaxLogLines) {
+      ++g_logLines;
+      uhc::Log(L"detonationDeath: unit %d, proto %d: its action %ls is not active for its player, no blast",
+               *reinterpret_cast<std::int32_t*>(unit + kUnitId), protoId, found->second.name.c_str());
+    }
+    return;
+  }
   const auto* position = reinterpret_cast<const float*>(unit + kUnitPosition);
   const float point[3] = {position[0], position[1], position[2]};  // the unit may move or go in the blast
   const BlastPoints blast = BlastPointsOf(unit, point);
@@ -16925,6 +16942,10 @@ void HpLoss(const char* unit, float amount) {
   const float max = kMaxHp(unit);
   if (after < 1e-6f || !(max > 0.0f) || after / max > found->second.threshold) {
     return;  // the killing blow's own path, or still above the threshold
+  }
+  const char* action = FindAction(proto, found->second);
+  if (action == nullptr || !Active(action)) {
+    return;  // no blast for this player: the unit takes its losses as any other
   }
   if (found->second.decay > 0.0f) {
     const char* world = World();
