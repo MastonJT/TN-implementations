@@ -44,6 +44,7 @@ set(UHC_SOURCES
   src/prototags.cpp
   src/techtags.cpp
   src/techflags.cpp
+  src/buttoncorners.cpp
   src/cardtags.cpp
   src/civtags.cpp
   src/techsubtypes.cpp
@@ -167,6 +168,7 @@ set(UHC_SOURCES
   src/features/freeunitsperbuilding.cpp
   src/features/agefiveshipments.cpp
   src/features/shiptechlimit.cpp
+  src/features/researchlimit.cpp
   src/features/hctechsinunits.cpp
   src/features/kothtimer.cpp
   src/features/teams.cpp
@@ -263,7 +265,7 @@ set(UHC_SOURCES
   src/hooks/gatherrate_hooks.asm
   src/hooks/heal_hooks.asm
   src/hooks/hotkey_hooks.asm
-  src/hooks/buttonhotkeys_hooks.asm
+  src/hooks/buttoncorners_hooks.asm
   src/hooks/rolloverciv_hooks.asm
   src/hooks/lifespan_hooks.asm
   src/hooks/limit_hooks.asm

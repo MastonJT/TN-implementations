@@ -3467,4 +3467,10 @@ inline constexpr Site kNotDeleteableSimTest{"NotDeleteableSimTest", 0x007CD017, 
 inline constexpr std::uint8_t kNotDeleteableUiTestBytes[] = {0x8B, 0x48, 0x50, 0x8A, 0x51, 0x05, 0x81, 0xE2, 0x80, 0x00, 0x00, 0x00, 0x89, 0x54, 0x24, 0x0C, 0x77, 0x0B};
 inline constexpr Site kNotDeleteableUiTest{"NotDeleteableUiTest", 0x0082D4FB, kNotDeleteableUiTestBytes, sizeof(kNotDeleteableUiTestBytes)};
 
+inline constexpr std::uint8_t kResearchLimitCheckBytes[] = {0x8B, 0x0E, 0x8A, 0x56, 0x21, 0x3A, 0x51, 0x32, 0x0F, 0x82, 0xD6, 0x6B, 0xE3, 0xFF};
+inline constexpr Site kResearchLimitCheck{"ResearchLimitCheck", 0x0068FDD4, kResearchLimitCheckBytes, sizeof(kResearchLimitCheckBytes)};
+
+inline constexpr std::uint8_t kResearchLimitActivateBytes[] = {0x8B, 0x06, 0x8A, 0x4E, 0x21, 0x3A, 0x48, 0x32, 0x0F, 0x83, 0x88, 0x02, 0x00, 0x00};
+inline constexpr Site kResearchLimitActivate{"ResearchLimitActivate", 0x0094CF80, kResearchLimitActivateBytes, sizeof(kResearchLimitActivateBytes)};
+
 }  // namespace uhc::sites

@@ -135,6 +135,7 @@ NEEDS = {
     "partisans": [_pack("guerrilla")],
     "researchOnTheMove": [_pack("research-on-the-move")],
     "politicianEnablesTech": [_pack("politician-ui")],
+    "researchLimit": [_pack("immigrant-shipments")],
     "transformChecks": [_pack("special-transforms")],
     "autoScout": [_pack("auto-scout")],
     "moveStartAnimation": [_pack("leather-cannon", optional=True, why="the example cannon and both rammer clips"),

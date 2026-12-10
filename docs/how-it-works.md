@@ -5344,8 +5344,10 @@ keymap and reset with it. Each of the three panels that lay out train and build 
 FUN_0046188E, the native panel FUN_009ACAF4, the trade route panel FUN_009B687E) sets a button's click command and then
 its shift-click; a `jmp` over the shift-click's `lea` (0x4625D3, 0x9AE07D, 0x9B7EBF) reads the click
 (`trainInSelectedByID(<proto>, 1)` or `uiBuildMode(<proto>)`) with EDI the button, and records the proto's key for that
-gadget. The button class's vtable 0xB90A30, slot `+10h`, points at a function that runs the stock gadget draw 0x443036
-and then, for a recorded button, a text drawable of its own (made by the UI manager `[[0C66244h]+44h]` vtable `+14h(1)`,
+gadget. Those three hooks and the draw slot are the shared button corner text (`buttoncorners.*`,
+`hooks/buttoncorners_hooks.asm`, `AddButtonCornerText`), which researchLimit also writes on research buttons. The
+button class's vtable 0xB90A30, slot `+10h`, points at a function that runs the stock gadget draw 0x443036 and then,
+for a recorded button, a text drawable of its own (made by the UI manager `[[0C66244h]+44h]` vtable `+14h(1)`,
 font `Arial Outlined 12` from the font manager 0x58EBA5, colour 0x5BF372, text 0x593DA0), sized to the letter's box
 (vtable `+10h`) and placed at the button's corner `[g+30h]`, `[g+34h]` (vtable `+18h`, the call the gadget draw uses
 for its own text). The tooltip lookup FUN_008F8F5E also searches the context `game` (the hook of customHotkeyContexts
@@ -6379,6 +6381,51 @@ The same take in the minimised UI: 535 fps, 2.6 ms, 0 frames over 50 ms.
   The world tick does nothing while no count changed; a marker move walks the unit table once.
 - Videos (`record --perf`, other games on the machine, not a perfprobe A/B): key on 490 fps, longest frame 46 ms, none
   over 50 ms; key off 424 fps, 24 ms, none over 50 ms.
+
+### researchLimit
+
+`src/features/researchlimit.cpp`; the shared `techsubtypes.*`, `techdefcopy.*`, `canresearch.*`, `researchpay.*`,
+`techflags.*`, `techrollover.*` and `buttoncorners.*` (`hooks/buttoncorners_hooks.asm`).
+
+- **What stock already counts:** each player's node of a tech (24h bytes, 0x94ADAA(`[world+7Ch]`, player, tech)) holds
+  a research count, the byte `[node+21h]`, bumped by the activation 0x94CF27 at 0x94D02F; its definition (`[node+0]`,
+  34h bytes) a limit, the byte `[def+32h]` (`<ResearchLimit>`, 1 by default, set at 0x6236F9). Once a tech is active
+  (0x480476), the can-research test 0x4C6968 (its cold chunk 0x68FDD4: `cmp dl,[ecx+32h] / jb`) and the activation
+  (0x94CF80: `cmp cl,[eax+32h] / jae 94D216h`) let it be researched again only while the count is below the limit. Both
+  read the limit through the player's node; both are verified, never written (`ResearchLimitCheck`,
+  `ResearchLimitActivate`). The checks are skipped for a tech with bit 18 (HomeCity) or 29 (YPInfiniteTech), and for
+  one that is not active yet.
+- **The effect** (`AddTechTechSubtype`, a Data subtype on a Tech target, kind 4): its parse callback reads the effect's
+  `<Target type="Tech">` child (children `[node+8]`, count `[node+0Ch]`, name `[[node+4]+18h][[node+18h]]`, text
+  `[child+14h]`) and keeps the name; once the database has its names (`[db+3824h]`, count `[db+3828h]`), those techs are
+  the limited ones. On apply and unapply the handler keeps the player's effects in order, folds them (Absolute adds,
+  Assign takes the larger, each step clamped to 0..255) and writes the result to `[copy+32h]` of the player's private
+  copy of the definition (`PrivateTechDefinition`, shared with techRenameEffect, techAgeRequirement and techIcon), then
+  marks the player's tree dirty (0x506A41) so the panels ask again. A copy is remade, with a new generation, when the
+  node does not point at it (a new or loaded game): the key's state for an older generation reads as 0 uses.
+- **The refusal** (`AddCanResearchFilter`): for a unit of a player, a limited tech is refused while the player's
+  researches reach his uses, active or not: so the first research is refused at 0 uses too, which stock never checks.
+  The research start asks the test at 0x9E670B inside the command's execution, so the research does not start on any
+  machine; the command panel asks it per button, so the button is greyed. A HomeCity or YPInfiniteTech tech is left to
+  stock (logged once).
+- **The researches:** the count byte plus the researches paid and not activated yet. The shared payment
+  (`AddResearchPayer`, a claim that never claims) adds one per research of a limited tech (`[action+64h]` player,
+  `[action+68h]` tech); `AddResearchRefundObserver` takes one off per refunded cancel; a rise of the count byte takes the
+  pending ones off as they activate. The pending counts live per game (the world pointer, its clock and step count tell
+  a new or loaded game) and are not saved: a research queued at a save is counted again when it activates.
+- **The counter:** `<Flag>ShowResearchLimit</Flag>` (`AddTechFlagHandler`) marks the techs whose buttons show it. The
+  shared button corner text (`AddButtonCornerText`, a live source) gets each command button's click command and, in the
+  command panel, its ID `[esp+2Ch]`: after the tech rollover call 0x4622C5 the refresh writes the tech ID ORed with
+  20000000h there (0x462301..0x46230D), for an enabled or a greyed button, while a greyed button has no click (the
+  `researchByID(<tech>, ...)` format at 0x6967D0 runs only for an enabled one). The text is the local player's uses
+  left, asked again at each draw; red at 0. The native and trade route panels pass no ID: there only an enabled research
+  button shows it.
+- **The rollover** (`AddTechRolloverLine`): one line with the uses left and the uses, or that none were given.
+
+**Why it is safe:** the limit the key writes lives in the player's own copy of the definition, which only the readers
+through that player's node see; nothing is relocated, and the two stock compares are only verified. The refusal runs in
+the research command's execution on every machine and reads only the researching player's node and payments; the
+counter reads the local player's, for display.
 
 ### homeCityTechsInUnits
 

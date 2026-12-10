@@ -73,6 +73,7 @@ Outcome ApplyDoNotQueue(const Config& config);
 Outcome ApplyNextResearchFree(const Config& config);
 Outcome ApplyResearchGrants(const Config& config);
 Outcome ApplyShipTechLimit(const Config& config);
+Outcome ApplyResearchLimit(const Config& config);
 Outcome ApplyResendableCards(const Config& config);
 Outcome ApplyQuickArrivalCards(const Config& config);
 Outcome ApplyHomeCityTechsInUnits(const Config& config);
@@ -305,6 +306,10 @@ inline constexpr Feature kFeatures[] = {
     // After researchGrants: a payer of the shared research payment that claims nothing (it counts), and a line of
     // the shared tech rollover after the price.
     {"shipTechLimit", ApplyShipTechLimit},
+    // No order constraint: a payer of the shared research payment that claims nothing, a filter of the shared
+    // can-research test, a tech subtype (techsubtypes.h), a tech flag, and the shared button corner text with
+    // showButtonHotkeys (research buttons; that key writes train and build ones).
+    {"researchLimit", ApplyResearchLimit},
     {"homeCityTechsInUnits", ApplyHomeCityTechsInUnits},
     {"killBountyTechs", ApplyKillBountyTechs},
     {"teamKillBounty", ApplyTeamKillBounty},

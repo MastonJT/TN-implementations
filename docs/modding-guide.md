@@ -9784,6 +9784,91 @@ What happens when a tech activates or a unit changes proto.
 | [`kothTimer`](#kothtimer) | The King of the Hill time comes from a table by the number of players, or of teams. | **new** | Nothing. | confirmed (single player) |
 | [`transformChecks`](#transformchecks) | A transform button turns grey with the reason when none of the selected units can transform, and a transform respects the target's build limit. | **new** | Transform buttons (`uiTransformSelectedUnit`): `wol-fixes/special-transforms` makes them for the four kraal maturings and the fireship. | confirmed (single player) |
 | [`garrisonConvert`](#garrisonconvert) | `<GarrisonConvertTo delay="5" eject="true" from="Settler">Pikeman</GarrisonConvertTo>` in a building: the units that enter it become that unit, at once or one every 5 seconds, kept inside or put out, with the train button's pie over the building's portrait; several tags take turns, a conversion waits at the population cap, and techs change the tags. | **new** | The tag on the buildings that want it. | confirmed (single player) |
+| [`researchLimit`](#researchlimit) | A tech effect gives a player uses of a tech, as a card's maxcount: `<Effect type='Data' subtype='ResearchLimit' amount='1' relativity='Absolute'><Target type='Tech'>X</Target></Effect>`; `<Flag>ShowResearchLimit</Flag>` shows the uses left on its button. | **new** | [`wol-fixes/immigrant-shipments`](../wol-fixes/immigrant-shipments/README.txt): the effects on the Latin American age-ups and the colony cards. | confirmed (single player, scenario route) |
+
+#### researchLimit
+
+*Lets a tech be researched a set number of times per player, given by other techs' effects, as a card's maxcount.*
+
+![researchLimit in WoL: the uses left over the colony's shipment buttons](media/researchLimit-wol-panel.png)
+
+*In WoL, with `researchLimit log` and the pack `wol-fixes/immigrant-shipments` (2026-12-10, a scenario on a test map,
+Ethiopians with an Italian Colony, after the Italian Age III age-up set by a trigger):* the Farrapo and Legione Agricola
+shipments show `1` in their top-left corner. The Prussian next to them is not a limited tech: no number.
+
+![researchLimit in WoL, step by step](media/researchLimit-wol.png)
+
+*The same test, step by step (the colonies' command panels):* before any age-up with the Italians both shipments are
+greyed with a red `0`; the Age III age-up gives one use each; once Farrapo is researched it is back to `0` while
+Legione Agricola keeps its `1`; the Age IV age-up adds one more each; the "Colonia Tovar" card gives the German Colony's
+three shipments at least one use each.
+
+```
+researchLimit [notext] [log]
+```
+
+- **In WoL today:** an immigrant colony's unit shipments (`IMShipFarrapo`, `IMShipSanPatricio`, ...) are obtainable
+  from the start (`AALatinAmericanStandardStartingTechs`) and researched once each; the Uruguayan copies
+  (`...Uruguay`, `YPInfiniteTech`) are unlimited. The engine has a per-tech `<ResearchLimit>` (1 by default) that lets
+  an active tech be researched again, but it is the same for every player and no effect can change it. JTMaston's
+  request (2026-12-10).
+- **What the key does:** a tech effect gives a player uses of another tech, as a card's `<maxcount>`:
+  ```xml
+  <Effect type ='Data' amount ='1.00' subtype ='ResearchLimit' relativity ='Absolute'><Target type ='Tech'>IMShipFarrapo</Target></Effect>
+  ```
+  - `Absolute` adds `amount` uses; `Assign` raises the uses to at least `amount` and never lowers them (a card that
+    must give "at least one");
+  - every tech that such an effect names is **limited**: it starts each game with 0 uses for every player, and a
+    player can research it only while his researches of it (done and queued) are fewer than the uses he was given. Its
+    button is greyed with no use left, and lit again when an effect gives one. A tech that no effect names keeps the
+    stock rules;
+  - a queued research takes its use when it is paid, a cancelled one gives it back; one whose building dies before it
+    ends keeps it (the Ship it cost is not given back either);
+  - a HomeCity or `YPInfiniteTech` tech is never limited (logged once, its effects ignored).
+- **The counter:** `<Flag>ShowResearchLimit</Flag>` on a limited tech shows the player's uses left in the top-left
+  corner of its button, green, red at 0, in the command panel (normal and minimised interface; enabled or greyed). The
+  rollover gets a line, "Uses left: n of N" (green), "Uses left: 0 of N" or "Not available yet: no uses given" (red);
+  `notext` leaves the rollover alone. The flag changes nothing else: without it the tech is limited all the same.
+- **WoL also needs:** the pack [`wol-fixes/immigrant-shipments`](../wol-fixes/immigrant-shipments/README.txt), which writes the effects
+  from WoL's own data: each Latin American age-up of an immigrant gives one use of each shipment of that immigrant's
+  colony unlocked in the age it reaches or before (Farrapo, an Age III unit, gets nothing from the Age II age-up and one
+  use from each of the Age III, IV and V ones); each card that ships a colony (`HCColoniaTovar`, `HCDefensaDeChurubusco`,
+  `WOLHCAdvancedImmigrants`) gives at least one use of each of its shipments; each shipment gets the flag; and Mexico's
+  San Patricio becomes the infinite Uruguayan one (in `Age0Mexican`, as `Age0Uruguayans` does).
+- **Beside another DLL:** the key's tech effect needs the shared tech subtype hooks: put it in the cfg of the DLL that
+  runs the other Data subtype keys (in a folder with our `UHC.dll` as WoL's DLL, `wol.cfg`). It shares the button hooks
+  with `showButtonHotkeys` and the tech flag reader with `quickArrivalCards`: those keys go in the same cfg (the other
+  DLL's copy logs `FAILED` otherwise).
+- **Off:** the game reports the unknown subtype and drops the effects; the flag is ignored. The shipments behave as in
+  WoL today.
+- **Saved games:** the research counts are kept by the game, and the effects run again after a load, so the uses come
+  back. A research queued at the save and not finished is not counted until it ends: with a use left, one more can be
+  queued after the load, and the game itself refuses to activate it once the count reaches the uses (the Ship is spent).
+- **Multiplayer:** every player needs the same setting and data. The rule reads only the researching player's own
+  techs and payments; the counter reads the local player's (display only). Not tested in multiplayer.
+- **Log:** `researchLimit: the Data subtype ResearchLimit on a Tech target gives uses of that tech; ... (multiplayer
+  unverified)`; with `log`, each limited tech once (`IMShipFarrapo (tech 7937) is limited: 0 uses until an effect gives
+  some`), each effect (`player 1: IMShipFarrapo (tech 7937) applied +1 Absolute: 0 -> 1 uses (0 used)`, `..., after a
+  load`), each paid or cancelled research (`player 1 paid a research of IMShipFarrapo (tech 7937): 1 of 1 uses`) and each
+  counter that changes (`button of IMShipFarrapo (tech 7937, disabled): 0 uses left`). `hook reached: tech subtype
+  lookup (0x61FF5D)`, `... can-research test (0x4C6968)`, `... research payment (0x9E67E1)`, `... button corners command
+  panel (0x4625D3)`, `... button corners draw (vtable 0xB90A30 +10h)`.
+- **Tested in WoL (2026-12-10, single player, `F:\AoE3-UHC-WoLTest` with the data of 2026-12-09, our `UHC.dll` as WoL's
+  DLL with `researchLimit log` in `wol.cfg`, the pack applied; a scenario on a test map: Ethiopians with an Italian and a
+  German Colony, Ships granted by a trigger, the Italian Age III and IV age-ups at 0:40 and 1:20 and "Colonia Tovar" at
+  2:00 set by triggers, researches by `researchByID`; the count bytes and limits read from memory):**
+  - before the age-up: Farrapo refused (no payment), its button greyed with a red `0`;
+  - after Age III: 1 use each; Farrapo researched (paid, 1 of 1), a second one at once refused; the count byte 1;
+  - after Age IV: Farrapo 1 left, Legione Agricola 2; Farrapo researched again: the count byte 2, the definition's
+    limit 2 (the stock activation took the second research of an active tech);
+  - "Colonia Tovar" (`Assign`): the German shipments 0 → 1 each, counters `1`;
+  - a save at 3:15 loaded in the same process: the effects ran again (`after a load`), the limits 2 / 2 / 1 as before;
+    Farrapo (2 of 2) refused, Legione Agricola accepted (1 of 2);
+  - `showButtonHotkeys` on as well: its keys on the train buttons as before (the shared button hooks).
+  - **Not tested yet:** the units arriving (in the scenario route no shipment arrived, the card's German wagon neither:
+    the player has no home city there; a skirmish is the next test), Mexico's San Patricio in game, the AI researching
+    a limited tech, the native and trade route panels (no click there for a greyed button: a greyed button shows no
+    counter), the minimised interface, multiplayer, a video, and the A/B performance run.
 
 #### hcTargetTechs
 
@@ -12718,8 +12803,11 @@ showButtonHotkeys [log]
 - **Panels:** the command panel (normal and minimised interface), the native panel of a Trading Post on a native
   socket and the trade route panel. Not on techs, the Commands row or the big buttons (out of scope).
 - **Simulation:** none. Interface only: players may set it differently.
-- **Log** (with `log`): `showButtonHotkeys: button 2074, uiBuildMode(444): Z`, one line per button whose key changes,
-  and `: no key` for a train or build button without one.
+- **Log** (with `log`): `showButtonHotkeys: uiBuildMode(444): Z`, one line per command whose key changes, and
+  `: no key` for a train or build button without one (before 2026-12-10 the line also named the button:
+  `button 2074, uiBuildMode(444): Z`). `hook reached: button corners command panel (0x4625D3)` and `... button corners
+  draw (vtable 0xB90A30 +10h)`: the button hooks are shared with [`researchLimit`](#researchlimit) (2026-12-10), so the
+  two keys go in the same cfg when two DLLs run.
 - **Status:** see the tests below.
 
 Tests (2026-11-30, a copy of WoL, single player, posted input only):

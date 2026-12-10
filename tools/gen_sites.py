@@ -2707,6 +2707,11 @@ SITES = [
     ("NotDeleteableSimCmd", 0x7CD002, 0x15),
     ("NotDeleteableSimTest", 0x7CD017, 0x0B),
     ("NotDeleteableUiTest", 0x82D4FB, 0x12),
+    # researchLimit: the stock ResearchLimit compares it relies on, verify only: the can-research test's cold chunk
+    # 0x68FDD4 (mov ecx,[esi] / mov dl,[esi+21h] / cmp dl,[ecx+32h] / jb 4C69B8h) and the activation 0x94CF80
+    # (mov eax,[esi] / mov cl,[esi+21h] / cmp cl,[eax+32h] / jae 94D216h): the count byte against the definition's limit.
+    ("ResearchLimitCheck", 0x68FDD4, 0x0E),
+    ("ResearchLimitActivate", 0x94CF80, 0x0E),
 ]
 
 

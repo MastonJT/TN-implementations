@@ -160,6 +160,7 @@ constexpr KnownTag kKnownTags[] = {
     {L"OverhealDecay", "overhealDecay"},
     {L"ResendEveryAge", "resendableCards"},
     {L"QuickArrival", "quickArrivalCards"},
+    {L"ShowResearchLimit", "researchLimit"},
     {L"NurseryFactorMax", "nurseryFactor"},
     {L"NurseryFactorInitial", "nurseryFactor"},
     {L"NurseryFactorInterval", "nurseryFactor"},
