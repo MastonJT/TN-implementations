@@ -322,8 +322,7 @@ broadsideSoundSet [log]       a BroadsideAttack action's <BroadsideSoundSet> sou
 broadsideArc [log]            a BroadsideAttack action's <BroadsideArc> D: each cannon fires only
                               within D degrees of its beam
 broadsideBothSides [log]      a BroadsideAttack action's <BroadsideBothSides>1: the other side fires
-                              too, at a target of its own on that side; a volley
-                              of both sides reloads a third longer
+                              too, at a target of its own on that side
 abilitySlots N [log]          command panel shows up to N abilities per unit (stock 6)
 displayedRange [noPlacement] [log]   a selected unit shows a ring per ranged attack while Alt is
                               held (<AlwaysDisplayRange>: without Alt); a building being placed

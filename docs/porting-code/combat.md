@@ -10247,13 +10247,6 @@ Sites: `BroadsideSideEnd` `0x4C139A` (15 B), `BroadsideArcTest` `0x4CE9E3` (8 B)
 // sides share the stock timing (0x4CEE48 gives slot i and slot i + [ua+80h] the same time). A side with no target
 // waits 250 ms of game time before it looks again. Hook: the end of the side's loop, 0x4C139A.
 //
-// The reload of a volley both sides fired is a third longer: when the stock side has fired every slot, 0x4CEE48 gives
-// each slot pair a new time, now + a random 0.25 to 1.75 x the action's rate of fire [ua+84h]; when the other side fired
-// too (its slots fired since the last timing are the ones at 0), each new delay is multiplied by 1 + 1/3 x the share of
-// the other side that fired (fired right / right slots + fired left / left slots - 1), so 4/3 when the whole other side
-// fired, less when only part of it did, and 1 (the stock timing) when it did not fire. Integer arithmetic, from
-// game state only. An ability's volley (its launch object's power flag) keeps the stock timing.
-//
 // Everything is read from game state (unit IDs, game time, the action's arrays), the same on every machine.
 #include <windows.h>
 
@@ -10307,8 +10300,6 @@ using FinderResetFn = void(__thiscall*)(char* finder);
 using FinderRunFn = bool(__thiscall*)(char* finder, IdList* candidates, const char* attacker);
 using AliveFn = bool(__thiscall*)(const char* unit);
 using InRangeFn = bool(__thiscall*)(const char* unit, const char* target, float range);
-// 0x4CEE48: thiscall(unit action): each slot pair's next time, now + a sync random 0.25..1.75 x [ua+84h].
-using TimeVolleyFn = void(__thiscall*)(char* unitAction);
 
 const auto kMuzzle = reinterpret_cast<MuzzleFn>(0x004A98C2);
 const auto kShotEffect = reinterpret_cast<ShotEffectFn>(0x004CEB37);
@@ -10317,7 +10308,6 @@ const auto kUnitsNear = reinterpret_cast<UnitsNearFn>(0x004A1C55);
 const auto kIsSeeable = reinterpret_cast<SeeableFn>(0x0048A9EF);
 const auto kFinderReset = reinterpret_cast<FinderResetFn>(0x00492716);
 const auto kFinderRun = reinterpret_cast<FinderRunFn>(0x0049A098);
-const auto kTimeVolley = reinterpret_cast<TimeVolleyFn>(0x004CEE48);
 
 template <typename T>
 T Field(const void* base, std::uint32_t offset) {
@@ -10752,76 +10742,6 @@ void __stdcall UhcBroadsideOtherSide(char* unitAction, char* mainTarget) {
   }
 }
 
-// From the hook at 0x4C139A when every slot of the stock side has fired: 1 when it timed the next volley itself (the
-// other side fired too, so the reload is stretched), 0 for the stock timing at 0x4CEF3D.
-std::int32_t __stdcall UhcBroadsideVolleyTimed(char* unitAction) {
-  if (!g_bothOn || unitAction == nullptr || g_both.empty()) {
-    return 0;
-  }
-  const ActionKey key = KeyOf(unitAction);
-  if (g_both.find(key) == g_both.end()) {
-    return 0;
-  }
-  const char* world = World();
-  if (world == nullptr || IsPowerVolley(Field<const char*>(unitAction, 0x94))) {
-    return 0;
-  }
-  const std::int32_t muzzleCount = Field<std::int32_t>(unitAction, 0x6C);
-  const std::int32_t timeCount = Field<std::int32_t>(unitAction, 0x78);
-  const std::int32_t total = muzzleCount < timeCount ? muzzleCount : timeCount;
-  std::int32_t rightCount = Field<std::int32_t>(unitAction, 0x80);
-  if (rightCount > total) {
-    rightCount = total;
-  }
-  const std::int32_t leftCount = total - rightCount;
-  std::uint32_t* times = Field<std::uint32_t*>(unitAction, 0x74);
-  if (times == nullptr || rightCount <= 0 || leftCount <= 0) {
-    return 0;
-  }
-  std::int64_t firedRight = 0;
-  std::int64_t firedLeft = 0;
-  for (std::int32_t i = 0; i < total; ++i) {
-    if (times[i] == 0) {
-      ++(i < rightCount ? firedRight : firedLeft);
-    }
-  }
-  // sides = firedRight / rightCount + firedLeft / leftCount = fired / both, from 1 (one side) to 2 (both whole sides);
-  // the reload factor 1 + (sides - 1) / 3 = (2 x both + fired) / (3 x both), from 1 to 4/3.
-  const std::int64_t both = static_cast<std::int64_t>(rightCount) * leftCount;
-  std::int64_t fired = firedRight * leftCount + firedLeft * rightCount;
-  if (fired <= both) {
-    return 0;
-  }
-  if (fired > 2 * both) {
-    fired = 2 * both;
-  }
-  const std::int64_t num = 2 * both + fired;
-  const std::int64_t den = 3 * both;
-  kTimeVolley(unitAction);
-  const std::uint32_t now = static_cast<std::uint32_t>(Field<std::int32_t>(world, 0x108));
-  std::uint32_t longest = 0;
-  for (std::int32_t i = 0; i < timeCount; ++i) {
-    if (times[i] > now) {
-      const std::uint32_t delay = static_cast<std::uint32_t>((static_cast<std::int64_t>(times[i] - now) * num) / den);
-      times[i] = now + delay;
-      if (delay > longest) {
-        longest = delay;
-      }
-    }
-  }
-  if (g_bothLog && g_bothLines < kMaxShotLines) {
-    ++g_bothLines;
-    const char* unit = Field<const char*>(unitAction, 0x10);
-    uhc::Log(L"broadsideBothSides: %d ms unit %d (%hs/%ls) volley of %d right + %d left: reload x %.2f (rate of fire "
-             L"%d ms, last cannon in %u ms)",
-             static_cast<std::int32_t>(now), unit != nullptr ? Field<std::int32_t>(unit, 0x10) : -1,
-             ProtoName(unit != nullptr ? Field<const char*>(unit, 0x5C) : nullptr), ActionName(key.name),
-             static_cast<std::int32_t>(firedRight), static_cast<std::int32_t>(firedLeft),
-             static_cast<double>(num) / static_cast<double>(den), Field<std::int32_t>(unitAction, 0x84), longest);
-  }
-  return 1;
-}
-
 }  // extern "C"
 
 namespace uhc {
@@ -10901,8 +10821,7 @@ Outcome ApplyBroadsideBothSides(const Config& config) {
   }
   g_bothOn = true;
   Log(L"broadsideBothSides: a BroadsideAttack action with <BroadsideBothSides>1</BroadsideBothSides> fires its other "
-      L"side at a target of its own, and reloads a third longer after a volley of both sides%ls",
-      g_bothLog ? L"; tags and volleys logged" : L"");
+      L"side at a target of its own%ls", g_bothLog ? L"; tags and volleys logged" : L"");
   return Outcome::kApplied;
 }
 
@@ -10924,7 +10843,6 @@ include common.inc
 
 UhcBroadsideArcAllows PROTO STDCALL :DWORD, :DWORD, :DWORD, :DWORD
 UhcBroadsideOtherSide PROTO STDCALL :DWORD, :DWORD
-UhcBroadsideVolleyTimed PROTO STDCALL :DWORD
 
 .data
 arcFire         dd 004CE9EBh    ; lea ecx,[esp+24h]: the shot's effect, then the launch
@@ -10960,9 +10878,7 @@ UhcBroadsideArcHook ENDP
 
 ; Replaces cmp byte ptr [esp+13h],1 / pop ebp / je 4CEF3Dh (12 bytes) at 0x4C139A, the end of the side's loop (also
 ; reached from 0x4DBA31 when no launch object could be made). UhcBroadsideOtherSide fires the other side's due slots;
-; then the byte is tested and EBP popped as stock. When every slot fired, UhcBroadsideVolleyTimed times the next volley
-; itself if both sides fired (0x4CEE48, then each delay stretched) and the step is left as 0x4CEF66 leaves it; otherwise
-; the stock timing runs (0x4CEF3D, which also handles an ability's volley).
+; then the stock instructions run as they were: the byte tested, EBP popped, the next volley timed or the step left.
 UhcBroadsideBothHook PROC
     TRACE_ONCE "broadsideBothSides (0x4C139A)"
     push ebx                            ; the main target
@@ -10970,14 +10886,10 @@ UhcBroadsideBothHook PROC
     call UhcBroadsideOtherSide          ; EBX, ESI, EDI, EBP kept
     cmp byte ptr [esp+13h], 1
     pop ebp
-    jne bothLeave
-    push esi                            ; the unit action
-    call UhcBroadsideVolleyTimed        ; EAX = 1 timed here, 0 stock; EBX, ESI, EDI, EBP kept
-    test eax, eax
-    jnz bothLeave
-    jmp bothVolley
-bothLeave:
+    je bothTimed
     jmp bothReturn
+bothTimed:
+    jmp bothVolley
 UhcBroadsideBothHook ENDP
 
 END
