@@ -427,6 +427,7 @@ Where the game reads its data, how it reads it, and how it starts.
 | [`multipleInstances`](#multipleinstances) | Lets this copy of the game run while a copy from another folder is running. With `background`, its window stays behind every other window and never takes the focus. | for tests | Nothing. | confirmed (two copies, single player) |
 | [`preloadDll`](#preloaddll) | Our `dinput8.dll` also loads another DLL of the game folder, such as WoL's `WoL.dll`, at the moment WoL's own `dinput8.dll` loader would. | `dinput8.dll` build only | Nothing. | confirmed (`WoL.dll` v1.33, single player) |
 | [`lanAutoStart`](#lanautostart) | Takes the game from the main menu to a LAN game with no clicks: it hosts, or joins an address by Direct IP, as a launcher asks on the command line. | **new** | Nothing; a launcher that passes `+uhcLanHost` or `uhcLanJoin="<address>"`. | confirmed (host, and Connect with no host; a join between two machines not tested) |
+| [`loadingScreenCount`](#loadingscreencount) | The loading screen picks one of N pictures instead of the stock 3. | **in `wol.cfg`** (`loadingScreenCount 28`; WoL's `MoreLoadingScreens`) | Its pictures, `loading1024y0` to `loading1024y<N-1>` (WoL has 28). | not tested in game |
 
 #### ignoreRegistryPath
 
@@ -631,6 +632,24 @@ For a launcher that has already decided who hosts (a lobby with Radmin VPN, for 
     with the 20 minute treaty, Connect with no host, no action without the command line.
   - Not tested: a join between two machines (two copies on one machine share the game's ports, so
     they cannot).
+
+#### loadingScreenCount
+
+*The loading screen picks one of more pictures than the game's three.*
+
+```
+loadingScreenCount N
+```
+
+- **Effect:** the loading screen picks one of N pictures, `loading1024y0` to `loading1024y<N-1>`, instead of the stock
+  3 (1 to 128). The game picks the index as `rand() % 3` and then clamps it to 0..2; the key rewrites both numbers.
+- **In WoL:** `wol.cfg` has `loadingScreenCount 28`, as WoL's own DLL does (its `MoreLoadingScreens`): without it only
+  the first 3 of WoL's 28 loading pictures show.
+- **WoL needs:** the pictures it names, which WoL has.
+- **Log:** `loadingScreenCount: ...` and `applied`; a value outside 1..128 is logged and the key not applied. It writes
+  no `hook reached` line: it only rewrites three numbers.
+- **Simulation:** no.
+- **Status:** not tested in game (added 2026-12-04).
 
 ### Population, decks and limits
 

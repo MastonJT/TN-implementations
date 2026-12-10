@@ -19,5 +19,11 @@
  ],
  "edits": [
   "data/techtreey.xml"
- ]
+ ],
+ "readme": "README.txt",
+ "hashes": {
+  "apply_fix.py": "c52975e53a6773a9ddc26149987112e50b0fd41fa8ae7b69d5f37805fda60aa1",
+  "README.txt": "5b0b4a25dc0fe2f65e2eb138ba2d5ee60600271d7156cc0d45e8327e0e4518ac"
+ },
+ "size": 19763
 }

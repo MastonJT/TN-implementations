@@ -3667,7 +3667,7 @@ Sites: `TechTreeSetDirty` `0x506A41` (30 B), `ResearchLimitCheck` `0x68FDD4` (14
 //
 // The counter and the rollover: a research button's click is researchByID(<tech ID>, ...) (formatted at 0x6967D0;
 // the native and trade route panels alike); the shared button corner text (buttoncorners.h) asks this key on each
-// draw for the local player's uses left: white, red at 0. The tech's rollover gets a line (techrollover.h).
+// draw for the local player's uses left: green, red at 0. The tech's rollover gets a line (techrollover.h).
 #include <windows.h>
 
 #include <algorithm>
@@ -4114,11 +4114,10 @@ bool CornerText(const char* click, unsigned id, bool refresh, std::wstring* text
     return false;
   }
   *text = std::to_wstring(left);
-  if (left == 0) {
-    rgb[0] = 1.0f;
-    rgb[1] = 0.35f;
-    rgb[2] = 0.35f;
-  }
+  // The rollover line's colours: green with uses left, red at 0.
+  rgb[0] = left > 0 ? 0.4f : 1.0f;
+  rgb[1] = left > 0 ? 1.0f : 0.35f;
+  rgb[2] = left > 0 ? 0.4f : 0.35f;
   if (refresh) {
     const auto last = g_loggedLeft.find(tech);
     if (last == g_loggedLeft.end() || last->second != left) {
