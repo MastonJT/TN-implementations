@@ -31,6 +31,7 @@ A new test video counts as a change: a feature filmed again in WoL moves back to
 
 | Date and time | Key | What changed | Status |
 |---|---|---|---|
+| Friday 2026-12-18 19:55 | [`trimDecks`](#trimdecks) | Added. A deck saved with more cards than its home city's limit loses the cards past it, from its end or its start: `trimDecks end` cuts a 25-card deck of a 22-card civ to its first 22 cards. | Nothing. |
 | Thursday 2026-12-17 15:25 | [`ageUpBarTechs`](#ageupbartechs) | Added. A research of a tech with `<Flag>AgeUpBar</Flag>` fills the age-up bar at the top of the screen, as an age-up does, in whichever building it runs. | The flag on the techs that want it (WoL's Nation States politicians). |
 | Thursday 2026-12-17 14:58 | [`nextBuildFree`](#nextbuildfree) | Added. A tech gives a player free builds: the first foundation he places of a unit type costs nothing, and comes back if it is deleted or destroyed unfinished. | The `Data` effect in `techtreey.xml`, the type on the buildings, and the icons in `art\ui\uhc\freebuild`. |
 | Wednesday 2026-12-16 11:36 | [`ifTechObtainableOverLimit`](#iftechobtainableoverlimit) | Added. A card with `YPIgnorePopCostBuildLimitFreeHCUnitIfTechObtainable` delivers its `FreeHomeCityUnitIfTechObtainable` units even over their build limit, as the other edition does. | The flag and the effects on the cards; the gate techs in the cfg line. |
@@ -898,6 +899,8 @@ civDeckSize <N> <Civ> [<Civ> ...]        N from 1 to 10000; one line per limit
 #### trimDecks
 
 *A deck that holds more cards than its home city may have loses the cards past the limit, from its end or its start.*
+
+**Added:** Friday 2026-12-18 19:55
 
 ```
 trimDecks [end|start]        end when no word is given
