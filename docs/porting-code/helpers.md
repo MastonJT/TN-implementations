@@ -124,6 +124,9 @@ inline constexpr Site kCivDeckCall865D1A{"CivDeckCall865D1A", 0x00865D06, kCivDe
 inline constexpr std::uint8_t kCivDeckCall865E97Bytes[] = {0x8B, 0x43, 0x54, 0x8B, 0x0D, 0x34, 0x62, 0xC6, 0x00, 0x8B, 0x89, 0x40, 0x01, 0x00, 0x00, 0x8B, 0x7C, 0x24, 0x44, 0x50, 0xE8, 0x5B, 0x91, 0xF8, 0xFF};
 inline constexpr Site kCivDeckCall865E97{"CivDeckCall865E97", 0x00865E83, kCivDeckCall865E97Bytes, sizeof(kCivDeckCall865E97Bytes)};
 
+inline constexpr std::uint8_t kDeckCardBuildHeadBytes[] = {0x83, 0xEC, 0x30, 0x53, 0x55, 0x56, 0x57, 0x8B, 0xF9};
+inline constexpr Site kDeckCardBuildHead{"DeckCardBuildHead", 0x006301DE, kDeckCardBuildHeadBytes, sizeof(kDeckCardBuildHeadBytes)};
+
 inline constexpr std::uint8_t kPopLimitBytes[] = {0x83, 0xF9, 0x32, 0x0F, 0x8F, 0x1C, 0x14, 0x22, 0x00, 0x8D, 0xB1, 0xC8, 0x00, 0x00, 0x00, 0x3B, 0xC6, 0x0F, 0x8F, 0x18, 0x14, 0x22, 0x00, 0x8B, 0x35, 0x34, 0x62, 0xC6, 0x00, 0x8B, 0xB6, 0x3C, 0x01, 0x00, 0x00, 0x8B, 0xB6, 0x1C, 0x03, 0x00, 0x00, 0x03, 0xCE, 0x3B, 0xC1, 0x0F, 0x8F, 0x03, 0x14, 0x22, 0x00, 0x8B, 0x92, 0xF4, 0x04, 0x00, 0x00, 0x85, 0xD2, 0x0F, 0x8F, 0xFC, 0x13, 0x22, 0x00, 0x3D, 0xFA, 0x00, 0x00, 0x00, 0x0F, 0x8F, 0xF8, 0x13, 0x22, 0x00, 0x5E, 0x83, 0xC4, 0x08};
 inline constexpr Site kPopLimit{"PopLimit", 0x004581F3, kPopLimitBytes, sizeof(kPopLimitBytes)};
 
@@ -4015,6 +4018,7 @@ Outcome ApplyRemoveConversionRestriction(const Config& config);
 Outcome ApplyIgnoreRegistryPath(const Config& config);
 Outcome ApplyDeckCardCount(const Config& config);
 Outcome ApplyCivDeckSize(const Config& config);
+Outcome ApplyTrimDecks(const Config& config);
 Outcome ApplyPopLimit(const Config& config);
 Outcome ApplyDecimalPopulation(const Config& config);
 Outcome ApplyNoAiLimit(const Config& config);
@@ -4232,6 +4236,8 @@ inline constexpr Feature kFeatures[] = {
     {"deckCardCount", ApplyDeckCardCount},
     // Runs the stock body, so any order with deckCardCount works; the hook is on the head, outside its bytes.
     {"civDeckSize", ApplyCivDeckSize},
+    // After civDeckSize: it cuts a deck to the limit that key lowers.
+    {"trimDecks", ApplyTrimDecks},
     {"basePop/extraPop", ApplyPopLimit},
     // After basePop/extraPop: it scales their cap hook, and installs it when they did not.
     {"decimalPopulation", ApplyDecimalPopulation},
@@ -4503,7 +4509,7 @@ inline constexpr Feature kFeatures[] = {
 inline constexpr const char* kHandledKeys[] = {
     "customabstracttypes",
     "agefiveshipments", "resendablecards", "quickarrivalcards", "freeunitsperbuilding",
-    "removeconversionrestriction", "ignoreregistrypath", "deckcardcount", "civdecksize", "basepop", "extrapop",
+    "removeconversionrestriction", "ignoreregistrypath", "deckcardcount", "civdecksize", "trimdecks", "basepop", "extrapop",
     "decimalpopulation",
     "noailimit", "noailimitv2", "customrevolutionbanners", "removefamerestriction", "hcshipmentpointfallback",
     "healnonidle", "smarthealtargets", "damageovertime", "damagepropagation", "dodgeanyunit", "dodgechance",

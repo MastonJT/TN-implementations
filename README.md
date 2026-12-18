@@ -20,7 +20,7 @@ public:end -->
 | Theme | Keys |
 |---|---|
 | **Game files and startup** | `ignoreRegistryPath`, `bufferedFileReads`, `fastVertexFill`, `rendererOption`, `xsErrorLog`, `dataLint`, `multipleInstances`, `compatMode`, `modelCacheLimit`, `dmgPartBoneFix`, `fastLastInLine`, `menuOptions`, `preloadDll`, `lanAutoStart` |
-| **Population, decks and limits** | `basePop`, `extraPop`, `decimalPopulation`, `deckCardCount`, `civDeckSize`, `selectionLimit`, `noAILimit`, `noAILimitV2`, `enableAllTeams`, `ageFiveShipments`, `resendableCards`, `quickArrivalCards` |
+| **Population, decks and limits** | `basePop`, `extraPop`, `decimalPopulation`, `deckCardCount`, `civDeckSize`, `trimDecks`, `selectionLimit`, `noAILimit`, `noAILimitV2`, `enableAllTeams`, `ageFiveShipments`, `resendableCards`, `quickArrivalCards` |
 | **New data and scripting** | `customAbstractTypes`, `customProtoUnitCommands`, `customHotkeyContexts`, `techRenameEffect`, `techAgeRequirement`, `cardAge`, `techIcon`, `customSyscalls`, `customCheats`, `kbUnitSyscalls`, `auraStacking` |
 | **Civs** | `asianCivs`, `nativeCivs`, `twoScoutCivs`, `bigButtonCivs`, `noBigButtonBlds`, `danceBonusCivs`, `wonderCivUnitType`, `firstTC`, `startingTC`, `civFirstTC`, `customRevolutionBanners`, `removeFameRestriction`, `ageUpBuildings`, `politicianEnablesTech`, `scenarioCivs` |
 | **Healing and hit points** | `healNonIdle`, `smartHealTargets`, `overhealHitpointBars`, `overhealSources`, `overhealDecay` |

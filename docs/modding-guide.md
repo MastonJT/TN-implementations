@@ -668,6 +668,7 @@ Caps that are fixed in the exe.
 | [`decimalPopulation`](#decimalpopulation) | Population with decimals: `<PopulationCount>0.5`, `<PopulationCapAddition>7.5` and decimal amounts in their tech effects; the counter and the tooltips show them. | **new** | The decimals in `protoy` and `techtreey`. | confirmed (single player, also a skirmish vs AI) |
 | [`deckCardCount`](#deckcardcount) | Raises the 25-card deck cap. | in WoL's DLL | A higher `<maxdecksize>` in `data\homecitylevels.xml` (25 at all 132 levels today). | confirmed above the level table; see the section |
 | [`civDeckSize`](#civdecksize) | A maximum deck size per civ: `civDeckSize 21 Mexicans Peruvians` gives those civs' home cities at most 21 cards, the other civs keep their level's limit. | **new** | Nothing. | confirmed in WoL (single player, deck builder) |
+| [`trimDecks`](#trimdecks) | A deck saved with more cards than its home city's limit loses the cards past it, from its end or its start: `trimDecks end` cuts a 25-card deck of a 22-card civ to its first 22 cards. | **new** | Nothing. | confirmed in WoL (single player, both modes) |
 | [`ageFiveShipments`](#agefiveshipments) | Home city cards of the Imperial Age (`<age>4</age>`) are in the deck, shown at the right end of the Age IV row (the Age IV cards stay at the left), greyed until the Imperial Age, then sent like the others. | **new** | `<age>4</age>` on the cards that want it. | confirmed (single player) |
 | [`resendableCards`](#resendablecards) | `<resendeveryage>1</resendeveryage>` in a home city card: the card can be sent again each time its player reaches a new age (its `<maxcount>` back, no stacking across ages). | **new** | The tag on the cards that want it. | confirmed (single player) |
 | [`quickArrivalCards`](#quickarrivalcards) | `<Flag>QuickArrival</Flag>` on a card's tech adds the bullet line *This is a QUICK-ARRIVAL card.* to the card's rollover, after its *may be sent ... times* line. | **new** | The flag on the cards' techs; a string in the string table to translate the line. | confirmed (single player) |
@@ -893,6 +894,52 @@ civDeckSize <N> <Civ> [<Civ> ...]        N from 1 to 10000; one line per limit
   American home city stops at 21 cards, another civ's at 25. The log showed all 8 calls verified,
   the 12 civs resolved (IDs 25 to 36) and `Brazilians home city (call 0x852E45): deck limit 25 -> 21`.
   Not run: multiplayer, an AI with a 25-card `<deck>`; not filmed.
+
+#### trimDecks
+
+*A deck that holds more cards than its home city may have loses the cards past the limit, from its end or its start.*
+
+```
+trimDecks [end|start]        end when no word is given
+```
+
+- **In WoL today:** a deck size limit (a home city level's, or [`civDeckSize`](#civdecksize)'s for a civ) only stops
+  the deck builder from adding a card. A deck saved before the limit was lowered keeps all its cards: with
+  `civDeckSize 22` for the Latin American civs, a player's 25-card decks stay at 25 in the deck builder, in the game
+  setup and in the game.
+- **Effect:** each time the game builds a deck's cards (the home city loads, a card is added or removed, a deck is
+  chosen), a deck with more cards than its home city's limit is cut to the limit: `end` drops its last cards, `start`
+  its first. The order is the deck's own, the order of its `<card>` lines in the profile's
+  `sp_<name>_homecity.xml`, which is the order the player added them, not the age order the panels show. The deck
+  stays cut: the game saves the profile with the limit's count, so the cards are gone from the deck (still owned,
+  ready to be added again) even if the key is turned off later. The limit is the one the deck builder uses: the
+  level's (with [`deckCardCount`](#deckcardcount)), lowered by `civDeckSize` for the civ. Decks within their limit,
+  and the other civs' decks, do not change.
+- **Example** (WoL's Latin American civs at 22 cards, the last cards added go):
+
+  ```
+  civDeckSize 22 Argentineans Bolivians Brazilians Centralamericans Chileans Colombians Cubans Haitians Mexicans Paraguayans Peruvians Uruguayans
+  trimDecks end
+  ```
+
+- **WoL needs:** nothing.
+- **Good to know:** the count is the deck's entries, as the game's own limit counts them. An entry the game does not
+  show (a card the home city has not bought, or of no age it builds) counts too, so a deck may show fewer cards than
+  the limit after the cut, as it showed fewer than 25 before.
+- **Check:**
+  - a profile with a 25-card deck of a listed civ: the deck chooser and "Build a Deck" show it without its last
+    three cards (`end`) or its first three (`start`);
+  - `engine-ext.log` must show `trimDecks: a deck over its limit loses its last cards`,
+    `hook reached: trimDecks (0x6301DE)` and, for each deck cut,
+    `trimDecks: Peruvians home city (level 29), deck 0: 25 cards -> 22, the last ones cut`.
+- **Log:** that line each time a deck is cut (the first loads of a home city cut it again until the profile is
+  saved); `trimDecks: expected trimDecks [end|start]`.
+- **Simulation:** decks are part of the game setup; give every player the same line.
+- **Status:** confirmed in WoL on 2026-12-18 (single player, the bed's profile): Lima's four 25-card Peruvian decks
+  were cut to 22 with `civDeckSize 22`. `end`: the deck "serio" lost `HCPeruGrieve1Age3`, `HCShipPedreros2` and
+  `HCPeruGuaneraWagon`, and showed 21 cards against 23 with the key off (two of its 25 entries are never shown);
+  `start`: it lost its three Age II crates and showed 20. The saved profile held 22 cards per deck afterwards. The
+  AI's decks and the other civs' were not touched. Not run: multiplayer, beside WoL's `uhc.dll`; not filmed.
 
 #### ageFiveShipments
 

@@ -38,6 +38,9 @@ SITES = [
     ("CivDeckCall85E5ED", 0x85E5E3, 0x0F),
     ("CivDeckCall865D1A", 0x865D06, 0x19),
     ("CivDeckCall865E97", 0x865E83, 0x19),
+    # trimDecks: the head of the deck card builder FUN_006301DE, sub esp,30h / push ebx / push ebp (5 bytes,
+    # replaced) and the push esi / push edi / mov edi,ecx it continues at
+    ("DeckCardBuildHead", 0x6301DE, 9),
     # basePop / extraPop: the clamp sequence plus pop esi / add esp,8 it continues at
     ("PopLimit", 0x4581F3, 0x50),
     # noAILimit: the hard-coded personality table setup plus the xor eax,eax it continues at

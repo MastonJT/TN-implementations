@@ -17,6 +17,18 @@
 //
 // Several lines give several limits. The value only lowers the stock one: a civ cannot get more
 // cards than its level allows (raise the global one with deckCardCount).
+//
+// trimDecks: a limit only stops the deck builder from adding a card (0x857CD8 compares the deck's
+// count with [hc+51Ch]); a deck saved with more cards before the limit was lowered keeps them all, in
+// the deck builder and in the game. trimDecks <end|start> cuts such a deck to the limit. A deck is a
+// card list: its tech IDs [list+10h], count [list+14h], in the order of the home city file's <card>
+// lines (the order the cards were added); its cards [list+1Ch], rebuilt from those IDs by
+// FUN_006301DE (thiscall(list, hcCards = hc+204h, hc), ret 8), the one builder of a deck's cards
+// (load, add, remove, select; the game list hc+228h is a copy of a built deck). The hook on its head
+// lowers the count of a deck of hc ([hc+210h], count [hc+214h]) to the home city's limit, the stock
+// limit of its level [hc+54h] lowered by civDeckSize, before the stock body builds the cards: `end`
+// drops the last IDs, `start` the first. The deck stays cut, so the next save of the profile writes it
+// with the limit's count. Another list built there ([hc+26Ch]) is not a deck and is left alone.
 #include <cstdint>
 #include <cstring>
 #include <string>
@@ -29,15 +41,25 @@
 #include "../patch.h"
 
 extern "C" void UhcCivDeckSizeHook();  // hooks/civdeck_hooks.asm
+extern "C" void UhcTrimDecksHook();    // hooks/civdeck_hooks.asm
 
 namespace {
 
 using CivIdByNameFn = std::int32_t(__thiscall*)(const char* database, const char* name);
 const auto kCivIdByName = reinterpret_cast<CivIdByNameFn>(0x0058E71F);
+using MaxDeckSizeFn = std::int32_t(__thiscall*)(const char* database, std::int32_t level);
+const auto kMaxDeckSize = reinterpret_cast<MaxDeckSizeFn>(0x007EEFF7);
+const char* const* const kWorld = reinterpret_cast<const char* const*>(0x00C66234);  // [world+140h] the database
 
 constexpr int kMaxLimit = 10000;
 constexpr std::uint32_t kHcCiv = 0x30;   // the home city's civ ID (0x62F02C)
 constexpr std::uint32_t kDbCivs = 0x24;  // the database's civs: Civ*[], count at +28h; [civ+4] the name
+constexpr std::uint32_t kHcLevel = 0x54;   // the home city's level, the max deck size's argument
+constexpr std::uint32_t kHcDecks = 0x210;  // the home city's decks: list*[], count at +214h
+constexpr std::uint32_t kListIds = 0x10;   // a card list's tech IDs: int[], count at +14h
+
+bool g_civOn = false;   // civDeckSize applied
+int g_trimMode = 0;     // trimDecks: 0 off, 1 end, 2 start
 
 template <typename T>
 T Field(const char* base, std::uint32_t offset) {
@@ -96,6 +118,44 @@ void Resolve(const char* db, std::int32_t count) {
 
 }  // namespace
 
+namespace {
+
+// The civDeckSize limit of hc's civ lowered onto size (size when none).
+std::int32_t CapForCiv(const char* db, const char* hc, std::int32_t size, std::uint32_t ret) {
+  const std::int32_t count = Field<std::int32_t>(db, kDbCivs + 4);
+  if (db != g_resolvedDb || count != g_resolvedCount) {
+    Resolve(db, count);
+  }
+  const std::int32_t civ = Field<std::int32_t>(hc, kHcCiv);
+  if (civ < 0 || civ >= count) {
+    return size;
+  }
+  const int limit = g_limits[static_cast<std::size_t>(civ)];
+  if (limit == 0 || size <= limit) {
+    return size;
+  }
+  if (ret != 0 && !g_logged[static_cast<std::size_t>(civ)]) {
+    g_logged[static_cast<std::size_t>(civ)] = 1;
+    const char* civObj = Field<const char**>(db, kDbCivs)[civ];
+    const char* name = civObj == nullptr ? nullptr : Field<const char*>(civObj, 4);
+    uhc::Log(L"civDeckSize: %hs home city (call 0x%X): deck limit %d -> %d", name ? name : "?", ret - 5, size,
+             limit);
+  }
+  return limit;
+}
+
+const char* CivName(const char* db, const char* hc) {
+  const std::int32_t civ = Field<std::int32_t>(hc, kHcCiv);
+  if (civ < 0 || civ >= Field<std::int32_t>(db, kDbCivs + 4)) {
+    return "?";
+  }
+  const char* civObj = Field<const char**>(db, kDbCivs)[civ];
+  const char* name = civObj == nullptr ? nullptr : Field<const char*>(civObj, 4);
+  return name ? name : "?";
+}
+
+}  // namespace
+
 // From the hook, after the stock body: the result for this call.
 extern "C" std::int32_t __stdcall UhcCivDeckSizeCap(const char* db, std::uint32_t ret, std::int32_t size,
                                                     const char* ebx, const char* esi, const char* edi,
@@ -112,26 +172,54 @@ extern "C" std::int32_t __stdcall UhcCivDeckSizeCap(const char* db, std::uint32_
   if (hc == nullptr || db == nullptr) {
     return size;
   }
-  const std::int32_t count = Field<std::int32_t>(db, kDbCivs + 4);
-  if (db != g_resolvedDb || count != g_resolvedCount) {
-    Resolve(db, count);
+  return CapForCiv(db, hc, size, ret);
+}
+
+// From the hook on the head of the deck card builder 0x6301DE, before its body: cuts a deck of hc to
+// the home city's limit.
+extern "C" void __stdcall UhcTrimDeck(char* list, const char* hc) {
+  if (g_trimMode == 0 || list == nullptr || hc == nullptr) {
+    return;
   }
-  const std::int32_t civ = Field<std::int32_t>(hc, kHcCiv);
-  if (civ < 0 || civ >= count) {
-    return size;
+  // Only the home city's decks: the builder also fills [hc+26Ch], which is not one.
+  const std::int32_t decks = Field<std::int32_t>(hc, kHcDecks + 4);
+  char* const* deckArray = Field<char* const*>(hc, kHcDecks);
+  std::int32_t index = -1;
+  for (std::int32_t i = 0; deckArray != nullptr && i < decks; ++i) {
+    if (deckArray[i] == list) {
+      index = i;
+      break;
+    }
   }
-  const int limit = g_limits[static_cast<std::size_t>(civ)];
-  if (limit == 0 || size <= limit) {
-    return size;
+  if (index < 0) {
+    return;
   }
-  if (!g_logged[static_cast<std::size_t>(civ)]) {
-    g_logged[static_cast<std::size_t>(civ)] = 1;
-    const char* civObj = Field<const char**>(db, kDbCivs)[civ];
-    const char* name = civObj == nullptr ? nullptr : Field<const char*>(civObj, 4);
-    uhc::Log(L"civDeckSize: %hs home city (call 0x%X): deck limit %d -> %d", name ? name : "?", ret - 5, size,
-             limit);
+  // A home city whose file has not given its civ yet is still loading: leave its decks alone.
+  if (Field<std::int32_t>(hc, kHcCiv) < 0) {
+    return;
   }
-  return limit;
+  const char* db = *kWorld == nullptr ? nullptr : Field<const char*>(*kWorld, 0x140);
+  if (db == nullptr) {
+    return;
+  }
+  // The stock limit (deckCardCount applies inside it; called from here, civDeckSize's hook keeps it),
+  // then civDeckSize's for the civ.
+  std::int32_t limit = kMaxDeckSize(db, Field<std::int32_t>(hc, kHcLevel));
+  if (g_civOn) {
+    limit = CapForCiv(db, hc, limit, 0);
+  }
+  std::int32_t* ids = *reinterpret_cast<std::int32_t**>(list + kListIds);
+  std::int32_t& count = *reinterpret_cast<std::int32_t*>(list + kListIds + 4);
+  if (limit < 1 || count <= limit || ids == nullptr) {
+    return;
+  }
+  const std::int32_t before = count;
+  if (g_trimMode == 2) {
+    std::memmove(ids, ids + (before - limit), static_cast<std::size_t>(limit) * sizeof(std::int32_t));
+  }
+  count = limit;
+  uhc::Log(L"trimDecks: %hs home city (level %d), deck %d: %d cards -> %d, the %hs ones cut", CivName(db, hc),
+           Field<std::int32_t>(hc, kHcLevel), index, before, limit, g_trimMode == 2 ? "first" : "last");
 }
 
 namespace uhc {
@@ -168,6 +256,34 @@ Outcome ApplyCivDeckSize(const Config& config) {
     return Outcome::kFailed;
   }
   Log(L"civDeckSize: %d limit line(s), %d of 8 calls", static_cast<int>(g_rules.size()), on);
+  g_civOn = true;
+  return Outcome::kApplied;
+}
+
+// trimDecks <end|start>: a deck over its home city's limit loses the cards past it.
+Outcome ApplyTrimDecks(const Config& config) {
+  const Config::Args* args = config.First("trimDecks");
+  if (args == nullptr) {
+    return Outcome::kNotConfigured;
+  }
+  const std::string mode = args->empty() ? "end" : (*args)[0];
+  if (_stricmp(mode.c_str(), "end") == 0) {
+    g_trimMode = 1;
+  } else if (_stricmp(mode.c_str(), "start") == 0) {
+    g_trimMode = 2;
+  } else {
+    Log(L"trimDecks: expected trimDecks [end|start]");
+    return Outcome::kFailed;
+  }
+  if (!VerifyAll("trimDecks", {&sites::kDeckCardBuildHead})) {
+    g_trimMode = 0;
+    return Outcome::kFailed;
+  }
+  if (!WriteJmp(sites::kDeckCardBuildHead.va, reinterpret_cast<const void*>(&UhcTrimDecksHook), 5)) {
+    g_trimMode = 0;
+    return Outcome::kFailed;
+  }
+  Log(L"trimDecks: a deck over its limit loses its %hs cards", g_trimMode == 2 ? "first" : "last");
   return Outcome::kApplied;
 }
 

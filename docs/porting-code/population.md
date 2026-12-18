@@ -12,7 +12,7 @@ Contract: [decimalPopulation](../porting-to-another-dll.md#decimalpopulation).
 
 Besides the core helpers, it needs: [`config.h`](helpers.md#cfg-reader), [`unitinfo.h`](helpers.md#unit-info-for-the-panels).
 
-Sites: `BStringFormat` `0x444EFB` (20 B), `RefFuturePopProvider` `0x44CE3A` (10 B), `RefTotalPopProvider` `0x45809D` (10 B), `PopLimit` `0x4581F3` (80 B), `RefPopCapProvider` `0x458244` (10 B), `RefPopReg` `0x5D0B47` (43 B), `RefPopCapReg` `0x5D0BC3` (43 B), `RefFuturePopReg` `0x5D0C3F` (43 B), `RefTotalPopReg` `0x5D0CBB` (43 B), `PopCountParse` `0x5FB92E` (30 B), `PopCapAddParse` `0x5FD719` (30 B), `PopFormatHelp` `0x63F98D` (8 B), `PopFormatCost` `0x63FEC5` (8 B), `CivDeckCall669271` `0x669270` (6 B), `TeamPopCap` `0x679694` (38 B), `RefPopProvider` `0x6F2274` (10 B), `PopFormatCapLine` `0x6F2DB5` (8 B), `PopFormatCap` `0x6F2E34` (8 B), `ColorizePopArg` `0x6F576F` (8 B), `ColorizePopFormat` `0x6F580C` (12 B), `PopFormatCost2` `0x70F58F` (8 B), `PopFormatHelp2` `0x70FF3A` (8 B), `PopFormatCost3` `0x710651` (8 B), `XsAiGetAvailableEconomyPop` `0x72A333` (10 B), `XsAiGetCurrentEconomyPop` `0x72A382` (10 B), `XsAiGetEconomyPop` `0x72A3D1` (10 B), `XsAiSetEconomyPop` `0x72A420` (10 B), `XsAiGetAvailableMilitaryPop` `0x72A49B` (10 B), `XsAiGetMilitaryPop` `0x72A4EA` (10 B), `XsAiSetMilitaryPop` `0x72A539` (10 B), `XsAiGetPopNeeds` `0x7319AA` (10 B), `CivDeckHead` `0x7EEFF7` (6 B), `DeckOutOfRange` `0x7EF005` (5 B), `DeckLimit` `0x7EF026` (13 B), `IntEffect` `0x7F899B` (35 B), `CivDeckCall852E45` `0x852E3B` (15 B), `CivDeckCall852F72` `0x852F68` (15 B), `CivDeckCall856817` `0x856807` (21 B), `CivDeckCall85E5CC` `0x85E5C2` (15 B), `CivDeckCall85E5ED` `0x85E5E3` (15 B), `CivDeckCall865D1A` `0x865D06` (25 B), `CivDeckCall865E97` `0x865E83` (25 B), `XsKbGetPop` `0x885EE5` (10 B), `XsKbGetPopCap` `0x885F34` (10 B), `XsKbGetPopCapAddition` `0x887BB1` (10 B), `XsKbGetPopSlots` `0x887C58` (10 B), `XsKbGetPopulationSlotsByUnitTypeID` `0x887CFF` (10 B), `XsKbGetPopulationSlotsByQueryID` `0x887DA6` (10 B), `XsKbUnitPickSetMinimumPop` `0x88F6C1` (10 B), `XsKbUnitPickGetMinimumPop` `0x88F768` (10 B), `XsKbUnitPickSetMaximumPop` `0x88F7E3` (10 B), `XsKbUnitPickGetMaximumPop` `0x88F88A` (10 B), `PopCapEffectRemove` `0x8D20AB` (8 B), `PopCapEffectAdd` `0x8D87AB` (8 B), `PopCountEffect` `0x8FA835` (29 B), `PopCapAddEffect` `0x8FA8CF` (26 B), `XsTrPlayerGetPopulation` `0x98C439` (10 B), `StartPopBonus` `0xA0D2D1` (9 B).
+Sites: `BStringFormat` `0x444EFB` (20 B), `RefFuturePopProvider` `0x44CE3A` (10 B), `RefTotalPopProvider` `0x45809D` (10 B), `PopLimit` `0x4581F3` (80 B), `RefPopCapProvider` `0x458244` (10 B), `RefPopReg` `0x5D0B47` (43 B), `RefPopCapReg` `0x5D0BC3` (43 B), `RefFuturePopReg` `0x5D0C3F` (43 B), `RefTotalPopReg` `0x5D0CBB` (43 B), `PopCountParse` `0x5FB92E` (30 B), `PopCapAddParse` `0x5FD719` (30 B), `DeckCardBuildHead` `0x6301DE` (9 B), `PopFormatHelp` `0x63F98D` (8 B), `PopFormatCost` `0x63FEC5` (8 B), `CivDeckCall669271` `0x669270` (6 B), `TeamPopCap` `0x679694` (38 B), `RefPopProvider` `0x6F2274` (10 B), `PopFormatCapLine` `0x6F2DB5` (8 B), `PopFormatCap` `0x6F2E34` (8 B), `ColorizePopArg` `0x6F576F` (8 B), `ColorizePopFormat` `0x6F580C` (12 B), `PopFormatCost2` `0x70F58F` (8 B), `PopFormatHelp2` `0x70FF3A` (8 B), `PopFormatCost3` `0x710651` (8 B), `XsAiGetAvailableEconomyPop` `0x72A333` (10 B), `XsAiGetCurrentEconomyPop` `0x72A382` (10 B), `XsAiGetEconomyPop` `0x72A3D1` (10 B), `XsAiSetEconomyPop` `0x72A420` (10 B), `XsAiGetAvailableMilitaryPop` `0x72A49B` (10 B), `XsAiGetMilitaryPop` `0x72A4EA` (10 B), `XsAiSetMilitaryPop` `0x72A539` (10 B), `XsAiGetPopNeeds` `0x7319AA` (10 B), `CivDeckHead` `0x7EEFF7` (6 B), `DeckOutOfRange` `0x7EF005` (5 B), `DeckLimit` `0x7EF026` (13 B), `IntEffect` `0x7F899B` (35 B), `CivDeckCall852E45` `0x852E3B` (15 B), `CivDeckCall852F72` `0x852F68` (15 B), `CivDeckCall856817` `0x856807` (21 B), `CivDeckCall85E5CC` `0x85E5C2` (15 B), `CivDeckCall85E5ED` `0x85E5E3` (15 B), `CivDeckCall865D1A` `0x865D06` (25 B), `CivDeckCall865E97` `0x865E83` (25 B), `XsKbGetPop` `0x885EE5` (10 B), `XsKbGetPopCap` `0x885F34` (10 B), `XsKbGetPopCapAddition` `0x887BB1` (10 B), `XsKbGetPopSlots` `0x887C58` (10 B), `XsKbGetPopulationSlotsByUnitTypeID` `0x887CFF` (10 B), `XsKbGetPopulationSlotsByQueryID` `0x887DA6` (10 B), `XsKbUnitPickSetMinimumPop` `0x88F6C1` (10 B), `XsKbUnitPickGetMinimumPop` `0x88F768` (10 B), `XsKbUnitPickSetMaximumPop` `0x88F7E3` (10 B), `XsKbUnitPickGetMaximumPop` `0x88F88A` (10 B), `PopCapEffectRemove` `0x8D20AB` (8 B), `PopCapEffectAdd` `0x8D87AB` (8 B), `PopCountEffect` `0x8FA835` (29 B), `PopCapAddEffect` `0x8FA8CF` (26 B), `XsTrPlayerGetPopulation` `0x98C439` (10 B), `StartPopBonus` `0xA0D2D1` (9 B).
 
 ### src/features/decimalpop.cpp
 
@@ -924,6 +924,18 @@ END
 //
 // Several lines give several limits. The value only lowers the stock one: a civ cannot get more
 // cards than its level allows (raise the global one with deckCardCount).
+//
+// trimDecks: a limit only stops the deck builder from adding a card (0x857CD8 compares the deck's
+// count with [hc+51Ch]); a deck saved with more cards before the limit was lowered keeps them all, in
+// the deck builder and in the game. trimDecks <end|start> cuts such a deck to the limit. A deck is a
+// card list: its tech IDs [list+10h], count [list+14h], in the order of the home city file's <card>
+// lines (the order the cards were added); its cards [list+1Ch], rebuilt from those IDs by
+// FUN_006301DE (thiscall(list, hcCards = hc+204h, hc), ret 8), the one builder of a deck's cards
+// (load, add, remove, select; the game list hc+228h is a copy of a built deck). The hook on its head
+// lowers the count of a deck of hc ([hc+210h], count [hc+214h]) to the home city's limit, the stock
+// limit of its level [hc+54h] lowered by civDeckSize, before the stock body builds the cards: `end`
+// drops the last IDs, `start` the first. The deck stays cut, so the next save of the profile writes it
+// with the limit's count. Another list built there ([hc+26Ch]) is not a deck and is left alone.
 #include <cstdint>
 #include <cstring>
 #include <string>
@@ -936,15 +948,25 @@ END
 #include "../patch.h"
 
 extern "C" void UhcCivDeckSizeHook();  // hooks/civdeck_hooks.asm
+extern "C" void UhcTrimDecksHook();    // hooks/civdeck_hooks.asm
 
 namespace {
 
 using CivIdByNameFn = std::int32_t(__thiscall*)(const char* database, const char* name);
 const auto kCivIdByName = reinterpret_cast<CivIdByNameFn>(0x0058E71F);
+using MaxDeckSizeFn = std::int32_t(__thiscall*)(const char* database, std::int32_t level);
+const auto kMaxDeckSize = reinterpret_cast<MaxDeckSizeFn>(0x007EEFF7);
+const char* const* const kWorld = reinterpret_cast<const char* const*>(0x00C66234);  // [world+140h] the database
 
 constexpr int kMaxLimit = 10000;
 constexpr std::uint32_t kHcCiv = 0x30;   // the home city's civ ID (0x62F02C)
 constexpr std::uint32_t kDbCivs = 0x24;  // the database's civs: Civ*[], count at +28h; [civ+4] the name
+constexpr std::uint32_t kHcLevel = 0x54;   // the home city's level, the max deck size's argument
+constexpr std::uint32_t kHcDecks = 0x210;  // the home city's decks: list*[], count at +214h
+constexpr std::uint32_t kListIds = 0x10;   // a card list's tech IDs: int[], count at +14h
+
+bool g_civOn = false;   // civDeckSize applied
+int g_trimMode = 0;     // trimDecks: 0 off, 1 end, 2 start
 
 template <typename T>
 T Field(const char* base, std::uint32_t offset) {
@@ -1003,6 +1025,44 @@ void Resolve(const char* db, std::int32_t count) {
 
 }  // namespace
 
+namespace {
+
+// The civDeckSize limit of hc's civ lowered onto size (size when none).
+std::int32_t CapForCiv(const char* db, const char* hc, std::int32_t size, std::uint32_t ret) {
+  const std::int32_t count = Field<std::int32_t>(db, kDbCivs + 4);
+  if (db != g_resolvedDb || count != g_resolvedCount) {
+    Resolve(db, count);
+  }
+  const std::int32_t civ = Field<std::int32_t>(hc, kHcCiv);
+  if (civ < 0 || civ >= count) {
+    return size;
+  }
+  const int limit = g_limits[static_cast<std::size_t>(civ)];
+  if (limit == 0 || size <= limit) {
+    return size;
+  }
+  if (ret != 0 && !g_logged[static_cast<std::size_t>(civ)]) {
+    g_logged[static_cast<std::size_t>(civ)] = 1;
+    const char* civObj = Field<const char**>(db, kDbCivs)[civ];
+    const char* name = civObj == nullptr ? nullptr : Field<const char*>(civObj, 4);
+    uhc::Log(L"civDeckSize: %hs home city (call 0x%X): deck limit %d -> %d", name ? name : "?", ret - 5, size,
+             limit);
+  }
+  return limit;
+}
+
+const char* CivName(const char* db, const char* hc) {
+  const std::int32_t civ = Field<std::int32_t>(hc, kHcCiv);
+  if (civ < 0 || civ >= Field<std::int32_t>(db, kDbCivs + 4)) {
+    return "?";
+  }
+  const char* civObj = Field<const char**>(db, kDbCivs)[civ];
+  const char* name = civObj == nullptr ? nullptr : Field<const char*>(civObj, 4);
+  return name ? name : "?";
+}
+
+}  // namespace
+
 // From the hook, after the stock body: the result for this call.
 extern "C" std::int32_t __stdcall UhcCivDeckSizeCap(const char* db, std::uint32_t ret, std::int32_t size,
                                                     const char* ebx, const char* esi, const char* edi,
@@ -1019,26 +1079,54 @@ extern "C" std::int32_t __stdcall UhcCivDeckSizeCap(const char* db, std::uint32_
   if (hc == nullptr || db == nullptr) {
     return size;
   }
-  const std::int32_t count = Field<std::int32_t>(db, kDbCivs + 4);
-  if (db != g_resolvedDb || count != g_resolvedCount) {
-    Resolve(db, count);
+  return CapForCiv(db, hc, size, ret);
+}
+
+// From the hook on the head of the deck card builder 0x6301DE, before its body: cuts a deck of hc to
+// the home city's limit.
+extern "C" void __stdcall UhcTrimDeck(char* list, const char* hc) {
+  if (g_trimMode == 0 || list == nullptr || hc == nullptr) {
+    return;
   }
-  const std::int32_t civ = Field<std::int32_t>(hc, kHcCiv);
-  if (civ < 0 || civ >= count) {
-    return size;
+  // Only the home city's decks: the builder also fills [hc+26Ch], which is not one.
+  const std::int32_t decks = Field<std::int32_t>(hc, kHcDecks + 4);
+  char* const* deckArray = Field<char* const*>(hc, kHcDecks);
+  std::int32_t index = -1;
+  for (std::int32_t i = 0; deckArray != nullptr && i < decks; ++i) {
+    if (deckArray[i] == list) {
+      index = i;
+      break;
+    }
   }
-  const int limit = g_limits[static_cast<std::size_t>(civ)];
-  if (limit == 0 || size <= limit) {
-    return size;
+  if (index < 0) {
+    return;
   }
-  if (!g_logged[static_cast<std::size_t>(civ)]) {
-    g_logged[static_cast<std::size_t>(civ)] = 1;
-    const char* civObj = Field<const char**>(db, kDbCivs)[civ];
-    const char* name = civObj == nullptr ? nullptr : Field<const char*>(civObj, 4);
-    uhc::Log(L"civDeckSize: %hs home city (call 0x%X): deck limit %d -> %d", name ? name : "?", ret - 5, size,
-             limit);
+  // A home city whose file has not given its civ yet is still loading: leave its decks alone.
+  if (Field<std::int32_t>(hc, kHcCiv) < 0) {
+    return;
   }
-  return limit;
+  const char* db = *kWorld == nullptr ? nullptr : Field<const char*>(*kWorld, 0x140);
+  if (db == nullptr) {
+    return;
+  }
+  // The stock limit (deckCardCount applies inside it; called from here, civDeckSize's hook keeps it),
+  // then civDeckSize's for the civ.
+  std::int32_t limit = kMaxDeckSize(db, Field<std::int32_t>(hc, kHcLevel));
+  if (g_civOn) {
+    limit = CapForCiv(db, hc, limit, 0);
+  }
+  std::int32_t* ids = *reinterpret_cast<std::int32_t**>(list + kListIds);
+  std::int32_t& count = *reinterpret_cast<std::int32_t*>(list + kListIds + 4);
+  if (limit < 1 || count <= limit || ids == nullptr) {
+    return;
+  }
+  const std::int32_t before = count;
+  if (g_trimMode == 2) {
+    std::memmove(ids, ids + (before - limit), static_cast<std::size_t>(limit) * sizeof(std::int32_t));
+  }
+  count = limit;
+  uhc::Log(L"trimDecks: %hs home city (level %d), deck %d: %d cards -> %d, the %hs ones cut", CivName(db, hc),
+           Field<std::int32_t>(hc, kHcLevel), index, before, limit, g_trimMode == 2 ? "first" : "last");
 }
 
 namespace uhc {
@@ -1075,6 +1163,34 @@ Outcome ApplyCivDeckSize(const Config& config) {
     return Outcome::kFailed;
   }
   Log(L"civDeckSize: %d limit line(s), %d of 8 calls", static_cast<int>(g_rules.size()), on);
+  g_civOn = true;
+  return Outcome::kApplied;
+}
+
+// trimDecks <end|start>: a deck over its home city's limit loses the cards past it.
+Outcome ApplyTrimDecks(const Config& config) {
+  const Config::Args* args = config.First("trimDecks");
+  if (args == nullptr) {
+    return Outcome::kNotConfigured;
+  }
+  const std::string mode = args->empty() ? "end" : (*args)[0];
+  if (_stricmp(mode.c_str(), "end") == 0) {
+    g_trimMode = 1;
+  } else if (_stricmp(mode.c_str(), "start") == 0) {
+    g_trimMode = 2;
+  } else {
+    Log(L"trimDecks: expected trimDecks [end|start]");
+    return Outcome::kFailed;
+  }
+  if (!VerifyAll("trimDecks", {&sites::kDeckCardBuildHead})) {
+    g_trimMode = 0;
+    return Outcome::kFailed;
+  }
+  if (!WriteJmp(sites::kDeckCardBuildHead.va, reinterpret_cast<const void*>(&UhcTrimDecksHook), 5)) {
+    g_trimMode = 0;
+    return Outcome::kFailed;
+  }
+  Log(L"trimDecks: a deck over its limit loses its %hs cards", g_trimMode == 2 ? "first" : "last");
   return Outcome::kApplied;
 }
 
@@ -1084,6 +1200,8 @@ Outcome ApplyCivDeckSize(const Config& config) {
 ### src/hooks/civdeck_hooks.asm
 
 ```asm
+; civDeckSize and trimDecks.
+;
 ; civDeckSize: the head of the max deck size 0x7EEFF7, int thiscall(database, level), ret 4.
 ; Entered through a jmp over mov edx,[esp+4] / test edx,edx (6 bytes), which the hook runs itself
 ; before it goes on at 0x7EEFFD (jl, on those flags); nothing is relocated. The stock body returns
@@ -1096,9 +1214,11 @@ option casemap :none
 include common.inc
 
 UhcCivDeckSizeCap PROTO STDCALL database:DWORD, retAddr:DWORD, deckSize:DWORD, rEbx:DWORD, rEsi:DWORD, rEdi:DWORD, rEbp:DWORD
+UhcTrimDeck PROTO STDCALL list:DWORD, homeCity:DWORD
 
 .data
 civDeckBody dd 007EEFFDh    ; jl 7EF01Eh, after the replaced head
+deckBuildBody dd 006301E3h  ; push esi, after the replaced sub esp,30h / push ebx / push ebp
 
 .code
 
@@ -1122,6 +1242,22 @@ stockBody:
     test edx, edx
     jmp civDeckBody
 UhcCivDeckSizeHook ENDP
+
+; trimDecks: the head of the deck card builder 0x6301DE, thiscall(list, hcCards, hc), ret 8. Entered
+; through a jmp over sub esp,30h / push ebx / push ebp (5 bytes), which the hook runs itself before it
+; goes on at 0x6301E3; nothing is relocated. UhcTrimDeck lowers the deck's count of tech IDs first.
+UhcTrimDecksHook PROC
+    TRACE_ONCE "trimDecks (0x6301DE)"
+    push ecx                    ; the list; [esp+4] = return address, [esp+8] = hcCards, [esp+0Ch] = hc
+    push dword ptr [esp + 0Ch]  ; hc
+    push ecx                    ; list
+    call UhcTrimDeck
+    pop ecx
+    sub esp, 30h                ; the replaced head
+    push ebx
+    push ebp
+    jmp deckBuildBody
+UhcTrimDecksHook ENDP
 
 END
 ```

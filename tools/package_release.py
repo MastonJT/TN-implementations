@@ -231,6 +231,7 @@ Keys
 ignoreRegistryPath            read the game data from the mod folder
 deckCardCount N               decks of more than 25 cards
 civDeckSize N Civ ...         at most N cards in those civs' decks
+trimDecks [end|start]         cut decks over their limit, from the end or the start
 basePop N, extraPop N         higher population limits (no 250 cap)
 decimalPopulation [K] [log]   population with decimals (PopulationCount 0.5), steps of 1/K
 noAILimit                     every AI3\\*.personality file in game setup

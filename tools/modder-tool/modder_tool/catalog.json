@@ -756,6 +756,23 @@
    "aliases": []
   },
   {
+   "key": "trimDecks",
+   "group": "Population, decks and limits",
+   "summary": "A deck saved with more cards than its home city's limit (its level's, or civDeckSize's for its civ) loses the cards past it, each time the game builds the deck: end...",
+   "description": "A deck saved with more cards than its home city's limit (its level's, or civDeckSize's for its civ) loses the cards past it, each time the game builds the deck: end drops its last cards, start its first (the order of the deck's <card> lines in the profile, the order they were added). The profile is then saved with the cut decks.",
+   "example": [
+    "end"
+   ],
+   "recommended": false,
+   "recommended_args": null,
+   "dinput8_only": false,
+   "simulation": null,
+   "guide": "modding-guide.md#trimdecks",
+   "perf": "",
+   "needs": [],
+   "aliases": []
+  },
+  {
    "key": "basePop",
    "group": "Population, decks and limits",
    "summary": "Population: buildings provide at most basePop (stock 200) and techs and cards add at most extraPop on top (stock 50).",
@@ -3147,8 +3164,8 @@
   }
  ],
  "stats": {
-  "handled_keys": 194,
-  "in_catalog": 188,
+  "handled_keys": 195,
+  "in_catalog": 189,
   "excluded": [
    "perfautoexec",
    "perfexecfile",
