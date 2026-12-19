@@ -23,6 +23,10 @@
 // This is a rule of the match: every player needs the key and the same data.
 //
 // A marked tech that can be researched once keeps its one building. A command is kept per building by stock.
+//
+// With the option shift, the other buildings get the order only while Shift is held, asked of the game's own input
+// object (the query the HP bars make for Alt, with 0 for Shift); a plain click starts it in the one building, as stock.
+// The test is made on the PC that clicked, before any order is sent, so it changes nothing in the match's rules.
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -45,6 +49,7 @@ void __cdecl UhcResearchByIdStock(std::int32_t tech, std::int32_t unit, std::int
 namespace {
 
 constexpr std::uint32_t kGameGlobal = 0x00C66234;  // game; +13Ch world, +140h database, +3C0h local player ID
+constexpr std::uint32_t kInputGlobal = 0x00C66244;  // [[[it]+74h]+2Ch] the input object, vtable +34h: modifier held
 constexpr std::uint32_t kResearchById = 0x007DF3F9;
 constexpr std::uint32_t kCommandResearch = 0x007DB932;
 constexpr std::uint32_t kResearchingMark = 0x0094C4A5;
@@ -81,6 +86,7 @@ using ActiveFn = bool(__thiscall*)(const char* status, std::int32_t unused);
 using UnitTestFn = bool(__thiscall*)(const char* unit);
 using CallingFn = bool(__thiscall*)(const char* actions, std::int32_t command);
 using InListFn = bool(__thiscall*)(const char* list, const std::int32_t* value);
+using KeyQueryFn = bool(__thiscall*)(void* input, std::int32_t key);
 using SendCommandFn = bool(__thiscall*)(const char* game, std::int32_t player, std::int32_t command,
                                         std::int32_t unit);
 
@@ -103,6 +109,7 @@ T Field(const char* base, std::uint32_t offset) {
 
 std::vector<bool> g_flagged;  // by tech ID; filled while the techtree loads
 bool g_log = false;
+bool g_needShift = false;
 int g_logLines = 0;
 std::vector<std::int32_t> g_toldOnce;  // techs whose "researched once" line is in the log
 
@@ -137,6 +144,28 @@ bool HasBit(const char* status, std::uint32_t bit) {
 }
 
 const char* Game() { return *reinterpret_cast<const char* const*>(kGameGlobal); }
+
+// Shift, as the game's input object has it (0 Shift, 1 Ctrl, 2 Alt). A posted WM_KEYDOWN of VK_SHIFT sets it.
+bool ShiftHeld() {
+  const char* root = *reinterpret_cast<const char* const*>(kInputGlobal);
+  const char* inner = root == nullptr ? nullptr : Field<const char*>(root, 0x74);
+  char* input = inner == nullptr ? nullptr : Field<char*>(inner, 0x2C);
+  if (input == nullptr || Field<const void*>(input, 0) == nullptr) {
+    return false;
+  }
+  return Field<KeyQueryFn>(Field<const char*>(input, 0), 0x34)(input, 0);
+}
+
+// The option shift and no Shift: the building clicked only.
+bool ShiftMissing() {
+  if (!g_needShift || ShiftHeld()) {
+    return false;
+  }
+  if (LogLine()) {
+    uhc::Log(L"researchInAllSelected: no Shift held; the building clicked only");
+  }
+  return true;
+}
 
 const char* CommandRecord(const char* game, std::int32_t command) {
   const char* db = Field<const char*>(game, 0x140);
@@ -265,6 +294,9 @@ extern "C" void __stdcall UhcResearchInAll(std::int32_t tech, std::int32_t unit,
              tech);
     return;
   }
+  if (ShiftMissing()) {
+    return;
+  }
   const std::vector<std::int32_t> others = OtherBuildings(game, unit, tech, nullptr, -1);
   for (const std::int32_t other : others) {
     UhcResearchByIdStock(tech, other, local, 0);
@@ -282,7 +314,7 @@ extern "C" void __stdcall UhcCommandInAll(std::int32_t command, std::int32_t uni
     return;
   }
   const std::int32_t tech = Field<std::int32_t>(record, kCommandTech);
-  if (!Flagged(tech)) {
+  if (!Flagged(tech) || ShiftMissing()) {
     return;
   }
   const std::vector<std::int32_t> others = OtherBuildings(game, unit, tech, record, command);
@@ -303,11 +335,17 @@ Outcome ApplyResearchInAllSelected(const Config& config) {
     return Outcome::kNotConfigured;
   }
   for (const std::string& arg : *args) {
-    if (_stricmp(arg.c_str(), "log") != 0) {
-      Log(L"researchInAllSelected: unknown option %hs (expected: [log]); feature not applied", arg.c_str());
+    if (_stricmp(arg.c_str(), "log") == 0) {
+      g_log = true;
+    } else if (_stricmp(arg.c_str(), "shift") == 0) {
+      g_needShift = true;
+    } else {
+      Log(L"researchInAllSelected: unknown option %hs (expected: [log] [shift]); feature not applied", arg.c_str());
       return Outcome::kFailed;
     }
-    g_log = true;
+  }
+  if (g_needShift) {
+    Log(L"researchInAllSelected: shift: the other selected buildings only with Shift held");
   }
   if (!VerifyAll("researchInAllSelected",
                  {&sites::kResearchByIdHead, &sites::kCommandResearchHead, &sites::kResearchSelectedLoop,

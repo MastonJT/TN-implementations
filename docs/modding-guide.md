@@ -10465,7 +10465,7 @@ its 60 food and 60 gold and calls its 3 firemen. The second click does the same 
 [Full video (MP4)](media/researchInAllSelected-wol-control.mp4).
 
 ```
-researchInAllSelected [log]
+researchInAllSelected [log] [shift]
 ```
 
 - **The request:** JTMaston's "Multi tech-power click stack": "if we have multiple german houses selected and click the
@@ -10496,6 +10496,10 @@ researchInAllSelected [log]
   once per tech. A tech with `UniqueProtoUnitInstance` is kept per building by the game and starts in each.
 - **Hotkeys:** a tech's hotkey (`researchTechInSelected`) already went through the selected buildings; the key does not
   double it.
+- **`shift`:** the other selected buildings get the order only on a Shift+click; a plain click starts it in the one
+  building, as stock. Shift is read from the game's own input, as the HP bars read Alt. It is checked on the PC that
+  clicked, so players may differ in this option (the flag and the rest of the key are still needed by all). Hotkeys
+  are not changed by it.
 - **Simulation:** yes, for infinite techs (they can run in several buildings): every player needs the key and the same
   techtree. Everything else is the game's own orders, sent from the PC that clicked.
 - **Saved games:** nothing new is stored, so a save loads with or without the key. With the key off, what was already
