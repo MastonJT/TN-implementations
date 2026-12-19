@@ -6,7 +6,8 @@
 //    that is not a block), before the entry is refunded and removed;
 //  - the Train setState's refund of every entry (new state 13h, from a queued or running action: a block cancelled,
 //    or a queue the update cancels), at 0x9EB56B, before the refunds.
-// And the train points filters, asked by liveBuildingWorkRate's refresh of [action+64h] (workrate.cpp).
+// And the train points filters, asked by liveBuildingWorkRate's refresh of [action+64h] (workrate.cpp), and the
+// Maintain points filters, asked by its refresh of a Maintain action's [action+6Ch].
 #pragma once
 
 #include <cstdint>
@@ -31,5 +32,11 @@ bool AddTrainActionCancelObserver(const char* feature, TrainActionCancelled obse
 using TrainPointsFilter = float (*)(const char* action, float points);
 void AddTrainPointsFilter(TrainPointsFilter filter);
 float FilterTrainPoints(const char* action, float points);
+
+// The same for a Maintain action's cycle points [+6Ch] (count [+68h] x TrainPoints of proto [+64h]), asked by
+// liveBuildingWorkRate's refresh of them on every tick of the Maintain update.
+using MaintainPointsFilter = float (*)(const char* action, float points);
+void AddMaintainPointsFilter(MaintainPointsFilter filter);
+float FilterMaintainPoints(const char* action, float points);
 
 }  // namespace uhc

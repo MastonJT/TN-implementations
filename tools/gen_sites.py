@@ -371,6 +371,9 @@ SITES = [
     ("MaintainFrac", 0x9E27E4, 0x45),
     ("MaintainPointsProto", 0x9E28BD, 0x11),
     ("MaintainPointsSet", 0x9E2A05, 0x3D),
+    # trainTimeIncrease: where every path of the cycle start joins after [esi+6Ch] is set, xor edx,edx /
+    # mov [esi+70h],edx / mov [esi+74h],edx (the progress and the fraction zeroed); the hook replaces the first two
+    ("MaintainCycleStartTail", 0x9E2A42, 8),
     # techPrereqRecheck (FUN_004919CE, a player's tech tree update): cmp byte [edi+10h],0 /
     # jne 5096D4h, the dirty test the hook replaces and re-executes
     ("TechPrereqDirtyCheck", 0x491A18, 10),

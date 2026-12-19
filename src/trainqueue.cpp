@@ -29,6 +29,7 @@ List<uhc::TrainEnqueued> g_enqueued;
 List<uhc::TrainEntryCancelled> g_entryCancelled;
 List<uhc::TrainActionCancelled> g_actionCancelled;
 List<uhc::TrainPointsFilter> g_filters;
+List<uhc::MaintainPointsFilter> g_maintainFilters;
 
 template <typename T>
 bool Add(List<T>& list, const char* feature, T item, const uhc::Site& site, std::uint32_t va, const void* hook,
@@ -100,6 +101,19 @@ void AddTrainPointsFilter(TrainPointsFilter filter) {
 float FilterTrainPoints(const char* action, float points) {
   for (std::size_t i = 0; i < g_filters.count; ++i) {
     points = g_filters.items[i](action, points);
+  }
+  return points;
+}
+
+void AddMaintainPointsFilter(MaintainPointsFilter filter) {
+  if (g_maintainFilters.count < kMax) {
+    g_maintainFilters.items[g_maintainFilters.count++] = filter;
+  }
+}
+
+float FilterMaintainPoints(const char* action, float points) {
+  for (std::size_t i = 0; i < g_maintainFilters.count; ++i) {
+    points = g_maintainFilters.items[i](action, points);
   }
   return points;
 }

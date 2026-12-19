@@ -168,6 +168,8 @@ void __stdcall UhcMaintainPointsRefresh(char* action) {
   if (count <= 0 || !CurrentPoints(trainer, protoId, count, &current, &name)) {
     return;
   }
+  // Keys that change a cycle's time (trainqueue.h) adjust what the stock rule gives.
+  current = std::bit_cast<std::uint32_t>(uhc::FilterMaintainPoints(action, std::bit_cast<float>(current)));
   const std::uint32_t cached = Field<std::uint32_t>(action, 0x6C);
   if (cached == current) {
     return;

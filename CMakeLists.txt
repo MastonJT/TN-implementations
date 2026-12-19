@@ -191,6 +191,7 @@ set(UHC_SOURCES
   src/features/trainbatch.cpp
   src/features/roundrobintrain.cpp
   src/features/increasingblocks.cpp
+  src/features/traintimeincrease.cpp
   src/features/civnotdeleteable.cpp
   src/features/levymessages.cpp
   src/features/researchinallselected.cpp
@@ -371,6 +372,7 @@ set(UHC_SOURCES
   src/hooks/researchall_hooks.asm
   src/hooks/nextbuildfree_hooks.asm
   src/hooks/trainqueue_hooks.asm
+  src/hooks/traintimeincrease_hooks.asm
   src/hooks/killobservers_hooks.asm
   src/hooks/garrisonobs_hooks.asm
   src/hooks/researchpay_hooks.asm

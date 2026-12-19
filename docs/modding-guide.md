@@ -31,6 +31,7 @@ A new test video counts as a change: a feature filmed again in WoL moves back to
 
 | Date and time | Key | What changed | Status |
 |---|---|---|---|
+| Saturday 2026-12-19 15:54 | [`trainTimeIncrease`](#traintimeincrease) | Added. `<TrainTimeIncrease>N</TrainTimeIncrease>` in a proto makes the unit take N % longer to train, or to spawn from a citadel's Maintain, for each one of it the player already has. | The tag on the protos that want it. |
 | Friday 2026-12-18 22:50 | [`moveStartAnimation`](#movestartanimation) | Filmed in WoL, with a control. Plays a one-shot animation before the selected idle units begin marching. | The named clip in the unit's anim file. The Cuban Leather Cannon pack supplies the example below. |
 | Friday 2026-12-18 19:55 | [`trimDecks`](#trimdecks) | Added. A deck saved with more cards than its home city's limit loses the cards past it, from its end or its start: `trimDecks end` cuts a 25-card deck of a 22-card civ to its first 22 cards. | Nothing. |
 | Friday 2026-12-18 19:21 | [`attackTargetLock`](#attacktargetlock) | Added. An attack with `<TargetLock>M</TargetLock>` holds its target up to M metres past its range while it waits for its next shot and prepares it, so a grenadier throws at a target that walks off instead of starting again. | The tag on the attacks that want it (the Grenadier's three `Grenade...RangedAttack` in `wolInfantryRangedGrenadier.tactics`). |
@@ -8348,6 +8349,7 @@ How buildings train, spawn, live and get replaced.
 | [`trainBatchSize`](#trainbatchsize) | `<TrainBatchSize>N</TrainBatchSize>` in a proto limits how many of it share one Train action. | **new** | The tag on the protos that want it. | confirmed |
 | [`roundRobinTrain`](#roundrobintrain) | `<RoundRobinBlockTrain>` in a civ makes a building train a cycle of units in place of one unit, e.g. every fifth Settler a Line Infantry, decided when it is queued. | **new** | The tags in `civs.xml`. | confirmed (single player) |
 | [`increasingTrainBlocks`](#increasingtrainblocks) | `<IncreasingBlockTrain>` in a civ makes a building train a unit in blocks that grow by one each time one is queued, each paid and timed for its units. | **new** | The tags in `civs.xml`; a `BlockTrainCount` effect for a reset. | confirmed (single player) |
+| [`trainTimeIncrease`](#traintimeincrease) | `<TrainTimeIncrease>N</TrainTimeIncrease>` in a proto makes the unit take N % longer to train, or to spawn from a citadel's Maintain, for each one of it the player already has. | **new** | The tag on the protos that want it. | confirmed (single player) |
 | [`civNotDeleteable`](#civnotdeleteable) | `<NotDeleteable>` in a civ names buildings its human player cannot delete once finished (foundations, the AI and triggers still can); a `Data` effect switches it per player. | **new** | The tags in `civs.xml`; optional `NotDeleteable` effects in techs. | confirmed (single player) |
 | [`costEscalationTechs`](#costescalationtechs) | A tech can change a proto's `<CostEscalation>`, with a `Data` effect of subtype `CostEscalation`. | **new** | The `Data` effects in `techtreey.xml`. | confirmed |
 | [`randomCost`](#randomcost) | `<RandomCost resourcetype="Gold" min="80" max="120"/>` in a proto gives each unit trained a price rolled in that range, a new one after each purchase, and the button shows the exact price. | **new** | The tag on the protos that want it. | confirmed (single player, also a skirmish vs AI) |
@@ -10023,6 +10025,60 @@ increasingTrainBlocks [log]
 ![Blocks of 1, 2 and 3 queued, the button shows 4, minimised interface](media/increasingTrainBlocks-button.png)
 
 ![The rollover of the next block, normal interface](media/increasingTrainBlocks-rollover.png)
+
+#### trainTimeIncrease
+
+*Makes a unit take longer to train, or to spawn from a Maintain action, the more of it the player already has.*
+
+**Added:** Saturday 2026-12-19 15:54
+
+```
+trainTimeIncrease [log]
+```
+
+```xml
+<Unit name="Nomad">
+    ...
+    <TrainTimeIncrease>50</TrainTimeIncrease>                                <!-- +50 % per Nomad the player has -->
+    <TrainTimeIncrease max="100" unittype="AbstractCavalry">5</TrainTimeIncrease>   <!-- or: +5 % per cavalry, at most +100 % -->
+</Unit>
+```
+
+- **Effect:** the unit's train time is `TrainPoints × (1 + N / 100 × count)`, where `count` is how many living units of
+  the proto the player has. With N = 50 and the Nomad's TrainPoints of 150: the first one takes 150 s, the second
+  225 s. When some die, the next one is faster again.
+- **Trained or Maintained:** both. A unit queued at a building, and a unit a `Maintain` action spawns (the citadel's
+  `MaintainNomads`, `CitadelSpawnKarakalpak`...): each cycle takes the time of the count when it begins, and a cycle
+  begins right after the last spawn, so that unit already counts.
+- **`unittype`** (optional): what is counted, an abstract type or another proto, instead of the proto itself.
+- **`max`** (optional): a cap on the whole increase, in percent (`max="100"`: never more than twice the time).
+- **What counts:** living units only. Units queued or in training do not count, so five queued at once all take the
+  time of the moment they were queued.
+- **When it is decided:** when the unit is queued, or its Maintain cycle begins. With
+  [`liveBuildingWorkRate`](#livebuildingworkrate) it follows the count instead, while the unit waits and while it
+  trains: a unit in training slows down as soon as the player gets another one (its bar moves back, as for a
+  `TrainPoints` tech under that key).
+- **Blocks:** a block (the stock `<blocktrain>`, or [`increasingTrainBlocks`](#increasingtrainblocks)) is scaled as a
+  whole.
+- **Not changed:** shipments and free units (they are not trained). The rollover still prints the proto's own train
+  time.
+- **The AI** trains through the same queue, so it pays the same time.
+- **Multiplayer:** it changes the simulation: every player needs the same setting and the same data.
+- **Log:** `trainTimeIncrease: units with <TrainTimeIncrease> train slower...`, and with `log`: `proto Camel trains
+  10 % slower per Camel the player has`, `p1 queued proto 412 with 3 counted: 39.0 train points, not 30.0 (x1.300)`, `p1 Maintain cycle of 1 proto 412 with
+  1 counted: 225.0 train points, not 150.0 (x1.500)`, and `hook reached: trainTimeIncrease Maintain cycle start
+  (0x9E2A42)`.
+- **Where it runs:** from `wol.cfg` with our `UHC.dll`, or from `engine-ext.cfg` with `dinput8.dll` when the other
+  DLL does not already read proto tags: beside a `UHC.dll` that does, `engine-ext.log` says `proto tags: site
+  ProtoTagsTail ... does not hold the stock bytes` and `trainTimeIncrease: FAILED`.
+- **Tested in WoL (2026-12-19, single player, `<TrainTimeIncrease>50</TrainTimeIncrease>` on the `Nomad` with its
+  TrainPoints lowered to 20 for the test, `liveBuildingWorkRate` on):**
+  - A citadel (`TownCenter` with `Age0Afghan`, its `MaintainNomads`): the first Nomad came after about 20 s (none
+    alive), the second about 30 s later (`Maintain cycle of 1 proto 3350 with 1 counted: 30.0 train points, not
+    20.0`), then the build limit of 2 stopped it. With `liveBuildingWorkRate` on, its refresh kept the 30.
+  - A Mahalla (`MEMadAfgBlu2` for the Nomad's button), one Nomad alive: a queued Nomad logged `30.0 train points,
+    not 20.0` and came out about 30 s after it was queued.
+  - Not filmed yet; not tested: `unittype`, `max`, the AI, multiplayer, a saved game.
 
 #### civNotDeleteable
 

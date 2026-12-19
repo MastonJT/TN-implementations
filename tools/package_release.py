@@ -475,6 +475,8 @@ roundRobinTrain [log]         civs.xml <RoundRobinBlockTrain>: a building trains
                               decided when queued (tech gate, last researched wins, free="true")
 increasingTrainBlocks [log]   civs.xml <IncreasingBlockTrain>: blocks of a unit that grow by a step each time one
                               is queued, paid and timed per unit, capped by the population room
+trainTimeIncrease [log]       <TrainTimeIncrease>N</TrainTimeIncrease>: a unit trains (or is Maintained) N % slower
+                              per unit of it (or of unittype="Type") the player has; max="P" caps the increase
 civNotDeleteable [log]        civs.xml <NotDeleteable>: finished buildings its human player cannot delete
                               (foundations, AI and triggers still can); a Data tech effect switches it
 pillageGold [log]             AbstractCanPillage units steal <PillageAmount> gold from buildings' owners

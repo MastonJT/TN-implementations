@@ -2676,6 +2676,27 @@
    "aliases": []
   },
   {
+   "key": "trainTimeIncrease",
+   "group": "Buildings and training",
+   "summary": "<TrainTimeIncrease>10</TrainTimeIncrease> in a proto: the unit takes 10 % longer to train, or to spawn from a Maintain action, for each living unit of it the player...",
+   "description": "<TrainTimeIncrease>10</TrainTimeIncrease> in a proto: the unit takes 10 % longer to train, or to spawn from a Maintain action, for each living unit of it the player already has (2 of them: +20 %). unittype=\"Type\" counts that abstract type or proto instead; max=\"100\" caps the whole increase at 100 %. Units queued or in training do not count. The time is fixed when the unit is queued or its Maintain cycle begins; with liveBuildingWorkRate it follows the count while the unit waits and trains. Changes the simulation: every player needs the same setting and data. Add \"log\" to log the tags and the queued units.",
+   "example": [],
+   "recommended": false,
+   "recommended_args": null,
+   "dinput8_only": false,
+   "simulation": true,
+   "guide": "modding-guide.md#traintimeincrease",
+   "perf": "",
+   "needs": [
+    {
+     "kind": "manual",
+     "link": "docs",
+     "why": "the <TrainTimeIncrease> tags in data\\protoy.xml"
+    }
+   ],
+   "aliases": []
+  },
+  {
    "key": "civNotDeleteable",
    "group": "Buildings and training",
    "summary": "In civs.xml, <NotDeleteable>Name</NotDeleteable> in a civ (a unit or an abstract type, as many as wanted): its human player cannot delete those buildings once finished...",
@@ -3404,8 +3425,8 @@
   }
  ],
  "stats": {
-  "handled_keys": 209,
-  "in_catalog": 203,
+  "handled_keys": 210,
+  "in_catalog": 204,
   "excluded": [
    "perfautoexec",
    "perfexecfile",
