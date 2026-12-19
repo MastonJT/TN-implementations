@@ -8,7 +8,7 @@
 
 namespace {
 
-constexpr std::size_t kMaxTicks = 32;  // about 20 keys add one
+constexpr std::size_t kMaxTicks = 48;  // 33 keys add one
 
 using WorldUpdateFn = bool(__fastcall*)(char* world, void* unused, std::int32_t a, std::int32_t deltaMs);
 

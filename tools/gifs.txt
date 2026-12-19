@@ -49,6 +49,8 @@ enableAllTeams-wol-control 2 11 2
 enableFarmAnim-wol 2 26 3
 enableFarmAnim-wol-control 2 26 3
 farmingRadius-wol 2 26 3
+desperateFight-wol 0 30 2.5
+desperateFight-wol-control 0 30 2.5
 gatherFix-wol 2 36 3
 gatherFix-wol-control 2 36 3
 hcShipmentPointFallback-wol 2 22 2
@@ -56,8 +58,12 @@ hcShipmentPointFallback-wol-control 2 22 2
 healNonIdle-wol 3 26 2
 healNonIdle-wol-control 3 22 2
 kbUnitSyscalls-wol 2 38 3
+kothBaseProtection-wol 0 20 2
+kothBaseProtection-wol-control 0 20 2
 lifespanAfterConstruction-wol 1 48 3
 lifespanAfterConstruction-wol-control 1 30 2
+lowHitpointHeal-wol 0 27 2.5
+lowHitpointHeal-wol-control 0 20 2
 liveBuildingWorkRate-trainpoints-wol 2 40 3
 liveBuildingWorkRate-trainpoints-wol-control 2 40 3
 liveBuildingWorkRate-wol 2 40 2
@@ -432,9 +438,8 @@ techAgeRequirement-wol 0 12 1 800:36:0:0+800:300:300:260
 techAgeRequirement-wol-control 0 12 1 800:36:0:0+800:300:300:260
 freeUnitsPerBuilding-wol 6 30 2.5
 freeUnitsPerBuilding-wol-control 6 30 2.5
-showButtonHotkeys-wol 0 16 1.4
-showButtonHotkeys-wol-control 0 14 1.2
-showButtonHotkeys-wol-min 0 12 1
+showButtonHotkeys-wol 1 18 1.5 800:320:560:400+800:200:1120:922
+showButtonHotkeys-wol-control 1 18 1.5 800:320:560:400+800:200:1120:922
 civSpecificTechText-wol 0 6 1
 civSpecificTechText-wol-control 0 6 1
 gatherBoth-wol 0 36 3 800:60:0:0+800:520:480:300+800:110:500:965
@@ -452,3 +457,30 @@ techIcon-wol-control 2 24 2 800:52:0:0+800:200:1120:850+800:170:700:770
 moveStartAnimation-wol 2.9 11.7 1 800:510:230:140
 leatherCannonDeaths-wol 0 18.9 1.575
 leather-cannon-cream-hat-review 0.7 16 1.34
+levyMessages-wol 5 24 2
+levyMessages-wol-control 5 24 2
+matchPortraitFix-wol 0 12 1 800:560:0:330
+matchPortraitFix-wol-control 0 12 1 800:560:0:330
+randomMapPick-wol 0 16 1.5
+randomMapPick-wol-control 0 16 1.5
+randomMapPick-lan-wol 0 28 2.4
+randomMapPick-lan-wol-control 0 28 2.4
+cardCountBadges-wol 0 12 1 1030:250:145:70
+cardCountBadges-wol-control 0 12 1 1030:250:145:70
+changelog-box-wol 1 14 1.2
+researchInAllSelected-wol 5 24 2
+researchInAllSelected-wol-control 5 24 2
+sliderArt-wol 1 12 2
+sliderArt-wol-control 1 12 2
+wheelScrollsText-wol 1 12 2
+wheelScrollsText-wol-control 1 12 2
+shieldAuras-wol 2 24 2
+shieldAuras-wol-control 2 24 2
+timedTechs-wol 5 24 2 1150:660:220:240
+timedTechs-wol-control 5 24 2 1150:660:220:240
+attackTargetLock-wol 5 12 1
+attackTargetLock-wol-control 5 12 1
+moveStartAnimation-plasencia-wol 7.5 12 1
+moveStartAnimation-plasencia-wol-control 7.5 12 1
+moveStartAnimation-pmSteps-wol 0.3 12 1
+moveStartAnimation-pmSteps-wol-control 0.3 12 1

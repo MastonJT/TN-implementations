@@ -1,6 +1,9 @@
 # Auto detect text files and perform LF normalization
 * text=auto
 
+# Git runs these with sh, which fails on CRLF.
+/tools/githooks/* text eol=lf
+
 # Engine Ext Manager downloads these files from raw.githubusercontent.com at a release's tag and checks each one's
 # SHA-256 (pack.json "hashes", tools/modder-tool/packs-index.json): they are stored byte for byte, never with their
 # line ends converted, so the bytes served are the bytes the packs were tested with. A new pack gets its line here
@@ -25,6 +28,7 @@
 /wol-fixes/min-ui/** -text
 /wol-fixes/oil-panel/** -text
 /wol-fixes/options-menu/** -text
+/wol-fixes/changelog-box/** -text
 /wol-fixes/politician-ui/** -text
 /wol-fixes/immigrant-shipments/** -text
 /wol-fixes/research-on-the-move/** -text

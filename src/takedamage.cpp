@@ -19,6 +19,8 @@ uhc::TakeDamageHandler g_handlers[kMax] = {};
 std::size_t g_handlerCount = 0;
 uhc::TakeDamageObserver g_observers[kMax] = {};
 std::size_t g_observerCount = 0;
+uhc::TakeDamageGuard g_guards[kMax] = {};
+std::size_t g_guardCount = 0;
 bool g_installed = false;
 
 }  // namespace
@@ -71,6 +73,11 @@ bool Install() {
 namespace uhc {
 
 float TakeDamageStock(char* unit, const TakeDamageArgs& a) {
+  for (std::size_t i = 0; i < g_guardCount; ++i) {
+    if (g_guards[i](unit, a)) {
+      return 0.0f;
+    }
+  }
   return reinterpret_cast<StockFn>(&UhcTakeDamageStock)(unit, nullptr, a.player, a.proto, a.action, a.attacker,
                                                          a.multiplier, a.damage, a.cap, a.p8, a.p9, a.p10, a.p11,
                                                          a.p12, a.p13);
@@ -97,6 +104,18 @@ bool AddTakeDamageObserver(TakeDamageObserver observer) {
     return false;
   }
   g_observers[g_observerCount++] = observer;
+  return true;
+}
+
+bool AddTakeDamageGuard(TakeDamageGuard guard) {
+  if (g_guardCount == kMax) {
+    Log(L"TakeDamage: more than %u guards", static_cast<unsigned>(kMax));
+    return false;
+  }
+  if (!Install()) {
+    return false;
+  }
+  g_guards[g_guardCount++] = guard;
   return true;
 }
 

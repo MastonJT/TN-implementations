@@ -1,16 +1,22 @@
 #include "../features.h"
 
 #include <Windows.h>
+#include <DirectXMath.h>
 #include <intrin.h>
 
 #include <algorithm>
+#include <array>
 #include <atomic>
+#include <cmath>
+#include <cstring>
 #include <cstdint>
 #include <string>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
 #include "../generated/sites.h"
+#include "../grannyhooks.h"
 #include "../log.h"
 #include "../patch.h"
 #include "../worldtick.h"
@@ -51,9 +57,19 @@ T Field(const void* object, std::size_t offset) {
   return *reinterpret_cast<const T*>(static_cast<const char*>(object) + offset);
 }
 
+struct Motion {
+  std::string proto;
+  std::wstring tactic, start, stop, left, right;
+  bool steps;
+};
+
+// Built once at startup, before the command and tick callbacks are registered.
+std::vector<Motion> g_motions;
+
 struct Actor {
   std::int32_t id;
   std::int32_t animation;
+  const std::wstring* clip;
   bool started = false;
 };
 
@@ -66,6 +82,7 @@ struct PendingMove {
   std::int32_t player;
   std::int32_t time;
   std::vector<Actor> actors;
+  const Motion* motion = nullptr;
 };
 
 struct Arrival {
@@ -75,13 +92,11 @@ struct Arrival {
   std::int32_t time;
   float x;
   float z;
+  const Motion* motion;
   bool moved = false;
+  std::int32_t idleSince = -1;
 };
 
-std::string g_proto;
-std::wstring g_tactic;
-std::wstring g_animation;
-std::wstring g_arrivalAnimation;
 std::vector<PendingMove> g_pending;
 std::vector<Arrival> g_arrivals;
 std::atomic<DWORD> g_gameThread = 0;
@@ -108,7 +123,7 @@ std::uint8_t ActionType(const char* mgr) {
   return action == nullptr ? kIdle : Field<std::uint8_t>(action, 0x60);
 }
 
-bool ConfiguredTactic(const char* database, const char* set, const char* mgr) {
+bool ConfiguredTactic(const char* database, const char* set, const char* mgr, const Motion& motion) {
   const auto index = Field<std::int32_t>(mgr, 0xA8);
   const auto count = Field<std::int32_t>(set, 0x14);
   const auto* tactics = Field<const char* const*>(set, 0x10);
@@ -119,8 +134,455 @@ bool ConfiguredTactic(const char* database, const char* set, const char* mgr) {
   const auto* names = Field<const wchar_t* const*>(database, 0x1FF0);
   const auto namesCount = Field<std::int32_t>(database, 0x1FF4);
   return names != nullptr && nameId >= 0 && nameId < namesCount && names[nameId] != nullptr &&
-         _wcsicmp(names[nameId], g_tactic.c_str()) == 0;
+         _wcsicmp(names[nameId], motion.tactic.c_str()) == 0;
 }
+
+// Optional visual layer for a flat pm_ rig. A tick schedules a turn only from a
+// heading change at a fixed location. Sampling never queues an action or writes unit data.
+namespace steps {
+using namespace DirectX;
+struct Transform {
+  std::uint32_t flags;
+  XMFLOAT3 pos;
+  XMFLOAT4 rot;
+  float scale[9];
+};
+using Source = const char*(__stdcall*)(const void*);
+using Local = Transform*(__stdcall*)(void*, int);
+Source source = nullptr;
+Local local = nullptr;
+
+struct Turn {
+  int id = -1;
+  int last = -1, start = 0, duration = 0, ms = 0, strides = 0;
+  float x = 0, z = 0, heading = 0, angle = 0;
+  float correction = 0, phase = 0;
+  bool rear = false;
+  // Snapshot only the shared character, never copy component-specific tracks.
+  using Body = std::array<Transform,24>;
+  Body shown{}, from{};
+  XMFLOAT3 rawHip{};
+  int sampled = -1, blendStart = 0, blendMs = 0;
+  bool moving = false, wasMoving = false;
+  float arc = 0;
+  bool atRest = false;
+};
+std::unordered_map<int, Turn> tracked;
+std::unordered_map<void*, Turn*> active;
+bool enabled = false;
+int logged = 0;
+
+// During a change to transport only the common character prefix is blended.
+// Never sample the extra horse or prop tracks through this layer.
+bool Matches(void* instance) {
+  const auto* model = source(instance);
+  const char* skeleton = model ? Field<const char*>(model, 4) : nullptr;
+  if (!skeleton) return false;
+  const int n = Field<int>(skeleton, 4);
+  const char* bones = Field<const char*>(skeleton, 8);
+  if (!bones || (n != 31 && n != 32 && n != 60)) return false;
+  for (int i = 0; i < 24; ++i) {
+    const char* bone = bones + 156 * (7 + i);
+    const char* name = Field<const char*>(bone, 0);
+    if (Field<int>(bone, 4) != 0 || !name || std::strncmp(name, "pm_", 3) != 0 ||
+        name[3] != '0' + i / 10 || name[4] != '0' + i % 10 || name[5] != 0) return false;
+  }
+  return true;
+}
+
+void Rotate(Transform* t, XMVECTOR q) {
+  auto old = t->flags & 2 ? XMLoadFloat4(&t->rot) : XMQuaternionIdentity();
+  XMStoreFloat4(&t->rot, XMQuaternionNormalize(XMQuaternionMultiply(old, q)));
+  t->flags |= 2;
+}
+
+float Length(XMVECTOR a) { return XMVectorGetX(XMVector3Length(a)); }
+float Dot(XMVECTOR a, XMVECTOR b) { return XMVectorGetX(XMVector3Dot(a, b)); }
+
+XMVECTOR Align(XMVECTOR a, XMVECTOR b) {
+  a = XMVector3Normalize(a);
+  b = XMVector3Normalize(b);
+  return XMQuaternionNormalize(XMVectorSetW(XMVector3Cross(a, b), 1.0f + Dot(a, b)));
+}
+
+// Idle has time for anticipation, a planted turn and release. Other actions use a
+// shorter overlay so the original clip continues on its own clock.
+constexpr int kReach = 285;
+constexpr int kRaise = 160;
+constexpr int kSet = 150;
+constexpr int kRelease = 265;
+constexpr int kPreparation = kReach + kRaise;
+constexpr int kBookends = kPreparation + kSet + kRelease;
+
+float Ease(float u) {
+  u = std::clamp(u, 0.f, 1.f);
+  return u*u*(3.f - 2.f*u);
+}
+
+float Travel(int ms, int duration) {
+  // Short ramps give the middle of the arc a constant walking speed.
+  const float u = std::clamp(float(ms-kPreparation) / float(duration-kBookends), 0.f, 1.f);
+  const float x = std::min(u, 1.f-u);
+  const float s = (x < .15f ? x*x/.30f : x-.075f) / .85f;
+  return u < .5f ? s : 1.f-s;
+}
+
+XMVECTOR AxisX(float a) { return XMQuaternionRotationNormal(XMVectorSet(1,0,0,0), a); }
+XMVECTOR AxisY(float a) { return XMQuaternionRotationNormal(XMVectorSet(0,1,0,0), a); }
+
+void Place(Transform* bone, XMVECTOR position, XMVECTOR rotation) {
+  Rotate(bone, rotation);
+  XMStoreFloat3(&bone->pos, position);
+  bone->flags |= 1;
+}
+
+// The pm_ character is a flat rig. Fit the two limb segments to a target
+// in model space and blend from the clip's existing bend toward the chosen pole.
+void Reach(Transform* first, Transform* second, Transform* end, XMVECTOR start,
+           XMVECTOR target, XMVECTOR pole, float influence) {
+  const auto a = XMLoadFloat3(&first->pos), b = XMLoadFloat3(&second->pos), c = XMLoadFloat3(&end->pos);
+  const float upper = Length(b-a), lower = Length(c-b);
+  if (upper < .01f || lower < .01f || Length(target-start) < .001f) return;
+  const auto axis = XMVector3Normalize(target-start);
+  const float d = std::clamp(Length(target-start), std::abs(upper-lower)+.0001f, upper+lower-.0001f);
+  const float h = (d*d + upper*upper - lower*lower) / (2*d);
+  const auto oldAxis = XMVector3Normalize(c-a);
+  auto bend = b-a - oldAxis * Dot(b-a, oldAxis);
+  if (Length(bend) < .001f) bend = XMVectorSet(0, 0, 1, 0);
+  bend = XMVectorLerp(XMVector3Normalize(bend), pole, influence);
+  bend = XMVector3Normalize(bend - axis * Dot(bend, axis));
+  const auto mid = start + h * axis + std::sqrt(std::max(0.f, upper*upper-h*h)) * bend;
+  const auto dest = start + d * axis;
+  Place(first, start, Align(b-a, mid-start));
+  Place(second, mid, Align(c-b, dest-mid));
+  XMStoreFloat3(&end->pos, dest);
+  end->flags |= 1;
+}
+
+// The pose at the end of pm_start supplies the palm offsets and the two
+// contact points. The hands follow the moving prop, independently of torso sway.
+void IdleTurn(Transform** p, const Turn& t) {
+  const int left = t.duration - t.ms;
+  const float grip = t.atRest ? Ease(float(t.ms)/kReach) * Ease(float(left)/kRelease)
+                              : Ease(t.ms/125.f) * Ease(left/112.f);
+  const float raised = t.atRest ? Ease(float(t.ms-kReach)/kRaise) * Ease(float(left-kRelease)/kSet)
+                                : Ease((t.ms-125)/65.f) * Ease((left-112)/66.f);
+  const float arc = t.atRest ? Travel(t.ms, t.duration) : t.arc;
+  const float direction = std::copysign(1.f, t.angle);
+  const int steps = t.strides;
+  const float step = arc * steps;
+  const float beat = std::sin(XM_PI * step);
+  const float tilt = .38f * raised;
+  const auto axle = XMVectorSet(0, .5555f, 0, 0);
+  const auto pitch = AxisX(tilt);
+  const auto onCart = [&](XMVECTOR pt) { return axle + XMVector3Rotate(pt-axle, pitch); };
+  Place(p[1], onCart(XMLoadFloat3(&p[1]->pos)), pitch);
+  // Counter the parent pitch. Opposite rolling directions finish at equivalent
+  // spokes of the twelve-sided rims so there is no reset of the silhouette.
+  const float roll = std::round(.785f * t.angle / (XM_PI/6)) * (XM_PI/6) * arc;
+  Rotate(p[2], AxisX(-tilt-roll));
+  Rotate(p[3], AxisX(-tilt+roll));
+
+  const auto hip = XMLoadFloat3(&p[15]->pos);
+  const auto center = XMVectorLerp(hip, XMVectorSet(-.015f + .044f*direction*beat,
+      .595f + .26f*raised - .026f*beat*beat, -2.10f, 0), grip);
+  const float lean = 1.175f*grip - .58f*raised;
+  const auto face = AxisY(-.39f*grip);
+  const auto body = XMQuaternionMultiply(face, AxisX(lean));
+  const auto hips = XMQuaternionMultiply(face, AxisX(.32f*grip));
+  const float glance = direction * .24f * raised * (1.f-Ease(arc));
+  const auto look = XMQuaternionMultiply(XMQuaternionMultiply(body, AxisX(-.54f*lean)), AxisY(glance));
+  const auto upper = [&](int i) {
+    return center + XMVector3Rotate(XMLoadFloat3(&p[i]->pos)-hip, body);
+  };
+  for (int i : {7,9,14,17,22,23,24}) Place(p[i], upper(i), i == 7 || i == 24 ? look : body);
+  Place(p[15], center, hips);
+
+  for (int side : {0,1}) {
+    const float sign = side ? -1.f : 1.f;
+    const int arm = 13 + side*8, elbow = arm-2, hand = 26 + side*3;
+    const auto palm = side ? XMVectorSet(.0141f,-.0520f,-.1086f,0) : XMVectorSet(.0315f,-.0692f,-.0944f,0);
+    const auto grasp = Align(palm, XMVectorSet(0,-.88f,.48f,0));
+    const auto wrist = onCart(XMVectorSet(sign*.17f,.12f,-1.642f,0)) - XMVector3Rotate(palm, grasp);
+    const auto goal = XMVectorLerp(XMLoadFloat3(&p[hand]->pos), wrist, grip) +
+                      XMVectorSet(0,.08f*std::sin(XM_PI*grip),0,0);
+    Reach(p[arm], p[elbow], p[hand], upper(arm), goal, XMVectorSet(sign*.85f,0,-.64f,0), grip);
+    Rotate(p[hand], XMQuaternionSlerp(XMQuaternionIdentity(), grasp, grip));
+    *p[hand-1] = *p[elbow];
+    *p[hand+1] = *p[arm];
+
+    // Shift toward the prop one foot at a time. During the turn, interpolate
+    // between planted world angles only while this foot is in the air.
+    const int leg = 12 + side*8, foot = leg-2;
+    const bool leading = sign == -direction;
+    const float arrive = Ease((float(t.ms)/kReach - .4f*side)/.6f);
+    const float leave = Ease((float(left)/kRelease - .4f*side)/.6f);
+    const float stance = arrive*leave;
+    const float delay = leading ? 0.f : 1.f;
+    const float k = 2.f*std::floor((step-delay)*.5f) + delay;
+    const float swing = Ease(step-k);
+    // The lead foot opens the stance and the trailing foot closes it. Bound
+    // the reach on wide turns to keep the knees apart and under the hips.
+    const auto plant = [steps, leading](float index) {
+      if (index <= 1) return 0.f;
+      if (index >= steps) return float(steps);
+      return index - (leading ? .08f : .92f);
+    };
+    const float from = plant(k), to = plant(k+2);
+    const float offset = std::clamp(t.angle*((from+(to-from)*swing)/steps-arc), -.082f, .082f);
+    const float lift = .085f*(std::sin(XM_PI*swing) + std::sin(XM_PI*stance));
+    auto dest = XMVectorLerp(XMLoadFloat3(&p[foot]->pos), XMVectorSet(sign*.165f,.116f,-2.1f+.047f*sign,0), stance);
+    dest = XMVector3Rotate(dest, AxisY(offset)) + XMVectorSet(0,lift,0,0);
+    const auto start = center + XMVector3Rotate(XMLoadFloat3(&p[leg]->pos)-hip, hips);
+    Reach(p[leg], p[leg-4], p[foot], start, dest, XMVectorSet(sign*.43f,0,1,0), grip);
+    Rotate(p[foot], AxisY(-.39f*stance + offset));
+  }
+}
+
+// Turn during an active clip. The displayed heading follows the simulation with
+// a bounded lag. Keep the gait running across small consecutive heading updates.
+void ActiveTurn(Transform** p, const Turn& t) {
+  const float strength = Ease(float(t.ms)/108) * Ease(float(t.duration-t.ms)/176) *
+                         std::min(1.f, std::abs(t.angle)*4.f);
+  const float beat = std::sin(t.phase * XM_PI);
+  const float sign = std::copysign(1.f, t.angle);
+  const float roll = std::round(.785f*t.angle/(XM_PI/6)) * (XM_PI/6) * t.arc;
+  Rotate(p[2], AxisX(-roll));
+  Rotate(p[3], AxisX(roll));
+  const auto hip = XMLoadFloat3(&p[15]->pos);
+  const auto tangent = XMVector3Normalize(XMVectorSet(p[15]->pos.z,0,-p[15]->pos.x,0));
+  const auto weight = sign * strength * (.061f + .033f*beat) * tangent +
+                      XMVectorSet(0,-strength*(.034f+.032f*beat*beat),0,0);
+  const auto lean = XMQuaternionMultiply(AxisX(.19f*strength),AxisY(.22f*sign*strength));
+  for (int i = 7; i <= 30; ++i) {
+    if (i==8 || i==10 || i==12 || i==16 || i==18 || i==20) continue;
+    const auto q = i==7 || i==24 ? XMQuaternionMultiply(lean,AxisY(.16f*sign*strength)) : lean;
+    Place(p[i], hip+weight+XMVector3Rotate(XMLoadFloat3(&p[i]->pos)-hip,lean), q);
+  }
+  for (int side : {0,1}) {
+    const int leg=12+8*side, foot=leg-2;
+    const float step = t.phase+side;
+    const float wave = std::max(0.f,std::sin(XM_PI*step));
+    const float stride = -.15f*std::cos(XM_PI*step)*sign*strength;
+    const auto to = XMLoadFloat3(&p[foot]->pos) + stride*tangent + XMVectorSet(0,.145f*wave*strength,0,0);
+    const auto start = hip+weight+XMVector3Rotate(XMLoadFloat3(&p[leg]->pos)-hip,lean);
+    Reach(p[leg],p[leg-4],p[foot],start,to,XMVectorSet(side?-.4f:.4f,0,1,0),strength);
+    Rotate(p[foot],AxisY(stride*.72f));
+  }
+}
+
+void Bridge(Transform** p, Turn& t, const XMFLOAT3& raw) {
+  const int now = t.last;
+  const bool fresh = t.sampled >= 0 && now >= t.sampled && now-t.sampled <= 180;
+  if (!fresh) t.blendMs = 0;
+  // Catch clip cuts even when the action manager keeps the same action id.
+  // Continuous authored start/stop clips already contain their own footsteps.
+  const auto jump = XMLoadFloat3(&raw)-XMLoadFloat3(&t.rawHip);
+  const bool interrupt = t.moving && !t.wasMoving && t.shown[8].pos.z > -1.72f;
+  if (fresh && (interrupt || Length(jump) > .30f)) {
+    t.from = t.shown;
+    t.blendStart = now;
+    t.blendMs = t.moving || raw.z < -2.f ? 550 : 450;
+    static int cuts = 0;
+    if (cuts < 12) {
+      ++cuts;
+      uhc::Log(L"moveStartAnimation: pmSteps bridge unit %d at %d ms, %d ms, hip z %.2f to %.2f",
+               t.id, now, t.blendMs, double(t.from[8].pos.z), double(raw.z));
+    }
+  }
+  if (now-t.blendStart >= t.blendMs) t.blendMs = 0;
+  if (t.blendMs) {
+    const float u = float(now-t.blendStart)/t.blendMs;
+    const float a = Ease(u);
+    const auto delta = XMLoadFloat3(&p[15]->pos)-XMLoadFloat3(&t.from[8].pos);
+    const float amount = std::min(1.f, Length(delta)*1.6f);
+    const auto offset = amount*XMVectorSet(-.23f*std::sin(XM_PI*a),
+        -.042f*std::abs(std::sin(2.f*XM_PI*u)),0,0);
+    for (int i=7; i<=30; ++i) {
+      const auto& old = t.from[i-7];
+      auto& dst = *p[i];
+      const auto q0 = old.flags&2 ? XMLoadFloat4(&old.rot) : XMQuaternionIdentity();
+      const auto q1 = dst.flags&2 ? XMLoadFloat4(&dst.rot) : XMQuaternionIdentity();
+      XMStoreFloat4(&dst.rot, XMQuaternionSlerp(q0,q1,a));
+      XMStoreFloat3(&dst.pos, XMVectorLerp(XMLoadFloat3(&old.pos),XMLoadFloat3(&dst.pos),a)+offset);
+      dst.flags |= 3;
+    }
+    for (int side : {0,1}) {
+      const int leg=12+8*side, foot=leg-2;
+      const float step = Ease((u-.33f*(side ^ (raw.z < t.from[8].pos.z)))/.67f);
+      const auto target = XMLoadFloat3(&p[foot]->pos) - offset +
+          amount*XMVectorSet(0,.133f*std::sin(XM_PI*step),0,0) + (step-a)*delta*.44f;
+      Reach(p[leg],p[leg-4],p[foot],XMLoadFloat3(&p[leg]->pos),target,
+            XMVectorSet(side?-.4f:.4f,0,1,0),std::sin(XM_PI*u)*amount);
+    }
+  }
+  t.rawHip = raw;
+  t.wasMoving = t.moving;
+  t.sampled = now;
+  for (int i=7; i<=30; ++i) t.shown[i-7] = *p[i];
+}
+
+void Sample(void* instance, int first, int count, void* pose) {
+  if (active.empty() || first != 0 || count < 31 || !pose) return;
+  const auto it = active.find(instance);
+  if (it == active.end() || !Matches(instance)) return;
+  Turn& t = *it->second;
+  Transform* parts[31];
+  for (int i = 0; i < 31; ++i) {
+    parts[i] = local(pose, i);
+    if (!parts[i]) return;
+  }
+  const XMFLOAT3 rawHip = parts[15]->pos;
+  if (t.correction != 0) {
+    const auto q = XMQuaternionRotationNormal(XMVectorSet(0,1,0,0), t.correction);
+    Rotate(parts[0], q);
+    if (parts[0]->flags & 1)
+      XMStoreFloat3(&parts[0]->pos, XMVector3Rotate(XMLoadFloat3(&parts[0]->pos), q));
+  }
+  if (t.duration) {
+    if (t.atRest || t.rear) IdleTurn(parts,t);
+    else ActiveTurn(parts,t);
+  }
+  Bridge(parts,t,rawHip);
+  static bool seen = false;
+  if (!seen) {
+    seen = true;
+    uhc::Log(L"moveStartAnimation: pmSteps sampled on unit %d (%d bones)", t.id, count);
+  }
+}
+
+const Motion* Rule(const char* unit) {
+  if (!unit) return nullptr;
+  const auto* proto = Field<const char*>(unit, 0x5C);
+  const auto* name = proto ? Field<const char*>(proto, 0x10) : nullptr;
+  if (name) {
+    for (const auto& m : g_motions)
+      if (m.steps && _stricmp(name, m.proto.c_str()) == 0) return &m;
+  }
+  return nullptr;
+}
+
+void Update(Turn& t, const char* unit, int now, const char* db) {
+  const auto* rule = Rule(unit);
+  const auto* mgr = rule ? Field<const char*>(unit, 0x58) : nullptr;
+  const auto* set = mgr ? Field<const char*>(Field<const char*>(unit, 0x5C), 0x44) : nullptr;
+  if (!set || !db || Field<float>(unit, 0x64) <= 0 || Field<int>(unit, 0x6C) != -1 ||
+      !ConfiguredTactic(db, set, mgr, *rule)) {
+    t.last = t.sampled = -1;
+    t.correction = 0;
+    t.duration = 0;
+    return;
+  }
+  const float x = Field<float>(unit, 0x14), z = Field<float>(unit, 0x1C);
+  const float h = std::atan2(Field<float>(unit, 0x20), Field<float>(unit, 0x28));
+  const auto action = ActionType(mgr);
+  const auto* visual = Field<const char*>(unit, 0x60);
+  const auto* node = visual ? Field<const char*>(visual, 0x1C) : nullptr;
+  if (node && Field<std::uint32_t>(node, 0) == 0x00B964A0) {  // model node, as in turretArc
+    auto* instance = Field<void*>(node, 0x24);
+    if (instance) active[instance] = &t;
+  }
+  t.moving = action == kMove || action == kMoveByGroup;
+  const bool stationary = t.last >= 0 && now >= t.last && now-t.last <= 250 &&
+      std::abs(x-t.x) < .0001f && std::abs(z-t.z) < .0001f &&
+      action != kMove && action != kMoveByGroup && action != kCinematic;
+  const float change = std::remainder(h-t.heading, XM_2PI);
+  t.x = x;
+  t.z = z;
+  t.last = now;
+  if (!stationary) {
+    t.duration = 0;
+    t.heading = h;
+    t.correction = 0;
+    return;
+  }
+  if (t.duration && (now >= t.start + t.duration || t.atRest != (action == kIdle))) {
+    t.duration = 0;
+    t.correction = 0;
+  }
+  t.atRest = action == kIdle;
+  // At rest, a correction under 3 degrees (the one the game makes on arrival) is followed without the gesture.
+  if (t.atRest && !t.duration && std::abs(change) >= XMConvertToRadians(.75f) &&
+      std::abs(change) < XMConvertToRadians(3.f)) {
+    t.heading = h;
+    return;
+  }
+  if (std::abs(change) >= XMConvertToRadians(.75f)) {
+    t.heading = h;
+    // Follow a series of small updates without restarting the stride each tick.
+    if (t.atRest && t.duration && t.ms >= kPreparation &&
+        (std::abs(change) > XMConvertToRadians(6.f) || change*t.angle < 0)) {
+      // A second order during the pivot starts from the displayed heading.
+      // Keep contact if the prop is still raised, or reverse the release.
+      t.angle = std::remainder(change - t.correction, XM_2PI);
+      t.start = now - std::min(kPreparation, t.duration-t.ms);
+    } else if (!t.duration || (!t.atRest && change*t.angle < 0)) {
+      if (!t.duration) t.correction = 0;
+      t.angle = change;
+      t.start = now;
+      t.phase = 0;
+    } else {
+      t.angle += change;
+    }
+    const float degrees = std::abs(XMConvertToDegrees(t.angle));
+    if (t.atRest) {
+      t.strides = degrees <= 25.01f ? 2 : degrees <= 95.01f ? 4 : 6;
+      t.duration = kBookends + (degrees <= 25.01f ? 380 : degrees <= 55.01f ? 660 : degrees <= 95.01f ? 850 : 1080);
+    } else {
+      if (t.start == now) t.rear = t.sampled >= 0 && t.rawHip.z < -1.78f;
+      t.strides = 4;
+      t.duration = std::max(700,now-t.start+235);
+    }
+    if (logged < 12 && now == t.start) {
+      ++logged;
+      uhc::Log(L"moveStartAnimation: pmSteps unit %d at %d ms, %.1f degrees, %d ms, action %d",
+               t.id, now, static_cast<double>(XMConvertToDegrees(t.angle)), t.duration, action);
+    }
+  }
+  if (!t.duration) return;
+  t.ms = now-t.start;
+  if (t.atRest) t.correction = t.angle * (Travel(t.ms, t.duration) - 1.f);
+  if (!t.atRest) {
+    // World headings can be stepped over many ticks. Ramp out the initial
+    // anticipation on the game clock and follow subsequent deltas directly.
+    t.arc = Ease((t.ms-158)/355.f);
+    t.correction = (t.arc-1.f)*t.angle;
+    t.phase = t.ms/175.f;
+  }
+}
+
+void Tick(char* world, int now) {
+  static char* previous = nullptr;
+  static int scan = -1;
+  active.clear();
+  if (previous != world || now < scan) {
+    tracked.clear();
+    previous = world;
+    scan = -1;
+  }
+  if (scan < 0 || now-scan >= 500) {
+    scan = now;
+    std::erase_if(tracked, [world](const auto& entry) { return !Rule(kUnitById(world, entry.first)); });
+    const auto* units = Field<const char* const*>(world, 0x0C);
+    const int count = std::min(Field<int>(world, 0x10), 0x40000);
+    for (int i = 0; units && i < count; ++i) {
+      if (!Rule(units[i])) continue;
+      const auto id = Field<int>(units[i], 0x10);
+      tracked.try_emplace(id, Turn{id});
+    }
+  }
+  const auto* game = *reinterpret_cast<char**>(kGame);
+  const auto* db = game ? Field<const char*>(game, 0x140) : nullptr;
+  for (auto& [id, t] : tracked) Update(t, kUnitById(world, id), now, db);
+}
+
+bool Install() {
+  const auto* key = "moveStartAnimation";
+  source = reinterpret_cast<Source>(uhc::GrannyExport("_GrannyGetSourceModel@4", key));
+  local = reinterpret_cast<Local>(uhc::GrannyExport("_GrannyGetLocalPoseTransform@8", key));
+  return source && local && uhc::AddGrannySampleObserver(&Sample, key);
+}
+}  // namespace steps
 
 bool SharesActors(const PendingMove& pending, const std::int32_t* ids, std::int32_t count) {
   return std::any_of(pending.actors.begin(), pending.actors.end(), [=](const Actor& actor) {
@@ -130,7 +592,7 @@ bool SharesActors(const PendingMove& pending, const std::int32_t* ids, std::int3
 
 void TickArrivals(char* world, std::int32_t now) {
   for (auto it = g_arrivals.begin(); it != g_arrivals.end();) {
-    const auto& arrival = *it;
+    auto& arrival = *it;
     const char* unit = arrival.world == world && now >= arrival.time ? kUnitById(world, arrival.id) : nullptr;
     const char* mgr = IsLiveOwned(unit, arrival.player) ? Field<const char*>(unit, 0x58) : nullptr;
     if (mgr == nullptr) {
@@ -141,6 +603,7 @@ void TickArrivals(char* world, std::int32_t now) {
     if (type == kMove || type == kMoveByGroup) {
       const float dx = Field<float>(unit, 0x14) - arrival.x;
       const float dz = Field<float>(unit, 0x1C) - arrival.z;
+      it->idleSince = -1;
       it->moved |= dx * dx + dz * dz > 0.01f;
       ++it;
       continue;
@@ -150,18 +613,28 @@ void TickArrivals(char* world, std::int32_t now) {
       continue;
     }
     if (type == kIdle && arrival.moved) {
+      // A brief idle gap between adjacent destinations is still the same walk.
+      if (!arrival.motion->left.empty()) {
+        if (arrival.idleSince < 0) {
+          arrival.idleSince = now;
+        }
+        if (now - arrival.idleSince < 100) {
+          ++it;
+          continue;
+        }
+      }
       char* game = *reinterpret_cast<char**>(kGame);
       const char* db = game == nullptr ? nullptr : Field<const char*>(game, 0x140);
       const char* proto = Field<const char*>(unit, 0x5C);
       const char* set = proto == nullptr ? nullptr : Field<const char*>(proto, 0x44);
-      if (db != nullptr && set != nullptr && ConfiguredTactic(db, set, mgr)) {
+      if (db != nullptr && set != nullptr && ConfiguredTactic(db, set, mgr, *arrival.motion)) {
         void* name = nullptr;
-        kStringFrom(&name, g_arrivalAnimation.c_str());
+        kStringFrom(&name, arrival.motion->stop.c_str());
         const auto animation = kResolve(unit, &name);
         kStringFree(&name);
         if (animation >= 0) {
           uhc::Log(L"moveStartAnimation: unit %d playing %ls on arrival at %d ms",
-                   arrival.id, g_arrivalAnimation.c_str(), now);
+                   arrival.id, arrival.motion->stop.c_str(), now);
           kSendAnim(game, arrival.player, arrival.id, animation, 0, 0, -1, 0);
         }
       }
@@ -173,6 +646,7 @@ void TickArrivals(char* world, std::int32_t now) {
 void Tick(char* world, std::int32_t) {
   g_gameThread.store(GetCurrentThreadId(), std::memory_order_relaxed);
   const auto now = Field<std::int32_t>(world, 0x108);
+  if (steps::enabled) steps::Tick(world, now);
   if (!g_arrivals.empty()) {
     TickArrivals(world, now);
   }
@@ -200,12 +674,12 @@ void Tick(char* world, std::int32_t) {
     }
     if (valid) {
       uhc::Log(L"moveStartAnimation: %u unit(s), submitting original move at %d ms", move.actors.size(), now);
-      if (!g_arrivalAnimation.empty()) {
+      if (!move.motion->stop.empty()) {
         for (const auto& actor : move.actors) {
           const char* unit = kUnitById(world, actor.id);
           if (IsLiveOwned(unit, move.player)) {
             g_arrivals.push_back({world, move.player, actor.id, now,
-                                  Field<float>(unit, 0x14), Field<float>(unit, 0x1C)});
+                                  Field<float>(unit, 0x14), Field<float>(unit, 0x1C), move.motion});
           }
         }
       }
@@ -226,32 +700,66 @@ bool DeferMove(char* game, char* world, void* queue, char* command, std::int32_t
   }
 
   PendingMove pending{world, queue, command, a, b, player, Field<std::int32_t>(world, 0x108), {}};
-  void* name = nullptr;
-  kStringFrom(&name, g_animation.c_str());
+
   for (std::int32_t i = 0; i < count; ++i) {
     const char* unit = kUnitById(world, ids[i]);
     const char* proto = unit == nullptr ? nullptr : Field<const char*>(unit, 0x5C);
     const char* mgr = unit == nullptr ? nullptr : Field<const char*>(unit, 0x58);
     const char* protoName = proto == nullptr ? nullptr : Field<const char*>(proto, 0x10);
     const char* set = proto == nullptr ? nullptr : Field<const char*>(proto, 0x44);
-    if (!IsLiveOwned(unit, player) || protoName == nullptr || _stricmp(protoName, g_proto.c_str()) != 0 ||
-        mgr == nullptr || set == nullptr || ActionType(mgr) != kIdle || !ConfiguredTactic(db, set, mgr)) {
-      break;
+    if (!IsLiveOwned(unit, player) || protoName == nullptr || mgr == nullptr || set == nullptr ||
+        ActionType(mgr) != kIdle) {
+      return false;
+    }
+    if (pending.motion == nullptr) {
+      for (const auto& motion : g_motions) {
+        if (_stricmp(protoName, motion.proto.c_str()) == 0 && ConfiguredTactic(db, set, mgr, motion)) {
+          pending.motion = &motion;
+          break;
+        }
+      }
+    }
+    if (pending.motion == nullptr || _stricmp(protoName, pending.motion->proto.c_str()) != 0 ||
+        !ConfiguredTactic(db, set, mgr, *pending.motion)) {
+      return false;
+    }
+    const auto& motion = *pending.motion;
+    if (!motion.left.empty() && std::any_of(g_arrivals.begin(), g_arrivals.end(), [&](const Arrival& entry) {
+          return entry.world == world && entry.id == ids[i] && entry.player == player &&
+                 entry.motion == &motion && entry.moved && pending.time >= entry.time;
+        })) {
+      return false;
     }
     const float dx = points[0] - Field<float>(unit, 0x14);
     const float dz = points[2] - Field<float>(unit, 0x1C);
-    const auto animation = kResolve(unit, &name);
-    if (animation < 0 || dx * dx + dz * dz < 0.01f) {
-      break;
+    if (dx * dx + dz * dz < 0.01f) {
+      return false;
     }
-    pending.actors.push_back({ids[i], animation});
+    const std::wstring* clip = &motion.start;
+    if (!motion.left.empty()) {
+      // Unit forward vector as in turretarc.cpp. Keep a forward cone of +/- 30 degrees.
+      const float fx = Field<float>(unit, 0x20);
+      const float fz = Field<float>(unit, 0x28);
+      const float side = fz * dx - fx * dz;
+      const float front = fx * dx + fz * dz;
+      if (front < 0 || 3 * side * side > front * front) {
+        clip = side < 0 ? &motion.left : &motion.right;
+      }
+    }
+    void* name = nullptr;
+    kStringFrom(&name, clip->c_str());
+    const auto animation = kResolve(unit, &name);
+    kStringFree(&name);
+    if (animation < 0) {
+      return false;
+    }
+    pending.actors.push_back({ids[i], animation, clip});
   }
-  kStringFree(&name);
   if (pending.actors.size() != static_cast<std::size_t>(count)) {
     return false;
   }
 
-  uhc::Log(L"moveStartAnimation: %d unit(s), playing %ls at %d ms", count, g_animation.c_str(), pending.time);
+  uhc::Log(L"moveStartAnimation: %d unit(s), playing %ls at %d ms", count, pending.actors.front().clip->c_str(), pending.time);
   for (const auto& actor : pending.actors) {
     // This queue is on the issuing machine. Stock sends both the clip and the preserved move through the network.
     kSendAnim(game, player, actor.id, actor.animation, 0, 0, -1, 0);
@@ -323,31 +831,35 @@ void* g_uhcMoveStartQueue = reinterpret_cast<void*>(&Queue);
 namespace uhc {
 
 Outcome ApplyMoveStart(const Config& config) {
-  const auto* args = config.First("moveStartAnimation");
-  if (args == nullptr) {
+  const auto* entries = config.All("moveStartAnimation");
+  if (entries == nullptr) {
     return Outcome::kNotConfigured;
   }
-  if ((args->size() != 3 && args->size() != 4) ||
-      std::any_of(args->begin(), args->end(), [](const std::string& name) { return name.empty(); })) {
-    Log(L"moveStartAnimation: expected <proto> <tactic> <animation> [arrivalAnimation]");
-    return Outcome::kFailed;
-  }
-  g_proto = (*args)[0];
-  g_tactic.assign((*args)[1].begin(), (*args)[1].end());
-  g_animation.assign((*args)[2].begin(), (*args)[2].end());
-  if (args->size() == 4) {
-    g_arrivalAnimation.assign((*args)[3].begin(), (*args)[3].end());
+  for (const auto& args : *entries) {
+    const bool stepsOn = args.size() == 7 && _stricmp(args[6].c_str(), "pmSteps") == 0;
+    if ((args.size() != 3 && args.size() != 4 && args.size() != 6 && !stepsOn) ||
+        std::any_of(args.begin(), args.end(), [](const std::string& name) { return name.empty(); })) {
+      Log(L"moveStartAnimation: expected <proto> <tactic> <start> [stop [left right [pmSteps]]]");
+      return Outcome::kFailed;
+    }
+    auto wide = [&](size_t i) {
+      return i < args.size() ? std::wstring(args[i].begin(), args[i].end()) : std::wstring{};
+    };
+    steps::enabled |= stepsOn;
+    g_motions.push_back({args[0], wide(1), wide(2), wide(3), wide(4), wide(5), stepsOn});
   }
   if (!VerifyAll("moveStartAnimation", {&sites::kNetCommandQueue, &sites::kUnitById, &sites::kBStringFromWide,
                                       &sites::kBStringFree, &sites::kMoveStartResolveAnim,
                                       &sites::kMoveStartSendAnim, &sites::kMoveStartQueueCall,
                                       &sites::kMoveStartUiQueueCall}) ||
-      !AddWorldTick(&Tick) || !WriteJmp(sites::kNetCommandQueue.va,
+      (steps::enabled && !steps::Install()) || !AddWorldTick(&Tick) || !WriteJmp(sites::kNetCommandQueue.va,
                                       reinterpret_cast<const void*>(&UhcMoveStartQueueHook), 8)) {
     return Outcome::kFailed;
   }
-  Log(L"moveStartAnimation: %hs in %ls uses %ls before beginning a move (multiplayer unverified)",
-      g_proto.c_str(), g_tactic.c_str(), g_animation.c_str());
+  for (const auto& motion : g_motions) {
+    Log(L"moveStartAnimation: %hs in %ls uses %ls before beginning a move (multiplayer unverified)",
+        motion.proto.c_str(), motion.tactic.c_str(), motion.start.c_str());
+  }
   return Outcome::kApplied;
 }
 

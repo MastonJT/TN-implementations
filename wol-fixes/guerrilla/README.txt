@@ -130,3 +130,15 @@ Tested in WoL (2026-11-28, round of 2026-12-02), the cooldown as an attribute an
 - cooldown="abc", "-5", "99999" and "": one log line each, the radius kept. The old <PartisanCooldown> tag: one line.
 - Key off: nothing. The Serbian AI trained Peasants; no XS error.
 - --check showed the attribute, and --restore gave protoy.xml, civs.xml and the cfg back byte for byte.
+
+Tested in WoL (2026-12-18): the player destroying the AI's buildings
+--------------------------------------------------------------------
+- The guerrilla belongs to the civ of the player who loses the building. In a skirmish the AI never has the human
+  player's civ (the game leaves it out of the personality list), so with the tags on the Spanish only, and you playing
+  the Spanish, the AI's buildings give nothing. Play another civ against Isabella II, or tag the AI's civ too.
+- A Spanish AI that built its own base (Town Center, Barracks, Stable, Houses, Outposts), attacked by cannons and
+  cavalry, and in another match by line infantry and Hussars: its buildings gave 4 + 2 (and 2 from the Stable).
+- One match, British player (test data: the Spanish lines and the tag for the British too) against a French AI, each side's
+  cannons on the other's House: the player's House set off 2 + 2 Rodeleros, the AI's nothing.
+  The same match with the tags on the French too: 2 + 2 on each side.
+- `partisans log` now says why a building gave nothing, also for a civ without a guerrilla.

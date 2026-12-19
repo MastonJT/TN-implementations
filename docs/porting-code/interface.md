@@ -17,6 +17,11 @@ Contents:
 - [attackTypeIcons](#attacktypeicons)
 - [minUIStats](#minuistats)
 - [playerIcon](#playericon)
+- [cardCountBadges](#cardcountbadges)
+- [sliderArt](#sliderart)
+- [wheelScrollsText](#wheelscrollstext)
+- [matchPortraitFix](#matchportraitfix)
+- [randomMapPick](#randommappick)
 - [loadingScreenCount](#loadingscreencount)
 - [randomCivLobby](#randomcivlobby)
 - [autoScout](#autoscout)
@@ -3552,6 +3557,9 @@ bool ItemAuras(const char* unit, std::wstring* out) {
   if (uhc::unitinfo::GatherAura(unit, &part)) {
     *out += (out->empty() ? L"" : L" ") + part;
   }
+  if (uhc::unitinfo::ShieldAura(unit, &part)) {
+    *out += (out->empty() ? L"" : L" ") + part;
+  }
   if (uhc::unitinfo::ResourceAura(unit, &part)) {
     *out += (out->empty() ? L"" : L" ") + part;
   }
@@ -5826,6 +5834,1019 @@ UhcPlayerIconHook ENDP
 END
 ```
 
+## cardCountBadges
+
+Contract: [cardCountBadges](../porting-to-another-dll.md#cardcountbadges).
+
+Sites: `TextureByName` `0x58E3EB` (11 B), `CardBadgeBind` `0x593D42` (16 B), `CardBadgeDeck` `0x99FC72` (23 B), `CardBadgeList` `0x9A1E8B` (23 B), `CardBadgePanel` `0x9A5309` (45 B).
+
+### src/features/cardcountbadges.cpp
+
+```cpp
+// cardCountBadges [log]: a home city card that can be sent 3 to 9 times shows its own number, x3 to x9.
+//
+// The game has two pictures for it, x2 (`ui\home_city\2x_hc_icon`) and infinity. In a match the panel draws x2 on every
+// card with more than one send left (0x9A5328). The card lists, "View All Cards" and the cards to choose from in "Build a
+// Deck" (0x9A1E8B), and the deck's own rows there (0x99FC72) draw x2 only when <maxcount> is exactly 2, so a card sent 3
+// times or more shows nothing.
+//
+// The three places now ask UhcCardBadge for the picture of the number. The pictures are `art\ui\uhc\badges\3x_hc_icon.ddt` to
+// `9x_hc_icon.ddt`; 10 sends or more show x9. A picture that is not in the folder leaves the stock x2. Display only.
+#include <windows.h>
+
+#include <array>
+#include <cstdint>
+#include <string>
+
+#include "../features.h"
+#include "../generated/sites.h"
+#include "../log.h"
+#include "../patch.h"
+#include "../startup.h"
+
+namespace {
+
+using TextureByNameFn = std::int32_t(__thiscall*)(void* manager, const wchar_t* path, int, int, int);
+const auto kTextureByName = reinterpret_cast<TextureByNameFn>(0x0058E3EB);
+constexpr std::uint32_t kAppGlobal = 0x00C66044;
+constexpr std::size_t kTextureMgrOffset = 0x6A8;
+
+constexpr int kFirst = 3;
+constexpr int kLast = 9;
+constexpr std::int32_t kNotAsked = -2;
+constexpr std::int32_t kNoPicture = -1;
+
+bool g_log = false;
+std::array<std::int32_t, kLast + 1> g_pictures{};  // by number: the texture's handle, or one of the two above
+
+std::wstring PicturePath(int number) { return L"ui\\uhc\\badges\\" + std::to_wstring(number) + L"x_hc_icon"; }
+
+bool HasFile(int number) {
+  const std::wstring file = uhc::ExeFolder() + L"art\\" + PicturePath(number) + L".ddt";
+  return GetFileAttributesW(file.c_str()) != INVALID_FILE_ATTRIBUTES;
+}
+
+}  // namespace
+
+extern "C" {
+
+// The picture for a card with `count` sends (2 or more); `stock` is the x2 one.
+std::int32_t __stdcall UhcCardBadge(int count, std::int32_t stock) {
+  if (count < kFirst) {
+    return stock;
+  }
+  const int number = count > kLast ? kLast : count;
+  std::int32_t& picture = g_pictures[number];
+  if (picture == kNotAsked) {
+    char* app = *reinterpret_cast<char**>(kAppGlobal);
+    if (app == nullptr) {
+      return stock;
+    }
+    picture = HasFile(number) ? kTextureByName(app + kTextureMgrOffset, PicturePath(number).c_str(), 0, 0, -1) : kNoPicture;
+    if (g_log) {
+      uhc::Log(L"cardCountBadges: first card with %d sends: x%d, texture ID %d", count, number, picture);
+    }
+  }
+  return picture >= 0 ? picture : stock;
+}
+
+void UhcCardBadgePanelHook();
+void UhcCardBadgeListHook();
+void UhcCardBadgeDeckHook();
+
+}  // extern "C"
+
+namespace uhc {
+
+Outcome ApplyCardCountBadges(const Config& config) {
+  const char* key = "cardCountBadges";
+  const Config::Args* args = config.First(key);
+  if (args == nullptr) {
+    return Outcome::kNotConfigured;
+  }
+  for (const std::string& arg : *args) {
+    if (_stricmp(arg.c_str(), "log") == 0) {
+      g_log = true;
+    } else {
+      Log(L"%hs: unexpected argument %hs (expected: [log]); feature not applied", key, arg.c_str());
+      return Outcome::kFailed;
+    }
+  }
+  if (!VerifyAll(key, {&sites::kCardBadgePanel, &sites::kCardBadgeList, &sites::kCardBadgeDeck, &sites::kCardBadgeBind,
+                       &sites::kTextureByName})) {
+    return Outcome::kFailed;
+  }
+  g_pictures.fill(kNotAsked);
+  std::wstring missing;
+  for (int number = kFirst; number <= kLast; ++number) {
+    if (!HasFile(number)) {
+      missing += L" x" + std::to_wstring(number);
+    }
+  }
+  if (!missing.empty()) {
+    Log(L"%hs: no picture in art\\ui\\uhc\\badges for%ls; those cards show x2", key, missing.c_str());
+  }
+  if (!WriteJmp(0x009A5328, reinterpret_cast<const void*>(&UhcCardBadgePanelHook), 6) ||
+      !WriteJmp(0x009A1E8B, reinterpret_cast<const void*>(&UhcCardBadgeListHook), 9) ||
+      !WriteJmp(0x0099FC72, reinterpret_cast<const void*>(&UhcCardBadgeDeckHook), 9)) {
+    return Outcome::kFailed;
+  }
+  return Outcome::kApplied;
+}
+
+}  // namespace uhc
+```
+
+### src/hooks/cardcountbadges_hooks.asm
+
+```asm
+; cardCountBadges (src/features/cardcountbadges.cpp). The three hooks stand where a card's "x2" picture is loaded into ECX and
+; put there the picture of the card's own number.
+;   0x9A5328, the in-game home city panel (FUN_009A5205): mov ecx,[ebx+404h]. EAX = the card, more than one send left.
+;   0x9A1E8B, the card lists (FUN_009A1DC9): cmp eax,2 / jne 9A1F16h. EAX = the card's <maxcount>, not negative.
+;   0x99FC72, the deck's rows in "Build a Deck": cmp eax,2 / jne 99FCFDh. EAX as in the card lists.
+; EAX, ECX and EDX are free at the three: the stock code after them loads each before it reads it.
+.686
+.model flat, c
+option casemap :none
+
+include common.inc
+
+UhcCardBadge PROTO STDCALL count:DWORD, stock:DWORD
+
+.const
+panelContinue DWORD 009A532Eh
+listContinue  DWORD 009A1E9Ah
+listNoBadge   DWORD 009A1F16h
+deckContinue  DWORD 0099FC81h
+deckNoBadge   DWORD 0099FCFDh
+
+.code
+
+UhcCardBadgePanelHook PROC
+    TRACE_ONCE "cardCountBadges panel (0x9A5328)"
+    mov ecx, [ebx+404h]          ; the x2 picture
+    mov eax, [eax+20h]           ; the sends left
+    push ecx
+    push eax
+    call UhcCardBadge
+    mov ecx, eax
+    jmp panelContinue
+UhcCardBadgePanelHook ENDP
+
+UhcCardBadgeListHook PROC
+    TRACE_ONCE "cardCountBadges card list (0x9A1E8B)"
+    cmp eax, 2
+    jl noBadge
+    mov ecx, [ebx+1E8h]          ; the x2 picture
+    push ecx
+    push eax
+    call UhcCardBadge
+    mov ecx, eax
+    jmp listContinue
+noBadge:
+    jmp listNoBadge
+UhcCardBadgeListHook ENDP
+
+UhcCardBadgeDeckHook PROC
+    TRACE_ONCE "cardCountBadges deck rows (0x99FC72)"
+    cmp eax, 2
+    jl noBadge
+    mov ecx, [ebx+43Ch]          ; the x2 picture
+    push ecx
+    push eax
+    call UhcCardBadge
+    mov ecx, eax
+    jmp deckContinue
+noBadge:
+    jmp deckNoBadge
+UhcCardBadgeDeckHook ENDP
+
+END
+```
+
+## sliderArt
+
+Contract: [sliderArt](../porting-to-another-dll.md#sliderart).
+
+Sites: `RandomMapStringFree` `0x4010CA` (16 B), `SliderThumbTest` `0x46B72B` (13 B), `TextureByName` `0x58E3EB` (11 B), `SliderTrackLoad` `0x5BE44B` (73 B), `SliderThumbLoad` `0x5BE5DC` (52 B), `SliderAttributes` `0x5CDFCD` (14 B), `SliderAttributeText` `0x6288D7` (32 B).
+
+### src/features/sliderart.cpp
+
+```cpp
+// sliderArt [log]: a slider or a scroll bar of an interface file with pictures of its own.
+//
+// The game gives every slider the same pictures: the constructor loads the track's (`slider_background_vertical_18` at
+// 0x5BE44C, the horizontal one at 0x5BE46C) and the first drawing the thumb's (`slider_pip_vertical` or `_horizontal`,
+// 0x5BE5DC, only while its handle is negative). No attribute of the interface files changes them.
+//
+// Two new attributes do, on any gadget of the slider family: barTrackArt="<path>" and barThumbArt="<path>", under art\ and
+// without the extension. The hook stands at the head of the family's attribute reader 0x5CDFCD, which the three classes
+// share and which runs once per gadget, after the constructor and before the slider is drawn. A slider without the
+// attributes is left as it is; a picture whose file is missing leaves the game's own and logs one line. Display only.
+#include <windows.h>
+
+#include <cstdint>
+#include <set>
+#include <string>
+
+#include "../features.h"
+#include "../generated/sites.h"
+#include "../log.h"
+#include "../patch.h"
+#include "../startup.h"
+
+namespace {
+
+using TextureByNameFn = std::int32_t(__thiscall*)(void* manager, const wchar_t* path, int, int, int);
+const auto kTextureByName = reinterpret_cast<TextureByNameFn>(0x0058E3EB);
+constexpr std::uint32_t kAppGlobal = 0x00C66044;
+constexpr std::size_t kTextureMgrOffset = 0x6A8;
+
+// An attribute of a gadget's XML node, as the game's own string (one pointer, null when empty); false when it is absent.
+using AttributeTextFn = bool(__thiscall*)(void* node, const char* name, wchar_t** text, int);
+const auto kAttributeText = reinterpret_cast<AttributeTextFn>(0x006288D7);
+using StringFreeFn = void(__thiscall*)(wchar_t** text);
+const auto kStringFree = reinterpret_cast<StringFreeFn>(0x004010CA);
+
+// The slider's texture handles.
+constexpr std::size_t kThumb = 0x1B8;  // -1 until the first drawing loads the game's own
+constexpr std::size_t kTrackVertical = 0x1BC;
+constexpr std::size_t kTrackHorizontal = 0x1C0;
+
+bool g_log = false;
+
+// The handle of the picture the attribute names, or -1: no attribute, an empty one or no such file.
+std::int32_t Picture(void* node, const char* attribute) {
+  wchar_t* text = nullptr;
+  std::int32_t picture = -1;
+  if (kAttributeText(node, attribute, &text, 0) && text != nullptr && *text != L'\0') {
+    const std::wstring path = text;
+    const std::wstring file = uhc::ExeFolder() + L"art\\" + path + L".ddt";
+    char* app = *reinterpret_cast<char**>(kAppGlobal);
+    if (GetFileAttributesW(file.c_str()) == INVALID_FILE_ATTRIBUTES) {
+      static std::set<std::wstring> logged;
+      if (logged.insert(path).second) {
+        uhc::Log(L"sliderArt: %hs: no file art\\%ls.ddt; that slider keeps the game's picture", attribute, path.c_str());
+      }
+    } else if (app != nullptr) {
+      picture = kTextureByName(app + kTextureMgrOffset, path.c_str(), 0, 0, -1);
+      if (g_log) {
+        uhc::Log(L"sliderArt: %hs=\"%ls\": texture ID %d", attribute, path.c_str(), picture);
+      }
+    }
+  }
+  kStringFree(&text);
+  return picture;
+}
+
+}  // namespace
+
+extern "C" {
+
+void __stdcall UhcSliderArt(char* slider, void* node) {
+  const std::int32_t track = Picture(node, "barTrackArt");
+  if (track >= 0) {
+    *reinterpret_cast<std::int32_t*>(slider + kTrackVertical) = track;
+    *reinterpret_cast<std::int32_t*>(slider + kTrackHorizontal) = track;
+  }
+  const std::int32_t thumb = Picture(node, "barThumbArt");
+  if (thumb >= 0) {
+    *reinterpret_cast<std::int32_t*>(slider + kThumb) = thumb;
+  }
+}
+
+void UhcSliderArtHook();
+
+}  // extern "C"
+
+namespace uhc {
+
+Outcome ApplySliderArt(const Config& config) {
+  const char* key = "sliderArt";
+  const Config::Args* args = config.First(key);
+  if (args == nullptr) {
+    return Outcome::kNotConfigured;
+  }
+  for (const std::string& arg : *args) {
+    if (_stricmp(arg.c_str(), "log") == 0) {
+      g_log = true;
+    } else {
+      Log(L"%hs: unexpected argument %hs (expected: [log]); feature not applied", key, arg.c_str());
+      return Outcome::kFailed;
+    }
+  }
+  if (!VerifyAll(key, {&sites::kSliderAttributes, &sites::kSliderAttributeText, &sites::kSliderTrackLoad,
+                       &sites::kSliderThumbLoad, &sites::kSliderThumbTest, &sites::kRandomMapStringFree,
+                       &sites::kTextureByName})) {
+    return Outcome::kFailed;
+  }
+  return WriteJmp(0x005CDFCD, reinterpret_cast<const void*>(&UhcSliderArtHook), 6) ? Outcome::kApplied : Outcome::kFailed;
+}
+
+}  // namespace uhc
+```
+
+### src/hooks/sliderart_hooks.asm
+
+```asm
+; sliderArt (src/features/sliderart.cpp). The head of the slider family's attribute reader 0x5CDFCD, thiscall(slider, XML
+; node), ret 4: push esi / push edi / mov edi,[esp+0Ch], re-executed here. On entry ECX = the slider and [esp+4] = the node;
+; EAX and EDX are free (the stock code loads each before it reads it) and no flag is live.
+.686
+.model flat, c
+option casemap :none
+
+include common.inc
+
+UhcSliderArt PROTO STDCALL slider:DWORD, node:DWORD
+
+.const
+sliderContinue DWORD 005CDFD3h
+
+.code
+
+UhcSliderArtHook PROC
+    TRACE_ONCE "sliderArt (0x5CDFCD)"
+    push ecx
+    push DWORD PTR [esp+8]       ; the node
+    push ecx
+    call UhcSliderArt
+    pop ecx
+    push esi
+    push edi
+    mov edi, [esp+0Ch]
+    jmp sliderContinue
+UhcSliderArtHook ENDP
+
+END
+```
+
+## wheelScrollsText
+
+Contract: [wheelScrollsText](../porting-to-another-dll.md#wheelscrollstext).
+
+Sites: `UiHover` `0x40532A` (15 B), `WheelEvent` `0x6D0C3E` (24 B), `WheelEventEnd` `0x6D0C61` (12 B), `TextBarMade` `0x6D4FA7` (9 B), `SliderWheelStep` `0xAB9951` (44 B), `SliderChangedSlot` `0xB8ABF4` (4 B), `SliderChangedSlot2` `0xB910E4` (4 B).
+
+### src/features/wheeltext.cpp
+
+```cpp
+// wheelScrollsText [rows] [log]: the mouse wheel scrolls the text under the cursor.
+//
+// A `formatText` gadget with textScrollBar has a bar that can be clicked and dragged, but no wheel: the UI turns a wheel step
+// into a scroll event (0x6D0C3E) for lists and edit boxes only, and the text has no reader for it.
+//
+// The hook stands where the UI receives a wheel step, before it looks for a reader. When the cursor is over a text whose bar
+// is in use (the text does not fit), the bar moves by `rows` rows per step (default 3) and the step ends there; any other
+// step goes on as in the stock game (the camera's zoom, a list). The bar's position is the one a drag writes, and its own
+// "value changed" function moves the text. Display only.
+#include <windows.h>
+
+#include <algorithm>
+#include <cstdint>
+#include <cstdlib>
+#include <string>
+
+#include "../features.h"
+#include "../generated/sites.h"
+#include "../log.h"
+#include "../patch.h"
+#include "../uigadgets.h"
+
+namespace {
+
+constexpr std::uint32_t kFormatText = 0x00B889A0;   // the two vtables of the formatText gadgets
+constexpr std::uint32_t kFormatText2 = 0x00B90ED0;
+constexpr std::size_t kParent = 0x14;     // any gadget: its parent's handle
+constexpr std::size_t kHover = 0x84;      // the gadget manager: the handle of the gadget under the cursor
+constexpr std::size_t kTextBar = 0x158;   // formatText: the handle of its scroll bar
+constexpr std::size_t kPosition = 0x13C;  // slider: the position, 0 to 1
+constexpr std::size_t kMaximum = 0x140;
+constexpr std::size_t kMinimum = 0x144;
+constexpr std::size_t kValueChanged = 0x1C;  // slider vtable: the position changed, what the drag calls
+constexpr std::size_t kSteps = 0x20;         // the wheel event: 120 per step, up positive
+constexpr int kMaxParents = 8;
+
+int g_rows = 3;
+bool g_log = false;
+
+template <typename T>
+T& At(void* base, std::size_t offset) {
+  return *reinterpret_cast<T*>(static_cast<char*>(base) + offset);
+}
+
+// The scroll bar of the text under the cursor, or null.
+void* BarUnderCursor() {
+  void* manager = uhc::ui::Manager();
+  if (manager == nullptr) {
+    return nullptr;
+  }
+  void* gadget = uhc::ui::Gadget(At<std::int32_t>(manager, kHover), uhc::ui::kAnyGadget);
+  for (int i = 0; gadget != nullptr && i < kMaxParents; ++i) {
+    const std::uint32_t type = At<std::uint32_t>(gadget, 0);
+    if (type == kFormatText || type == kFormatText2) {
+      return uhc::ui::Gadget(At<std::int32_t>(gadget, kTextBar), uhc::ui::kAnyGadget);
+    }
+    gadget = uhc::ui::Gadget(At<std::int32_t>(gadget, kParent), uhc::ui::kAnyGadget);
+  }
+  return nullptr;
+}
+
+}  // namespace
+
+extern "C" {
+
+// True when the step moved a text: the UI does nothing more with it.
+bool __stdcall UhcWheelScrollsText(void* event) {
+  void* bar = BarUnderCursor();
+  if (g_log) {
+    void* manager = uhc::ui::Manager();
+    void* hover = manager == nullptr ? nullptr : uhc::ui::Gadget(At<std::int32_t>(manager, kHover), 0);
+    uhc::Log(L"wheelScrollsText: step %d, cursor over a gadget of class %08X, bar %ls", At<std::int32_t>(event, kSteps),
+             hover == nullptr ? 0 : At<std::uint32_t>(hover, 0), bar == nullptr ? L"none" : L"found");
+  }
+  if (bar == nullptr || uhc::ui::ShownState(uhc::ui::HandleOf(bar)) != 1) {
+    return false;
+  }
+  const float range = At<float>(bar, kMaximum) - At<float>(bar, kMinimum);
+  if (!(range > 0.0f)) {
+    return false;
+  }
+  const float steps = static_cast<float>(At<std::int32_t>(event, kSteps)) / 120.0f;
+  float& position = At<float>(bar, kPosition);
+  const float before = position;
+  position = std::clamp(before - steps * static_cast<float>(g_rows) / range, 0.0f, 1.0f);
+  if (g_log) {
+    uhc::Log(L"wheelScrollsText: range %.2f, position %.4f to %.4f", range, before, position);
+  }
+  if (position != before) {
+    using ValueChangedFn = void(__thiscall*)(void* slider);
+    reinterpret_cast<ValueChangedFn>(*reinterpret_cast<std::uint32_t*>(At<char*>(bar, 0) + kValueChanged))(bar);
+  }
+  return true;
+}
+
+void UhcWheelTextHook();
+
+}  // extern "C"
+
+namespace uhc {
+
+Outcome ApplyWheelScrollsText(const Config& config) {
+  const char* key = "wheelScrollsText";
+  const Config::Args* args = config.First(key);
+  if (args == nullptr) {
+    return Outcome::kNotConfigured;
+  }
+  for (const std::string& arg : *args) {
+    char* end = nullptr;
+    const long rows = std::strtol(arg.c_str(), &end, 10);
+    if (_stricmp(arg.c_str(), "log") == 0) {
+      g_log = true;
+    } else if (!arg.empty() && *end == '\0' && rows >= 1 && rows <= 20) {
+      g_rows = static_cast<int>(rows);
+    } else {
+      Log(L"%hs: unexpected argument %hs (expected: [rows 1-20] [log]); feature not applied", key, arg.c_str());
+      return Outcome::kFailed;
+    }
+  }
+  if (!ui::VerifyUiGadgets(key) || !ui::VerifyUiShow(key) ||
+      !VerifyAll(key, {&sites::kWheelEvent, &sites::kWheelEventEnd, &sites::kUiHover, &sites::kTextBarMade,
+                       &sites::kSliderWheelStep, &sites::kSliderChangedSlot, &sites::kSliderChangedSlot2})) {
+    return Outcome::kFailed;
+  }
+  if (!WriteJmp(0x006D0C3E, reinterpret_cast<const void*>(&UhcWheelTextHook), 6)) {
+    return Outcome::kFailed;
+  }
+  Log(L"%hs: %d rows per wheel step", key, g_rows);
+  return Outcome::kApplied;
+}
+
+}  // namespace uhc
+```
+
+### src/hooks/wheeltext_hooks.asm
+
+```asm
+; wheelScrollsText (src/features/wheeltext.cpp). 0x6D0C3E, the UI's case for a wheel step (reached only from 0x43AAED):
+; mov ecx,[0C66244h], re-executed here. EDI = the event; EBX, ESI, EBP and EDI stay as they are, and EAX, ECX and EDX are free
+; (the stock code loads each before it reads it). When the step moved a text, the hook leaves through 0x6D0C61, the stock exit
+; of a step that had a reader (pop edi / esi / ebp, mov al,1, pop ebx, add esp,34h, ret 8).
+.686
+.model flat, c
+option casemap :none
+
+include common.inc
+
+UhcWheelScrollsText PROTO STDCALL event:DWORD
+
+.const
+wheelContinue DWORD 006D0C44h
+wheelHandled  DWORD 006D0C61h
+uiGlobal      DWORD 00C66244h
+
+.code
+
+UhcWheelTextHook PROC
+    TRACE_ONCE "wheelScrollsText (0x6D0C3E)"
+    push edi
+    call UhcWheelScrollsText
+    test al, al
+    jne handled
+    mov ecx, uiGlobal
+    mov ecx, [ecx]
+    jmp wheelContinue
+handled:
+    jmp wheelHandled
+UhcWheelTextHook ENDP
+
+END
+```
+
+## matchPortraitFix
+
+Contract: [matchPortraitFix](../porting-to-another-dll.md#matchportraitfix).
+
+Sites: `MatchPortraitChat` `0x644ADA` (77 B), `MatchPortraitSize` `0x644B6C` (12 B), `MatchPortraitCallA` `0x7097DF` (9 B), `MatchPortraitCallB` `0x70AA43` (9 B), `MatchPortraitLookup` `0x7A77EF` (27 B).
+
+### src/features/matchportrait.cpp
+
+```cpp
+// matchPortraitFix: a player with no avatar shows the civ's portrait in the match's chat.
+//
+// The chat line of a human player draws the texture [player+0DCh] (0x644ADA) and, when that is -1, the small portrait of
+// the player's civ, [civ+0D0h] (0x644B06). An AI's line takes its personality's picture before either (0x644A90).
+//
+// When a match starts, FUN_0070904B (and FUN_0070A488, its multiplayer twin) read each player's AvatarID setting and
+// look it up in the avatar table (0x7A77EF). Only the online service ever wrote that setting, and the lookup of an
+// empty name returns the table's first entry, so every player gets the same picture, the monk of avatarY52, and the
+// civ's portrait is never reached.
+//
+// The two calls of the lookup (0x7097DF and 0x70AA43) go through a function that answers "no avatar" for an empty name:
+// the callers then leave [player+0DCh] at -1 and the path [player+0D8h] empty, and the chat draws the civ's portrait. A
+// saved game keeps that path, so the loaded game does the same; a game saved without the key keeps the stock picture.
+//
+// The chat draws the picture at its texture's own size. The avatars are 64 x 64 and a civ's portrait may be larger, so
+// a hook at 0x644B6C caps the size at 64.
+#include <windows.h>
+
+#include <cstdint>
+
+#include "../features.h"
+#include "../generated/sites.h"
+#include "../log.h"
+#include "../patch.h"
+
+namespace uhc {
+namespace {
+
+using LookupFn = void*(__thiscall*)(void* table, const wchar_t* const* name);
+const auto kLookup = reinterpret_cast<LookupFn>(0x007A77EF);
+
+constexpr std::uint32_t kLookupCallA = 0x007097DF;
+constexpr std::uint32_t kLookupCallB = 0x0070AA43;
+
+bool g_logged = false;
+
+}  // namespace
+
+extern "C" {
+
+void* __fastcall UhcMatchPortraitLookup(void* table, void*, const wchar_t* const* name) {
+  if (name != nullptr && *name != nullptr && **name != L'\0') {
+    return kLookup(table, name);
+  }
+  if (!g_logged) {
+    g_logged = true;
+    Log(L"hook reached: matchPortraitFix: a player with no avatar shows the civ's portrait");
+  }
+  return nullptr;
+}
+
+void UhcMatchPortraitSizeHook();
+
+}  // extern "C"
+
+Outcome ApplyMatchPortraitFix(const Config& config) {
+  if (config.First("matchPortraitFix") == nullptr) {
+    return Outcome::kNotConfigured;
+  }
+  if (!VerifyAll("matchPortraitFix", {&sites::kMatchPortraitCallA, &sites::kMatchPortraitCallB,
+                                      &sites::kMatchPortraitLookup, &sites::kMatchPortraitChat,
+                                      &sites::kMatchPortraitSize})) {
+    return Outcome::kFailed;
+  }
+  if (!WriteCall(kLookupCallA, reinterpret_cast<const void*>(&UhcMatchPortraitLookup)) ||
+      !WriteCall(kLookupCallB, reinterpret_cast<const void*>(&UhcMatchPortraitLookup)) ||
+      !WriteJmp(sites::kMatchPortraitSize.va, reinterpret_cast<const void*>(&UhcMatchPortraitSizeHook), 8)) {
+    return Outcome::kFailed;
+  }
+  return Outcome::kApplied;
+}
+
+}  // namespace uhc
+```
+
+### src/hooks/matchportrait_hooks.asm
+
+```asm
+; matchPortraitFix (src/features/matchportrait.cpp). The chat line draws its picture at the texture's own size, read at
+; 0x644B41 into [esp+10h] (height) and [esp+14h] (width). The avatars are 64 x 64; a civ's portrait may be larger. The
+; hook replaces 0x644B6C `mov ecx,[esp+10h]` / `mov edx,[esp+14h]` (8 bytes, a jump target only at its first byte), caps
+; both at 64 and goes on at 0x644B74, which reads neither EAX nor the flags before writing them.
+.686
+.model flat, c
+option casemap :none
+
+include common.inc
+
+.data
+chatPortraitBack dd 00644B74h
+
+.code
+
+UhcMatchPortraitSizeHook PROC
+    TRACE_ONCE "matchPortraitFix chat picture size (0x644B6C)"
+    mov ecx, [esp+10h]
+    cmp ecx, 64
+    jle heightOk
+    mov ecx, 64
+    mov [esp+10h], ecx
+heightOk:
+    mov edx, [esp+14h]
+    cmp edx, 64
+    jle widthOk
+    mov edx, 64
+    mov [esp+14h], edx
+widthOk:
+    jmp chatPortraitBack
+UhcMatchPortraitSizeHook ENDP
+
+END
+```
+
+## randomMapPick
+
+Contract: [randomMapPick](../porting-to-another-dll.md#randommappick).
+
+Sites: `RandomMapStringFree` `0x4010CA` (16 B), `RandomMapStringInit` `0x401A12` (16 B), `RandomMapGetInt` `0x402E6A` (16 B), `RandomMapSession` `0x404E8B` (5 B), `RandomMapDraw` `0x4228DF` (64 B), `RandomMapGetText` `0x51850C` (16 B), `RandomMapSeedAll` `0x7052A8` (32 B), `RandomMapStart` `0x709190` (80 B), `RandomMapIsMultiplayer` `0x70A49D` (16 B), `RandomMapFindSet` `0x831673` (64 B), `RandomMapPick` `0x833B93` (24 B), `RandomMapWalk` `0x833BAB` (50 B), `RandomMapLaunch` `0xA2AF42` (81 B), `RandomMapSend` `0xA2B475` (132 B).
+
+### src/features/randommappick.cpp
+
+```cpp
+// randomMapPick [recent]: a map set (Normal Maps, Land Maps, ...) does not give a map again before <recent> others.
+//
+// At the start of a match FUN_00833AC4(stream, set, out name, mask) takes a map from the set: it counts the maps whose
+// flags, [0xDCB4AC][i], have a bit of the mask (the map allows this number of players), draws 0..count-1 from stream 2
+// of the generator 0xC66588 (0x833BA6, 0x4228DF) and walks the set to that map. In a single player game the stream
+// still has the clock's milliseconds the game started with, moved by one draw per AI with a random personality, so the
+// draw is even; but nothing remembers the maps already played, and a set of 72 repeats one within 10 games half of
+// the time.
+//
+// The key replaces that one draw. It leaves out the last <recent> maps taken (by name, at most half of the maps that
+// fit), counts a map the set lists twice once, and draws among the rest with the same stock function and stream. The
+// names are kept in kRecentMapsFile, so the next start of the game knows them.
+//
+// In a multiplayer game every player makes this draw by itself, as the first one after all streams take the seed the
+// host shares (game setting 13h), so the draw stays stock there. The host chooses the seed instead: when everyone is
+// ready, 0xA2AEBF sends all the settings again and then the launch. Just before that, the key works out which map the
+// seed gives and, when it is a recent one, sets another seed through the lobby's own setter. Only the host needs the key.
+#include <windows.h>
+
+#include <algorithm>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <cwchar>
+#include <string>
+#include <vector>
+
+#include "../features.h"
+#include "../generated/sites.h"
+#include "../hostfiles.h"
+#include "../log.h"
+#include "../patch.h"
+#include "../startup.h"
+
+namespace uhc {
+namespace {
+
+using DrawFn = int(__thiscall*)(void* rng, int stream, int low, int high);
+using SessionFn = void*(__cdecl*)();
+using IsMultiplayerFn = bool(__thiscall*)(void* session);
+const auto kDraw = reinterpret_cast<DrawFn>(0x004228DF);
+const auto kSession = reinterpret_cast<SessionFn>(0x00404E8B);
+
+// The lobby's settings and the map sets, called as FUN_0070904B does before the draw.
+using GetIntFn = bool(__thiscall*)(void* settings, int id, std::int32_t* value);
+using SendFn = bool(__thiscall*)(void* session, int id, const void* value, int size);
+using GetTextFn = bool(__thiscall*)(void* settings, int id, wchar_t* text, int size);
+using StringInitFn = void(__thiscall*)(const wchar_t** string, const wchar_t* text);
+using StringFreeFn = void(__thiscall*)(const wchar_t** string);
+using FindSetFn = void*(__thiscall*)(void* game, const wchar_t* const* name);
+using PickFn = bool(__thiscall*)(void* game, int stream, void* set, const wchar_t** name, std::uint32_t mask);
+const auto kGetInt = reinterpret_cast<GetIntFn>(0x00402E6A);
+const auto kSend = reinterpret_cast<SendFn>(0x00A2B475);
+const auto kGetText = reinterpret_cast<GetTextFn>(0x0051850C);
+const auto kStringInit = reinterpret_cast<StringInitFn>(0x00401A12);
+const auto kStringFree = reinterpret_cast<StringFreeFn>(0x004010CA);
+const auto kFindSet = reinterpret_cast<FindSetFn>(0x00831673);
+const auto kPick = reinterpret_cast<PickFn>(0x00833AC4);
+
+constexpr int kSettingMapFile = 0x0A;
+constexpr int kSettingSeed = 0x13;
+constexpr int kSettingMask = 0x29;
+constexpr int kMapStream = 2;
+constexpr int kSeeds = 0x8000;  // the lobby's own seed is 0..7FFFh
+
+constexpr int kMaxRecent = 50;
+
+// The set's list of names, as FUN_00833AC4 walks it.
+struct MapNames {
+  int unknown;
+  const wchar_t* const* names;
+  int count;
+};
+
+int g_recent = 5;
+std::vector<std::wstring> g_taken;  // the maps taken, oldest first
+
+std::wstring RecentPath() { return ExeFolder() + kRecentMapsFile; }
+
+void LoadTaken() {
+  std::FILE* file = nullptr;
+  if (_wfopen_s(&file, RecentPath().c_str(), L"r, ccs=UTF-8") != 0 || file == nullptr) {
+    return;
+  }
+  wchar_t line[260];
+  while (std::fgetws(line, 260, file) != nullptr) {
+    std::wstring name = line;
+    while (!name.empty() && (name.back() == L'\n' || name.back() == L'\r')) {
+      name.pop_back();
+    }
+    if (!name.empty()) {
+      g_taken.push_back(name);
+    }
+  }
+  std::fclose(file);
+}
+
+void SaveTaken() {
+  std::FILE* file = nullptr;
+  if (_wfopen_s(&file, RecentPath().c_str(), L"w, ccs=UTF-8") != 0 || file == nullptr) {
+    Log(L"randomMapPick: cannot write %ls", RecentPath().c_str());
+    return;
+  }
+  for (const std::wstring& name : g_taken) {
+    std::fputws((name + L"\n").c_str(), file);
+  }
+  std::fclose(file);
+}
+
+bool SameName(const std::wstring& a, const std::wstring& b) { return _wcsicmp(a.c_str(), b.c_str()) == 0; }
+
+bool IsMultiplayer() {
+  void* const session = kSession();
+  return (*reinterpret_cast<IsMultiplayerFn**>(session))[0x6C / 4](session);
+}
+
+struct Choice {
+  std::wstring name;
+  int place;  // its place among the maps that fit, which is what the stock draw answers
+};
+
+// The maps of `set` that fit the mask, each name once; `places` takes how many places the stock draw has.
+std::vector<Choice> MapsThatFit(const MapNames* set, std::uint32_t mask, int* places) {
+  const auto* const flags = *reinterpret_cast<const std::uint32_t* const*>(0x00DCB4AC);
+  std::vector<Choice> maps;
+  int place = 0;
+  for (int i = 0; i < set->count; ++i) {
+    if ((flags[i] & mask) == 0) {
+      continue;
+    }
+    const std::wstring name = set->names[i] != nullptr ? set->names[i] : L"";
+    if (std::none_of(maps.begin(), maps.end(), [&](const Choice& c) { return SameName(c.name, name); })) {
+      maps.push_back({name, place});
+    }
+    ++place;
+  }
+  *places = place;
+  return maps;
+}
+
+// Takes the recent maps out of `maps`, never more than half of them; answers how many.
+int LeaveOutRecent(std::vector<Choice>* maps) {
+  const int most = (std::min)(g_recent, static_cast<int>(maps->size()) / 2);
+  int left = 0;
+  for (auto it = g_taken.rbegin(); it != g_taken.rend() && left < most; ++it) {
+    const auto found = std::find_if(maps->begin(), maps->end(), [&](const Choice& c) { return SameName(c.name, *it); });
+    if (found != maps->end()) {
+      maps->erase(found);
+      ++left;
+    }
+  }
+  return left;
+}
+
+void Remember(const std::wstring& taken) {
+  g_taken.erase(std::remove_if(g_taken.begin(), g_taken.end(),
+                               [&](const std::wstring& name) { return SameName(name, taken); }),
+                g_taken.end());
+  g_taken.push_back(taken);
+  if (g_taken.size() > kMaxRecent) {
+    g_taken.erase(g_taken.begin(), g_taken.end() - kMaxRecent);
+  }
+  SaveTaken();
+}
+
+// While set, the hook of the draw only lists the maps: nothing is drawn and no stream moves.
+struct Peek {
+  std::vector<Choice> maps;
+  int places = 0;
+};
+Peek* g_peek = nullptr;
+
+// The first draw of a stream that starts at `seed`, as 0x4228DF makes it for 0..places-1.
+int PlaceOfSeed(std::int32_t seed, int places) {
+  const std::uint32_t next = static_cast<std::uint32_t>(seed) * 0x343FDu + 0x269EC3u;
+  return static_cast<int>((next >> 16) & 0x7FFFu) % places;
+}
+
+}  // namespace
+
+extern "C" {
+
+// In place of draw(stream, 0, high): the place, among the maps of `set` whose flags have a bit of `mask`.
+int __stdcall UhcRandomMapPick(void* rng, int stream, const MapNames* set, std::uint32_t mask, int high) {
+  int places = 0;
+  std::vector<Choice> maps = MapsThatFit(set, mask, &places);
+  if (g_peek != nullptr) {
+    g_peek->maps = std::move(maps);
+    g_peek->places = places;
+    return 0;
+  }
+  if (maps.empty()) {
+    return kDraw(rng, stream, 0, high);
+  }
+  const int total = static_cast<int>(maps.size());
+  if (IsMultiplayer()) {
+    const int place = kDraw(rng, stream, 0, high);
+    const auto* const flags = *reinterpret_cast<const std::uint32_t* const*>(0x00DCB4AC);
+    for (int i = 0, at = 0; i < set->count; ++i) {
+      if ((flags[i] & mask) != 0 && at++ == place && set->names[i] != nullptr) {
+        Log(L"randomMapPick: %ls, from %d maps that fit, the stock draw of a multiplayer game", set->names[i], total);
+        Remember(set->names[i]);
+        break;
+      }
+    }
+    return place;
+  }
+  const int left = LeaveOutRecent(&maps);
+  const Choice& choice = maps[kDraw(rng, stream, 0, static_cast<int>(maps.size()) - 1)];
+  Log(L"randomMapPick: %ls, from %d maps that fit, %d recent ones left out", choice.name.c_str(), total, left);
+  Remember(choice.name);
+  return choice.place;
+}
+
+// On the host, when everyone is ready and before the settings and the launch go out: another seed when the shared one
+// gives a recent map, or the second entry of a map the set lists twice.
+void __stdcall UhcRandomMapHostLaunch(void* session) {
+  void* const game = *reinterpret_cast<void**>(0x00C66234);
+  void* const settings = *reinterpret_cast<void**>(static_cast<char*>(session) + 0x5C);
+  if (game == nullptr || settings == nullptr) {
+    return;
+  }
+  wchar_t file[0x104] = L"";
+  std::int32_t seed = -1;
+  if (!kGetText(settings, kSettingMapFile, file, 0x104) || !kGetInt(settings, kSettingSeed, &seed)) {
+    return;
+  }
+  const wchar_t* name = nullptr;
+  kStringInit(&name, file);
+  void* const set = kFindSet(game, &name);
+  kStringFree(&name);
+  if (set == nullptr) {
+    return;  // one map, not a set
+  }
+  auto mask = *reinterpret_cast<std::int32_t*>(static_cast<char*>(game) + 0xC48);
+  kGetInt(settings, kSettingMask, &mask);
+  Peek peek;
+  const wchar_t* first = nullptr;
+  g_peek = &peek;
+  kPick(game, kMapStream, set, &first, static_cast<std::uint32_t>(mask));
+  g_peek = nullptr;
+  kStringFree(&first);
+  if (peek.places < 2) {
+    return;
+  }
+  const int total = static_cast<int>(peek.maps.size());
+  const int left = LeaveOutRecent(&peek.maps);
+  std::int32_t chosen = seed;
+  for (int i = 0; i < kSeeds; ++i) {
+    const int place = PlaceOfSeed(chosen, peek.places);
+    const auto found =
+        std::find_if(peek.maps.begin(), peek.maps.end(), [&](const Choice& c) { return c.place == place; });
+    if (found != peek.maps.end()) {
+      const bool sent = chosen == seed || kSend(session, kSettingSeed, &chosen, sizeof(chosen));
+      Log(L"randomMapPick: host: seed %d%ls gives %ls, from %d maps that fit, %d recent ones left out%ls", chosen,
+          chosen == seed ? L" (the lobby's own)" : L"", found->name.c_str(), total, left,
+          sent ? L"" : L"; the lobby refused it");
+      return;
+    }
+    chosen = (chosen + 0x2F3D) & (kSeeds - 1);  // an odd step goes through every seed once
+  }
+}
+
+void UhcRandomMapPickHook();
+void UhcRandomMapHostLaunchHook();
+
+}  // extern "C"
+
+Outcome ApplyRandomMapPick(const Config& config) {
+  const auto* args = config.First("randomMapPick");
+  if (args == nullptr) {
+    return Outcome::kNotConfigured;
+  }
+  if (!args->empty()) {
+    char* end = nullptr;
+    const long recent = std::strtol((*args)[0].c_str(), &end, 10);
+    if (args->size() != 1 || *end != '\0' || recent < 0 || recent > kMaxRecent) {
+      Log(L"randomMapPick: the number of recent maps to leave out must be 0 to %d", kMaxRecent);
+      return Outcome::kFailed;
+    }
+    g_recent = static_cast<int>(recent);
+  }
+  if (!VerifyAll("randomMapPick", {&sites::kRandomMapPick, &sites::kRandomMapWalk, &sites::kRandomMapDraw,
+                                   &sites::kRandomMapSession, &sites::kRandomMapIsMultiplayer, &sites::kRandomMapLaunch,
+                                   &sites::kRandomMapStart, &sites::kRandomMapSeedAll, &sites::kRandomMapFindSet,
+                                   &sites::kRandomMapGetInt, &sites::kRandomMapSend,
+                                   &sites::kRandomMapGetText, &sites::kRandomMapStringInit,
+                                   &sites::kRandomMapStringFree})) {
+    return Outcome::kFailed;
+  }
+  LoadTaken();
+  if (!WriteCall(0x00833BA6, reinterpret_cast<const void*>(&UhcRandomMapPickHook)) ||
+      !WriteJmp(0x00A2AF58, reinterpret_cast<const void*>(&UhcRandomMapHostLaunchHook), 6)) {
+    return Outcome::kFailed;
+  }
+  Log(L"randomMapPick: the last %d maps taken are left out, %d known", g_recent, static_cast<int>(g_taken.size()));
+  return Outcome::kApplied;
+}
+
+}  // namespace uhc
+```
+
+### src/hooks/randommappick_hooks.asm
+
+```asm
+; randomMapPick (src/features/randommappick.cpp). The draw of a map from a set, the call of 0x4228DF at 0x833BA6 (ECX =
+; the generator, [esp] = stream, 0, count-1; EDI = the set's list of names, the mask of FUN_00833AC4 at [esp+30h] before
+; the call), calls this hook instead. The helper makes the draw; the hook returns as the stock `ret 0Ch` does, with the
+; place in EAX. The caller reloads ECX, EDX, EBX and EBP after the call.
+.686
+.model flat, c
+option casemap :none
+
+include common.inc
+
+UhcRandomMapPick PROTO STDCALL rng:DWORD, stream:DWORD, names:DWORD, fits:DWORD, last:DWORD
+UhcRandomMapHostLaunch PROTO STDCALL session:DWORD
+
+.data
+launchNext dd 00A2AF5Eh    ; mov [esi+0D0h],eax, then the message's constructor
+
+.code
+
+UhcRandomMapPickHook PROC
+    TRACE_ONCE "randomMapPick map draw (0x833BA6)"
+    mov eax, [esp+0Ch]           ; count - 1
+    mov edx, [esp+34h]           ; the mask
+    push eax
+    push edx
+    push edi
+    mov eax, [esp+10h]           ; the stream, [esp+4] before the three pushes
+    push eax
+    push ecx
+    call UhcRandomMapPick
+    ret 0Ch
+UhcRandomMapPickHook ENDP
+
+; In 0xA2AEBF, the host's launch, once every test has passed and before it builds the message with all the settings
+; (push 14h / lea ecx,[esp+30h], replaced here). ESI = the session; EAX is stored by the next instruction.
+UhcRandomMapHostLaunchHook PROC
+    TRACE_ONCE "randomMapPick host launch (0xA2AF58)"
+    pushad
+    push esi
+    call UhcRandomMapHostLaunch
+    popad
+    push 14h
+    lea ecx, [esp+30h]
+    jmp launchNext
+UhcRandomMapHostLaunchHook ENDP
+
+END
+```
+
 ## loadingScreenCount
 
 Contract: [loadingScreenCount](../porting-to-another-dll.md#loadingscreencount).
@@ -7936,22 +8957,126 @@ Besides the core helpers, it needs: [`worldtick.h`](helpers.md#world-tick).
 
 Sites: `BStringFree` `0x4010CA` (31 B), `BStringFromWide` `0x401A12` (40 B), `UnitById` `0x44CC6D` (58 B), `MoveStartResolveAnim` `0x49DCD4` (19 B), `NetCommandQueue` `0x568A1A` (8 B), `MoveStartSendAnim` `0x82F689` (24 B), `MoveStartQueueCall` `0x83366B` (5 B), `MoveStartUiQueueCall` `0x8461B7` (5 B).
 
+### src/grannyhooks.h
+
+```cpp
+// The game's Granny pose sampling, owned here for every key that needs it: the IAT slot 0xB847AC of
+// granny2!GrannySampleModelAnimations (an import bound at load time, no delay load). Every pose the game builds
+// goes through it: the four sample sites (0x40768B, the bone frame getter's path that attachments and tags read;
+// 0x4DB727; 0xADCC34 and 0xADCE4F, the draw) each sample a model instance [visual+24h] into the shared local pose
+// [[0xC67318]+8] and then build its world pose from it (GrannyBuildWorldPose). An observer sees the local pose
+// between the two and may change bones in it: what it writes shows in the draw and in every bone a later read takes.
+// One owner, so two keys never write the slot twice.
+#pragma once
+
+namespace uhc {
+
+// After the stock sampling of `modelInstance`'s bones [first, first + count) into `localPose` (granny_local_pose*).
+using GrannySampleObserver = void (*)(void* modelInstance, int first, int count, void* localPose);
+
+// Adds an observer, in kFeatures order. The first one points the IAT slot at the wrapper. False (logged with `who`)
+// if the slot does not point at granny2.dll's GrannySampleModelAnimations (another DLL changed it).
+bool AddGrannySampleObserver(GrannySampleObserver observer, const char* who);
+
+// granny2.dll's export `name` (e.g. "_GrannyGetLocalPoseTransform@8"), or nullptr (logged with `who`).
+void* GrannyExport(const char* name, const char* who);
+
+}  // namespace uhc
+```
+
+### src/grannyhooks.cpp
+
+```cpp
+#include "grannyhooks.h"
+
+#include <windows.h>
+
+#include <cstdint>
+
+#include "log.h"
+#include "patch.h"
+
+namespace uhc {
+namespace {
+
+// IAT slot of granny2!GrannySampleModelAnimations (docs/engine-symbols.md, "Turrets, facing and the Granny pose"). It
+// holds a runtime address, so it is checked against GetProcAddress instead of generated/sites.h.
+constexpr std::uint32_t kSlot = 0x00B847AC;
+constexpr int kMaxObservers = 4;
+
+using SampleFn = void(__stdcall*)(void* modelInstance, int first, int count, void* localPose);
+
+SampleFn g_stock = nullptr;
+bool g_wrapped = false;
+GrannySampleObserver g_observers[kMaxObservers] = {};
+int g_observerCount = 0;
+
+std::uint32_t Address(const void* p) { return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(p)); }
+
+void __stdcall SampleHook(void* modelInstance, int first, int count, void* localPose) {
+  g_stock(modelInstance, first, count, localPose);
+  for (int i = 0; i < g_observerCount; ++i) {
+    g_observers[i](modelInstance, first, count, localPose);
+  }
+}
+
+}  // namespace
+
+void* GrannyExport(const char* name, const char* who) {
+  HMODULE granny = GetModuleHandleW(L"granny2.dll");
+  void* p = granny != nullptr ? reinterpret_cast<void*>(GetProcAddress(granny, name)) : nullptr;
+  if (p == nullptr) {
+    Log(L"%hs: granny2.dll has no %hs", who, name);
+  }
+  return p;
+}
+
+bool AddGrannySampleObserver(GrannySampleObserver observer, const char* who) {
+  if (g_observerCount == kMaxObservers) {
+    Log(L"%hs: too many Granny sample observers", who);
+    return false;
+  }
+  if (!g_wrapped) {
+    void* real = GrannyExport("_GrannySampleModelAnimations@16", who);
+    if (real == nullptr || *reinterpret_cast<void* const*>(kSlot) != real) {
+      Log(L"%hs: IAT slot 0x%08X does not point at granny2!GrannySampleModelAnimations", who, kSlot);
+      return false;
+    }
+    g_stock = reinterpret_cast<SampleFn>(real);
+    if (!WriteDword(kSlot, Address(reinterpret_cast<void*>(&SampleHook)))) {
+      return false;
+    }
+    g_wrapped = true;
+  }
+  g_observers[g_observerCount++] = observer;
+  return true;
+}
+
+}  // namespace uhc
+```
+
 ### src/features/movestart.cpp
 
 ```cpp
 #include "../features.h"
 
 #include <Windows.h>
+#include <DirectXMath.h>
 #include <intrin.h>
 
 #include <algorithm>
+#include <array>
 #include <atomic>
+#include <cmath>
+#include <cstring>
 #include <cstdint>
 #include <string>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
 #include "../generated/sites.h"
+#include "../grannyhooks.h"
 #include "../log.h"
 #include "../patch.h"
 #include "../worldtick.h"
@@ -7992,9 +9117,19 @@ T Field(const void* object, std::size_t offset) {
   return *reinterpret_cast<const T*>(static_cast<const char*>(object) + offset);
 }
 
+struct Motion {
+  std::string proto;
+  std::wstring tactic, start, stop, left, right;
+  bool steps;
+};
+
+// Built once at startup, before the command and tick callbacks are registered.
+std::vector<Motion> g_motions;
+
 struct Actor {
   std::int32_t id;
   std::int32_t animation;
+  const std::wstring* clip;
   bool started = false;
 };
 
@@ -8007,6 +9142,7 @@ struct PendingMove {
   std::int32_t player;
   std::int32_t time;
   std::vector<Actor> actors;
+  const Motion* motion = nullptr;
 };
 
 struct Arrival {
@@ -8016,13 +9152,11 @@ struct Arrival {
   std::int32_t time;
   float x;
   float z;
+  const Motion* motion;
   bool moved = false;
+  std::int32_t idleSince = -1;
 };
 
-std::string g_proto;
-std::wstring g_tactic;
-std::wstring g_animation;
-std::wstring g_arrivalAnimation;
 std::vector<PendingMove> g_pending;
 std::vector<Arrival> g_arrivals;
 std::atomic<DWORD> g_gameThread = 0;
@@ -8049,7 +9183,7 @@ std::uint8_t ActionType(const char* mgr) {
   return action == nullptr ? kIdle : Field<std::uint8_t>(action, 0x60);
 }
 
-bool ConfiguredTactic(const char* database, const char* set, const char* mgr) {
+bool ConfiguredTactic(const char* database, const char* set, const char* mgr, const Motion& motion) {
   const auto index = Field<std::int32_t>(mgr, 0xA8);
   const auto count = Field<std::int32_t>(set, 0x14);
   const auto* tactics = Field<const char* const*>(set, 0x10);
@@ -8060,8 +9194,455 @@ bool ConfiguredTactic(const char* database, const char* set, const char* mgr) {
   const auto* names = Field<const wchar_t* const*>(database, 0x1FF0);
   const auto namesCount = Field<std::int32_t>(database, 0x1FF4);
   return names != nullptr && nameId >= 0 && nameId < namesCount && names[nameId] != nullptr &&
-         _wcsicmp(names[nameId], g_tactic.c_str()) == 0;
+         _wcsicmp(names[nameId], motion.tactic.c_str()) == 0;
 }
+
+// Optional visual layer for a flat pm_ rig. A tick schedules a turn only from a
+// heading change at a fixed location. Sampling never queues an action or writes unit data.
+namespace steps {
+using namespace DirectX;
+struct Transform {
+  std::uint32_t flags;
+  XMFLOAT3 pos;
+  XMFLOAT4 rot;
+  float scale[9];
+};
+using Source = const char*(__stdcall*)(const void*);
+using Local = Transform*(__stdcall*)(void*, int);
+Source source = nullptr;
+Local local = nullptr;
+
+struct Turn {
+  int id = -1;
+  int last = -1, start = 0, duration = 0, ms = 0, strides = 0;
+  float x = 0, z = 0, heading = 0, angle = 0;
+  float correction = 0, phase = 0;
+  bool rear = false;
+  // Snapshot only the shared character, never copy component-specific tracks.
+  using Body = std::array<Transform,24>;
+  Body shown{}, from{};
+  XMFLOAT3 rawHip{};
+  int sampled = -1, blendStart = 0, blendMs = 0;
+  bool moving = false, wasMoving = false;
+  float arc = 0;
+  bool atRest = false;
+};
+std::unordered_map<int, Turn> tracked;
+std::unordered_map<void*, Turn*> active;
+bool enabled = false;
+int logged = 0;
+
+// During a change to transport only the common character prefix is blended.
+// Never sample the extra horse or prop tracks through this layer.
+bool Matches(void* instance) {
+  const auto* model = source(instance);
+  const char* skeleton = model ? Field<const char*>(model, 4) : nullptr;
+  if (!skeleton) return false;
+  const int n = Field<int>(skeleton, 4);
+  const char* bones = Field<const char*>(skeleton, 8);
+  if (!bones || (n != 31 && n != 32 && n != 60)) return false;
+  for (int i = 0; i < 24; ++i) {
+    const char* bone = bones + 156 * (7 + i);
+    const char* name = Field<const char*>(bone, 0);
+    if (Field<int>(bone, 4) != 0 || !name || std::strncmp(name, "pm_", 3) != 0 ||
+        name[3] != '0' + i / 10 || name[4] != '0' + i % 10 || name[5] != 0) return false;
+  }
+  return true;
+}
+
+void Rotate(Transform* t, XMVECTOR q) {
+  auto old = t->flags & 2 ? XMLoadFloat4(&t->rot) : XMQuaternionIdentity();
+  XMStoreFloat4(&t->rot, XMQuaternionNormalize(XMQuaternionMultiply(old, q)));
+  t->flags |= 2;
+}
+
+float Length(XMVECTOR a) { return XMVectorGetX(XMVector3Length(a)); }
+float Dot(XMVECTOR a, XMVECTOR b) { return XMVectorGetX(XMVector3Dot(a, b)); }
+
+XMVECTOR Align(XMVECTOR a, XMVECTOR b) {
+  a = XMVector3Normalize(a);
+  b = XMVector3Normalize(b);
+  return XMQuaternionNormalize(XMVectorSetW(XMVector3Cross(a, b), 1.0f + Dot(a, b)));
+}
+
+// Idle has time for anticipation, a planted turn and release. Other actions use a
+// shorter overlay so the original clip continues on its own clock.
+constexpr int kReach = 285;
+constexpr int kRaise = 160;
+constexpr int kSet = 150;
+constexpr int kRelease = 265;
+constexpr int kPreparation = kReach + kRaise;
+constexpr int kBookends = kPreparation + kSet + kRelease;
+
+float Ease(float u) {
+  u = std::clamp(u, 0.f, 1.f);
+  return u*u*(3.f - 2.f*u);
+}
+
+float Travel(int ms, int duration) {
+  // Short ramps give the middle of the arc a constant walking speed.
+  const float u = std::clamp(float(ms-kPreparation) / float(duration-kBookends), 0.f, 1.f);
+  const float x = std::min(u, 1.f-u);
+  const float s = (x < .15f ? x*x/.30f : x-.075f) / .85f;
+  return u < .5f ? s : 1.f-s;
+}
+
+XMVECTOR AxisX(float a) { return XMQuaternionRotationNormal(XMVectorSet(1,0,0,0), a); }
+XMVECTOR AxisY(float a) { return XMQuaternionRotationNormal(XMVectorSet(0,1,0,0), a); }
+
+void Place(Transform* bone, XMVECTOR position, XMVECTOR rotation) {
+  Rotate(bone, rotation);
+  XMStoreFloat3(&bone->pos, position);
+  bone->flags |= 1;
+}
+
+// The pm_ character is a flat rig. Fit the two limb segments to a target
+// in model space and blend from the clip's existing bend toward the chosen pole.
+void Reach(Transform* first, Transform* second, Transform* end, XMVECTOR start,
+           XMVECTOR target, XMVECTOR pole, float influence) {
+  const auto a = XMLoadFloat3(&first->pos), b = XMLoadFloat3(&second->pos), c = XMLoadFloat3(&end->pos);
+  const float upper = Length(b-a), lower = Length(c-b);
+  if (upper < .01f || lower < .01f || Length(target-start) < .001f) return;
+  const auto axis = XMVector3Normalize(target-start);
+  const float d = std::clamp(Length(target-start), std::abs(upper-lower)+.0001f, upper+lower-.0001f);
+  const float h = (d*d + upper*upper - lower*lower) / (2*d);
+  const auto oldAxis = XMVector3Normalize(c-a);
+  auto bend = b-a - oldAxis * Dot(b-a, oldAxis);
+  if (Length(bend) < .001f) bend = XMVectorSet(0, 0, 1, 0);
+  bend = XMVectorLerp(XMVector3Normalize(bend), pole, influence);
+  bend = XMVector3Normalize(bend - axis * Dot(bend, axis));
+  const auto mid = start + h * axis + std::sqrt(std::max(0.f, upper*upper-h*h)) * bend;
+  const auto dest = start + d * axis;
+  Place(first, start, Align(b-a, mid-start));
+  Place(second, mid, Align(c-b, dest-mid));
+  XMStoreFloat3(&end->pos, dest);
+  end->flags |= 1;
+}
+
+// The pose at the end of pm_start supplies the palm offsets and the two
+// contact points. The hands follow the moving prop, independently of torso sway.
+void IdleTurn(Transform** p, const Turn& t) {
+  const int left = t.duration - t.ms;
+  const float grip = t.atRest ? Ease(float(t.ms)/kReach) * Ease(float(left)/kRelease)
+                              : Ease(t.ms/125.f) * Ease(left/112.f);
+  const float raised = t.atRest ? Ease(float(t.ms-kReach)/kRaise) * Ease(float(left-kRelease)/kSet)
+                                : Ease((t.ms-125)/65.f) * Ease((left-112)/66.f);
+  const float arc = t.atRest ? Travel(t.ms, t.duration) : t.arc;
+  const float direction = std::copysign(1.f, t.angle);
+  const int steps = t.strides;
+  const float step = arc * steps;
+  const float beat = std::sin(XM_PI * step);
+  const float tilt = .38f * raised;
+  const auto axle = XMVectorSet(0, .5555f, 0, 0);
+  const auto pitch = AxisX(tilt);
+  const auto onCart = [&](XMVECTOR pt) { return axle + XMVector3Rotate(pt-axle, pitch); };
+  Place(p[1], onCart(XMLoadFloat3(&p[1]->pos)), pitch);
+  // Counter the parent pitch. Opposite rolling directions finish at equivalent
+  // spokes of the twelve-sided rims so there is no reset of the silhouette.
+  const float roll = std::round(.785f * t.angle / (XM_PI/6)) * (XM_PI/6) * arc;
+  Rotate(p[2], AxisX(-tilt-roll));
+  Rotate(p[3], AxisX(-tilt+roll));
+
+  const auto hip = XMLoadFloat3(&p[15]->pos);
+  const auto center = XMVectorLerp(hip, XMVectorSet(-.015f + .044f*direction*beat,
+      .595f + .26f*raised - .026f*beat*beat, -2.10f, 0), grip);
+  const float lean = 1.175f*grip - .58f*raised;
+  const auto face = AxisY(-.39f*grip);
+  const auto body = XMQuaternionMultiply(face, AxisX(lean));
+  const auto hips = XMQuaternionMultiply(face, AxisX(.32f*grip));
+  const float glance = direction * .24f * raised * (1.f-Ease(arc));
+  const auto look = XMQuaternionMultiply(XMQuaternionMultiply(body, AxisX(-.54f*lean)), AxisY(glance));
+  const auto upper = [&](int i) {
+    return center + XMVector3Rotate(XMLoadFloat3(&p[i]->pos)-hip, body);
+  };
+  for (int i : {7,9,14,17,22,23,24}) Place(p[i], upper(i), i == 7 || i == 24 ? look : body);
+  Place(p[15], center, hips);
+
+  for (int side : {0,1}) {
+    const float sign = side ? -1.f : 1.f;
+    const int arm = 13 + side*8, elbow = arm-2, hand = 26 + side*3;
+    const auto palm = side ? XMVectorSet(.0141f,-.0520f,-.1086f,0) : XMVectorSet(.0315f,-.0692f,-.0944f,0);
+    const auto grasp = Align(palm, XMVectorSet(0,-.88f,.48f,0));
+    const auto wrist = onCart(XMVectorSet(sign*.17f,.12f,-1.642f,0)) - XMVector3Rotate(palm, grasp);
+    const auto goal = XMVectorLerp(XMLoadFloat3(&p[hand]->pos), wrist, grip) +
+                      XMVectorSet(0,.08f*std::sin(XM_PI*grip),0,0);
+    Reach(p[arm], p[elbow], p[hand], upper(arm), goal, XMVectorSet(sign*.85f,0,-.64f,0), grip);
+    Rotate(p[hand], XMQuaternionSlerp(XMQuaternionIdentity(), grasp, grip));
+    *p[hand-1] = *p[elbow];
+    *p[hand+1] = *p[arm];
+
+    // Shift toward the prop one foot at a time. During the turn, interpolate
+    // between planted world angles only while this foot is in the air.
+    const int leg = 12 + side*8, foot = leg-2;
+    const bool leading = sign == -direction;
+    const float arrive = Ease((float(t.ms)/kReach - .4f*side)/.6f);
+    const float leave = Ease((float(left)/kRelease - .4f*side)/.6f);
+    const float stance = arrive*leave;
+    const float delay = leading ? 0.f : 1.f;
+    const float k = 2.f*std::floor((step-delay)*.5f) + delay;
+    const float swing = Ease(step-k);
+    // The lead foot opens the stance and the trailing foot closes it. Bound
+    // the reach on wide turns to keep the knees apart and under the hips.
+    const auto plant = [steps, leading](float index) {
+      if (index <= 1) return 0.f;
+      if (index >= steps) return float(steps);
+      return index - (leading ? .08f : .92f);
+    };
+    const float from = plant(k), to = plant(k+2);
+    const float offset = std::clamp(t.angle*((from+(to-from)*swing)/steps-arc), -.082f, .082f);
+    const float lift = .085f*(std::sin(XM_PI*swing) + std::sin(XM_PI*stance));
+    auto dest = XMVectorLerp(XMLoadFloat3(&p[foot]->pos), XMVectorSet(sign*.165f,.116f,-2.1f+.047f*sign,0), stance);
+    dest = XMVector3Rotate(dest, AxisY(offset)) + XMVectorSet(0,lift,0,0);
+    const auto start = center + XMVector3Rotate(XMLoadFloat3(&p[leg]->pos)-hip, hips);
+    Reach(p[leg], p[leg-4], p[foot], start, dest, XMVectorSet(sign*.43f,0,1,0), grip);
+    Rotate(p[foot], AxisY(-.39f*stance + offset));
+  }
+}
+
+// Turn during an active clip. The displayed heading follows the simulation with
+// a bounded lag. Keep the gait running across small consecutive heading updates.
+void ActiveTurn(Transform** p, const Turn& t) {
+  const float strength = Ease(float(t.ms)/108) * Ease(float(t.duration-t.ms)/176) *
+                         std::min(1.f, std::abs(t.angle)*4.f);
+  const float beat = std::sin(t.phase * XM_PI);
+  const float sign = std::copysign(1.f, t.angle);
+  const float roll = std::round(.785f*t.angle/(XM_PI/6)) * (XM_PI/6) * t.arc;
+  Rotate(p[2], AxisX(-roll));
+  Rotate(p[3], AxisX(roll));
+  const auto hip = XMLoadFloat3(&p[15]->pos);
+  const auto tangent = XMVector3Normalize(XMVectorSet(p[15]->pos.z,0,-p[15]->pos.x,0));
+  const auto weight = sign * strength * (.061f + .033f*beat) * tangent +
+                      XMVectorSet(0,-strength*(.034f+.032f*beat*beat),0,0);
+  const auto lean = XMQuaternionMultiply(AxisX(.19f*strength),AxisY(.22f*sign*strength));
+  for (int i = 7; i <= 30; ++i) {
+    if (i==8 || i==10 || i==12 || i==16 || i==18 || i==20) continue;
+    const auto q = i==7 || i==24 ? XMQuaternionMultiply(lean,AxisY(.16f*sign*strength)) : lean;
+    Place(p[i], hip+weight+XMVector3Rotate(XMLoadFloat3(&p[i]->pos)-hip,lean), q);
+  }
+  for (int side : {0,1}) {
+    const int leg=12+8*side, foot=leg-2;
+    const float step = t.phase+side;
+    const float wave = std::max(0.f,std::sin(XM_PI*step));
+    const float stride = -.15f*std::cos(XM_PI*step)*sign*strength;
+    const auto to = XMLoadFloat3(&p[foot]->pos) + stride*tangent + XMVectorSet(0,.145f*wave*strength,0,0);
+    const auto start = hip+weight+XMVector3Rotate(XMLoadFloat3(&p[leg]->pos)-hip,lean);
+    Reach(p[leg],p[leg-4],p[foot],start,to,XMVectorSet(side?-.4f:.4f,0,1,0),strength);
+    Rotate(p[foot],AxisY(stride*.72f));
+  }
+}
+
+void Bridge(Transform** p, Turn& t, const XMFLOAT3& raw) {
+  const int now = t.last;
+  const bool fresh = t.sampled >= 0 && now >= t.sampled && now-t.sampled <= 180;
+  if (!fresh) t.blendMs = 0;
+  // Catch clip cuts even when the action manager keeps the same action id.
+  // Continuous authored start/stop clips already contain their own footsteps.
+  const auto jump = XMLoadFloat3(&raw)-XMLoadFloat3(&t.rawHip);
+  const bool interrupt = t.moving && !t.wasMoving && t.shown[8].pos.z > -1.72f;
+  if (fresh && (interrupt || Length(jump) > .30f)) {
+    t.from = t.shown;
+    t.blendStart = now;
+    t.blendMs = t.moving || raw.z < -2.f ? 550 : 450;
+    static int cuts = 0;
+    if (cuts < 12) {
+      ++cuts;
+      uhc::Log(L"moveStartAnimation: pmSteps bridge unit %d at %d ms, %d ms, hip z %.2f to %.2f",
+               t.id, now, t.blendMs, double(t.from[8].pos.z), double(raw.z));
+    }
+  }
+  if (now-t.blendStart >= t.blendMs) t.blendMs = 0;
+  if (t.blendMs) {
+    const float u = float(now-t.blendStart)/t.blendMs;
+    const float a = Ease(u);
+    const auto delta = XMLoadFloat3(&p[15]->pos)-XMLoadFloat3(&t.from[8].pos);
+    const float amount = std::min(1.f, Length(delta)*1.6f);
+    const auto offset = amount*XMVectorSet(-.23f*std::sin(XM_PI*a),
+        -.042f*std::abs(std::sin(2.f*XM_PI*u)),0,0);
+    for (int i=7; i<=30; ++i) {
+      const auto& old = t.from[i-7];
+      auto& dst = *p[i];
+      const auto q0 = old.flags&2 ? XMLoadFloat4(&old.rot) : XMQuaternionIdentity();
+      const auto q1 = dst.flags&2 ? XMLoadFloat4(&dst.rot) : XMQuaternionIdentity();
+      XMStoreFloat4(&dst.rot, XMQuaternionSlerp(q0,q1,a));
+      XMStoreFloat3(&dst.pos, XMVectorLerp(XMLoadFloat3(&old.pos),XMLoadFloat3(&dst.pos),a)+offset);
+      dst.flags |= 3;
+    }
+    for (int side : {0,1}) {
+      const int leg=12+8*side, foot=leg-2;
+      const float step = Ease((u-.33f*(side ^ (raw.z < t.from[8].pos.z)))/.67f);
+      const auto target = XMLoadFloat3(&p[foot]->pos) - offset +
+          amount*XMVectorSet(0,.133f*std::sin(XM_PI*step),0,0) + (step-a)*delta*.44f;
+      Reach(p[leg],p[leg-4],p[foot],XMLoadFloat3(&p[leg]->pos),target,
+            XMVectorSet(side?-.4f:.4f,0,1,0),std::sin(XM_PI*u)*amount);
+    }
+  }
+  t.rawHip = raw;
+  t.wasMoving = t.moving;
+  t.sampled = now;
+  for (int i=7; i<=30; ++i) t.shown[i-7] = *p[i];
+}
+
+void Sample(void* instance, int first, int count, void* pose) {
+  if (active.empty() || first != 0 || count < 31 || !pose) return;
+  const auto it = active.find(instance);
+  if (it == active.end() || !Matches(instance)) return;
+  Turn& t = *it->second;
+  Transform* parts[31];
+  for (int i = 0; i < 31; ++i) {
+    parts[i] = local(pose, i);
+    if (!parts[i]) return;
+  }
+  const XMFLOAT3 rawHip = parts[15]->pos;
+  if (t.correction != 0) {
+    const auto q = XMQuaternionRotationNormal(XMVectorSet(0,1,0,0), t.correction);
+    Rotate(parts[0], q);
+    if (parts[0]->flags & 1)
+      XMStoreFloat3(&parts[0]->pos, XMVector3Rotate(XMLoadFloat3(&parts[0]->pos), q));
+  }
+  if (t.duration) {
+    if (t.atRest || t.rear) IdleTurn(parts,t);
+    else ActiveTurn(parts,t);
+  }
+  Bridge(parts,t,rawHip);
+  static bool seen = false;
+  if (!seen) {
+    seen = true;
+    uhc::Log(L"moveStartAnimation: pmSteps sampled on unit %d (%d bones)", t.id, count);
+  }
+}
+
+const Motion* Rule(const char* unit) {
+  if (!unit) return nullptr;
+  const auto* proto = Field<const char*>(unit, 0x5C);
+  const auto* name = proto ? Field<const char*>(proto, 0x10) : nullptr;
+  if (name) {
+    for (const auto& m : g_motions)
+      if (m.steps && _stricmp(name, m.proto.c_str()) == 0) return &m;
+  }
+  return nullptr;
+}
+
+void Update(Turn& t, const char* unit, int now, const char* db) {
+  const auto* rule = Rule(unit);
+  const auto* mgr = rule ? Field<const char*>(unit, 0x58) : nullptr;
+  const auto* set = mgr ? Field<const char*>(Field<const char*>(unit, 0x5C), 0x44) : nullptr;
+  if (!set || !db || Field<float>(unit, 0x64) <= 0 || Field<int>(unit, 0x6C) != -1 ||
+      !ConfiguredTactic(db, set, mgr, *rule)) {
+    t.last = t.sampled = -1;
+    t.correction = 0;
+    t.duration = 0;
+    return;
+  }
+  const float x = Field<float>(unit, 0x14), z = Field<float>(unit, 0x1C);
+  const float h = std::atan2(Field<float>(unit, 0x20), Field<float>(unit, 0x28));
+  const auto action = ActionType(mgr);
+  const auto* visual = Field<const char*>(unit, 0x60);
+  const auto* node = visual ? Field<const char*>(visual, 0x1C) : nullptr;
+  if (node && Field<std::uint32_t>(node, 0) == 0x00B964A0) {  // model node, as in turretArc
+    auto* instance = Field<void*>(node, 0x24);
+    if (instance) active[instance] = &t;
+  }
+  t.moving = action == kMove || action == kMoveByGroup;
+  const bool stationary = t.last >= 0 && now >= t.last && now-t.last <= 250 &&
+      std::abs(x-t.x) < .0001f && std::abs(z-t.z) < .0001f &&
+      action != kMove && action != kMoveByGroup && action != kCinematic;
+  const float change = std::remainder(h-t.heading, XM_2PI);
+  t.x = x;
+  t.z = z;
+  t.last = now;
+  if (!stationary) {
+    t.duration = 0;
+    t.heading = h;
+    t.correction = 0;
+    return;
+  }
+  if (t.duration && (now >= t.start + t.duration || t.atRest != (action == kIdle))) {
+    t.duration = 0;
+    t.correction = 0;
+  }
+  t.atRest = action == kIdle;
+  // At rest, a correction under 3 degrees (the one the game makes on arrival) is followed without the gesture.
+  if (t.atRest && !t.duration && std::abs(change) >= XMConvertToRadians(.75f) &&
+      std::abs(change) < XMConvertToRadians(3.f)) {
+    t.heading = h;
+    return;
+  }
+  if (std::abs(change) >= XMConvertToRadians(.75f)) {
+    t.heading = h;
+    // Follow a series of small updates without restarting the stride each tick.
+    if (t.atRest && t.duration && t.ms >= kPreparation &&
+        (std::abs(change) > XMConvertToRadians(6.f) || change*t.angle < 0)) {
+      // A second order during the pivot starts from the displayed heading.
+      // Keep contact if the prop is still raised, or reverse the release.
+      t.angle = std::remainder(change - t.correction, XM_2PI);
+      t.start = now - std::min(kPreparation, t.duration-t.ms);
+    } else if (!t.duration || (!t.atRest && change*t.angle < 0)) {
+      if (!t.duration) t.correction = 0;
+      t.angle = change;
+      t.start = now;
+      t.phase = 0;
+    } else {
+      t.angle += change;
+    }
+    const float degrees = std::abs(XMConvertToDegrees(t.angle));
+    if (t.atRest) {
+      t.strides = degrees <= 25.01f ? 2 : degrees <= 95.01f ? 4 : 6;
+      t.duration = kBookends + (degrees <= 25.01f ? 380 : degrees <= 55.01f ? 660 : degrees <= 95.01f ? 850 : 1080);
+    } else {
+      if (t.start == now) t.rear = t.sampled >= 0 && t.rawHip.z < -1.78f;
+      t.strides = 4;
+      t.duration = std::max(700,now-t.start+235);
+    }
+    if (logged < 12 && now == t.start) {
+      ++logged;
+      uhc::Log(L"moveStartAnimation: pmSteps unit %d at %d ms, %.1f degrees, %d ms, action %d",
+               t.id, now, static_cast<double>(XMConvertToDegrees(t.angle)), t.duration, action);
+    }
+  }
+  if (!t.duration) return;
+  t.ms = now-t.start;
+  if (t.atRest) t.correction = t.angle * (Travel(t.ms, t.duration) - 1.f);
+  if (!t.atRest) {
+    // World headings can be stepped over many ticks. Ramp out the initial
+    // anticipation on the game clock and follow subsequent deltas directly.
+    t.arc = Ease((t.ms-158)/355.f);
+    t.correction = (t.arc-1.f)*t.angle;
+    t.phase = t.ms/175.f;
+  }
+}
+
+void Tick(char* world, int now) {
+  static char* previous = nullptr;
+  static int scan = -1;
+  active.clear();
+  if (previous != world || now < scan) {
+    tracked.clear();
+    previous = world;
+    scan = -1;
+  }
+  if (scan < 0 || now-scan >= 500) {
+    scan = now;
+    std::erase_if(tracked, [world](const auto& entry) { return !Rule(kUnitById(world, entry.first)); });
+    const auto* units = Field<const char* const*>(world, 0x0C);
+    const int count = std::min(Field<int>(world, 0x10), 0x40000);
+    for (int i = 0; units && i < count; ++i) {
+      if (!Rule(units[i])) continue;
+      const auto id = Field<int>(units[i], 0x10);
+      tracked.try_emplace(id, Turn{id});
+    }
+  }
+  const auto* game = *reinterpret_cast<char**>(kGame);
+  const auto* db = game ? Field<const char*>(game, 0x140) : nullptr;
+  for (auto& [id, t] : tracked) Update(t, kUnitById(world, id), now, db);
+}
+
+bool Install() {
+  const auto* key = "moveStartAnimation";
+  source = reinterpret_cast<Source>(uhc::GrannyExport("_GrannyGetSourceModel@4", key));
+  local = reinterpret_cast<Local>(uhc::GrannyExport("_GrannyGetLocalPoseTransform@8", key));
+  return source && local && uhc::AddGrannySampleObserver(&Sample, key);
+}
+}  // namespace steps
 
 bool SharesActors(const PendingMove& pending, const std::int32_t* ids, std::int32_t count) {
   return std::any_of(pending.actors.begin(), pending.actors.end(), [=](const Actor& actor) {
@@ -8071,7 +9652,7 @@ bool SharesActors(const PendingMove& pending, const std::int32_t* ids, std::int3
 
 void TickArrivals(char* world, std::int32_t now) {
   for (auto it = g_arrivals.begin(); it != g_arrivals.end();) {
-    const auto& arrival = *it;
+    auto& arrival = *it;
     const char* unit = arrival.world == world && now >= arrival.time ? kUnitById(world, arrival.id) : nullptr;
     const char* mgr = IsLiveOwned(unit, arrival.player) ? Field<const char*>(unit, 0x58) : nullptr;
     if (mgr == nullptr) {
@@ -8082,6 +9663,7 @@ void TickArrivals(char* world, std::int32_t now) {
     if (type == kMove || type == kMoveByGroup) {
       const float dx = Field<float>(unit, 0x14) - arrival.x;
       const float dz = Field<float>(unit, 0x1C) - arrival.z;
+      it->idleSince = -1;
       it->moved |= dx * dx + dz * dz > 0.01f;
       ++it;
       continue;
@@ -8091,18 +9673,28 @@ void TickArrivals(char* world, std::int32_t now) {
       continue;
     }
     if (type == kIdle && arrival.moved) {
+      // A brief idle gap between adjacent destinations is still the same walk.
+      if (!arrival.motion->left.empty()) {
+        if (arrival.idleSince < 0) {
+          arrival.idleSince = now;
+        }
+        if (now - arrival.idleSince < 100) {
+          ++it;
+          continue;
+        }
+      }
       char* game = *reinterpret_cast<char**>(kGame);
       const char* db = game == nullptr ? nullptr : Field<const char*>(game, 0x140);
       const char* proto = Field<const char*>(unit, 0x5C);
       const char* set = proto == nullptr ? nullptr : Field<const char*>(proto, 0x44);
-      if (db != nullptr && set != nullptr && ConfiguredTactic(db, set, mgr)) {
+      if (db != nullptr && set != nullptr && ConfiguredTactic(db, set, mgr, *arrival.motion)) {
         void* name = nullptr;
-        kStringFrom(&name, g_arrivalAnimation.c_str());
+        kStringFrom(&name, arrival.motion->stop.c_str());
         const auto animation = kResolve(unit, &name);
         kStringFree(&name);
         if (animation >= 0) {
           uhc::Log(L"moveStartAnimation: unit %d playing %ls on arrival at %d ms",
-                   arrival.id, g_arrivalAnimation.c_str(), now);
+                   arrival.id, arrival.motion->stop.c_str(), now);
           kSendAnim(game, arrival.player, arrival.id, animation, 0, 0, -1, 0);
         }
       }
@@ -8114,6 +9706,7 @@ void TickArrivals(char* world, std::int32_t now) {
 void Tick(char* world, std::int32_t) {
   g_gameThread.store(GetCurrentThreadId(), std::memory_order_relaxed);
   const auto now = Field<std::int32_t>(world, 0x108);
+  if (steps::enabled) steps::Tick(world, now);
   if (!g_arrivals.empty()) {
     TickArrivals(world, now);
   }
@@ -8141,12 +9734,12 @@ void Tick(char* world, std::int32_t) {
     }
     if (valid) {
       uhc::Log(L"moveStartAnimation: %u unit(s), submitting original move at %d ms", move.actors.size(), now);
-      if (!g_arrivalAnimation.empty()) {
+      if (!move.motion->stop.empty()) {
         for (const auto& actor : move.actors) {
           const char* unit = kUnitById(world, actor.id);
           if (IsLiveOwned(unit, move.player)) {
             g_arrivals.push_back({world, move.player, actor.id, now,
-                                  Field<float>(unit, 0x14), Field<float>(unit, 0x1C)});
+                                  Field<float>(unit, 0x14), Field<float>(unit, 0x1C), move.motion});
           }
         }
       }
@@ -8167,32 +9760,66 @@ bool DeferMove(char* game, char* world, void* queue, char* command, std::int32_t
   }
 
   PendingMove pending{world, queue, command, a, b, player, Field<std::int32_t>(world, 0x108), {}};
-  void* name = nullptr;
-  kStringFrom(&name, g_animation.c_str());
+
   for (std::int32_t i = 0; i < count; ++i) {
     const char* unit = kUnitById(world, ids[i]);
     const char* proto = unit == nullptr ? nullptr : Field<const char*>(unit, 0x5C);
     const char* mgr = unit == nullptr ? nullptr : Field<const char*>(unit, 0x58);
     const char* protoName = proto == nullptr ? nullptr : Field<const char*>(proto, 0x10);
     const char* set = proto == nullptr ? nullptr : Field<const char*>(proto, 0x44);
-    if (!IsLiveOwned(unit, player) || protoName == nullptr || _stricmp(protoName, g_proto.c_str()) != 0 ||
-        mgr == nullptr || set == nullptr || ActionType(mgr) != kIdle || !ConfiguredTactic(db, set, mgr)) {
-      break;
+    if (!IsLiveOwned(unit, player) || protoName == nullptr || mgr == nullptr || set == nullptr ||
+        ActionType(mgr) != kIdle) {
+      return false;
+    }
+    if (pending.motion == nullptr) {
+      for (const auto& motion : g_motions) {
+        if (_stricmp(protoName, motion.proto.c_str()) == 0 && ConfiguredTactic(db, set, mgr, motion)) {
+          pending.motion = &motion;
+          break;
+        }
+      }
+    }
+    if (pending.motion == nullptr || _stricmp(protoName, pending.motion->proto.c_str()) != 0 ||
+        !ConfiguredTactic(db, set, mgr, *pending.motion)) {
+      return false;
+    }
+    const auto& motion = *pending.motion;
+    if (!motion.left.empty() && std::any_of(g_arrivals.begin(), g_arrivals.end(), [&](const Arrival& entry) {
+          return entry.world == world && entry.id == ids[i] && entry.player == player &&
+                 entry.motion == &motion && entry.moved && pending.time >= entry.time;
+        })) {
+      return false;
     }
     const float dx = points[0] - Field<float>(unit, 0x14);
     const float dz = points[2] - Field<float>(unit, 0x1C);
-    const auto animation = kResolve(unit, &name);
-    if (animation < 0 || dx * dx + dz * dz < 0.01f) {
-      break;
+    if (dx * dx + dz * dz < 0.01f) {
+      return false;
     }
-    pending.actors.push_back({ids[i], animation});
+    const std::wstring* clip = &motion.start;
+    if (!motion.left.empty()) {
+      // Unit forward vector as in turretarc.cpp. Keep a forward cone of +/- 30 degrees.
+      const float fx = Field<float>(unit, 0x20);
+      const float fz = Field<float>(unit, 0x28);
+      const float side = fz * dx - fx * dz;
+      const float front = fx * dx + fz * dz;
+      if (front < 0 || 3 * side * side > front * front) {
+        clip = side < 0 ? &motion.left : &motion.right;
+      }
+    }
+    void* name = nullptr;
+    kStringFrom(&name, clip->c_str());
+    const auto animation = kResolve(unit, &name);
+    kStringFree(&name);
+    if (animation < 0) {
+      return false;
+    }
+    pending.actors.push_back({ids[i], animation, clip});
   }
-  kStringFree(&name);
   if (pending.actors.size() != static_cast<std::size_t>(count)) {
     return false;
   }
 
-  uhc::Log(L"moveStartAnimation: %d unit(s), playing %ls at %d ms", count, g_animation.c_str(), pending.time);
+  uhc::Log(L"moveStartAnimation: %d unit(s), playing %ls at %d ms", count, pending.actors.front().clip->c_str(), pending.time);
   for (const auto& actor : pending.actors) {
     // This queue is on the issuing machine. Stock sends both the clip and the preserved move through the network.
     kSendAnim(game, player, actor.id, actor.animation, 0, 0, -1, 0);
@@ -8264,31 +9891,35 @@ void* g_uhcMoveStartQueue = reinterpret_cast<void*>(&Queue);
 namespace uhc {
 
 Outcome ApplyMoveStart(const Config& config) {
-  const auto* args = config.First("moveStartAnimation");
-  if (args == nullptr) {
+  const auto* entries = config.All("moveStartAnimation");
+  if (entries == nullptr) {
     return Outcome::kNotConfigured;
   }
-  if ((args->size() != 3 && args->size() != 4) ||
-      std::any_of(args->begin(), args->end(), [](const std::string& name) { return name.empty(); })) {
-    Log(L"moveStartAnimation: expected <proto> <tactic> <animation> [arrivalAnimation]");
-    return Outcome::kFailed;
-  }
-  g_proto = (*args)[0];
-  g_tactic.assign((*args)[1].begin(), (*args)[1].end());
-  g_animation.assign((*args)[2].begin(), (*args)[2].end());
-  if (args->size() == 4) {
-    g_arrivalAnimation.assign((*args)[3].begin(), (*args)[3].end());
+  for (const auto& args : *entries) {
+    const bool stepsOn = args.size() == 7 && _stricmp(args[6].c_str(), "pmSteps") == 0;
+    if ((args.size() != 3 && args.size() != 4 && args.size() != 6 && !stepsOn) ||
+        std::any_of(args.begin(), args.end(), [](const std::string& name) { return name.empty(); })) {
+      Log(L"moveStartAnimation: expected <proto> <tactic> <start> [stop [left right [pmSteps]]]");
+      return Outcome::kFailed;
+    }
+    auto wide = [&](size_t i) {
+      return i < args.size() ? std::wstring(args[i].begin(), args[i].end()) : std::wstring{};
+    };
+    steps::enabled |= stepsOn;
+    g_motions.push_back({args[0], wide(1), wide(2), wide(3), wide(4), wide(5), stepsOn});
   }
   if (!VerifyAll("moveStartAnimation", {&sites::kNetCommandQueue, &sites::kUnitById, &sites::kBStringFromWide,
                                       &sites::kBStringFree, &sites::kMoveStartResolveAnim,
                                       &sites::kMoveStartSendAnim, &sites::kMoveStartQueueCall,
                                       &sites::kMoveStartUiQueueCall}) ||
-      !AddWorldTick(&Tick) || !WriteJmp(sites::kNetCommandQueue.va,
+      (steps::enabled && !steps::Install()) || !AddWorldTick(&Tick) || !WriteJmp(sites::kNetCommandQueue.va,
                                       reinterpret_cast<const void*>(&UhcMoveStartQueueHook), 8)) {
     return Outcome::kFailed;
   }
-  Log(L"moveStartAnimation: %hs in %ls uses %ls before beginning a move (multiplayer unverified)",
-      g_proto.c_str(), g_tactic.c_str(), g_animation.c_str());
+  for (const auto& motion : g_motions) {
+    Log(L"moveStartAnimation: %hs in %ls uses %ls before beginning a move (multiplayer unverified)",
+        motion.proto.c_str(), motion.tactic.c_str(), motion.start.c_str());
+  }
   return Outcome::kApplied;
 }
 

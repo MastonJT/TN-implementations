@@ -13,7 +13,7 @@ CFG = "engine-ext/engine-ext.cfg"
 DXVK = ["dxvk/d3d9.dll", "dxvk/LICENSE.txt"]
 # Files the DLL itself writes in engine-ext\ (src/engineext.cpp): recorded as absent at install, so that Restore
 # everything deletes them with the DLL and the folder goes too.
-OUTPUTS = ["engine-ext/engine-ext.log", "engine-ext/uhc-options.cfg"]
+OUTPUTS = ["engine-ext/engine-ext.log", "engine-ext/uhc-options.cfg", "engine-ext/uhc-recent-maps.txt"]
 # The log DXVK writes in dxvk\ when Vulkan is used (rendererOption points DXVK_LOG_PATH there): recorded as absent
 # when the folder is copied, so that Restore everything takes the folder away whole.
 DXVK_OUTPUTS = ["dxvk/age3y_d3d9.log"]

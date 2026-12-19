@@ -43,6 +43,7 @@ ART_KEYS = {"displayedRange": "its range rings (art\\effects\\uhc_rings)",
             "veterancyBonus": "its rank marks (art\\effects\\uhc_rings)",
             "overhealHitpointBars": "the orange end of the HP bar (art\\ui\\uhc)",
             "nurseryFactor": "the progress pie (art\\ui\\uhc\\pie)",
+            "cardCountBadges": "its badges x3 to x9 (art\\ui\\uhc\\badges)",
             "multiLaunchpoint": "the cannon icon of its panel row (art\\ui\\uhc)"}
 NEXT_STEPS = [("folder", "Choose the game folder: a copy of the game with age3y.exe."),
               ("dll", "Install the DLL (the Install button above)."),

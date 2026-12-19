@@ -3,6 +3,7 @@
 #include <windows.h>
 
 #include <cstdint>
+#include <cstdio>
 #include <cstring>
 #include <unordered_map>
 
@@ -23,6 +24,9 @@ using StringFreeFn = void(__fastcall*)(void* text);
 using SetTextFn = void(__fastcall*)(void* drawable, void* unusedEdx, void* text);
 using SetColourFn = void(__fastcall*)(void* drawable, void* unusedEdx, const float* rgb);
 using FontFn = void*(__fastcall*)(void* fonts, void* unusedEdx, void* name, std::int32_t size);
+// The font manager's fonts by their full name, 1-based, 0 for none; and a new one from a name and its values.
+using FontFindFn = std::int32_t(__fastcall*)(void* fonts, void* unusedEdx, void* name);
+using FontAddFn = std::int32_t(__fastcall*)(void* fonts, void* unusedEdx, void* name, const void* values);
 // Virtual calls (thiscall through the vtable), as fastcall with an unused EDX.
 using MakeFn = void*(__fastcall*)(void* manager, void* unusedEdx, std::int32_t kind);
 using FlagFn = void(__fastcall*)(void* drawable, void* unusedEdx, std::int32_t flag);
@@ -39,6 +43,8 @@ const auto kStringFree = reinterpret_cast<StringFreeFn>(0x004010CA);
 const auto kSetText = reinterpret_cast<SetTextFn>(0x00593DA0);
 const auto kSetColour = reinterpret_cast<SetColourFn>(0x005BF372);
 const auto kFont = reinterpret_cast<FontFn>(0x0058EBA5);
+const auto kFontFind = reinterpret_cast<FontFindFn>(0x0058EB1F);
+const auto kFontAdd = reinterpret_cast<FontAddFn>(0x00544811);
 
 template <typename T>
 T Field(const void* base, std::uint32_t offset) {
@@ -83,28 +89,82 @@ std::unordered_map<const char*, Button> g_buttons;  // by gadget; the game's mai
 bool g_loggedDraw = false;
 const wchar_t* const kFontName = L"Arial Outlined";
 constexpr std::int32_t kFontSize = 12;
-void* g_font = nullptr;  // the font the drawables use (null: the drawable's own)
-bool g_fontLooked = false;
+const wchar_t* const kSmallFontName = L"uhc Button Corner";
+
+// The values of a font (a `<Font>` of fonts3.xml after its resolution's overrides), as the font object keeps them at
+// +10h and the manager copies them for a new font.
+struct FontValues {
+  const wchar_t* typeFace;  // a BString's text
+  std::int32_t ascentHeight;
+  std::uint8_t antialiased, bold, italic, outline, shadow, pad[3];
+  std::int32_t backgroundOffset;
+  float backgroundAlpha, spacing, horizontalOffset, verticalOffset;
+};
+static_assert(sizeof(FontValues) == 0x24);
 
 void* Manager() {
   const char* ui = *reinterpret_cast<const char* const*>(kUiGlobal);
   return ui == nullptr ? nullptr : Field<void*>(ui, 0x44);
 }
 
-void* Font() {
-  if (!g_fontLooked) {
-    g_fontLooked = true;
-    const char* fonts = *reinterpret_cast<const char* const*>(kFontGlobal);
-    if (fonts != nullptr) {
-      void* name = nullptr;
-      kStringNew(&name, nullptr, kFontName);
-      g_font = kFont(const_cast<char*>(fonts) + 0x8DEC, nullptr, &name, kFontSize);
-      kStringFree(&name);
-    }
-    uhc::Log(L"button corners: font %ls %d: %ls", kFontName, kFontSize,
-             g_font != nullptr ? L"found" : L"not found, the drawable's own font");
+// The values of the manager's font `index` (1-based), or null.
+const FontValues* ValuesOf(const char* fonts, std::int32_t index) {
+  if (index <= 0 || index > Field<std::int32_t>(fonts, 0xCC)) {
+    return nullptr;
   }
-  return g_font;
+  const char* entry = Field<const char* const*>(fonts, 0xC8)[index - 1];
+  const char* font = entry == nullptr ? nullptr : Field<const char*>(entry, 8);
+  return font == nullptr ? nullptr : reinterpret_cast<const FontValues*>(font + 0x10);
+}
+
+std::int32_t FindFont(char* fonts, const wchar_t* fullName) {
+  void* name = nullptr;
+  kStringNew(&name, nullptr, fullName);
+  const std::int32_t index = kFontFind(fonts, nullptr, &name);
+  kStringFree(&name);
+  return index;
+}
+
+// The letters' font: the game's outlined one at 4/5 of its height. The font files have no outlined font smaller than
+// 12, and a name they lack gives "Arial 10" (0x5C4537), which has no outline, so a smaller copy is added once, with the
+// call the credits screen adds its own fonts with. Looked up again for each new drawable: a font is its number in the
+// manager's list, which a reload of the fonts makes again. Null: the drawable keeps its own font.
+void* Font() {
+  char* fonts = *reinterpret_cast<char* const*>(kFontGlobal);
+  if (fonts == nullptr) {
+    return nullptr;
+  }
+  fonts += 0x8DEC;
+  std::int32_t index = FindFont(fonts, kSmallFontName);
+  if (index > 0) {
+    return reinterpret_cast<void*>(static_cast<std::intptr_t>(index));
+  }
+  wchar_t fullName[64];
+  swprintf_s(fullName, L"%ls %d", kFontName, kFontSize);
+  const FontValues* outlined = ValuesOf(fonts, FindFont(fonts, fullName));
+  if (outlined != nullptr && outlined->ascentHeight > 0) {
+    FontValues values = *outlined;  // the manager copies the typeface's text, so ours is only lent
+    values.ascentHeight = (outlined->ascentHeight * 4 + 2) / 5;
+    void* name = nullptr;
+    kStringNew(&name, nullptr, kSmallFontName);
+    index = kFontAdd(fonts, nullptr, &name, &values);
+    kStringFree(&name);
+    if (index > 0) {
+      uhc::Log(L"button corners: font %ls at height %d, from %ls (height %d)", values.typeFace, values.ascentHeight,
+               fullName, outlined->ascentHeight);
+      return reinterpret_cast<void*>(static_cast<std::intptr_t>(index));
+    }
+  }
+  static bool logged = false;
+  if (!logged) {
+    logged = true;
+    uhc::Log(L"button corners: no smaller copy of the font %ls, its own size is used", fullName);
+  }
+  void* name = nullptr;
+  kStringNew(&name, nullptr, kFontName);
+  void* font = kFont(fonts, nullptr, &name, kFontSize);
+  kStringFree(&name);
+  return font;
 }
 
 void Show(char* gadget, Corner& button, int corner) {
@@ -137,13 +197,13 @@ void Show(char* gadget, Corner& button, int corner) {
   const std::int32_t width = Field<std::int32_t>(gadget, 0x40) - x0;
   const std::int32_t height = Field<std::int32_t>(gadget, 0x44) - y0;
   // The drawable centres its text in its size, so the size is the text's own box: on a 58 x 43 px button
-  // (1920 x 1080) about 10 px per character and 16 px high, placed 3 px from the left and 1 px from the top so that
+  // (1920 x 1080) about 8 px per character and 13 px high, placed 3 px from the left and 1 px from the top so that
   // a letter sits where showButtonHotkeys' approved mock-up has it (5 and 3 px in). An icon (top right) is the same
   // drawable with a texture in place of a text: an 18 px square on that button, 2 px from the right and 1 px from the
   // top.
-  const std::int32_t boxHeight = corner == 0 ? (height * 16 + 21) / 43 : (height * 18 + 21) / 43;
+  const std::int32_t boxHeight = corner == 0 ? (height * 13 + 21) / 43 : (height * 18 + 21) / 43;
   const std::int32_t boxWidth =
-      corner == 0 ? (height * 10 * static_cast<std::int32_t>(button.text.size()) + height * 4 + 21) / 43 : boxHeight;
+      corner == 0 ? (height * 8 * static_cast<std::int32_t>(button.text.size()) + height * 3 + 21) / 43 : boxHeight;
   if (button.shown != button.text || button.shownHeight != height) {
     void* text = nullptr;
     kStringNew(&text, nullptr, button.text.c_str());
@@ -181,7 +241,7 @@ int Ask(int corner, const char* click, unsigned id, bool refresh, std::wstring* 
 
 }  // namespace
 
-// From the three panel hooks, with the button, its click command and its ID (0 where the panel gives none).
+// From the panel hooks, with the button, its click command and its ID (0 where the panel gives none).
 extern "C" void __stdcall UhcCornerButton(const char* gadget, const char* click, unsigned id) {
   if (gadget == nullptr || click == nullptr) {
     return;
@@ -227,6 +287,14 @@ extern "C" void __stdcall UhcCornerButton(const char* gadget, const char* click,
   }
 }
 
+// From the unit modes' layout, with the button and its mode's ID. The button of the mode in use has no click command, so
+// the keys get the one of the mode, as the panel writes it for the others.
+extern "C" void __stdcall UhcCornerModeButton(const char* gadget, std::int32_t mode) {
+  char click[32];
+  sprintf_s(click, "squadMode(%d", mode);
+  UhcCornerButton(gadget, click, 0);
+}
+
 // The button vtable's slot +10h: thiscall(gadget), no arguments.
 extern "C" void __fastcall UhcCornerDraw(char* gadget, void* unusedEdx) {
   kDraw(gadget, unusedEdx);
@@ -266,6 +334,7 @@ extern "C" void __fastcall UhcCornerDraw(char* gadget, void* unusedEdx) {
 extern "C" void UhcCornerCmdHook();
 extern "C" void UhcCornerNativeHook();
 extern "C" void UhcCornerRouteHook();
+extern "C" void UhcCornerModeHook();
 
 namespace uhc {
 
@@ -276,13 +345,14 @@ bool AddButtonCornerText(const char* feature, ButtonCornerText text, bool live, 
   }
   if (!g_installed) {
     if (!VerifyAll(feature, {&sites::kHotkeyCmdButton, &sites::kHotkeyNativeButton, &sites::kHotkeyRouteButton,
-                             &sites::kHotkeyButtonDrawSlot, &sites::kHotkeyGadgetDraw, &sites::kBStringFromWide,
-                             &sites::kBStringFree}) ||
+                             &sites::kHotkeyModeButton, &sites::kHotkeyButtonDrawSlot, &sites::kHotkeyGadgetDraw,
+                             &sites::kBStringFromWide, &sites::kBStringFree, &sites::kFontFindByName, &sites::kFontAdd}) ||
         !WriteDword(sites::kHotkeyButtonDrawSlot.va,
                     static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(&UhcCornerDraw))) ||
         !WriteJmp(sites::kHotkeyCmdButton.va + 0x0F, reinterpret_cast<const void*>(&UhcCornerCmdHook), 7) ||
         !WriteJmp(sites::kHotkeyNativeButton.va + 0x0F, reinterpret_cast<const void*>(&UhcCornerNativeHook), 7) ||
-        !WriteJmp(sites::kHotkeyRouteButton.va + 0x0F, reinterpret_cast<const void*>(&UhcCornerRouteHook), 7)) {
+        !WriteJmp(sites::kHotkeyRouteButton.va + 0x0F, reinterpret_cast<const void*>(&UhcCornerRouteHook), 7) ||
+        !WriteJmp(sites::kHotkeyModeButton.va + 0x0F, reinterpret_cast<const void*>(&UhcCornerModeHook), 7)) {
       return false;
     }
     g_installed = true;

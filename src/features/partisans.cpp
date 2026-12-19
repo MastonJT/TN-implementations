@@ -713,6 +713,28 @@ void StockSpawn(char* unit, char* copy, const Guerrilla& g) {
   *count = oldCount;
 }
 
+// Says why a player's dead building (not a wall) gave nothing: a civ without a guerrilla looks like a key that does not work.
+// `nearby`: its civ has the nearby mode, so the kill or the build held it back.
+void LogNoGuerrilla(const char* database, const char* unit, const Guerrilla& g, bool nearby) {
+  const char* copy = Field<const char*>(unit, 0x5C);
+  ResolveTypes(database);
+  if (!IsType(copy, g_building) || IsType(copy, g_wall)) {
+    return;
+  }
+  const char* player = Field<const char*>(unit, 0x44);
+  if (Field<std::int32_t>(player, 0) == 0) {
+    return;  // player 0's treasures are typed Building too
+  }
+  const std::int32_t civId = CivIdOf(player);
+  const wchar_t* why = nearby ? L"a foundation, a delete or a trigger's kill sets off nothing"
+                       : g.on ? L"this building's count is 0"
+                              : L"the civ has no <Partisans> and no <PartisanNearby>, and this building has no "
+                                L"<CivPartisan> line for it";
+  LogLine(L"partisans: unit %d (%hs) of player %d (civ %d, %hs) died: no guerrilla: %ls", Field<std::int32_t>(unit, 0x10),
+          ProtoName(copy), Field<std::int32_t>(player, 0), civId,
+          civId < 0 ? "none" : CivName(kCivById(database, civId)), why);
+}
+
 // The cooldown marker of a building (stat 6Dh, word 0 'PCDN'), or nullptr.
 char* CooldownMarker(const char* building) {
   return uhc::markers::Find(building, kStatCooldown, kCooldownWord);
@@ -828,6 +850,9 @@ void __stdcall UhcPartisansOnDeath(char* unit, std::int32_t flag) {
   }
   const Guerrilla g = GuerrillaOf(database, player, copy);
   if (!g.on || g.count <= 0) {
+    if (g_log) {
+      LogNoGuerrilla(database, unit, g, nearby != nullptr);
+    }
     return;  // the stock order of the tests does not matter: none has an effect
   }
   if (flag != 0 || !kIsBuilt(unit)) {

@@ -93,6 +93,7 @@ constexpr KnownTag kKnownTags[] = {
     {L"AttachMaxStacks", "damageOverTime"},
     {L"AttachSnare", "damageOverTime"},
     {L"AttachTickText", "damageOverTime"},
+    {L"TargetLock", "attackTargetLock"},
     {L"MaxSpread", "spreadAnyAccuracy"},
     {L"DirectionalAttack", "directionalAttack"},
     {L"DirectionalFiringRange", "directionalAttack"},
@@ -162,7 +163,10 @@ constexpr KnownTag kKnownTags[] = {
     {L"ResendEveryAge", "resendableCards"},
     {L"QuickArrival", "quickArrivalCards"},
     {L"AgeUpBar", "ageUpBarTechs"},
+    {L"ResearchInAllSelected", "researchInAllSelected"},
     {L"ShowResearchLimit", "researchLimit"},
+    {L"EffectDuration", "timedTechs"},
+    {L"BuildingPopulation", "timedTechs"},
     {L"NurseryFactorMax", "nurseryFactor"},
     {L"NurseryFactorInitial", "nurseryFactor"},
     {L"NurseryFactorInterval", "nurseryFactor"},
@@ -178,6 +182,8 @@ constexpr KnownTag kKnownTags[] = {
     {L"GarrisonConvertTo", "garrisonConvert"},
     {L"CivPartisan", "partisans"},
     {L"DamagePropagation", "damagePropagation"},
+    {L"DesperateFight", "desperateFight"},
+    {L"LowHitpointHeal", "lowHitpointHeal"},
     {L"PartisanFromNearby", "partisans"},
 };
 

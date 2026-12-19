@@ -1,6 +1,0 @@
-t=70s rc=0 p2objects=14 settlers=8
-t=131s rc=0 p2objects=16 settlers=10
-t=192s rc=0 p2objects=19 settlers=12
-t=253s rc=0 p2objects=25 settlers=18
-t=314s rc=0 p2objects=30 settlers=21
-t=375s rc=0 p2objects=31 settlers=21

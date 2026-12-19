@@ -8,7 +8,7 @@
 
 namespace {
 
-constexpr std::size_t kMaxHandlers = 16;
+constexpr std::size_t kMaxHandlers = 32;  // 18 keys add one
 // Return address of the parser's call by the <ProtoAction> handler; the hook passes only that one
 // and 0x5FA623, the tactics <action> creator's (docs/engine-symbols.md, "Damage and poison").
 constexpr std::uint32_t kFromProtoAction = 0x005FA213;

@@ -39,6 +39,8 @@ Contents:
 - [Can-research test](#can-research-test)
 - [Tech rollover](#tech-rollover)
 - [Button corner texts](#button-corner-texts)
+- [On/off switch of a passive ability](#onoff-switch-of-a-passive-ability)
+- [Hit point losses](#hit-point-losses)
 - [ROF reads](#rof-reads)
 - [Floating bars](#floating-bars)
 - [UI gadgets](#ui-gadgets)
@@ -1747,6 +1749,9 @@ inline constexpr Site kKothStartCall{"KothStartCall", 0x00948F93, kKothStartCall
 inline constexpr std::uint8_t kKothSetEndBytes[] = {0x8D, 0x48, 0x04, 0x8B, 0x01, 0xFF, 0x50, 0x38, 0x8B, 0xCE, 0xC1, 0xE1, 0x06, 0x2B, 0xCE, 0x03, 0xC9, 0x2B, 0xCE, 0x8D, 0x14, 0xC8, 0x89, 0x97, 0x80, 0x00, 0x00, 0x00};
 inline constexpr Site kKothSetEnd{"KothSetEnd", 0x00948A4C, kKothSetEndBytes, sizeof(kKothSetEndBytes)};
 
+inline constexpr std::uint8_t kKothHillProtoBytes[] = {0x8B, 0x7F, 0x10, 0xA1, 0x34, 0x62, 0xC6, 0x00, 0x8B, 0x7F, 0x5C, 0x8B, 0x88, 0x40, 0x01, 0x00, 0x00, 0x8B, 0x7F, 0x04, 0x3B, 0xB9, 0x88, 0x5F, 0x00, 0x00, 0x0F, 0x85, 0x90, 0x21, 0xE2, 0xFF};
+inline constexpr Site kKothHillProto{"KothHillProto", 0x006A7AF2, kKothHillProtoBytes, sizeof(kKothHillProtoBytes)};
+
 inline constexpr std::uint8_t kCrateRankCallBytes[] = {0xE8, 0xFF, 0x1E, 0x04, 0x00};
 inline constexpr Site kCrateRankCall{"CrateRankCall", 0x0049A03C, kCrateRankCallBytes, sizeof(kCrateRankCallBytes)};
 
@@ -2110,6 +2115,15 @@ inline constexpr Site kPowerShotsNoShot{"PowerShotsNoShot", 0x0048CF7B, kPowerSh
 inline constexpr std::uint8_t kPowerShotsFireBytes[] = {0x8B, 0x4D, 0x04, 0x6A, 0x09, 0x83, 0xEC, 0x04};
 inline constexpr Site kPowerShotsFire{"PowerShotsFire", 0x0048F7F1, kPowerShotsFireBytes, sizeof(kPowerShotsFireBytes)};
 
+inline constexpr std::uint8_t kAttackChoiceCompareBytes[] = {0x3B, 0x01, 0x0F, 0x85, 0xB9, 0xAD, 0x05, 0x00, 0x3B, 0xFB};
+inline constexpr Site kAttackChoiceCompare{"AttackChoiceCompare", 0x0048A585, kAttackChoiceCompareBytes, sizeof(kAttackChoiceCompareBytes)};
+
+inline constexpr std::uint8_t kAttackChoiceOtherBytes[] = {0xF6, 0x05, 0x4C, 0xFF, 0xCA, 0x00, 0x01};
+inline constexpr Site kAttackChoiceOther{"AttackChoiceOther", 0x004E5346, kAttackChoiceOtherBytes, sizeof(kAttackChoiceOtherBytes)};
+
+inline constexpr std::uint8_t kAttackInRangeBytes[] = {0x83, 0x7E, 0x34, 0x01, 0x8A, 0xD8, 0x76, 0x12};
+inline constexpr Site kAttackInRange{"AttackInRange", 0x0048A5CD, kAttackInRangeBytes, sizeof(kAttackInRangeBytes)};
+
 inline constexpr std::uint8_t kTurretFaceHeadBytes[] = {0x83, 0xEC, 0x18, 0x56, 0x8B, 0xF1, 0x8B, 0x06, 0x8B, 0x80, 0x8C, 0x00, 0x00, 0x00};
 inline constexpr Site kTurretFaceHead{"TurretFaceHead", 0x0048AA9F, kTurretFaceHeadBytes, sizeof(kTurretFaceHeadBytes)};
 
@@ -2151,6 +2165,12 @@ inline constexpr Site kUnitResourceAuraEntry{"UnitResourceAuraEntry", 0x009D033E
 
 inline constexpr std::uint8_t kAuraScanBytes[] = {0x51, 0xA1, 0x34, 0x62, 0xC6, 0x00, 0x85, 0xC0, 0x0F, 0x84, 0x96, 0x00, 0x00, 0x00, 0x56, 0x8B};
 inline constexpr Site kAuraScan{"AuraScan", 0x009CFF9A, kAuraScanBytes, sizeof(kAuraScanBytes)};
+
+inline constexpr std::uint8_t kShieldAuraVtableBytes[] = {0xC7, 0x06, 0x68, 0x71, 0xB9, 0x00};
+inline constexpr Site kShieldAuraVtable{"ShieldAuraVtable", 0x009CFF87, kShieldAuraVtableBytes, sizeof(kShieldAuraVtableBytes)};
+
+inline constexpr std::uint8_t kShieldAuraTargetsBytes[] = {0x89, 0x0C, 0xF8, 0x8B, 0x55, 0x00, 0x89, 0x5C, 0xFA, 0x04};
+inline constexpr Site kShieldAuraTargets{"ShieldAuraTargets", 0x009D069F, kShieldAuraTargetsBytes, sizeof(kShieldAuraTargetsBytes)};
 
 inline constexpr std::uint8_t kAuraModelBlockBytes[] = {0x8B, 0x80, 0xA4, 0x00, 0x00, 0x00, 0x83, 0xF8, 0xFF};
 inline constexpr Site kAuraModelBlock{"AuraModelBlock", 0x009D053F, kAuraModelBlockBytes, sizeof(kAuraModelBlockBytes)};
@@ -2577,6 +2597,111 @@ inline constexpr Site kPlayerIconStringCtor{"PlayerIconStringCtor", 0x00401A12, 
 
 inline constexpr std::uint8_t kPlayerIconStringDtorBytes[] = {0x56, 0x8B, 0xF1, 0x8B, 0x06, 0x85, 0xC0};
 inline constexpr Site kPlayerIconStringDtor{"PlayerIconStringDtor", 0x004010CA, kPlayerIconStringDtorBytes, sizeof(kPlayerIconStringDtorBytes)};
+
+inline constexpr std::uint8_t kMatchPortraitCallABytes[] = {0xE8, 0x0B, 0xE0, 0x09, 0x00, 0x85, 0xC0, 0x74, 0x40};
+inline constexpr Site kMatchPortraitCallA{"MatchPortraitCallA", 0x007097DF, kMatchPortraitCallABytes, sizeof(kMatchPortraitCallABytes)};
+
+inline constexpr std::uint8_t kMatchPortraitCallBBytes[] = {0xE8, 0xA7, 0xCD, 0x09, 0x00, 0x3B, 0xC3, 0x74, 0x36};
+inline constexpr Site kMatchPortraitCallB{"MatchPortraitCallB", 0x0070AA43, kMatchPortraitCallBBytes, sizeof(kMatchPortraitCallBBytes)};
+
+inline constexpr std::uint8_t kMatchPortraitLookupBytes[] = {0x51, 0x53, 0x56, 0x57, 0x8B, 0x7C, 0x24, 0x14, 0x8B, 0xF1, 0x33, 0xDB, 0x8B, 0xCF, 0x89, 0x5C, 0x24, 0x0C, 0xE8, 0xF9, 0xA1, 0xC5, 0xFF, 0x85, 0xC0, 0x7E, 0x2E};
+inline constexpr Site kMatchPortraitLookup{"MatchPortraitLookup", 0x007A77EF, kMatchPortraitLookupBytes, sizeof(kMatchPortraitLookupBytes)};
+
+inline constexpr std::uint8_t kMatchPortraitChatBytes[] = {0x8B, 0xBE, 0xDC, 0x00, 0x00, 0x00, 0x83, 0xFF, 0xFF, 0x74, 0x21, 0x8B, 0x0D, 0x44, 0x60, 0xC6, 0x00, 0x6A, 0x01, 0x57, 0x81, 0xC1, 0xA8, 0x06, 0x00, 0x00, 0xE8, 0x7D, 0xC9, 0xDB, 0xFF, 0x85, 0xC0, 0x74, 0x04, 0x8B, 0xDF, 0xEB, 0x40, 0xA1, 0x34, 0x62, 0xC6, 0x00, 0x8B, 0xB8, 0x40, 0x01, 0x00, 0x00, 0x6A, 0x00, 0x8B, 0xCE, 0xE8, 0x6F, 0xC8, 0x28, 0x00, 0x50, 0x8B, 0xCF, 0xE8, 0x11, 0x11, 0xDC, 0xFF, 0x85, 0xC0, 0x74, 0x4B, 0x8B, 0xB0, 0xD0, 0x00, 0x00, 0x00};
+inline constexpr Site kMatchPortraitChat{"MatchPortraitChat", 0x00644ADA, kMatchPortraitChatBytes, sizeof(kMatchPortraitChatBytes)};
+
+inline constexpr std::uint8_t kMatchPortraitSizeBytes[] = {0x8B, 0x4C, 0x24, 0x10, 0x8B, 0x54, 0x24, 0x14, 0x8D, 0x44, 0x24, 0x24};
+inline constexpr Site kMatchPortraitSize{"MatchPortraitSize", 0x00644B6C, kMatchPortraitSizeBytes, sizeof(kMatchPortraitSizeBytes)};
+
+inline constexpr std::uint8_t kRandomMapPickBytes[] = {0x8B, 0x54, 0x24, 0x1C, 0x8B, 0x44, 0x24, 0x18, 0x83, 0xC2, 0xFF, 0x52, 0x56, 0x50, 0xB9, 0x88, 0x65, 0xC6, 0x00, 0xE8, 0x34, 0xED, 0xBE, 0xFF};
+inline constexpr Site kRandomMapPick{"RandomMapPick", 0x00833B93, kRandomMapPickBytes, sizeof(kRandomMapPickBytes)};
+
+inline constexpr std::uint8_t kRandomMapWalkBytes[] = {0x8B, 0x57, 0x08, 0x33, 0xC9, 0x3B, 0xD6, 0x7E, 0x1D, 0x8B, 0x1D, 0xAC, 0xB4, 0xDC, 0x00, 0x8B, 0x6C, 0x24, 0x24, 0x85, 0x2C, 0x8B, 0x74, 0x07, 0x3B, 0xF0, 0x74, 0x14, 0x83, 0xC6, 0x01, 0x83, 0xC1, 0x01, 0x3B, 0xCA, 0x7C, 0xE9, 0x5B, 0x5F, 0x5E, 0x32, 0xC0, 0x5D, 0x59, 0xC2, 0x10, 0x00, 0x8D, 0x34};
+inline constexpr Site kRandomMapWalk{"RandomMapWalk", 0x00833BAB, kRandomMapWalkBytes, sizeof(kRandomMapWalkBytes)};
+
+inline constexpr std::uint8_t kRandomMapDrawBytes[] = {0x8B, 0x54, 0x24, 0x0C, 0x56, 0x8B, 0x74, 0x24, 0x0C, 0x2B, 0xD6, 0x85, 0xD2, 0x0F, 0x8E, 0xCB, 0x9E, 0x0A, 0x00, 0x8B, 0x44, 0x24, 0x08, 0x8B, 0x49, 0x04, 0x8D, 0x04, 0x40, 0x8D, 0x0C, 0x81, 0x8B, 0x01, 0x69, 0xC0, 0xFD, 0x43, 0x03, 0x00, 0x05, 0xC3, 0x9E, 0x26, 0x00, 0x89, 0x01, 0xC1, 0xF8, 0x10, 0x25, 0xFF, 0x7F, 0x00, 0x00, 0x8D, 0x4A, 0x01, 0x99, 0xF7, 0xF9, 0x8D, 0x04, 0x32};
+inline constexpr Site kRandomMapDraw{"RandomMapDraw", 0x004228DF, kRandomMapDrawBytes, sizeof(kRandomMapDrawBytes)};
+
+inline constexpr std::uint8_t kRandomMapSessionBytes[] = {0xA1, 0x14, 0x73, 0xC6, 0x00};
+inline constexpr Site kRandomMapSession{"RandomMapSession", 0x00404E8B, kRandomMapSessionBytes, sizeof(kRandomMapSessionBytes)};
+
+inline constexpr std::uint8_t kRandomMapIsMultiplayerBytes[] = {0xE8, 0xE9, 0xA9, 0xCF, 0xFF, 0x8B, 0x10, 0x8B, 0xC8, 0xFF, 0x52, 0x6C, 0x84, 0xC0, 0x75, 0x16};
+inline constexpr Site kRandomMapIsMultiplayer{"RandomMapIsMultiplayer", 0x0070A49D, kRandomMapIsMultiplayerBytes, sizeof(kRandomMapIsMultiplayerBytes)};
+
+inline constexpr std::uint8_t kRandomMapLaunchBytes[] = {0x89, 0x96, 0xC8, 0x00, 0x00, 0x00, 0xE8, 0xB2, 0x7E, 0x9D, 0xFF, 0x89, 0x86, 0xCC, 0x00, 0x00, 0x00, 0x05, 0x0C, 0xFE, 0xFF, 0xFF, 0x6A, 0x14, 0x8D, 0x4C, 0x24, 0x30, 0x89, 0x86, 0xD0, 0x00, 0x00, 0x00, 0xE8, 0x06, 0xFD, 0xFF, 0xFF, 0x8D, 0x44, 0x24, 0x2C, 0x50, 0x8B, 0xCE, 0xE8, 0xA9, 0xF6, 0xFF, 0xFF, 0x8B, 0x8E, 0x84, 0x00, 0x00, 0x00, 0x8B, 0x11, 0x6A, 0x00, 0x6A, 0x00, 0x6A, 0x00, 0x8D, 0x44, 0x24, 0x38, 0x50, 0xFF, 0x52, 0x0C, 0x6A, 0x08, 0x6A, 0x01, 0x8D, 0x4C, 0x24, 0x10};
+inline constexpr Site kRandomMapLaunch{"RandomMapLaunch", 0x00A2AF42, kRandomMapLaunchBytes, sizeof(kRandomMapLaunchBytes)};
+
+inline constexpr std::uint8_t kRandomMapStartBytes[] = {0x8B, 0x0D, 0x34, 0x62, 0xC6, 0x00, 0xE8, 0xD8, 0x84, 0x12, 0x00, 0x8D, 0x4C, 0x24, 0x10, 0x8B, 0xF0, 0xE8, 0x24, 0x7F, 0xCF, 0xFF, 0x3B, 0xF3, 0x74, 0x58, 0x8B, 0x15, 0x34, 0x62, 0xC6, 0x00, 0x8B, 0x82, 0x48, 0x0C, 0x00, 0x00, 0x8D, 0x4C, 0x24, 0x10, 0x51, 0x6A, 0x29, 0x8B, 0xCF, 0x89, 0x44, 0x24, 0x18, 0xE8, 0xA2, 0x9C, 0xCF, 0xFF, 0x8B, 0x54, 0x24, 0x10, 0x8B, 0x0D, 0x34, 0x62, 0xC6, 0x00, 0x52, 0x8D, 0x44, 0x24, 0x20, 0x50, 0x56, 0x6A, 0x02, 0xE8, 0xE4, 0xA8, 0x12, 0x00};
+inline constexpr Site kRandomMapStart{"RandomMapStart", 0x00709190, kRandomMapStartBytes, sizeof(kRandomMapStartBytes)};
+
+inline constexpr std::uint8_t kRandomMapSeedAllBytes[] = {0x6A, 0x13, 0x8B, 0xCE, 0xC7, 0x44, 0x24, 0x0C, 0xFF, 0xFF, 0xFF, 0xFF, 0xE8, 0xB1, 0xDB, 0xCF, 0xFF, 0x8B, 0x54, 0x24, 0x04, 0x52, 0xB9, 0x88, 0x65, 0xC6, 0x00, 0xE8, 0x8E, 0x49, 0xED, 0xFF};
+inline constexpr Site kRandomMapSeedAll{"RandomMapSeedAll", 0x007052A8, kRandomMapSeedAllBytes, sizeof(kRandomMapSeedAllBytes)};
+
+inline constexpr std::uint8_t kRandomMapFindSetBytes[] = {0x8B, 0x44, 0x24, 0x04, 0x53, 0x56, 0x57, 0x8B, 0xF9, 0x50, 0x8D, 0x4C, 0x24, 0x14, 0xE8, 0x1A, 0x24, 0xC1, 0xFF, 0x8D, 0x4C, 0x24, 0x10, 0x51, 0xE8, 0xB1, 0xD6, 0xD5, 0xFF, 0x8B, 0x9F, 0xFC, 0x0A, 0x00, 0x00, 0x83, 0xC4, 0x04, 0x33, 0xF6, 0x85, 0xDB, 0x7E, 0x24, 0x8D, 0x24, 0x24, 0x8B, 0x87, 0xF8, 0x0A, 0x00, 0x00, 0x8B, 0x0C, 0xB0, 0x8D, 0x54, 0x24, 0x10, 0x52, 0x83, 0xC1, 0x14};
+inline constexpr Site kRandomMapFindSet{"RandomMapFindSet", 0x00831673, kRandomMapFindSetBytes, sizeof(kRandomMapFindSetBytes)};
+
+inline constexpr std::uint8_t kRandomMapGetIntBytes[] = {0x8B, 0xC1, 0x8B, 0x4C, 0x24, 0x04, 0x3B, 0x48, 0x08, 0x0F, 0x83, 0xFD, 0x47, 0x2B, 0x00, 0x8B};
+inline constexpr Site kRandomMapGetInt{"RandomMapGetInt", 0x00402E6A, kRandomMapGetIntBytes, sizeof(kRandomMapGetIntBytes)};
+
+inline constexpr std::uint8_t kRandomMapSendBytes[] = {0x83, 0xEC, 0x2C, 0x56, 0x8B, 0xF1, 0x8B, 0x46, 0x5C, 0x85, 0xC0, 0x0F, 0x84, 0xD7, 0x00, 0x00, 0x00, 0x8B, 0x46, 0x60, 0x85, 0xC0, 0x0F, 0x84, 0xCC, 0x00, 0x00, 0x00, 0x8A, 0x46, 0x4A, 0x84, 0xC0, 0x0F, 0x85, 0xC1, 0x00, 0x00, 0x00, 0x53, 0x57, 0xE8, 0xE1, 0xF9, 0xFF, 0xFF, 0x84, 0xC0, 0x8B, 0x5C, 0x24, 0x40, 0x8B, 0x7C, 0x24, 0x44, 0x8D, 0x4C, 0x24, 0x0C, 0x74, 0x48, 0x8B, 0x44, 0x24, 0x3C, 0x57, 0x53, 0x50, 0xE8, 0xD6, 0xF8, 0xFF, 0xFF, 0x8D, 0x4C, 0x24, 0x0C, 0x51, 0x8B, 0xCE, 0xE8, 0xF7, 0xF1, 0xFF, 0xFF, 0x8D, 0x4C, 0x24, 0x10, 0xC7, 0x44, 0x24, 0x0C, 0xA0, 0x90, 0xB9, 0x00, 0xE8, 0x29, 0xB5, 0xB5, 0xFF, 0x8A, 0x46, 0x4B, 0x84, 0xC0, 0x74, 0x6F, 0x8B, 0x4C, 0x24, 0x3C, 0x57, 0x53, 0x51, 0x8B, 0x4E, 0x5C, 0xE8, 0xE5, 0x64, 0x01, 0x00, 0x5F, 0x5B, 0x5E, 0x83, 0xC4, 0x2C, 0xC2};
+inline constexpr Site kRandomMapSend{"RandomMapSend", 0x00A2B475, kRandomMapSendBytes, sizeof(kRandomMapSendBytes)};
+
+inline constexpr std::uint8_t kRandomMapGetTextBytes[] = {0x8B, 0xC1, 0x8B, 0x4C, 0x24, 0x04, 0x3B, 0x48, 0x08, 0x0F, 0x83, 0x26, 0xF4, 0x19, 0x00, 0x8B};
+inline constexpr Site kRandomMapGetText{"RandomMapGetText", 0x0051850C, kRandomMapGetTextBytes, sizeof(kRandomMapGetTextBytes)};
+
+inline constexpr std::uint8_t kRandomMapStringInitBytes[] = {0x53, 0x56, 0x8B, 0x74, 0x24, 0x0C, 0x85, 0xF6, 0x8B, 0xD9, 0xC7, 0x03, 0x00, 0x00, 0x00, 0x00};
+inline constexpr Site kRandomMapStringInit{"RandomMapStringInit", 0x00401A12, kRandomMapStringInitBytes, sizeof(kRandomMapStringInitBytes)};
+
+inline constexpr std::uint8_t kRandomMapStringFreeBytes[] = {0x56, 0x8B, 0xF1, 0x8B, 0x06, 0x85, 0xC0, 0x74, 0x14, 0x83, 0xC0, 0xF0, 0x50, 0xB9, 0x60, 0x60};
+inline constexpr Site kRandomMapStringFree{"RandomMapStringFree", 0x004010CA, kRandomMapStringFreeBytes, sizeof(kRandomMapStringFreeBytes)};
+
+inline constexpr std::uint8_t kCardBadgePanelBytes[] = {0x8B, 0x84, 0x24, 0x84, 0x00, 0x00, 0x00, 0x83, 0x78, 0x04, 0x00, 0x7D, 0x08, 0x8B, 0x8B, 0x08, 0x04, 0x00, 0x00, 0xEB, 0x10, 0x83, 0x78, 0x20, 0x01, 0x0F, 0x8E, 0x82, 0x00, 0x00, 0x00, 0x8B, 0x8B, 0x04, 0x04, 0x00, 0x00, 0x51, 0x8B, 0xCE, 0xE8, 0x0C, 0xEA, 0xBE, 0xFF};
+inline constexpr Site kCardBadgePanel{"CardBadgePanel", 0x009A5309, kCardBadgePanelBytes, sizeof(kCardBadgePanelBytes)};
+
+inline constexpr std::uint8_t kCardBadgeListBytes[] = {0x83, 0xF8, 0x02, 0x0F, 0x85, 0x82, 0x00, 0x00, 0x00, 0x8B, 0x8B, 0xE8, 0x01, 0x00, 0x00, 0x51, 0x8B, 0xCE, 0xE8, 0xA0, 0x1E, 0xBF, 0xFF};
+inline constexpr Site kCardBadgeList{"CardBadgeList", 0x009A1E8B, kCardBadgeListBytes, sizeof(kCardBadgeListBytes)};
+
+inline constexpr std::uint8_t kCardBadgeDeckBytes[] = {0x83, 0xF8, 0x02, 0x0F, 0x85, 0x82, 0x00, 0x00, 0x00, 0x8B, 0x8B, 0x3C, 0x04, 0x00, 0x00, 0x51, 0x8B, 0xCE, 0xE8, 0xB9, 0x40, 0xBF, 0xFF};
+inline constexpr Site kCardBadgeDeck{"CardBadgeDeck", 0x0099FC72, kCardBadgeDeckBytes, sizeof(kCardBadgeDeckBytes)};
+
+inline constexpr std::uint8_t kCardBadgeBindBytes[] = {0xA1, 0x44, 0x62, 0xC6, 0x00, 0x56, 0x57, 0x8B, 0xF9, 0x8B, 0x48, 0x44, 0xF6, 0x41, 0x04, 0x01};
+inline constexpr Site kCardBadgeBind{"CardBadgeBind", 0x00593D42, kCardBadgeBindBytes, sizeof(kCardBadgeBindBytes)};
+
+inline constexpr std::uint8_t kSliderAttributesBytes[] = {0x56, 0x57, 0x8B, 0x7C, 0x24, 0x0C, 0x57, 0x8B, 0xF1, 0xE8, 0xF8, 0xB3, 0x05, 0x00};
+inline constexpr Site kSliderAttributes{"SliderAttributes", 0x005CDFCD, kSliderAttributesBytes, sizeof(kSliderAttributesBytes)};
+
+inline constexpr std::uint8_t kSliderAttributeTextBytes[] = {0x56, 0x8B, 0xF1, 0x8B, 0x4E, 0x08, 0x85, 0xC9, 0x74, 0x13, 0x8B, 0x54, 0x24, 0x08, 0x8D, 0x44, 0x24, 0x08, 0x50, 0x52, 0xE8, 0x47, 0x06, 0xF7, 0xFF, 0x84, 0xC0, 0x75, 0x06, 0x32, 0xC0, 0x5E};
+inline constexpr Site kSliderAttributeText{"SliderAttributeText", 0x006288D7, kSliderAttributeTextBytes, sizeof(kSliderAttributeTextBytes)};
+
+inline constexpr std::uint8_t kSliderTrackLoadBytes[] = {0x55, 0x68, 0x88, 0x7F, 0xBA, 0x00, 0x81, 0xC1, 0xA8, 0x06, 0x00, 0x00, 0xE8, 0x8F, 0xFF, 0xFC, 0xFF, 0x6A, 0xFF, 0x55, 0x89, 0x86, 0xBC, 0x01, 0x00, 0x00, 0x8B, 0x0D, 0x44, 0x60, 0xC6, 0x00, 0x55, 0x68, 0x28, 0x7F, 0xBA, 0x00, 0x81, 0xC1, 0xA8, 0x06, 0x00, 0x00, 0xE8, 0x6F, 0xFF, 0xFC, 0xFF, 0x6A, 0x01, 0x6A, 0x01, 0x68, 0x00, 0x03, 0x00, 0x00, 0x68, 0x00, 0x04, 0x00, 0x00, 0x8D, 0x4C, 0x24, 0x20, 0x89, 0x86, 0xC0, 0x01, 0x00, 0x00};
+inline constexpr Site kSliderTrackLoad{"SliderTrackLoad", 0x005BE44B, kSliderTrackLoadBytes, sizeof(kSliderTrackLoadBytes)};
+
+inline constexpr std::uint8_t kSliderThumbLoadBytes[] = {0x8B, 0x0D, 0x44, 0x60, 0xC6, 0x00, 0x6A, 0xFF, 0x81, 0xC1, 0xA8, 0x06, 0x00, 0x00, 0xF6, 0x86, 0xAB, 0x00, 0x00, 0x00, 0x04, 0x6A, 0x00, 0x6A, 0x00, 0x0F, 0x85, 0x33, 0x61, 0x00, 0x00, 0x68, 0xE8, 0x7F, 0xBA, 0x00, 0xE8, 0xE6, 0xFD, 0xFC, 0xFF, 0x89, 0x86, 0xB8, 0x01, 0x00, 0x00, 0xE9, 0x28, 0xD1, 0xEA, 0xFF};
+inline constexpr Site kSliderThumbLoad{"SliderThumbLoad", 0x005BE5DC, kSliderThumbLoadBytes, sizeof(kSliderThumbLoadBytes)};
+
+inline constexpr std::uint8_t kSliderThumbTestBytes[] = {0x83, 0xBE, 0xB8, 0x01, 0x00, 0x00, 0x00, 0x0F, 0x8C, 0xA4, 0x2E, 0x15, 0x00};
+inline constexpr Site kSliderThumbTest{"SliderThumbTest", 0x0046B72B, kSliderThumbTestBytes, sizeof(kSliderThumbTestBytes)};
+
+inline constexpr std::uint8_t kWheelEventBytes[] = {0x8B, 0x0D, 0x44, 0x62, 0xC6, 0x00, 0x8B, 0x49, 0x44, 0x33, 0xC0, 0x39, 0x5F, 0x20, 0x57, 0x0F, 0x9E, 0xC0, 0x83, 0xC0, 0x12, 0x50, 0xE8, 0x3F};
+inline constexpr Site kWheelEvent{"WheelEvent", 0x006D0C3E, kWheelEventBytes, sizeof(kWheelEventBytes)};
+
+inline constexpr std::uint8_t kWheelEventEndBytes[] = {0x5F, 0x5E, 0x5D, 0xB0, 0x01, 0x5B, 0x83, 0xC4, 0x34, 0xC2, 0x08, 0x00};
+inline constexpr Site kWheelEventEnd{"WheelEventEnd", 0x006D0C61, kWheelEventEndBytes, sizeof(kWheelEventEndBytes)};
+
+inline constexpr std::uint8_t kUiHoverBytes[] = {0x8B, 0x89, 0x84, 0x00, 0x00, 0x00, 0x8B, 0x44, 0x24, 0x04, 0x89, 0x08, 0xC2, 0x04, 0x00};
+inline constexpr Site kUiHover{"UiHover", 0x0040532A, kUiHoverBytes, sizeof(kUiHoverBytes)};
+
+inline constexpr std::uint8_t kTextBarMadeBytes[] = {0x8B, 0x18, 0x53, 0x89, 0x9E, 0x58, 0x01, 0x00, 0x00};
+inline constexpr Site kTextBarMade{"TextBarMade", 0x006D4FA7, kTextBarMadeBytes, sizeof(kTextBarMadeBytes)};
+
+inline constexpr std::uint8_t kSliderWheelStepBytes[] = {0xD9, 0x81, 0x3C, 0x01, 0x00, 0x00, 0xD8, 0x64, 0x24, 0x08, 0xD9, 0x91, 0x3C, 0x01, 0x00, 0x00, 0xD8, 0x1D, 0xE4, 0x4B, 0xB8, 0x00, 0xDF, 0xE0, 0xF6, 0xC4, 0x05, 0x7A, 0x3A, 0x8B, 0x11, 0xC7, 0x81, 0x3C, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xFF, 0x52, 0x1C};
+inline constexpr Site kSliderWheelStep{"SliderWheelStep", 0x00AB9951, kSliderWheelStepBytes, sizeof(kSliderWheelStepBytes)};
+
+inline constexpr std::uint8_t kSliderChangedSlotBytes[] = {0xBA, 0x53, 0x43, 0x00};
+inline constexpr Site kSliderChangedSlot{"SliderChangedSlot", 0x00B8ABF4, kSliderChangedSlotBytes, sizeof(kSliderChangedSlotBytes)};
+
+inline constexpr std::uint8_t kSliderChangedSlot2Bytes[] = {0xBA, 0x53, 0x43, 0x00};
+inline constexpr Site kSliderChangedSlot2{"SliderChangedSlot2", 0x00B910E4, kSliderChangedSlot2Bytes, sizeof(kSliderChangedSlot2Bytes)};
 
 inline constexpr std::uint8_t kRandomCivHcSelectedBytes[] = {0x55, 0x56, 0x8B, 0xF1, 0x83, 0xCD, 0xFF};
 inline constexpr Site kRandomCivHcSelected{"RandomCivHcSelected", 0x008B9752, kRandomCivHcSelectedBytes, sizeof(kRandomCivHcSelectedBytes)};
@@ -3340,6 +3465,12 @@ inline constexpr Site kHotkeyNativeButton{"HotkeyNativeButton", 0x009AE06E, kHot
 inline constexpr std::uint8_t kHotkeyRouteButtonBytes[] = {0x8D, 0x94, 0x24, 0x30, 0x01, 0x00, 0x00, 0x52, 0x8B, 0xCF, 0xE8, 0xEF, 0xE1, 0xFD, 0xFF, 0x8D, 0x84, 0x24, 0x30, 0x03, 0x00, 0x00};
 inline constexpr Site kHotkeyRouteButton{"HotkeyRouteButton", 0x009B7EB0, kHotkeyRouteButtonBytes, sizeof(kHotkeyRouteButtonBytes)};
 
+inline constexpr std::uint8_t kHotkeyModeButtonBytes[] = {0x8D, 0x8C, 0x24, 0xB0, 0x00, 0x00, 0x00, 0x51, 0x8B, 0xCF, 0xE8, 0x4E, 0xE2, 0xB2, 0xFF, 0x8D, 0x94, 0x24, 0xB0, 0x02, 0x00, 0x00};
+inline constexpr Site kHotkeyModeButton{"HotkeyModeButton", 0x00996EE6, kHotkeyModeButtonBytes, sizeof(kHotkeyModeButtonBytes)};
+
+inline constexpr std::uint8_t kHotkeyModeKeyTextBytes[] = {0x56, 0x8B, 0xF1, 0x80, 0xBE, 0xDA, 0x61, 0x00, 0x00, 0x00};
+inline constexpr Site kHotkeyModeKeyText{"HotkeyModeKeyText", 0x007F0277, kHotkeyModeKeyTextBytes, sizeof(kHotkeyModeKeyTextBytes)};
+
 inline constexpr std::uint8_t kHotkeyButtonDrawSlotBytes[] = {0x36, 0x30, 0x44, 0x00};
 inline constexpr Site kHotkeyButtonDrawSlot{"HotkeyButtonDrawSlot", 0x00B90A40, kHotkeyButtonDrawSlotBytes, sizeof(kHotkeyButtonDrawSlotBytes)};
 
@@ -3348,6 +3479,12 @@ inline constexpr Site kHotkeyGadgetDraw{"HotkeyGadgetDraw", 0x00443036, kHotkeyG
 
 inline constexpr std::uint8_t kHotkeyKeyTextBytes[] = {0x56, 0x8B, 0xF1, 0x80, 0xBE, 0xD8, 0x61, 0x00, 0x00, 0x00};
 inline constexpr Site kHotkeyKeyText{"HotkeyKeyText", 0x007F0224, kHotkeyKeyTextBytes, sizeof(kHotkeyKeyTextBytes)};
+
+inline constexpr std::uint8_t kFontFindByNameBytes[] = {0x53, 0x56, 0x57, 0x8B, 0xF9, 0x83, 0x7F, 0x60, 0x00, 0x74, 0x3D, 0x8B, 0x77, 0x60, 0x8B, 0x4E, 0x08, 0x85, 0xC9, 0x74, 0x33, 0x8B, 0x5C, 0x24, 0x10, 0x8D, 0x24, 0x24, 0x53};
+inline constexpr Site kFontFindByName{"FontFindByName", 0x0058EB1F, kFontFindByNameBytes, sizeof(kFontFindByNameBytes)};
+
+inline constexpr std::uint8_t kFontAddBytes[] = {0x83, 0xEC, 0x28, 0x53, 0x8B, 0x5C, 0x24, 0x30, 0x55, 0x56, 0x8B, 0xF1, 0x53, 0x8D, 0x4C, 0x24, 0x10, 0xE8, 0x79, 0xF2, 0xEF, 0xFF, 0x8B, 0x6C, 0x24, 0x3C};
+inline constexpr Site kFontAdd{"FontAdd", 0x00544811, kFontAddBytes, sizeof(kFontAddBytes)};
 
 inline constexpr std::uint8_t kHotkeyTipFindCallBytes[] = {0xE8, 0xDE, 0xAF, 0xAD, 0xFF};
 inline constexpr Site kHotkeyTipFindCall{"HotkeyTipFindCall", 0x00AB490B, kHotkeyTipFindCallBytes, sizeof(kHotkeyTipFindCallBytes)};
@@ -3553,11 +3690,68 @@ inline constexpr Site kNotDeleteableSimTest{"NotDeleteableSimTest", 0x007CD017, 
 inline constexpr std::uint8_t kNotDeleteableUiTestBytes[] = {0x8B, 0x48, 0x50, 0x8A, 0x51, 0x05, 0x81, 0xE2, 0x80, 0x00, 0x00, 0x00, 0x89, 0x54, 0x24, 0x0C, 0x77, 0x0B};
 inline constexpr Site kNotDeleteableUiTest{"NotDeleteableUiTest", 0x0082D4FB, kNotDeleteableUiTestBytes, sizeof(kNotDeleteableUiTestBytes)};
 
+inline constexpr std::uint8_t kLevyTextApplyBytes[] = {0xA1, 0x34, 0x62, 0xC6, 0x00, 0x83, 0xEC, 0x08, 0x80, 0xB8, 0xB0, 0x0A, 0x00, 0x00, 0x00};
+inline constexpr Site kLevyTextApply{"LevyTextApply", 0x007FBC8D, kLevyTextApplyBytes, sizeof(kLevyTextApplyBytes)};
+
+inline constexpr std::uint8_t kLevyTextVtableBytes[] = {0x8D, 0xBC, 0x7F, 0x00};
+inline constexpr Site kLevyTextVtable{"LevyTextVtable", 0x00B96A7C, kLevyTextVtableBytes, sizeof(kLevyTextVtableBytes)};
+
+inline constexpr std::uint8_t kLevyResearchedTestBytes[] = {0x6A, 0x37, 0x8B, 0xCE, 0xE8, 0x3E, 0x07, 0xB0, 0xFF, 0x84, 0xC0, 0x0F, 0x85};
+inline constexpr Site kLevyResearchedTest{"LevyResearchedTest", 0x0094D11C, kLevyResearchedTestBytes, sizeof(kLevyResearchedTestBytes)};
+
+inline constexpr std::uint8_t kLevyDoneCallBytes[] = {0x8B, 0x46, 0x6C, 0x52, 0x50, 0x8B, 0xCF, 0xE8, 0xD7, 0xD0, 0xEF, 0xFF};
+inline constexpr Site kLevyDoneCall{"LevyDoneCall", 0x009D573C, kLevyDoneCallBytes, sizeof(kLevyDoneCallBytes)};
+
+inline constexpr std::uint8_t kLevyRunCommandBytes[] = {0xA1, 0x34, 0x62, 0xC6, 0x00, 0x8B, 0x90, 0xC0, 0x03, 0x00, 0x00, 0x3B, 0x11, 0x74, 0x05, 0xB0, 0x01, 0xC2, 0x08, 0x00, 0x8B, 0x80, 0x40, 0x01, 0x00, 0x00, 0x8B, 0x4C, 0x24, 0x04, 0x05, 0x68, 0x29, 0x00, 0x00, 0x85, 0xC9, 0x7C, 0x7C, 0x3B, 0x48, 0x04, 0x7D, 0x77, 0x8B, 0x00, 0x8D, 0x14, 0x89, 0x03, 0xD2, 0x03, 0xD2, 0x2B, 0xD1, 0x56, 0x8D, 0x4C, 0x24, 0x08, 0x8D, 0x34, 0x90};
+inline constexpr Site kLevyRunCommand{"LevyRunCommand", 0x008D281F, kLevyRunCommandBytes, sizeof(kLevyRunCommandBytes)};
+
+inline constexpr std::uint8_t kLevyTechStatusBytes[] = {0x8B, 0x44, 0x24, 0x04, 0x85, 0xC0, 0x7C, 0x19, 0x83, 0xF8, 0x10, 0x7D, 0x14, 0x8B, 0x0C, 0x81, 0x85, 0xC9, 0x74, 0x0D, 0x8B, 0x44, 0x24, 0x08, 0x50, 0xE8, 0xC2, 0x2A, 0x00, 0x00, 0xC2, 0x08, 0x00};
+inline constexpr Site kLevyTechStatus{"LevyTechStatus", 0x0094ADAA, kLevyTechStatusBytes, sizeof(kLevyTechStatusBytes)};
+
+inline constexpr std::uint8_t kResearchByIdHeadBytes[] = {0xA1, 0x34, 0x62, 0xC6, 0x00, 0x85, 0xC0};
+inline constexpr Site kResearchByIdHead{"ResearchByIdHead", 0x007DF3F9, kResearchByIdHeadBytes, sizeof(kResearchByIdHeadBytes)};
+
+inline constexpr std::uint8_t kCommandResearchHeadBytes[] = {0x8B, 0x0D, 0x34, 0x62, 0xC6, 0x00, 0x85, 0xC9};
+inline constexpr Site kCommandResearchHead{"CommandResearchHead", 0x007DB932, kCommandResearchHeadBytes, sizeof(kCommandResearchHeadBytes)};
+
+inline constexpr std::uint8_t kResearchSelectedLoopBytes[] = {0x6A, 0x01, 0x57, 0x55, 0x8B, 0xCE, 0xE8, 0x84, 0xF3, 0xDA, 0xFF, 0x50, 0xE8, 0x74, 0xFD, 0xFF, 0xFF, 0x83, 0xC4, 0x10};
+inline constexpr Site kResearchSelectedLoop{"ResearchSelectedLoop", 0x007DF674, kResearchSelectedLoopBytes, sizeof(kResearchSelectedLoopBytes)};
+
+inline constexpr std::uint8_t kCommandOrderCallBytes[] = {0x52, 0x50, 0x57, 0xE8, 0x1B, 0x4B, 0x05, 0x00};
+inline constexpr Site kCommandOrderCall{"CommandOrderCall", 0x007DB97C, kCommandOrderCallBytes, sizeof(kCommandOrderCallBytes)};
+
+inline constexpr std::uint8_t kSelectedItemBytes[] = {0x8B, 0x44, 0x24, 0x04, 0x85, 0xC0, 0x7C, 0x11, 0x3B, 0x41, 0x08, 0x7D, 0x0C, 0x8B, 0x49, 0x04, 0x8D, 0x04, 0x40, 0x8D, 0x04, 0x81, 0xC2, 0x04, 0x00};
+inline constexpr Site kSelectedItem{"SelectedItem", 0x004BA9AE, kSelectedItemBytes, sizeof(kSelectedItemBytes)};
+
+inline constexpr std::uint8_t kCommandRunningBytes[] = {0x55, 0x56, 0x57, 0x33, 0xF6, 0x39, 0x71, 0x14, 0x8D, 0x79, 0x14};
+inline constexpr Site kCommandRunning{"CommandRunning", 0x004C60AA, kCommandRunningBytes, sizeof(kCommandRunningBytes)};
+
+inline constexpr std::uint8_t kCommandUsedBytes[] = {0x56, 0x8B, 0x31, 0x85, 0xF6, 0x0F, 0x84, 0x7F, 0x24, 0x02, 0x00};
+inline constexpr Site kCommandUsed{"CommandUsed", 0x00447F3C, kCommandUsedBytes, sizeof(kCommandUsedBytes)};
+
+inline constexpr std::uint8_t kResearchingMarkBytes[] = {0x51, 0x83, 0x79, 0x08, 0x0D, 0x76, 0x0E};
+inline constexpr Site kResearchingMark{"ResearchingMark", 0x0094C4A5, kResearchingMarkBytes, sizeof(kResearchingMarkBytes)};
+
+inline constexpr std::uint8_t kResearchProgressBytes[] = {0x51, 0x56, 0x8B, 0xF1, 0x83, 0x7E, 0x08, 0x0D, 0x76, 0x16};
+inline constexpr Site kResearchProgress{"ResearchProgress", 0x0094C285, kResearchProgressBytes, sizeof(kResearchProgressBytes)};
+
 inline constexpr std::uint8_t kResearchLimitCheckBytes[] = {0x8B, 0x0E, 0x8A, 0x56, 0x21, 0x3A, 0x51, 0x32, 0x0F, 0x82, 0xD6, 0x6B, 0xE3, 0xFF};
 inline constexpr Site kResearchLimitCheck{"ResearchLimitCheck", 0x0068FDD4, kResearchLimitCheckBytes, sizeof(kResearchLimitCheckBytes)};
 
 inline constexpr std::uint8_t kResearchLimitActivateBytes[] = {0x8B, 0x06, 0x8A, 0x4E, 0x21, 0x3A, 0x48, 0x32, 0x0F, 0x83, 0x88, 0x02, 0x00, 0x00};
 inline constexpr Site kResearchLimitActivate{"ResearchLimitActivate", 0x0094CF80, kResearchLimitActivateBytes, sizeof(kResearchLimitActivateBytes)};
+
+inline constexpr std::uint8_t kTimedTechActivateCallBytes[] = {0x8B, 0xCE, 0xC6, 0x44, 0x24, 0x23, 0x01, 0xE8, 0xA7, 0x6B, 0xF6, 0xFF};
+inline constexpr Site kTimedTechActivateCall{"TimedTechActivateCall", 0x009E6374, kTimedTechActivateCallBytes, sizeof(kTimedTechActivateCallBytes)};
+
+inline constexpr std::uint8_t kTimedTechAddRoomBytes[] = {0x83, 0xEC, 0x08, 0x8B, 0xD1, 0x8B, 0x02, 0x56, 0x89, 0x44, 0x24, 0x04};
+inline constexpr Site kTimedTechAddRoom{"TimedTechAddRoom", 0x00506A5F, kTimedTechAddRoomBytes, sizeof(kTimedTechAddRoomBytes)};
+
+inline constexpr std::uint8_t kTimedTechRoomKeyBytes[] = {0xA1, 0x94, 0xF8, 0xC6, 0x00, 0x8B, 0x4C, 0x24, 0x04, 0x03, 0xC9, 0xD3, 0xC0, 0x89, 0x44, 0x24, 0x08, 0x8B, 0x72, 0x74, 0x8B, 0x0A};
+inline constexpr Site kTimedTechRoomKey{"TimedTechRoomKey", 0x00506A6B, kTimedTechRoomKeyBytes, sizeof(kTimedTechRoomKeyBytes)};
+
+inline constexpr std::uint8_t kTimedTechRemoveCallBytes[] = {0x50, 0x8B, 0x43, 0x24, 0x8B, 0x0C, 0xB8, 0x55, 0x52};
+inline constexpr Site kTimedTechRemoveCall{"TimedTechRemoveCall", 0x0094DDBF, kTimedTechRemoveCallBytes, sizeof(kTimedTechRemoveCallBytes)};
 
 inline constexpr std::uint8_t kNbfGetterExecBytes[] = {0xE8, 0x94, 0x90, 0xCA, 0xFF};
 inline constexpr Site kNbfGetterExec{"NbfGetterExec", 0x007D7A85, kNbfGetterExecBytes, sizeof(kNbfGetterExecBytes)};
@@ -4029,6 +4223,7 @@ Outcome ApplyHealNonIdle(const Config& config);
 Outcome ApplySmartHealTargets(const Config& config);
 Outcome ApplyDamageOverTime(const Config& config);
 Outcome ApplyDamagePropagation(const Config& config);
+Outcome ApplyShieldAuras(const Config& config);
 Outcome ApplyDodge(const Config& config);
 Outcome ApplySpreadAnyAccuracy(const Config& config);
 Outcome ApplyLiveBuildingWorkRate(const Config& config);
@@ -4038,10 +4233,12 @@ Outcome ApplyContainedUnitsROF(const Config& config);
 Outcome ApplyNumberOfShots(const Config& config);
 Outcome ApplyMultiLaunchpoint(const Config& config);
 Outcome ApplyRetargetInAction(const Config& config);
+Outcome ApplyDesperateFight(const Config& config);
 Outcome ApplyHandReachCharge(const Config& config);
 Outcome ApplyHandChargeRetarget(const Config& config);
 Outcome ApplyAttackOrderApproach(const Config& config);
 Outcome ApplyPowerShots(const Config& config);
+Outcome ApplyAttackTargetLock(const Config& config);
 Outcome ApplyTurretArc(const Config& config);
 Outcome ApplyUnitResourceAuras(const Config& config);
 Outcome ApplyResourceGatherAuras(const Config& config);
@@ -4052,12 +4249,16 @@ Outcome ApplyTrainBatchSize(const Config& config);
 Outcome ApplyRoundRobinTrain(const Config& config);
 Outcome ApplyIncreasingTrainBlocks(const Config& config);
 Outcome ApplyCivNotDeleteable(const Config& config);
+Outcome ApplyLevyMessages(const Config& config);
+Outcome ApplyResearchInAllSelected(const Config& config);
 Outcome ApplyPillageGold(const Config& config);
+Outcome ApplyTimedTechs(const Config& config);
 Outcome ApplyVeterancyBonus(const Config& config);
 Outcome ApplyKillSpawn(const Config& config);
 Outcome ApplyHcTargetTechs(const Config& config);
 Outcome ApplyPerCivEffects(const Config& config);
 Outcome ApplyDetonationDeath(const Config& config);
+Outcome ApplyLowHitpointHeal(const Config& config);
 Outcome ApplyAnnexFacing(const Config& config);
 Outcome ApplyDeadReplacementAtZeroInventory(const Config& config);
 Outcome ApplyAccuracyTechs(const Config& config);
@@ -4103,6 +4304,7 @@ Outcome ApplyAgeFiveShipments(const Config& config);
 bool AgeFiveShipmentsActive();
 bool InstallCardPanelPlacement(const char* feature, bool ageFive, bool outOfOrder);
 Outcome ApplyKothTimer(const Config& config);
+Outcome ApplyKothBaseProtection(const Config& config);
 Outcome ApplyMaintainWaitForPop(const Config& config);
 Outcome ApplyTransformUpdatesLos(const Config& config);
 Outcome ApplyBroadsideMuzzleLimit(const Config& config);
@@ -4125,6 +4327,9 @@ Outcome ApplySnareOnlyHitUnit(const Config& config);
 Outcome ApplyTechRenameEffect(const Config& config);
 Outcome ApplyTechAgeRequirement(const Config& config);
 Outcome ApplyCardAge(const Config& config);
+Outcome ApplyCardCountBadges(const Config& config);
+Outcome ApplySliderArt(const Config& config);
+Outcome ApplyWheelScrollsText(const Config& config);
 Outcome ApplyTechIcon(const Config& config);
 Outcome ApplyNoCorpseDopples(const Config& config);
 Outcome ApplyDanceBonusCivs(const Config& config);
@@ -4158,6 +4363,8 @@ Outcome ApplyLanAutoStart(const Config& config);
 Outcome ApplyEditorSearch(const Config& config);
 Outcome ApplyEditorAutosave(const Config& config);
 Outcome ApplyPlayerIcon(const Config& config);
+Outcome ApplyMatchPortraitFix(const Config& config);
+Outcome ApplyRandomMapPick(const Config& config);
 Outcome ApplyRandomCivLobby(const Config& config);
 Outcome ApplyCivlessPlayerGuard(const Config& config);
 Outcome ApplyPlugins(const Config& config);
@@ -4251,6 +4458,9 @@ inline constexpr Feature kFeatures[] = {
     // After damageOverTime: both go through the shared TakeDamage wrapper (takedamage.h), this one as its handler,
     // damageOverTime as its observer (the attach sees the whole shared hit).
     {"damagePropagation", ApplyDamagePropagation},
+    // After damagePropagation: both are handlers of the shared TakeDamage wrapper and the first that answers deals the
+    // hit, so a hit on a connected building is shared by that key only.
+    {"shieldAuras", ApplyShieldAuras},
     {"dodgeAnyUnit/dodgeChance/dodgeSoundSet/criticalSoundSet", ApplyDodge},
     // After damageOverTime: both read action tags through the shared hook (actiontags.h), in this order.
     {"spreadAnyAccuracy", ApplySpreadAnyAccuracy},
@@ -4264,6 +4474,8 @@ inline constexpr Feature kFeatures[] = {
     {"multiLaunchpoint", ApplyMultiLaunchpoint},
     // After numberOfShots: it asks that key whether a burst has shots left, and its "log" ROF filter runs after it.
     {"retargetInAction", ApplyRetargetInAction},
+    // After containedUnitsROF and numberOfShots: its filter on the shared ROF reads runs on their result.
+    {"desperateFight", ApplyDesperateFight},
     // No order constraint: the only keys that write 0x4B2B89 and 0x48D8A6 (inside the attack update's state 0, apart from
     // turretArc's switch 0x48A65A and retargetInAction's 0x487838 / 0x48A359); they call 0x489ECC, stealthTargeting's
     // head, as a function and write nothing there. The two share the hook at 0x48D8A6 (handcharge.cpp installs it once).
@@ -4273,6 +4485,9 @@ inline constexpr Feature kFeatures[] = {
     {"attackOrderApproach", ApplyAttackOrderApproach},
     // No order constraint: the only key that writes 0x4B7766; it reads its tag through the shared action tag hook.
     {"powerShots", ApplyPowerShots},
+    // No order constraint: the only key that writes 0x48A585 and 0x48A5CD (in the attack update, before turretArc's switch
+    // 0x48A65A); it verifies 0x48BFC7, which no key writes, and reads its tag through the shared action tag hook.
+    {"attackTargetLock", ApplyAttackTargetLock},
     // No order constraint: the only key that writes 0x48AA9F and 0x4995D5; it adds an observer to the shared Granny
     // sample slot (grannyhooks.h) and a world tick.
     {"turretArc", ApplyTurretArc},
@@ -4292,11 +4507,21 @@ inline constexpr Feature kFeatures[] = {
     // No order constraint: the only key that writes 0x465D67; it reads its flag through the shared flag hook.
     {"ageUpBarTechs", ApplyAgeUpBarTechs},
     {"kothTimer", ApplyKothTimer},
+    // No order constraint: a guard below the shared TakeDamage wrapper (takedamage.h), so it sees every key's hits.
+    {"kothBaseProtection", ApplyKothBaseProtection},
     {"unitTypeTechs", ApplyUnitTypeTechs},
     {"trainBatchSize", ApplyTrainBatchSize},
     {"roundRobinTrain", ApplyRoundRobinTrain},
     {"increasingTrainBlocks", ApplyIncreasingTrainBlocks},
     {"civNotDeleteable", ApplyCivNotDeleteable},
+    // No order constraint: the only key that writes 0x7FBC8D, 0x94D120 and 0x9D5743.
+    {"levyMessages", ApplyLevyMessages},
+    // No order constraint: the only key that writes 0x7DF3F9, 0x7DB932, 0x94C4A5 and 0x94C285; it reads its flag
+    // through the shared flag hook.
+    {"researchInAllSelected", ApplyResearchInAllSelected},
+    // No order constraint: the only key that writes the call 0x9E637B; the rest goes through shared hooks (the tech
+    // tags, the can-research test, the world tick, the tech rollover and the unit panel's row).
+    {"timedTechs", ApplyTimedTechs},
     {"pillageGold", ApplyPillageGold},
     {"veterancyBonus", ApplyVeterancyBonus},
     // After veterancyBonus: both observe the killing blows (killobservers.h), in this order.
@@ -4326,10 +4551,13 @@ inline constexpr Feature kFeatures[] = {
     {"techPrereqRecheck", ApplyTechPrereqRecheck},
     // After techPrereqRecheck, which verifies the stock bytes of the evaluator head this key writes.
     {"orPrereqsQty", ApplyOrPrereqsQty},
+    // It verifies the call 0x6AB264: a key that needs that place hooks the callee, not the call.
     {"maintainWaitForPop", ApplyMaintainWaitForPop},
     {"transformUpdatesLOS", ApplyTransformUpdatesLos},
     {"broadsideMuzzleLimit", ApplyBroadsideMuzzleLimit},
     {"broadsideSoundSet", ApplyBroadsideSoundSet},
+    // No order constraint: the only keys that write 0x4CE9E3 and 0x4C139A. They share one tag handler and one reset on a
+    // data load, which the first of the two to apply registers.
     {"broadsideArc", ApplyBroadsideArc},
     {"broadsideBothSides", ApplyBroadsideBothSides},
     {"abilitySlots", ApplyAbilitySlots},
@@ -4367,6 +4595,12 @@ inline constexpr Feature kFeatures[] = {
     // After ageFiveShipments: shares the card-panel row/column hooks (InstallCardPanelPlacement) and clamps to 0..4
     // when ageFiveShipments is active, else 0..3.
     {"cardAge", ApplyCardAge},
+    // Three sites of its own in the card gadgets' fills; no other key writes or verifies them.
+    {"cardCountBadges", ApplyCardCountBadges},
+    // No order constraint: its one site, the head of the sliders' attribute reader, is its own.
+    {"sliderArt", ApplySliderArt},
+    // No order constraint: its one site, the UI's wheel case, is its own.
+    {"wheelScrollsText", ApplyWheelScrollsText},
     // Shares AddTechTechSubtype and src/techdefcopy.h with techAgeRequirement / techRenameEffect, in either order; it
     // has no hook of its own.
     {"techIcon", ApplyTechIcon},
@@ -4395,7 +4629,11 @@ inline constexpr Feature kFeatures[] = {
     {"kbUnitSyscalls", ApplyKbUnitSyscalls},
     {"customProtoUnitCommands", ApplyCustomProtoUnitCommands},
     {"multiarmor", ApplyMultiArmor},
+    // No order constraint: it writes 0x8D8C88..0x8D8CBC, between the two blocks that shipmentCounts and
+    // freeUnitsPerBuilding verify (0x8D8C62..0x8D8C6E and 0x8D8CBD..0x8D8D2C).
     {"betterfreedynamicunit", ApplyBetterFreeDynamicUnit},
+    // No order constraint: the only key that writes 0x8D8E02 and 0x8D8F51; the head of 0x600BE1 is only verified, here
+    // and by others. sharedBuildLimit hooks the limit test these calls reach, not the calls.
     {"ifTechObtainableOverLimit", ApplyIfTechObtainableOverLimit},
     {"nowalkfarm", ApplyNoWalkFarm},
     {"repairWallGlobal", ApplyRepairWallGlobal},
@@ -4409,13 +4647,15 @@ inline constexpr Feature kFeatures[] = {
     {"impactBoneFix", ApplyImpactBoneFix},
     {"customImpactTypes", ApplyCustomImpactTypes},
     {"selectionLimit", ApplySelectionLimit},
+    // No order constraint: the only key that writes 0x538A3D, 0x538A57 and 0x648D4C.
     {"loadingScreenCount", ApplyLoadingScreenCount},
     {"modelCacheLimit", ApplyModelCacheLimit},
     {"dmgPartBoneFix", ApplyDmgPartBoneFix},
     {"faithResource", ApplyFaithResource},
     {"enableAllTeams", ApplyEnableAllTeams},
     {"startingTC", ApplyStartingTc},
-    // After startingTC: both use the FirstTC proto hook at 0x506B3B, which the first one writes.
+    // After startingTC: both use the FirstTC proto hook at 0x506B3B, which the first one writes, and both read firstTC.
+    // After hcShipmentPointFallback: firstTC adds FirstTC to its list (AddFirstTcShipmentPoint).
     {"civFirstTC", ApplyCivFirstTc},
     // No order constraint: the only key that writes 0x52B485. Its second walk of the civs.xml loader runs the civ tag
     // handlers of civtags.h too, whichever key installed them.
@@ -4432,6 +4672,9 @@ inline constexpr Feature kFeatures[] = {
     // After overhealDecay: its threshold uses the same add-HP hook, and overhealSources verifies the
     // stock bytes of that entry.
     {"detonationDeath", ApplyDetonationDeath},
+    // After overhealSources, which verifies the stock bytes of the shared add-HP hook, and after detonationDeath and
+    // damageOverTime: its world tick runs after theirs, so it sees what they took in the step.
+    {"lowHitpointHeal", ApplyLowHitpointHeal},
     // Shares the death observer (deathobservers.h) with detonationDeath; its observer runs after that one.
     {"annexFacing", ApplyAnnexFacing},
     {"deadReplacementAtZeroInventory", ApplyDeadReplacementAtZeroInventory},
@@ -4451,8 +4694,10 @@ inline constexpr Feature kFeatures[] = {
     {"minUIStats", ApplyMinUiStats},
     // After showGatherRate, which verifies the bytes of the call this key redirects.
     {"resourceGatherAuras", ApplyResourceGatherAuras},
+    // After showGatherRate: it writes 0x4ED03E, inside the bytes 0x4ED02A..0x4ED04F that key verifies.
     {"resourceDebt", ApplyResourceDebt},
-    // After resourceDebt and the keys that verify the heads of the inventory add and the inventory recreate.
+    // After resourceDebt and the keys that verify the heads of the inventory add and the inventory recreate, which it
+    // writes (unitResourceAuras, transformInventory).
     {"linkedResource", ApplyLinkedResource},
     // After resourceDebt, linkedResource, unitResourceAuras and pillageGold, which verify the stock bytes of the add
     // 0x49A98A whose head this key writes.
@@ -4469,7 +4714,8 @@ inline constexpr Feature kFeatures[] = {
     {"garrisonConvert", ApplyGarrisonConvert},
     {"auraStacking", ApplyAuraStacking},
     // Last of the new keys: it redirects the four calls of the BuildingWorkRate getter, which
-    // liveBuildingWorkRate and noTrainNearEnemyTC verify as stock bytes.
+    // liveBuildingWorkRate and noTrainNearEnemyTC verify as stock bytes. It shares g_uhcBwrTrainGetter with
+    // noTrainNearEnemyTC.
     {"buildingWorkRateAuras", ApplyBuildingWorkRateAuras},
     // After the keys that verify the sites it writes as stock bytes; before the plugins, as a plugin may read its log.
     {"dataLint", ApplyDataLint},
@@ -4484,6 +4730,10 @@ inline constexpr Feature kFeatures[] = {
     // After rendererOption: it observes the Present of whichever Direct3DCreate9 the game gets (d3d9hooks.h).
     {"lanAutoStart", ApplyLanAutoStart},
     {"playerIcon", ApplyPlayerIcon},
+    // No order constraint: the two avatar lookup calls at the start of a match, 0x7097DF and 0x70AA43.
+    {"matchPortraitFix", ApplyMatchPortraitFix},
+    // No order constraint: the draw of a map from a set, 0x833BA6.
+    {"randomMapPick", ApplyRandomMapPick},
     // Its own hooks: the head of homeCitySelected 0x8B9752, the Ready setter 0x7736F0, the picker loader 0x712F4D and
     // the picker's row fill vtable slot 0xBF5C30.
     {"randomCivLobby", ApplyRandomCivLobby},
@@ -4514,18 +4764,18 @@ inline constexpr const char* kHandledKeys[] = {
     "noailimit", "noailimitv2", "customrevolutionbanners", "removefamerestriction", "hcshipmentpointfallback",
     "healnonidle", "smarthealtargets", "damageovertime", "damagepropagation", "dodgeanyunit", "dodgechance",
     "dodgesoundset", "criticalsoundset", "spreadanyaccuracy",
-    "retargetinaction", "handreachcharge", "handchargeretarget", "attackorderapproach", "powershots",
+    "retargetinaction", "handreachcharge", "handchargeretarget", "attackorderapproach", "powershots", "attacktargetlock",
     "turretarc",
-    "livebuildingworkrate", "workratebyabstracttype", "autogatherscalebycontained", "containedunitsrof", "numberofshots", "multilaunchpoint", "unitresourceauras", "resourcegatherauras", "resourcedebt", "costescalationtechs", "randomcost", "trainbatchsize", "pillagegold", "accuracytechs", "cratepriority", "techprereqrecheck", "orprereqsqty", "shipmentcounts", "kothtimer", "maintainwaitforpop", "transformupdateslos", "sharedbuildlimit", "donotqueue", "nextresearchfree", "researchgrants", "shiptechlimit", "homecitytechsinunits", "killbountytechs", "teamkillbounty", "resourcebounty", "cantbeslowed", "snarevalues", "stealthtargeting", "autoscout", "autogatherfrom", "buildinggather", "herdwalkawayfix", "researchonthemove", "transformchecks", "customwalls", "directionalattack", "transformspan", "veterancybonus", "killspawn", "partisans", "hctargettechs", "perciveffects", "detonationdeath", "annexfacing", "unittypetechs",
+    "livebuildingworkrate", "workratebyabstracttype", "autogatherscalebycontained", "containedunitsrof", "numberofshots", "multilaunchpoint", "unitresourceauras", "shieldauras", "resourcegatherauras", "resourcedebt", "costescalationtechs", "randomcost", "trainbatchsize", "pillagegold", "accuracytechs", "cratepriority", "techprereqrecheck", "orprereqsqty", "shipmentcounts", "kothtimer", "kothbaseprotection", "maintainwaitforpop", "transformupdateslos", "sharedbuildlimit", "donotqueue", "nextresearchfree", "researchgrants", "shiptechlimit", "homecitytechsinunits", "killbountytechs", "teamkillbounty", "resourcebounty", "cantbeslowed", "snarevalues", "stealthtargeting", "autoscout", "autogatherfrom", "buildinggather", "herdwalkawayfix", "researchonthemove", "transformchecks", "customwalls", "directionalattack", "transformspan", "veterancybonus", "killspawn", "partisans", "hctargettechs", "perciveffects", "detonationdeath", "annexfacing", "unittypetechs", "desperatefight", "lowhitpointheal",
     "broadsidemuzzlelimit", "broadsidesoundset", "broadsidearc", "broadsidebothsides", "abilityslots", "wonderpanelskipauras", "nativepreview", "lifespanafterconstruction",
     "gaiasocketsonly", "customhotkeycontexts", "snareonlyhitunit", "techrenameeffect", "techagerequirement", "cardage", "techicon",
     "displayedrange", "linkedresource", "aurastacking", "enabletechrenameeffect", "nocorpsedopples", "dancebonuscivs", "startingtc", "civfirsttc", "firsttc", "scenariocivs",
     "transforminventory", "notrainnearenemytc", "overhealhitpointbars", "overhealsources", "overhealdecay", "steadyhitpointbars", "inventorybars", "showgatherrate", "multiplierdecimals", "attacktypeicons", "minuistats",
     "buildingworkrateauras", "xserrorlog", "datalint", "menuoptions", "rendereroption", "perfstats", "perfautoexec", "perfexecfile", "bufferedfilereads", "fastvertexfill", "fastlastinline",
-    "perffilelog", "multipleinstances", "lanautostart", "playericon", "randomcivlobby", "civlessplayerguard", "editorsearch", "preloaddll", "customsyscalls", "customcheats", "asiancivs", "twoscoutcivs", "marketunits", "explorerunits", "nativecivs", "bigbuttoncivs", "nobigbuttonblds", "ageupbuildings", "politicianplacesfix", "politicianenablestech", "enablefarmanim", "enablerectfarmanim", "farmingradius", "wondercivunittype", "trainsingleabstracttype", "selectionlimit", "loadingscreencount", "enableallteams", "kbunitsyscalls", "customprotounitcommands", "multiarmor", "betterfreedynamicunit", "iftechobtainableoverlimit", "nowalkfarm", "repairwallglobal", "compatmode", "gatherfix", "roffix", "stunmovingtargetfix", "nodamageonunbuiltfoundations", "truckattackresourcefix", "fallenherotacticsfix", "impactbonefix", "customimpacttypes", "deadreplacementatzeroinventory", "modelcachelimit", "dmgpartbonefix", "faithresource",
+    "perffilelog", "multipleinstances", "lanautostart", "playericon", "matchportraitfix", "randommappick", "cardcountbadges", "sliderart", "wheelscrollstext", "randomcivlobby", "civlessplayerguard", "editorsearch", "preloaddll", "customsyscalls", "customcheats", "asiancivs", "twoscoutcivs", "marketunits", "explorerunits", "nativecivs", "bigbuttoncivs", "nobigbuttonblds", "ageupbuildings", "politicianplacesfix", "politicianenablestech", "enablefarmanim", "enablerectfarmanim", "farmingradius", "wondercivunittype", "trainsingleabstracttype", "selectionlimit", "loadingscreencount", "enableallteams", "kbunitsyscalls", "customprotounitcommands", "multiarmor", "betterfreedynamicunit", "iftechobtainableoverlimit", "nowalkfarm", "repairwallglobal", "compatmode", "gatherfix", "roffix", "stunmovingtargetfix", "nodamageonunbuiltfoundations", "truckattackresourcefix", "fallenherotacticsfix", "impactbonefix", "customimpacttypes", "deadreplacementatzeroinventory", "modelcachelimit", "dmgpartbonefix", "faithresource",
     "techgadgets", "incomerates", "gatherboth", "editorautosave", "selectfattened", "nurseryfactor", "movestartanimation", "progresspiedemo",
     "garrisonconvert", "cultureui", "showbuttonhotkeys", "civspecifictechtext", "roundrobintrain",
-    "increasingtrainblocks", "civnotdeleteable", "nextbuildfree", "ageupbartechs",
+    "increasingtrainblocks", "civnotdeleteable", "levymessages", "researchinallselected", "timedtechs", "nextbuildfree", "ageupbartechs", "researchlimit",
 };
 
 }  // namespace uhc
@@ -4734,7 +4984,7 @@ bool AddWorldTick(WorldTick tick);
 
 namespace {
 
-constexpr std::size_t kMaxTicks = 32;  // about 20 keys add one
+constexpr std::size_t kMaxTicks = 48;  // 33 keys add one
 
 using WorldUpdateFn = bool(__fastcall*)(char* world, void* unused, std::int32_t a, std::int32_t deltaMs);
 
@@ -4874,7 +5124,7 @@ bool AddActionTagHandler(ActionTagHandler handler);
 
 namespace {
 
-constexpr std::size_t kMaxHandlers = 16;
+constexpr std::size_t kMaxHandlers = 32;  // 18 keys add one
 // Return address of the parser's call by the <ProtoAction> handler; the hook passes only that one
 // and 0x5FA623, the tactics <action> creator's (docs/engine-symbols.md, "Damage and poison").
 constexpr std::uint32_t kFromProtoAction = 0x005FA213;
@@ -8030,6 +8280,7 @@ int PopulationScale();
 float BuildWorkFactor(const char* worker);                  // bwrauras.cpp: the factor its build-tick call applies
 bool WorkAura(const char* unit, std::wstring* out);         // bwrauras.cpp: "+20% work"
 bool GatherAura(const char* unit, std::wstring* out);       // gatherauras.cpp: "+20% gold"
+bool ShieldAura(const char* unit, std::wstring* out);       // shieldauras.cpp: "25% shielded"
 bool ResourceAura(const char* unit, std::wstring* out);     // unitresource.cpp: "pays 0.10 <wood>/s", "-0.05 <wood>/s"
 
 }  // namespace uhc::unitinfo
@@ -8396,7 +8647,9 @@ void RemoveVisualModel(char* visual, std::int32_t model) {
 // increasingTrainBlocks (on a building: a unit's next block, word 0 'IB' << 16 | 1), 70h civNotDeleteable (the tech
 // switches of each player, on one carrier unit, word 0 'ND' << 16 | player << 8 | 1), 71h nextBuildFree (a player's free
 // builds left and type, kind 1, and the effects that gave them, kind 3, on one carrier unit; kind 2 on a foundation a
-// free build paid for; word 0 'NB' << 16 | player << 8 | kind).
+// free build paid for; word 0 'NB' << 16 | player << 8 | kind), 72h lowHitpointHeal (the
+// game time of the unit's last heal, word 0 'LHH' << 8 | 1), 73h timedTechs (on a building: a tech whose population
+// room it gives for a time; word 0 'TT' << 16 | 1, then the tech, the end in game time and the room).
 #pragma once
 
 #include <cstdint>
@@ -9296,13 +9549,15 @@ END
 
 ```cpp
 // A short text in the top-left corner of a command button, shared by every key that writes one (showButtonHotkeys'
-// key on train and build buttons, researchLimit's uses left on research buttons), and an icon in its top-right corner
-// (nextBuildFree's free build): the three panels' per-button points and the button gadget's draw slot, written once,
-// whichever of those keys are on.
+// key on train, build and unit mode buttons, researchLimit's uses left on research buttons), and an icon in its top-right
+// corner (nextBuildFree's free build): the per-button points of the three panels and of the unit modes, and the button
+// gadget's draw slot, written once, whichever of those keys are on.
 //
 // Which buttons: the command panel FUN_0046188E (normal and minimised UI), the native panel FUN_009ACAF4 and the
 // trade route panel FUN_009B687E each set a button's click command and then its shift-click; between the two (EDI
-// the button, hooks/buttoncorners_hooks.asm) the click is kept for the button.
+// the button, hooks/buttoncorners_hooks.asm) the click is kept for the button. The modes of the selected units (limber,
+// bombard) are laid out by another function on buttons of the command panel's own grid, so it has its point too: without
+// it, a mode's button kept the text of the train or build button that the same gadget showed before.
 //
 // The drawing: a button gadget (type "button", vtable 0xB90A30) draws through its slot +10h, the gadget draw
 // 0x443036 (its picture, then its text drawable [g+140h], then its children). The slot points here: the stock
@@ -9316,8 +9571,9 @@ namespace uhc {
 
 // The text a key puts on a button, from its click command (`trainInSelectedByID(12, 1)`, `researchByID(...)`, ...;
 // empty for a disabled button) and, in the command panel, the button's ID (`[esp+2Ch]` of the refresh: a tech
-// button's tech ID | kTechButtonId, enabled or not; 0 in the native and trade route panels). Return false when the
-// key writes nothing on that button. `rgb` holds white; the key may change it. `refresh` is set when a panel lays
+// button's tech ID | kTechButtonId, enabled or not; 0 in the native and trade route panels and for a unit mode). A unit
+// mode's click is given as `squadMode(<mode>`, also for the mode in use, whose own click command is empty. Return false
+// when the key writes nothing on that button. `rgb` holds white; the key may change it. `refresh` is set when a panel lays
 // the button out (a key may log there).
 constexpr unsigned kTechButtonId = 0x20000000;
 using ButtonCornerText = bool (*)(const char* click, unsigned id, bool refresh, std::wstring* text, float* rgb);
@@ -9332,7 +9588,7 @@ enum class ButtonCorner {
 // The first key of that corner whose function returns true writes the button. A key that is not `live` is asked
 // when the panel lays the button out, and its text stays until the next layout; a `live` key is asked again on each
 // draw of a button it took at the last layout (a count that changes between layouts). Writes the hooks the first
-// time, after checking the stock bytes of the three button points, the draw slot and the gadget draw.
+// time, after checking the stock bytes of the four button points, the draw slot and the gadget draw.
 bool AddButtonCornerText(const char* feature, ButtonCornerText text, bool live,
                          ButtonCorner corner = ButtonCorner::kTopLeft);
 
@@ -9347,6 +9603,7 @@ bool AddButtonCornerText(const char* feature, ButtonCornerText text, bool live,
 #include <windows.h>
 
 #include <cstdint>
+#include <cstdio>
 #include <cstring>
 #include <unordered_map>
 
@@ -9367,6 +9624,9 @@ using StringFreeFn = void(__fastcall*)(void* text);
 using SetTextFn = void(__fastcall*)(void* drawable, void* unusedEdx, void* text);
 using SetColourFn = void(__fastcall*)(void* drawable, void* unusedEdx, const float* rgb);
 using FontFn = void*(__fastcall*)(void* fonts, void* unusedEdx, void* name, std::int32_t size);
+// The font manager's fonts by their full name, 1-based, 0 for none; and a new one from a name and its values.
+using FontFindFn = std::int32_t(__fastcall*)(void* fonts, void* unusedEdx, void* name);
+using FontAddFn = std::int32_t(__fastcall*)(void* fonts, void* unusedEdx, void* name, const void* values);
 // Virtual calls (thiscall through the vtable), as fastcall with an unused EDX.
 using MakeFn = void*(__fastcall*)(void* manager, void* unusedEdx, std::int32_t kind);
 using FlagFn = void(__fastcall*)(void* drawable, void* unusedEdx, std::int32_t flag);
@@ -9383,6 +9643,8 @@ const auto kStringFree = reinterpret_cast<StringFreeFn>(0x004010CA);
 const auto kSetText = reinterpret_cast<SetTextFn>(0x00593DA0);
 const auto kSetColour = reinterpret_cast<SetColourFn>(0x005BF372);
 const auto kFont = reinterpret_cast<FontFn>(0x0058EBA5);
+const auto kFontFind = reinterpret_cast<FontFindFn>(0x0058EB1F);
+const auto kFontAdd = reinterpret_cast<FontAddFn>(0x00544811);
 
 template <typename T>
 T Field(const void* base, std::uint32_t offset) {
@@ -9427,28 +9689,82 @@ std::unordered_map<const char*, Button> g_buttons;  // by gadget; the game's mai
 bool g_loggedDraw = false;
 const wchar_t* const kFontName = L"Arial Outlined";
 constexpr std::int32_t kFontSize = 12;
-void* g_font = nullptr;  // the font the drawables use (null: the drawable's own)
-bool g_fontLooked = false;
+const wchar_t* const kSmallFontName = L"uhc Button Corner";
+
+// The values of a font (a `<Font>` of fonts3.xml after its resolution's overrides), as the font object keeps them at
+// +10h and the manager copies them for a new font.
+struct FontValues {
+  const wchar_t* typeFace;  // a BString's text
+  std::int32_t ascentHeight;
+  std::uint8_t antialiased, bold, italic, outline, shadow, pad[3];
+  std::int32_t backgroundOffset;
+  float backgroundAlpha, spacing, horizontalOffset, verticalOffset;
+};
+static_assert(sizeof(FontValues) == 0x24);
 
 void* Manager() {
   const char* ui = *reinterpret_cast<const char* const*>(kUiGlobal);
   return ui == nullptr ? nullptr : Field<void*>(ui, 0x44);
 }
 
-void* Font() {
-  if (!g_fontLooked) {
-    g_fontLooked = true;
-    const char* fonts = *reinterpret_cast<const char* const*>(kFontGlobal);
-    if (fonts != nullptr) {
-      void* name = nullptr;
-      kStringNew(&name, nullptr, kFontName);
-      g_font = kFont(const_cast<char*>(fonts) + 0x8DEC, nullptr, &name, kFontSize);
-      kStringFree(&name);
-    }
-    uhc::Log(L"button corners: font %ls %d: %ls", kFontName, kFontSize,
-             g_font != nullptr ? L"found" : L"not found, the drawable's own font");
+// The values of the manager's font `index` (1-based), or null.
+const FontValues* ValuesOf(const char* fonts, std::int32_t index) {
+  if (index <= 0 || index > Field<std::int32_t>(fonts, 0xCC)) {
+    return nullptr;
   }
-  return g_font;
+  const char* entry = Field<const char* const*>(fonts, 0xC8)[index - 1];
+  const char* font = entry == nullptr ? nullptr : Field<const char*>(entry, 8);
+  return font == nullptr ? nullptr : reinterpret_cast<const FontValues*>(font + 0x10);
+}
+
+std::int32_t FindFont(char* fonts, const wchar_t* fullName) {
+  void* name = nullptr;
+  kStringNew(&name, nullptr, fullName);
+  const std::int32_t index = kFontFind(fonts, nullptr, &name);
+  kStringFree(&name);
+  return index;
+}
+
+// The letters' font: the game's outlined one at 4/5 of its height. The font files have no outlined font smaller than
+// 12, and a name they lack gives "Arial 10" (0x5C4537), which has no outline, so a smaller copy is added once, with the
+// call the credits screen adds its own fonts with. Looked up again for each new drawable: a font is its number in the
+// manager's list, which a reload of the fonts makes again. Null: the drawable keeps its own font.
+void* Font() {
+  char* fonts = *reinterpret_cast<char* const*>(kFontGlobal);
+  if (fonts == nullptr) {
+    return nullptr;
+  }
+  fonts += 0x8DEC;
+  std::int32_t index = FindFont(fonts, kSmallFontName);
+  if (index > 0) {
+    return reinterpret_cast<void*>(static_cast<std::intptr_t>(index));
+  }
+  wchar_t fullName[64];
+  swprintf_s(fullName, L"%ls %d", kFontName, kFontSize);
+  const FontValues* outlined = ValuesOf(fonts, FindFont(fonts, fullName));
+  if (outlined != nullptr && outlined->ascentHeight > 0) {
+    FontValues values = *outlined;  // the manager copies the typeface's text, so ours is only lent
+    values.ascentHeight = (outlined->ascentHeight * 4 + 2) / 5;
+    void* name = nullptr;
+    kStringNew(&name, nullptr, kSmallFontName);
+    index = kFontAdd(fonts, nullptr, &name, &values);
+    kStringFree(&name);
+    if (index > 0) {
+      uhc::Log(L"button corners: font %ls at height %d, from %ls (height %d)", values.typeFace, values.ascentHeight,
+               fullName, outlined->ascentHeight);
+      return reinterpret_cast<void*>(static_cast<std::intptr_t>(index));
+    }
+  }
+  static bool logged = false;
+  if (!logged) {
+    logged = true;
+    uhc::Log(L"button corners: no smaller copy of the font %ls, its own size is used", fullName);
+  }
+  void* name = nullptr;
+  kStringNew(&name, nullptr, kFontName);
+  void* font = kFont(fonts, nullptr, &name, kFontSize);
+  kStringFree(&name);
+  return font;
 }
 
 void Show(char* gadget, Corner& button, int corner) {
@@ -9481,13 +9797,13 @@ void Show(char* gadget, Corner& button, int corner) {
   const std::int32_t width = Field<std::int32_t>(gadget, 0x40) - x0;
   const std::int32_t height = Field<std::int32_t>(gadget, 0x44) - y0;
   // The drawable centres its text in its size, so the size is the text's own box: on a 58 x 43 px button
-  // (1920 x 1080) about 10 px per character and 16 px high, placed 3 px from the left and 1 px from the top so that
+  // (1920 x 1080) about 8 px per character and 13 px high, placed 3 px from the left and 1 px from the top so that
   // a letter sits where showButtonHotkeys' approved mock-up has it (5 and 3 px in). An icon (top right) is the same
   // drawable with a texture in place of a text: an 18 px square on that button, 2 px from the right and 1 px from the
   // top.
-  const std::int32_t boxHeight = corner == 0 ? (height * 16 + 21) / 43 : (height * 18 + 21) / 43;
+  const std::int32_t boxHeight = corner == 0 ? (height * 13 + 21) / 43 : (height * 18 + 21) / 43;
   const std::int32_t boxWidth =
-      corner == 0 ? (height * 10 * static_cast<std::int32_t>(button.text.size()) + height * 4 + 21) / 43 : boxHeight;
+      corner == 0 ? (height * 8 * static_cast<std::int32_t>(button.text.size()) + height * 3 + 21) / 43 : boxHeight;
   if (button.shown != button.text || button.shownHeight != height) {
     void* text = nullptr;
     kStringNew(&text, nullptr, button.text.c_str());
@@ -9525,7 +9841,7 @@ int Ask(int corner, const char* click, unsigned id, bool refresh, std::wstring* 
 
 }  // namespace
 
-// From the three panel hooks, with the button, its click command and its ID (0 where the panel gives none).
+// From the panel hooks, with the button, its click command and its ID (0 where the panel gives none).
 extern "C" void __stdcall UhcCornerButton(const char* gadget, const char* click, unsigned id) {
   if (gadget == nullptr || click == nullptr) {
     return;
@@ -9571,6 +9887,14 @@ extern "C" void __stdcall UhcCornerButton(const char* gadget, const char* click,
   }
 }
 
+// From the unit modes' layout, with the button and its mode's ID. The button of the mode in use has no click command, so
+// the keys get the one of the mode, as the panel writes it for the others.
+extern "C" void __stdcall UhcCornerModeButton(const char* gadget, std::int32_t mode) {
+  char click[32];
+  sprintf_s(click, "squadMode(%d", mode);
+  UhcCornerButton(gadget, click, 0);
+}
+
 // The button vtable's slot +10h: thiscall(gadget), no arguments.
 extern "C" void __fastcall UhcCornerDraw(char* gadget, void* unusedEdx) {
   kDraw(gadget, unusedEdx);
@@ -9610,6 +9934,7 @@ extern "C" void __fastcall UhcCornerDraw(char* gadget, void* unusedEdx) {
 extern "C" void UhcCornerCmdHook();
 extern "C" void UhcCornerNativeHook();
 extern "C" void UhcCornerRouteHook();
+extern "C" void UhcCornerModeHook();
 
 namespace uhc {
 
@@ -9620,13 +9945,14 @@ bool AddButtonCornerText(const char* feature, ButtonCornerText text, bool live, 
   }
   if (!g_installed) {
     if (!VerifyAll(feature, {&sites::kHotkeyCmdButton, &sites::kHotkeyNativeButton, &sites::kHotkeyRouteButton,
-                             &sites::kHotkeyButtonDrawSlot, &sites::kHotkeyGadgetDraw, &sites::kBStringFromWide,
-                             &sites::kBStringFree}) ||
+                             &sites::kHotkeyModeButton, &sites::kHotkeyButtonDrawSlot, &sites::kHotkeyGadgetDraw,
+                             &sites::kBStringFromWide, &sites::kBStringFree, &sites::kFontFindByName, &sites::kFontAdd}) ||
         !WriteDword(sites::kHotkeyButtonDrawSlot.va,
                     static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(&UhcCornerDraw))) ||
         !WriteJmp(sites::kHotkeyCmdButton.va + 0x0F, reinterpret_cast<const void*>(&UhcCornerCmdHook), 7) ||
         !WriteJmp(sites::kHotkeyNativeButton.va + 0x0F, reinterpret_cast<const void*>(&UhcCornerNativeHook), 7) ||
-        !WriteJmp(sites::kHotkeyRouteButton.va + 0x0F, reinterpret_cast<const void*>(&UhcCornerRouteHook), 7)) {
+        !WriteJmp(sites::kHotkeyRouteButton.va + 0x0F, reinterpret_cast<const void*>(&UhcCornerRouteHook), 7) ||
+        !WriteJmp(sites::kHotkeyModeButton.va + 0x0F, reinterpret_cast<const void*>(&UhcCornerModeHook), 7)) {
       return false;
     }
     g_installed = true;
@@ -9641,8 +9967,9 @@ bool AddButtonCornerText(const char* feature, ButtonCornerText text, bool live, 
 ### src/hooks/buttoncorners_hooks.asm
 
 ```asm
-; Button corner texts (buttoncorners.h: showButtonHotkeys, researchLimit): the three command panels' per-button
-; points (each right after the button's click command is set on it, EDI the button gadget) and nothing else.
+; Button corner texts (buttoncorners.h: showButtonHotkeys, researchLimit): the per-button points of the three command
+; panels and of the unit modes (each right after the button's click command is set on it, EDI the button gadget) and
+; nothing else.
 ; Each hook re-executes the instruction it replaces and leaves through an explicit jmp to the verified continuation.
 .686
 .model flat, c
@@ -9651,11 +9978,13 @@ option casemap :none
 include common.inc
 
 UhcCornerButton PROTO STDCALL gadget:DWORD, click:DWORD, id:DWORD
+UhcCornerModeButton PROTO STDCALL gadget:DWORD, mode:DWORD
 
 .data
 cmdNext    dd 004625DAh    ; push edx / mov ecx,edi / call 4C555Dh (the shift-click command)
 nativeNext dd 009AE084h    ; push ecx / mov ecx,edi / call 4C555Dh
 routeNext  dd 009B7EC6h    ; push eax / mov ecx,edi / call 4C555Dh
+modeNext   dd 00996EFCh    ; push edx / mov ecx,edi / call 4C555Dh
 
 .code
 
@@ -9705,7 +10034,684 @@ UhcCornerRouteHook PROC
     jmp routeNext
 UhcCornerRouteHook ENDP
 
+; 0x996EF5 in the layout of a unit's modes (limber, bombard, ...): lea edx,[esp+2B0h] (7 B). EDI is the button, one of
+; the command panel's own grid, so it must be laid out here too or it keeps the text of the train or build button that
+; was there before. [esp+20h] is the mode's ID. The click command at [esp+0B0h] is empty for the mode in use, which
+; keeps its key, so the mode goes instead of it.
+UhcCornerModeHook PROC
+    TRACE_ONCE "button corners unit modes (0x996EF5)"
+    pushad
+    push dword ptr [esp+20h+20h]
+    push edi
+    call UhcCornerModeButton
+    popad
+    lea edx, [esp+2B0h]
+    jmp modeNext
+UhcCornerModeHook ENDP
+
 END
+```
+
+## On/off switch of a passive ability
+
+### src/protoswitch.h
+
+```cpp
+// An on/off switch per player for a passive ability that a proto tag gives (desperateFight, lowHitpointHeal): the tag
+// says whether the proto starts with it, and a Data tech subtype turns it on or off on one player's copy of the proto
+// (techsubtypes.h). Filled while the data loads and by the techs, which run again after a saved game loads; cleared on
+// every data load.
+#pragma once
+
+#include <cstdint>
+#include <unordered_map>
+
+namespace uhc {
+
+class ProtoSwitch {
+ public:
+  // The effect on the player's copy: `tagOn` is the tag's own state, the base of the effect. Returns the new state.
+  bool Change(const char* proto, bool tagOn, float amount, std::uint8_t relativity, bool unapply) {
+    using EffectValueFn = void(__cdecl*)(std::uint8_t, float*, float, float, bool);
+    const std::int32_t id = Id(proto);
+    const float base = tagOn ? 1.0f : 0.0f;
+    auto [found, added] = copies_.try_emplace(proto, Copy{id, base});
+    if (!added && found->second.id != id) {
+      found->second = Copy{id, base};  // the address was another proto's copy before
+    }
+    reinterpret_cast<EffectValueFn>(0x007F892A)(relativity, &found->second.value, base, amount, unapply);
+    return found->second.value > 0.0f;
+  }
+
+  bool On(const char* proto, bool tagOn) const {
+    if (copies_.empty()) {
+      return tagOn;
+    }
+    const auto found = copies_.find(proto);
+    return found == copies_.end() || found->second.id != Id(proto) ? tagOn : found->second.value > 0.0f;
+  }
+
+  bool Empty() const { return copies_.empty(); }
+  void Clear() { copies_.clear(); }
+
+ private:
+  struct Copy {
+    std::int32_t id;  // the proto ID the copy had: a reused address with another ID is ignored
+    float value;
+  };
+  static std::int32_t Id(const char* proto) { return *reinterpret_cast<const std::int32_t*>(proto + 8); }
+
+  std::unordered_map<const char*, Copy> copies_;
+};
+
+}  // namespace uhc
+```
+
+## Hit point losses
+
+### src/hploss.h
+
+```cpp
+// Every loss of hit points that goes through the engine's "add hit points" (0x4823A3): hits of any kind, area damage,
+// poison. One hook, shared with overhealSources and overhealDecay (overhealsources.cpp).
+#pragma once
+
+namespace uhc {
+
+// Called with the unit and the negative amount before the loss is applied, so it may still kill the unit, in the order
+// the keys added them. It can run inside an update over the unit's own actions: change nothing on the unit here.
+using HpLossObserver = void (*)(const char* unit, float amount);
+
+// The key also calls InstallOverhealAddHook, after checking OverhealAddHookInstalled() ? kHpSetter : kOverhealAddEntry.
+bool AddHpLossObserver(HpLossObserver observer);
+
+bool InstallOverhealAddHook();
+bool OverhealAddHookInstalled();
+
+}  // namespace uhc
+```
+
+### src/features/overhealsources.cpp
+
+```cpp
+// overhealSources [UnitType [cap=<percent>] ...] [log]: only heal actions with <CanOverheal>1</CanOverheal> heal
+// marked units above their reference; every other heal stops there.
+//
+// "Marked" and "reference" are overhealHitpointBars' (overheal.cpp, OverhealUsesInitial and
+// OverhealReference, called here through their public forms in overheal_hooks.asm): a unit whose
+// proto is of one of its types with 1e-6 < InitialHitpoints < MaxHitpoints, and its reference
+// InitialHitpoints (or max x Initial / Max when a modifier changed its max). Without that key no
+// unit is marked, so this key needs it.
+//
+// Which heals overheal. The heal action itself says so, in its tactics <action> or its <ProtoAction>
+// (both read through the shared action tag hook, actiontags.h):
+// - <CanOverheal>1</CanOverheal> (default 0): this action heals a marked unit above its reference;
+// - <OverhealCap>percent</OverhealCap> (100 to 1000): at most that % of the reference (never above the max);
+//   without it, up to the max.
+// Above the reference the action heals at its own <Rate>, as below it. The Data tech subtypes CanOverheal
+// (1 on, 0 off) and OverhealCap, with action="<Name>" or allactions="1" (techsubtypes.h), change both on the
+// player's copy of the action, so a tech can give, take away or move the overheal in a game; the values are
+// kept by the copy's address and rebuilt when the techs are applied again (a load). Unit types named in the cfg
+// are an explicit opt-in that still works: a healer of such a type overheals with every heal action, to its
+// type's cap= (the cfg's old rate= is gone: the heal's own rate applies).
+//
+// Four hooks (hooks/overhealsources_hooks.asm):
+// - the add-HP function FUN_004823A3, through which every heal of a unit goes (the heal action,
+//   area heals, regeneration, dances, powers, self heals; damage too, as negative amounts): a
+//   positive amount on a marked unit is lowered so that HP stops at the reference, unless the
+//   heal comes from an overhealing heal action's tick (g_uhcOverhealAllow), which stops at its cap;
+// - the heal tick FUN_009E0B53's "HP < max" test (0x9E0BBB): with the action that heals ([action+4], the
+//   player's copy of the tactics action, the one whose <Rate> entries the tick reads at 0x9E0CCF), the
+//   reference for a marked target and an action that does not overheal, its cap for one that does; the heal
+//   action ends there (state 10) and the healer goes idle;
+// - the tick's add (0x9E0CE9): sets g_uhcOverhealAllow (and the cap) for an overhealing action;
+// - the automatic search FUN_009CD865's first ratio test (0x9CD984), which knows the healer only: a marked unit
+//   is a candidate below the highest limit of the healer's heal actions (the reference when none overheals).
+// The decisions read only the units' protos, actions and HP, the same on every machine.
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <cwchar>
+#include <map>
+#include <set>
+#include <string>
+#include <string_view>
+#include <unordered_map>
+#include <vector>
+
+#include "../actiontags.h"
+#include "../features.h"
+#include "../generated/sites.h"
+#include "../hploss.h"
+#include "../log.h"
+#include "../patch.h"
+#include "../techsubtypes.h"
+#include "../unittypes.h"
+
+extern "C" {
+float UhcOverhealReferenceOf(const char* unit);  // overheal_hooks.asm, cdecl
+float UhcOverhealRatioOf(const char* unit);
+std::int32_t UhcOverhealMarked(const char* proto);
+}
+
+namespace uhc {
+extern void (*g_overhealGain)(const char* unit, bool restartDelay);  // set by overhealDecay
+}
+
+namespace {
+
+constexpr std::size_t kMaxTypes = 8;
+constexpr std::size_t kMaxLossObservers = 4;
+uhc::HpLossObserver g_lossObservers[kMaxLossObservers] = {};  // hploss.h: called for every loss
+std::size_t g_lossObserverCount = 0;
+constexpr int kMaxLogLines = 200;
+constexpr std::int32_t kMinCap = 100;
+constexpr std::int32_t kMaxCap = 1000;
+
+using IsAFn = bool(__thiscall*)(const char* proto, std::int32_t type);
+using UnitFloatFn = float(__thiscall*)(const char* unit);
+const auto kIsA = reinterpret_cast<IsAFn>(0x0044D7FA);
+const auto kMaxHitpoints = reinterpret_cast<UnitFloatFn>(0x00480408);
+const auto kHealthRatio = reinterpret_cast<UnitFloatFn>(0x0045F295);
+using EffectValueFn = void(__cdecl*)(std::uint8_t relativity, float* target, float base, float amount, bool unapply);
+const auto kEffectValue = reinterpret_cast<EffectValueFn>(0x007F892A);
+
+template <typename T>
+T Field(const char* base, std::uint32_t offset) {
+  return *reinterpret_cast<const T*>(base + offset);
+}
+
+// An action of a proto: every player's copy keeps the proto ID [proto+4] and the action's name index [action+4].
+struct ActionKey {
+  std::int32_t proto;
+  std::int32_t name;
+  auto operator<=>(const ActionKey&) const = default;
+};
+
+// The tags of an action, from the data: -1 when absent.
+struct HealTag {
+  std::int32_t canOverheal = -1;
+  std::int32_t cap = -1;
+};
+std::map<ActionKey, HealTag> g_tags;  // filled while the data loads, cleared at each database load
+
+// The tech values of one player's copy of an action, by its address; `key` guards a reused address.
+struct TechHeal {
+  ActionKey key;
+  float canOverheal;
+  float cap;
+  bool hasCan = false;
+  bool hasCap = false;
+};
+std::unordered_map<const char*, TechHeal> g_techs;
+
+// What an action (or a healer) gives above the reference.
+struct Overheal {
+  bool on = false;
+  std::int32_t cap = 0;  // % of the reference; 0: up to the max
+};
+
+std::int32_t g_typeCaps[kMaxTypes] = {};  // the cfg types' cap=, 0 for none
+bool g_log = false;
+bool g_cap = false;  // overhealSources is on
+bool g_addHooked = false;
+int g_logLines = 0;
+std::set<std::string, std::less<>> g_loggedCaps;        // proto names, "log" only
+std::set<std::string, std::less<>> g_loggedSources;     // healed proto names, "log" only
+std::set<std::string, std::less<>> g_loggedSourceCaps;  // proto names, "log" only
+
+const char* ProtoName(const char* unit) {
+  const char* proto = Field<const char*>(unit, 0x5C);
+  const char* name = proto == nullptr ? nullptr : Field<const char*>(proto, 0x10);
+  return name == nullptr ? "?" : name;
+}
+
+bool FirstLog(std::set<std::string, std::less<>>& logged, const char* name) {
+  if (logged.find(std::string_view(name)) != logged.end()) {
+    return false;
+  }
+  logged.emplace(name);
+  return true;
+}
+
+bool LogLine() {
+  if (!g_log || g_logLines >= kMaxLogLines) {
+    return false;
+  }
+  ++g_logLines;
+  return true;
+}
+
+// The name of an action's name index, from the database's list (the one being loaded while the data loads).
+const wchar_t* ActionName(std::int32_t index) {
+  const char* game = *reinterpret_cast<const char* const*>(0x00C66234);
+  const char* db = game == nullptr ? nullptr : Field<const char*>(game, 0x140);
+  if (db == nullptr || index < 0 || index >= Field<std::int32_t>(db, 0x1FDC)) {
+    return nullptr;
+  }
+  return Field<const wchar_t* const*>(db, 0x1FD8)[index];
+}
+
+HealTag TagOf(const ActionKey& key) {
+  const auto found = g_tags.find(key);
+  return found == g_tags.end() ? HealTag{} : found->second;
+}
+
+// The 1 + index of the healer's first cfg type (cfg order), or 0.
+std::int32_t TypeIndex(const char* healer);
+
+// What one action of this healer gives: its tags, then its techs, then the healer's cfg type.
+Overheal OfAction(const char* healer, const char* action) {
+  Overheal out;
+  const char* proto = healer == nullptr ? nullptr : Field<const char*>(healer, 0x5C);
+  if (proto != nullptr && action != nullptr) {
+    const ActionKey key{Field<std::int32_t>(proto, 4), Field<std::int32_t>(action, 4)};
+    const HealTag tag = TagOf(key);
+    out.on = tag.canOverheal == 1;
+    out.cap = tag.cap > 0 ? tag.cap : 0;
+    if (!g_techs.empty()) {
+      const auto tech = g_techs.find(action);
+      if (tech != g_techs.end() && tech->second.key == key) {
+        if (tech->second.hasCan) {
+          out.on = tech->second.canOverheal > 0.5f;
+        }
+        if (tech->second.hasCap) {
+          const float cap = tech->second.cap;
+          out.cap = !(cap >= 1.0f) ? 0 : cap > static_cast<float>(kMaxCap) ? kMaxCap : static_cast<std::int32_t>(cap + 0.5f);
+        }
+      }
+    }
+  }
+  if (!out.on) {
+    const std::int32_t index = TypeIndex(healer);
+    if (index > 0) {
+      out.on = true;
+      out.cap = g_typeCaps[index - 1];
+    }
+  }
+  return out;
+}
+
+// The most any heal action of this healer gives (the search knows the healer only).
+Overheal OfHealer(const char* healer) {
+  Overheal best;
+  const char* proto = healer == nullptr ? nullptr : Field<const char*>(healer, 0x5C);
+  const char* set = proto == nullptr ? nullptr : Field<const char*>(proto, 0x44);
+  if (set != nullptr) {
+    char* const* actions = Field<char* const*>(set, 0x1C);
+    const std::int32_t count = Field<std::int32_t>(set, 0x20);
+    for (std::int32_t i = 0; actions != nullptr && i < count; ++i) {
+      const Overheal one = OfAction(healer, actions[i]);
+      if (one.on && (!best.on || one.cap == 0 || (best.cap != 0 && one.cap > best.cap))) {
+        best = one;
+      }
+    }
+  }
+  if (!best.on) {
+    best = OfAction(healer, nullptr);  // the cfg type alone
+  }
+  return best;
+}
+
+// The most HP this overheal gives the target: cap % of the reference (at most the max), else the max.
+float LimitOf(const char* target, const Overheal& overheal) {
+  const float max = kMaxHitpoints(target);
+  if (overheal.cap <= 0) {
+    return max;
+  }
+  const float limit = UhcOverhealReferenceOf(target) * (static_cast<float>(overheal.cap) * 0.01f);
+  return limit < max ? limit : max;
+}
+
+// --- the tags --------------------------------------------------------------------------------------------------
+
+bool ParseCap(const wchar_t* text, std::int32_t* out) {
+  if (text == nullptr) {
+    return false;
+  }
+  std::wstring value = text;
+  while (!value.empty() && (value.back() == L'%' || value.back() == L' ')) {
+    value.pop_back();
+  }
+  wchar_t* end = nullptr;
+  const double number = std::wcstod(value.c_str(), &end);
+  if (value.empty() || end != value.c_str() + value.size() || !(number >= kMinCap) || !(number <= kMaxCap)) {
+    return false;
+  }
+  *out = static_cast<std::int32_t>(number + 0.5);
+  return true;
+}
+
+void OnActionTag(const uhc::ActionTag& tag) {
+  const bool can = _wcsicmp(tag.name, L"CanOverheal") == 0;
+  if (!can && _wcsicmp(tag.name, L"OverhealCap") != 0) {
+    return;
+  }
+  const wchar_t* tagName = can ? L"CanOverheal" : L"OverhealCap";
+  const ActionKey key{Field<std::int32_t>(tag.proto, 4), Field<std::int32_t>(tag.action, 4)};
+  const char* protoName = Field<const char*>(tag.proto, 0x10);
+  const wchar_t* text = tag.text == nullptr ? L"" : tag.text;
+  const wchar_t* actionName = ActionName(key.name);
+  if (key.name < 0) {
+    uhc::Log(L"overhealSources: proto %hs: <%ls> before the action's <name>, ignored", protoName ? protoName : "?",
+             tagName);
+    return;
+  }
+  if (actionName != nullptr) {
+    std::wstring lower = actionName;
+    for (wchar_t& c : lower) {
+      c = static_cast<wchar_t>(towlower(c));
+    }
+    if (lower.find(L"heal") == std::wstring::npos) {
+      uhc::Log(L"overhealSources: proto %hs, action %ls: <%ls> is for heal actions only, ignored",
+               protoName ? protoName : "?", actionName, tagName);
+      return;
+    }
+  }
+  HealTag& value = g_tags[key];
+  if (can) {
+    if (_wcsicmp(text, L"1") == 0 || _wcsicmp(text, L"true") == 0) {
+      value.canOverheal = 1;
+    } else if (_wcsicmp(text, L"0") == 0 || _wcsicmp(text, L"false") == 0) {
+      value.canOverheal = 0;
+    } else {
+      uhc::Log(L"overhealSources: proto %hs, action %ls: <CanOverheal>%ls</CanOverheal> needs 1 or 0, ignored",
+               protoName ? protoName : "?", actionName ? actionName : L"?", text);
+      return;
+    }
+  } else if (!ParseCap(text, &value.cap)) {
+    uhc::Log(L"overhealSources: proto %hs, action %ls: <OverhealCap>%ls</OverhealCap> needs a percent from %d to %d, "
+             L"ignored",
+             protoName ? protoName : "?", actionName ? actionName : L"?", text, kMinCap, kMaxCap);
+    return;
+  }
+  if (g_log) {
+    uhc::Log(L"overhealSources: proto %hs, action %ls (%ls): <%ls> %ls", protoName ? protoName : "?",
+             actionName ? actionName : L"?", tag.source == uhc::ActionSource::kTactics ? L"tactics" : L"protoy", tagName,
+             text);
+  }
+}
+
+void Forget(char*) {
+  g_tags.clear();
+  g_techs.clear();
+}
+
+// --- the tech subtypes -----------------------------------------------------------------------------------------
+
+TechHeal& TechOf(char* action, const char* proto) {
+  const ActionKey key{Field<std::int32_t>(proto, 4), Field<std::int32_t>(action, 4)};
+  auto inserted = g_techs.emplace(action, TechHeal{key, 0.0f, 0.0f});
+  if (!(inserted.first->second.key == key)) {
+    inserted.first->second = TechHeal{key, 0.0f, 0.0f};  // the address was another action's copy before
+  }
+  TechHeal& tech = inserted.first->second;
+  const HealTag tag = TagOf(key);
+  if (!tech.hasCan) {
+    tech.canOverheal = tag.canOverheal == 1 ? 1.0f : 0.0f;
+  }
+  if (!tech.hasCap) {
+    tech.cap = tag.cap > 0 ? static_cast<float>(tag.cap) : 0.0f;
+  }
+  return tech;
+}
+
+void LogTech(const wchar_t* subtype, const TechHeal& tech, std::uint8_t relativity, float amount, bool unapply,
+             float before, float after) {
+  if (LogLine()) {
+    const wchar_t* name = ActionName(tech.key.name);
+    uhc::Log(L"overhealSources: proto %d, action %ls, tech subtype %ls, relativity %u, amount %g%ls: %g -> %g",
+             tech.key.proto, name ? name : L"?", subtype, relativity, static_cast<double>(amount),
+             unapply ? L" (removed)" : L"", static_cast<double>(before), static_cast<double>(after));
+  }
+}
+
+void ChangeCanOverheal(char* action, const char* baseAction, const char* proto, float amount, std::uint8_t relativity,
+                       bool unapply) {
+  TechHeal& tech = TechOf(action, proto);
+  const HealTag base = baseAction == nullptr ? HealTag{} : TagOf({Field<std::int32_t>(proto, 4), Field<std::int32_t>(baseAction, 4)});
+  const float before = tech.canOverheal;
+  kEffectValue(relativity, &tech.canOverheal, base.canOverheal == 1 ? 1.0f : 0.0f, amount, unapply);
+  tech.hasCan = true;
+  LogTech(L"CanOverheal", tech, relativity, amount, unapply, before, tech.canOverheal);
+}
+
+void ChangeOverhealCap(char* action, const char* baseAction, const char* proto, float amount, std::uint8_t relativity,
+                       bool unapply) {
+  TechHeal& tech = TechOf(action, proto);
+  const HealTag base = baseAction == nullptr ? HealTag{} : TagOf({Field<std::int32_t>(proto, 4), Field<std::int32_t>(baseAction, 4)});
+  const float before = tech.cap;
+  kEffectValue(relativity, &tech.cap, base.cap > 0 ? static_cast<float>(base.cap) : 0.0f, amount, unapply);
+  tech.hasCap = true;
+  LogTech(L"OverhealCap", tech, relativity, amount, unapply, before, tech.cap);
+}
+
+}  // namespace
+
+extern "C" {
+std::int32_t g_uhcOverhealSourceTypes[kMaxTypes] = {-1, -1, -1, -1, -1, -1, -1, -1};
+std::int32_t g_uhcOverhealSourceTypeCount = 0;
+std::int32_t g_uhcOverhealAllow = 0;  // set by the tick hook around an overhealing action's add
+std::int32_t g_uhcOverhealRegen = 0;  // set by overhealDecay's hooks around a regeneration's add
+std::int32_t g_uhcOverhealAllowCap = 0;  // that action's cap, % of the reference (0: the max)
+
+void UhcOverhealAddHook();
+void UhcOverhealTickMaxHook();
+void UhcOverhealTickAddHook();
+void UhcOverhealSearchRatioHook();
+
+// The most HP this heal action ([action+4], its healer at [action+10h]) gives the target: the reference for a
+// marked target and an action that does not overheal, else its cap or the stock max. From the tick hook
+// (0x9E0BBB), in ST0.
+float __stdcall UhcOverhealTickLimit(const char* target, const char* unitAction) {
+  const char* proto = Field<const char*>(target, 0x5C);
+  if (proto == nullptr || UhcOverhealMarked(proto) == 0) {
+    return kMaxHitpoints(target);
+  }
+  const Overheal overheal = OfAction(Field<const char*>(unitAction, 0x10), Field<const char*>(unitAction, 4));
+  return overheal.on ? LimitOf(target, overheal) : UhcOverhealReferenceOf(target);
+}
+
+// Around the tick's add (0x9E0CE9): 1 for an overhealing action (its cap in g_uhcOverhealAllowCap), else 0.
+std::int32_t __stdcall UhcOverhealTickSource(const char* unitAction) {
+  const Overheal overheal = OfAction(Field<const char*>(unitAction, 0x10), Field<const char*>(unitAction, 4));
+  g_uhcOverhealAllowCap = overheal.cap;
+  return overheal.on ? 1 : 0;
+}
+
+// The automatic search's ratio of a candidate for this healer (0x9CD984), in ST0: HP over the limit of the
+// healer's best heal action with the stock rules of 0x45F295 (0 below 1e-6, 1.0 from the limit on), so a unit
+// at that limit is no candidate; the stock ratio for an unmarked unit or an overheal up to the max.
+float __stdcall UhcOverhealSearchRatio(const char* candidate, const char* healer) {
+  const char* proto = Field<const char*>(candidate, 0x5C);
+  if (proto == nullptr || UhcOverhealMarked(proto) == 0) {
+    return kHealthRatio(candidate);
+  }
+  const Overheal overheal = OfHealer(healer);
+  if (!overheal.on) {
+    return UhcOverhealRatioOf(candidate);
+  }
+  if (overheal.cap <= 0) {
+    return kHealthRatio(candidate);
+  }
+  const float limit = LimitOf(candidate, overheal);
+  const float hp = Field<float>(candidate, 0x64);
+  if (!(limit >= 1e-6f)) {
+    return 0.0f;
+  }
+  return hp >= limit ? 1.0f : hp / limit;
+}
+
+// From the add-HP hook, before every HP addition: with overhealSources a positive amount on a marked
+// unit is lowered so that HP does not pass the reference, unless an overhealing action's tick is adding
+// it (then its cap); with overhealDecay a unit that still goes above its reference is noted.
+void __stdcall UhcOverhealAddHp(const char* unit, float* amount) {
+  if (!(*amount > 0.0f)) {
+    for (std::size_t i = 0; *amount < 0.0f && i < g_lossObserverCount; ++i) {
+      g_lossObservers[i](unit, *amount);
+    }
+    return;
+  }
+  const char* proto = Field<const char*>(unit, 0x5C);
+  if (proto == nullptr || UhcOverhealMarked(proto) == 0) {
+    return;
+  }
+  const float reference = UhcOverhealReferenceOf(unit);
+  const float hp = Field<float>(unit, 0x64);
+  if (g_cap && g_uhcOverhealAllow != 0 && g_uhcOverhealAllowCap > 0) {
+    const float limit = reference * (static_cast<float>(g_uhcOverhealAllowCap) * 0.01f);
+    if (hp + *amount > limit) {
+      if (g_log && FirstLog(g_loggedSourceCaps, ProtoName(unit))) {
+        uhc::Log(L"overhealSources: an overheal of unit %d (%hs) stops at its cap %.1f, %d %% of its 100 %% %.1f "
+                 L"(HP %.1f + %.2f); logged once per proto",
+                 Field<std::int32_t>(unit, 0x10), ProtoName(unit), static_cast<double>(limit), g_uhcOverhealAllowCap,
+                 static_cast<double>(reference), static_cast<double>(hp), static_cast<double>(*amount));
+      }
+      *amount = limit > hp ? limit - hp : 0.0f;
+    }
+  }
+  if (!g_cap || g_uhcOverhealAllow != 0) {
+    if (uhc::g_overhealGain != nullptr && hp + *amount > reference) {
+      uhc::g_overhealGain(unit, g_uhcOverhealRegen == 0);
+    }
+    if (g_cap && g_log && hp + *amount > reference && FirstLog(g_loggedSources, ProtoName(unit))) {
+      uhc::Log(L"overhealSources: unit %d (%hs) is healed above its 100 %% %.1f by an overhealing heal (HP %.1f + "
+               L"%.2f); logged once per proto",
+               Field<std::int32_t>(unit, 0x10), ProtoName(unit), static_cast<double>(reference),
+               static_cast<double>(hp), static_cast<double>(*amount));
+    }
+    return;
+  }
+  if (hp + *amount <= reference) {
+    return;
+  }
+  const float capped = reference > hp ? reference - hp : 0.0f;
+  if (g_log && FirstLog(g_loggedCaps, ProtoName(unit))) {
+    uhc::Log(L"overhealSources: a heal of unit %d (%hs) stops at its 100 %% %.1f (HP %.1f, +%.2f -> +%.2f; not "
+             L"from an overhealing heal); logged once per proto",
+             Field<std::int32_t>(unit, 0x10), ProtoName(unit), static_cast<double>(reference),
+             static_cast<double>(hp), static_cast<double>(*amount), static_cast<double>(capped));
+  }
+  *amount = capped;
+}
+}
+
+namespace {
+
+std::int32_t TypeIndex(const char* healer) {
+  const char* proto = healer == nullptr ? nullptr : Field<const char*>(healer, 0x5C);
+  for (std::int32_t i = 0; proto != nullptr && i < g_uhcOverhealSourceTypeCount; ++i) {
+    if (g_uhcOverhealSourceTypes[i] >= 0 && kIsA(proto, g_uhcOverhealSourceTypes[i])) {
+      return i + 1;
+    }
+  }
+  return 0;
+}
+
+}  // namespace
+
+namespace uhc {
+
+void (*g_overhealGain)(const char* unit, bool restartDelay) = nullptr;
+
+bool AddHpLossObserver(HpLossObserver observer) {
+  if (g_lossObserverCount == kMaxLossObservers) {
+    Log(L"hit point losses: more than %u observers", static_cast<unsigned>(kMaxLossObservers));
+    return false;
+  }
+  g_lossObservers[g_lossObserverCount++] = observer;
+  return true;
+}
+
+bool InstallOverhealAddHook() {
+  if (!g_addHooked) {
+    // Replaces push ecx / push esi / mov esi,ecx / cmp dword ptr [esi+8],8 at 0x4823A3.
+    g_addHooked = WriteJmp(0x004823A3, reinterpret_cast<const void*>(&UhcOverhealAddHook), 8);
+  }
+  return g_addHooked;
+}
+
+bool OverhealAddHookInstalled() { return g_addHooked; }
+
+Outcome ApplyOverhealSources(const Config& config) {
+  const Config::Args* args = config.First("overhealSources");
+  if (args == nullptr) {
+    return Outcome::kNotConfigured;
+  }
+  if (config.First("overhealHitpointBars") == nullptr) {
+    Log(L"overhealSources: needs overhealHitpointBars, whose unit types mark the units with a reference below their "
+        L"max; feature not applied");
+    return Outcome::kFailed;
+  }
+  std::vector<std::string> typeNames;
+  for (const std::string& arg : *args) {
+    const bool cap = _strnicmp(arg.c_str(), "cap=", 4) == 0;
+    if (_stricmp(arg.c_str(), "log") == 0) {
+      g_log = true;
+    } else if (_strnicmp(arg.c_str(), "rate=", 5) == 0) {
+      Log(L"overhealSources: %hs: rate= is gone, an overhealing action heals at its own <Rate>; ignored", arg.c_str());
+    } else if (cap) {
+      std::string text = arg.substr(4);
+      if (!text.empty() && text.back() == '%') {
+        text.pop_back();
+      }
+      char* end = nullptr;
+      const long value = std::strtol(text.c_str(), &end, 10);
+      const bool valid = !text.empty() && end == text.c_str() + text.size() && value <= kMaxCap && value >= kMinCap;
+      if (typeNames.empty() || !valid) {
+        Log(L"overhealSources: %hs: expected <UnitType> [cap=<percent>, 100 to 1000] after each type; feature not "
+            L"applied",
+            arg.c_str());
+        return Outcome::kFailed;
+      }
+      g_typeCaps[typeNames.size() - 1] = static_cast<std::int32_t>(value);
+    } else if (arg.find('=') != std::string::npos) {
+      Log(L"overhealSources: %hs: expected [<UnitType> [cap=<percent>] ...] [log]; feature not applied", arg.c_str());
+      return Outcome::kFailed;
+    } else if (typeNames.size() == kMaxTypes) {
+      Log(L"overhealSources: more than %u unit types (expected: [UnitType ...] [log]); feature not applied",
+          static_cast<unsigned>(kMaxTypes));
+      return Outcome::kFailed;
+    } else {
+      typeNames.push_back(arg);
+    }
+  }
+  if (!VerifyAll("overhealSources", {&sites::kOverhealAddEntry, &sites::kHealTickMax, &sites::kHealTickAdd,
+                                     &sites::kHealSearchRatio, &sites::kMaxHitpointsGetter, &sites::kHealthRatio,
+                                     &sites::kIsA})) {
+    return Outcome::kFailed;
+  }
+  for (std::size_t i = 0; i < typeNames.size(); ++i) {
+    if (!RequestAbstractUnitType(typeNames[i].c_str(), &g_uhcOverhealSourceTypes[i])) {
+      return Outcome::kFailed;
+    }
+  }
+  g_uhcOverhealSourceTypeCount = static_cast<std::int32_t>(typeNames.size());
+  g_cap = true;
+  if (!AddActionTagHandler(&OnActionTag) || !AddTechActionSubtype("CanOverheal", &ChangeCanOverheal) ||
+      !AddTechActionSubtype("OverhealCap", &ChangeOverhealCap) || !OnDatabaseLoad(&Forget) || !InstallOverhealAddHook() ||
+      !WriteJmp(0x009E0BBB, reinterpret_cast<const void*>(&UhcOverhealTickMaxHook), 5) ||
+      !WriteJmp(0x009E0CE9, reinterpret_cast<const void*>(&UhcOverhealTickAddHook), 5) ||
+      !WriteJmp(0x009CD984, reinterpret_cast<const void*>(&UhcOverhealSearchRatioHook), 5)) {
+    return Outcome::kFailed;
+  }
+  std::string names;
+  for (std::size_t i = 0; i < typeNames.size(); ++i) {
+    names += (i == 0 ? "; and every heal of a healer of unittype " : ", ") + typeNames[i];
+    if (g_typeCaps[i] > 0) {
+      char text[32];
+      std::snprintf(text, sizeof text, " (up to %d %%)", g_typeCaps[i]);
+      names += text;
+    }
+  }
+  Log(L"overhealSources: only heal actions with <CanOverheal>1</CanOverheal> (Data subtypes CanOverheal and "
+      L"OverhealCap) heal marked units above their 100 %%%hs; every other heal stops there%ls (multiplayer unverified)",
+      names.c_str(), g_log ? L"; the tags, techs, first cap and overheal of each proto logged" : L"");
+  return Outcome::kApplied;
+}
+
+}  // namespace uhc
 ```
 
 ## ROF reads
@@ -9773,7 +10779,7 @@ std::int32_t g_uhcRofGate = 0;
 
 namespace {
 
-constexpr std::size_t kMaxFilters = 4;
+constexpr std::size_t kMaxFilters = 6;
 
 struct Slot {
   uhc::RofFilter filter;

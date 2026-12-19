@@ -9,14 +9,17 @@ Every feature also needs the core [helpers](helpers.md): the site table, patchin
 Contents:
 - [dodgeAnyUnit, dodgeSoundSet and criticalSoundSet](#dodgeanyunit-dodgesoundset-and-criticalsoundset)
 - [damageOverTime](#damageovertime)
+- [shieldAuras](#shieldauras)
 - [damagePropagation](#damagepropagation)
 - [spreadAnyAccuracy](#spreadanyaccuracy)
+- [desperateFight](#desperatefight)
 - [containedUnitsROF](#containedunitsrof)
 - [numberOfShots](#numberofshots)
 - [multiLaunchpoint](#multilaunchpoint)
 - [retargetInAction](#retargetinaction)
 - [handReachCharge and handChargeRetarget](#handreachcharge-and-handchargeretarget)
 - [powerShots](#powershots)
+- [attackTargetLock](#attacktargetlock)
 - [turretArc](#turretarc)
 - [accuracyTechs](#accuracytechs)
 - [broadsideMuzzleLimit](#broadsidemuzzlelimit)
@@ -34,6 +37,7 @@ Contents:
 - [veterancyBonus](#veterancybonus)
 - [killSpawn](#killspawn)
 - [partisans](#partisans)
+- [lowHitpointHeal](#lowhitpointheal)
 - [detonationDeath](#detonationdeath)
 - [impactBoneFix](#impactbonefix)
 - [customImpactTypes](#customimpacttypes)
@@ -752,7 +756,8 @@ Sites: `TakeDamageEntry` `0x49B3D9` (14 B), `SnareTargetCheck` `0x4DD1DE` (35 B)
 
 ```cpp
 // One wrapper around TakeDamage FUN_0049B3D9 (float thiscall(unit, 13 arguments), ret 34h), shared by every key
-// that acts on a hit (damageOverTime, damagePropagation): a single jmp at its entry, whichever of those keys are on.
+// that acts on a hit (damageOverTime, damagePropagation, kothBaseProtection): a single jmp at its entry, whichever of
+// those keys are on.
 #pragma once
 
 #include <cstdint>
@@ -778,7 +783,8 @@ struct TakeDamageArgs {
   static bool Flag(std::int32_t value) { return (value & 0xFF) != 0; }
 };
 
-// The stock TakeDamage, below the wrapper: no handler or observer sees this call. Returns the damage dealt.
+// The stock TakeDamage, below the wrapper: no handler or observer sees this call, only the guards. Returns the damage
+// dealt.
 float TakeDamageStock(char* unit, const TakeDamageArgs& args);
 
 // Asked in the order the keys added them (their kFeatures order); the first that returns true has dealt the hit
@@ -787,9 +793,15 @@ using TakeDamageHandler = bool (*)(char* unit, const TakeDamageArgs& args, float
 // Called after the hit (stock or a handler's) with the original arguments and the damage dealt.
 using TakeDamageObserver = void (*)(char* unit, const TakeDamageArgs& args, float dealt);
 
+// Asked by TakeDamageStock before the stock call, so it sees every hit: the game's, a handler's shares and the ticks a
+// key deals. The first that returns true cancels that hit: 0 damage, and none of its effects on the unit. It runs at
+// every hit of the game: cheapest test first.
+using TakeDamageGuard = bool (*)(const char* unit, const TakeDamageArgs& args);
+
 // Each writes the wrapper's jmp the first time (after checking the site's stock bytes) and adds its callback.
 bool AddTakeDamageHandler(TakeDamageHandler handler);
 bool AddTakeDamageObserver(TakeDamageObserver observer);
+bool AddTakeDamageGuard(TakeDamageGuard guard);
 
 }  // namespace uhc
 ```
@@ -818,6 +830,8 @@ uhc::TakeDamageHandler g_handlers[kMax] = {};
 std::size_t g_handlerCount = 0;
 uhc::TakeDamageObserver g_observers[kMax] = {};
 std::size_t g_observerCount = 0;
+uhc::TakeDamageGuard g_guards[kMax] = {};
+std::size_t g_guardCount = 0;
 bool g_installed = false;
 
 }  // namespace
@@ -870,6 +884,11 @@ bool Install() {
 namespace uhc {
 
 float TakeDamageStock(char* unit, const TakeDamageArgs& a) {
+  for (std::size_t i = 0; i < g_guardCount; ++i) {
+    if (g_guards[i](unit, a)) {
+      return 0.0f;
+    }
+  }
   return reinterpret_cast<StockFn>(&UhcTakeDamageStock)(unit, nullptr, a.player, a.proto, a.action, a.attacker,
                                                          a.multiplier, a.damage, a.cap, a.p8, a.p9, a.p10, a.p11,
                                                          a.p12, a.p13);
@@ -896,6 +915,18 @@ bool AddTakeDamageObserver(TakeDamageObserver observer) {
     return false;
   }
   g_observers[g_observerCount++] = observer;
+  return true;
+}
+
+bool AddTakeDamageGuard(TakeDamageGuard guard) {
+  if (g_guardCount == kMax) {
+    Log(L"TakeDamage: more than %u guards", static_cast<unsigned>(kMax));
+    return false;
+  }
+  if (!Install()) {
+    return false;
+  }
+  g_guards[g_guardCount++] = guard;
   return true;
 }
 
@@ -1836,6 +1867,387 @@ bool Poison(const char* unit, std::wstring* out) {
   }
   wchar_t text[48];
   swprintf_s(text, L"%u x %.0fs", static_cast<unsigned>(stacks), static_cast<double>(end - now) / 1000.0);
+  *out = text;
+  return true;
+}
+
+}  // namespace uhc::unitinfo
+```
+
+## shieldAuras
+
+Contract: [shieldAuras](../porting-to-another-dll.md#shieldauras).
+
+Besides the core helpers, it needs: [`modifiers.h`](helpers.md#modifier-walk), [`modifytypes.h`](helpers.md#modify-types), [`unitinfo.h`](helpers.md#unit-info-for-the-panels).
+
+Sites: `UnitById` `0x44CC6D` (58 B), `UnitIsDead` `0x4802C6` (16 B), `PlayerIsEnemy` `0x484D2D` (32 B), `SnareCollector` `0x49F34B` (121 B), `ShieldAuraVtable` `0x9CFF87` (6 B), `ShieldAuraTargets` `0x9D069F` (10 B).
+
+### src/features/shieldauras.cpp
+
+```cpp
+// shieldAuras: an AutoRangedModify action with <ModifyType>Shield</ModifyType>: the aura's carrier takes a share
+// (<ModifyMultiplier>) of the damage that the units it reaches receive from an enemy.
+//
+// Stock: the name is unknown, so the aura gives its targets a modifier of stat -1 and nothing happens. The key adds the
+// name as stat 49h (modifytypes.h). The aura itself is the stock one: range, types, allies, the model on its targets
+// and <ModifyExclusive> work as for any other, and the modifier is saved with the game.
+//
+// A hit (takedamage.h, as a handler): the unit's stat-49h modifiers say what share is taken. A modifier does not name
+// its carrier, but the carrier's action holds {unit ID, modifier ID} for each of its targets ([action+68h], count
+// [+6Ch], written at 0x9D069F / 0x9D06A5): that pair is looked up once, with a sweep of the units, and then checked at
+// every hit. So nothing of the key's own is saved, and what it remembers never changes a result: a pair belongs to one
+// carrier.
+//
+// The unit takes (1 - share) of the hit through the stock function, with its armor. The carrier takes what that kept
+// away: the damage dealt x share / (1 - share), as it is, or with "armor" the share of the hit as a hit of its own,
+// with its own armor and bonuses. Of several carriers only the one with the largest share pays (the one with the most
+// HP when they tie); with "stack" each pays its share of what the others left.
+#include <algorithm>
+#include <cstdint>
+#include <string>
+#include <unordered_map>
+#include <vector>
+
+#include "../features.h"
+#include "../generated/sites.h"
+#include "../log.h"
+#include "../modifiers.h"
+#include "../modifytypes.h"
+#include "../patch.h"
+#include "../takedamage.h"
+#include "../unitinfo.h"
+
+namespace {
+
+constexpr std::int32_t kStatShield = 0x49;         // the ModifyType stat; no stock stat or other key uses it
+constexpr std::uint32_t kGameGlobal = 0x00C66234;  // game; +13Ch world
+constexpr std::uint32_t kAuraVtable = 0x00B97168;  // the AutoRangedModify unit action (ctor 0x9CFF89)
+constexpr float kMaxShare = 0.95f;                 // the unit hit always takes a part: the carrier's is derived from it
+constexpr std::size_t kMaxRemembered = 8192;
+constexpr int kMaxLogLines = 400;
+
+using UnitByIdFn = char*(__thiscall*)(const char* world, std::int32_t id);
+using IsEnemyFn = bool(__thiscall*)(const char* player, std::int32_t id);
+using UnitBoolFn = bool(__thiscall*)(const char* unit);
+
+const auto kUnitById = reinterpret_cast<UnitByIdFn>(0x0044CC6D);
+const auto kIsEnemy = reinterpret_cast<IsEnemyFn>(0x00484D2D);
+const auto kIsDead = reinterpret_cast<UnitBoolFn>(0x004802C6);
+
+template <typename T>
+T Field(const char* base, std::uint32_t offset) {
+  return *reinterpret_cast<const T*>(base + offset);
+}
+
+struct Target {  // one entry of an aura action's list
+  std::int32_t unit;
+  std::int32_t modifier;
+};
+
+struct Shield {
+  std::int32_t modifier;
+  float share;
+  char* carrier;
+};
+
+bool g_applied = false;
+bool g_stack = false;
+bool g_armor = false;
+bool g_log = false;
+bool g_busy = false;  // inside a shared hit: what it sets off (a blast at a kill) is not shared again
+bool g_firstLogged = false;
+int g_logLines = 0;
+std::vector<Shield> g_shields;  // reused by every hit; only the simulation touches it
+// (unit ID, modifier ID) -> the carrier's unit ID, for g_world. Checked at each use.
+std::unordered_map<std::uint64_t, std::int32_t> g_carriers;
+const char* g_world = nullptr;
+
+const char* World() {
+  const char* game = *reinterpret_cast<const char* const*>(kGameGlobal);
+  return game == nullptr ? nullptr : Field<const char*>(game, 0x13C);
+}
+
+std::int32_t UnitId(const char* unit) { return Field<std::int32_t>(unit, 0x10); }
+float Hitpoints(const char* unit) { return Field<float>(unit, 0x64); }
+
+const char* ProtoName(const char* unit) {
+  const char* proto = Field<const char*>(unit, 0x5C);
+  const char* name = proto == nullptr ? nullptr : Field<const char*>(proto, 0x10);
+  return name == nullptr ? "?" : name;
+}
+
+// True if one of the actions in the list, or of their children, is a Shield aura that gave `modifier` to the unit.
+bool ListHolds(const char* list, std::int32_t unit, std::int32_t modifier, int depth) {
+  if (depth > uhc::modifiers::kMaxDepth) {
+    return false;
+  }
+  const std::int32_t count = Field<std::int32_t>(list, 0);
+  const char* const* actions = Field<const char* const*>(list, 8);
+  for (std::int32_t i = 0; i < count; ++i) {
+    const char* action = actions[i];
+    if (action == nullptr) {
+      continue;
+    }
+    if (Field<std::uint32_t>(action, 0) == kAuraVtable) {
+      const char* tactics = Field<const char*>(action, 0x04);
+      if (tactics != nullptr && Field<std::int8_t>(tactics, 0xB8) == kStatShield) {
+        const Target* targets = Field<const Target*>(action, 0x68);
+        const std::int32_t n = Field<std::int32_t>(action, 0x6C);
+        for (std::int32_t t = 0; targets != nullptr && t < n; ++t) {
+          if (targets[t].unit == unit && targets[t].modifier == modifier) {
+            return true;
+          }
+        }
+      }
+    }
+    if (ListHolds(action + 0x40, unit, modifier, depth + 1)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+bool Carries(const char* carrier, std::int32_t unit, std::int32_t modifier) {
+  const char* list = uhc::modifiers::ModifierList(carrier);
+  return list != nullptr && ListHolds(list, unit, modifier, 0);
+}
+
+char* CarrierOf(const char* world, const char* unit, std::int32_t modifier) {
+  if (world != g_world || g_carriers.size() > kMaxRemembered) {
+    g_world = world;
+    g_carriers.clear();
+  }
+  const std::int32_t id = UnitId(unit);
+  const std::uint64_t key =
+      (static_cast<std::uint64_t>(static_cast<std::uint32_t>(id)) << 32) | static_cast<std::uint32_t>(modifier);
+  if (const auto found = g_carriers.find(key); found != g_carriers.end()) {
+    char* carrier = kUnitById(world, found->second);
+    if (carrier != nullptr && Carries(carrier, id, modifier)) {
+      return carrier;
+    }
+    g_carriers.erase(found);
+  }
+  const std::int32_t count = Field<std::int32_t>(world, 0x10);
+  char* const* table = Field<char* const*>(world, 0x0C);
+  for (std::int32_t i = 0; table != nullptr && i < count; ++i) {
+    if (table[i] != nullptr && Carries(table[i], id, modifier)) {
+      g_carriers[key] = UnitId(table[i]);
+      return table[i];
+    }
+  }
+  return nullptr;
+}
+
+// A carrier that can pay for the unit: alive, on the map, and not an enemy (an aura keeps a unit that was converted).
+bool CanPay(const char* carrier, const char* unit) {
+  const char* owner = Field<const char*>(unit, 0x44);
+  const char* other = Field<const char*>(carrier, 0x44);
+  return owner != nullptr && other != nullptr && Field<std::int32_t>(carrier, 0x6C) == -1 &&
+         Hitpoints(carrier) > 0.0f && !kIsDead(carrier) &&
+         (other == owner || !kIsEnemy(other, Field<std::int32_t>(owner, 0)));
+}
+
+// Fills g_shields with the carriers that pay for a hit on the unit, the largest share first.
+void FindShields(const char* world, const char* unit) {
+  g_shields.clear();
+  const char* sub = Field<const char*>(unit, 0xB4);
+  const char* list = uhc::modifiers::ModifierList(unit);
+  if (sub == nullptr || Field<const char*>(sub, 0xC8) == nullptr || list == nullptr) {
+    return;  // it never had a stat modifier
+  }
+  auto visit = [](const char* action) {
+    if (Field<std::int32_t>(action, 0x64) == kStatShield) {
+      const float share = Field<float>(action, 0x68);
+      if (share > 0.0f) {
+        g_shields.push_back({Field<std::int32_t>(action, 0x08), (std::min)(share, kMaxShare), nullptr});
+      }
+    }
+    return true;
+  };
+  uhc::modifiers::WalkModifiers(list, visit, 0);
+  if (g_shields.empty()) {
+    return;
+  }
+  for (Shield& shield : g_shields) {
+    shield.carrier = CarrierOf(world, unit, shield.modifier);
+  }
+  std::erase_if(g_shields, [unit](const Shield& shield) {
+    return shield.carrier == nullptr || !CanPay(shield.carrier, unit);
+  });
+  std::sort(g_shields.begin(), g_shields.end(), [](const Shield& a, const Shield& b) {
+    if (a.share != b.share) {
+      return a.share > b.share;
+    }
+    const float ha = Hitpoints(a.carrier);
+    const float hb = Hitpoints(b.carrier);
+    return ha != hb ? ha > hb : UnitId(a.carrier) < UnitId(b.carrier);
+  });
+  // Two auras of one carrier on the same unit count once, the larger.
+  for (std::size_t i = 0; i < g_shields.size(); ++i) {
+    const char* carrier = g_shields[i].carrier;
+    g_shields.erase(std::remove_if(g_shields.begin() + static_cast<std::ptrdiff_t>(i) + 1, g_shields.end(),
+                                   [carrier](const Shield& shield) { return shield.carrier == carrier; }),
+                    g_shields.end());
+  }
+  if (!g_stack && g_shields.size() > 1) {
+    g_shields.resize(1);
+  }
+}
+
+// The part of a hit the unit itself takes, from g_shields.
+float Kept() {
+  float kept = 1.0f;
+  for (const Shield& shield : g_shields) {
+    kept *= 1.0f - shield.share;
+  }
+  return (std::max)(kept, 1.0f - kMaxShare);
+}
+
+uhc::TakeDamageArgs Scaled(const uhc::TakeDamageArgs& args, float weight) {
+  uhc::TakeDamageArgs out = args;
+  if (out.damage > 0.0f) {
+    out.damage *= weight;
+  } else {
+    out.multiplier *= weight;
+  }
+  if (out.cap > 1e-6f) {
+    out.cap *= weight;
+  }
+  return out;
+}
+
+bool OnHit(char* unit, const uhc::TakeDamageArgs& args, float* dealt) {
+  if (g_busy || unit == nullptr || uhc::TakeDamageArgs::Flag(args.p8) || args.player < 0) {
+    return false;
+  }
+  const char* sub = Field<const char*>(unit, 0xB4);
+  if (sub == nullptr || Field<const char*>(sub, 0xC8) == nullptr) {
+    return false;
+  }
+  const char* world = World();
+  const char* owner = Field<const char*>(unit, 0x44);
+  if (world == nullptr || owner == nullptr || args.player >= Field<std::int32_t>(world, 0x5C)) {
+    return false;
+  }
+  const std::int32_t ownerId = Field<std::int32_t>(owner, 0);
+  if (args.player == ownerId) {
+    return false;
+  }
+  const char* attacker = Field<char* const*>(world, 0x58)[args.player];
+  if (args.player != 0 && (attacker == nullptr || !kIsEnemy(attacker, ownerId))) {
+    return false;  // player 0 (treasure guardians) has no stance to ask for
+  }
+  FindShields(world, unit);
+  if (g_shields.empty()) {
+    return false;
+  }
+  struct Payment {
+    std::int32_t carrier;
+    float part;  // of the whole hit
+  };
+  std::vector<Payment> payments;
+  const float kept = Kept();
+  float left = 1.0f;
+  for (const Shield& shield : g_shields) {
+    const float part = (std::min)(left * shield.share, left - kept);
+    payments.push_back({UnitId(shield.carrier), part});
+    left -= part;
+  }
+  g_busy = true;
+  const std::int32_t unitId = UnitId(unit);
+  const float own = uhc::TakeDamageStock(unit, Scaled(args, kept));
+  float total = own;
+  for (const Payment& payment : payments) {
+    char* carrier = kUnitById(world, payment.carrier);
+    if (carrier == nullptr || Hitpoints(carrier) <= 0.0f || !(payment.part > 0.0f)) {
+      continue;  // gone meanwhile (a blast at the unit's death)
+    }
+    uhc::TakeDamageArgs part = args;
+    if (g_armor) {
+      part = Scaled(args, payment.part);
+    } else {
+      const float amount = own * payment.part / kept;
+      if (!(amount > 0.0f)) {
+        continue;
+      }
+      part.damage = amount;
+      part.cap = 0.0f;
+    }
+    part.p8 = 1;    // no second alert, sound or wall levelling
+    part.p11 = 0;   // no flinch, and it does not turn on the attacker
+    part.p12 = -2;  // no impact drawn
+    const float paid = uhc::TakeDamageStock(carrier, part);
+    total += paid;
+    if (!g_firstLogged) {
+      g_firstLogged = true;
+      uhc::Log(L"shieldAuras: first shared hit: unit %d took %.1f and its carrier %d %.1f", unitId,
+               static_cast<double>(own), payment.carrier, static_cast<double>(paid));
+    }
+    if (g_log && g_logLines < kMaxLogLines) {
+      ++g_logLines;
+      uhc::Log(L"shieldAuras: unit %d (%hs) hit by player %d (unit %d): %.2f to it, %.2f to carrier %d (%hs), share "
+               L"%.3f of %d aura(s)",
+               unitId, ProtoName(unit), args.player, args.attacker, static_cast<double>(own),
+               static_cast<double>(paid), payment.carrier, ProtoName(carrier), static_cast<double>(payment.part),
+               static_cast<int>(payments.size()));
+    }
+  }
+  g_busy = false;
+  *dealt = total;
+  return true;
+}
+
+}  // namespace
+
+namespace uhc {
+
+Outcome ApplyShieldAuras(const Config& config) {
+  const Config::Args* args = config.First("shieldAuras");
+  if (args == nullptr) {
+    return Outcome::kNotConfigured;
+  }
+  for (const std::string& arg : *args) {
+    if (_stricmp(arg.c_str(), "stack") == 0) {
+      g_stack = true;
+    } else if (_stricmp(arg.c_str(), "armor") == 0) {
+      g_armor = true;
+    } else if (_stricmp(arg.c_str(), "log") == 0) {
+      g_log = true;
+    } else {
+      Log(L"shieldAuras: unknown option %hs (expected: [stack] [armor] [log]); feature not applied", arg.c_str());
+      return Outcome::kFailed;
+    }
+  }
+  if (!VerifyAll("shieldAuras", {&sites::kShieldAuraVtable, &sites::kShieldAuraTargets, &sites::kSnareCollector,
+                                 &sites::kUnitById, &sites::kUnitIsDead, &sites::kPlayerIsEnemy}) ||
+      !AddModifyType(L"Shield", kStatShield) || !AddTakeDamageHandler(&OnHit)) {
+    return Outcome::kFailed;
+  }
+  Log(L"shieldAuras: auras with ModifyType Shield move a share of the damage their targets take to their carrier; %ls, "
+      L"%ls%ls",
+      g_stack ? L"every carrier pays" : L"one carrier pays", g_armor ? L"with its own armor" : L"as dealt",
+      g_log ? L", shared hits logged" : L"");
+  g_applied = true;
+  return Outcome::kApplied;
+}
+
+}  // namespace uhc
+
+namespace uhc::unitinfo {
+
+// The part of the damage this unit's carriers would take now. Read from the interface, between simulation updates, so
+// it may use the same scratch list.
+bool ShieldAura(const char* unit, std::wstring* out) {
+  const char* world = g_applied && unit != nullptr ? World() : nullptr;
+  if (world == nullptr) {
+    return false;
+  }
+  FindShields(world, unit);
+  if (g_shields.empty()) {
+    return false;
+  }
+  wchar_t text[48];
+  swprintf_s(text, L"%d%% shielded", static_cast<int>((1.0f - Kept()) * 100.0f + 0.5f));
   *out = text;
   return true;
 }
@@ -3367,6 +3779,245 @@ notAbove:
 UhcSpreadRadiusHook ENDP
 
 END
+```
+
+## desperateFight
+
+Contract: [desperateFight](../porting-to-another-dll.md#desperatefight).
+
+Besides the core helpers, it needs: [`protoswitch.h`](helpers.md#onoff-switch-of-a-passive-ability), [`prototags.h`](helpers.md#proto-tags), [`rofreads.h`](helpers.md#rof-reads), [`techsubtypes.h`](helpers.md#tech-subtypes), [`unittypes.h`](helpers.md#extra-abstract-unit-types).
+
+Sites: `XmlText` `0x402733` (9 B), `MaxHitpointsGetter` `0x480408` (38 B), `XmlAttribute` `0x598F37` (16 B), `EffectValueApply` `0x7F892A` (16 B).
+
+### src/features/desperatefight.cpp
+
+```cpp
+// desperateFight [log]: a unit attacks faster when its hit points are low.
+//
+// <DesperateFight below="0.5">1.25</DesperateFight> in a proto, one tag per threshold (up to 8): while the unit has
+// less than that share of its 100 % hit points, its attacks come that many times as often. With several, the lowest
+// threshold it is under decides; the factors do not multiply. An empty <DesperateFight/> takes the two defaults, below
+// 0.5 x 1.25 and below 0.3 x 1.5. active="0" on any of them: the proto starts without the ability, for a tech to turn
+// it on. The Data tech subtype DesperateFight (1 on, 0 off) does that on the player's copy of the proto; on a proto
+// with no tag it uses the defaults.
+//
+// The interval is the tactics ROF, through the shared reads of rofreads.h, so it covers ranged and melee attacks and
+// the rate of their animation. The factor is worked out at each read from the unit's hit points: nothing is kept, and
+// a saved game needs nothing. "100 %" is overhealHitpointBars' reference, which is the maximum for a unit it does not
+// mark or with that key off.
+#include <windows.h>
+
+#include <algorithm>
+#include <cstdint>
+#include <cwchar>
+#include <string>
+#include <unordered_map>
+#include <vector>
+
+#include "../features.h"
+#include "../generated/sites.h"
+#include "../log.h"
+#include "../patch.h"
+#include "../protoswitch.h"
+#include "../prototags.h"
+#include "../rofreads.h"
+#include "../techsubtypes.h"
+#include "../unittypes.h"
+
+extern "C" float UhcOverhealReferenceOf(const char* unit);  // overheal_hooks.asm, cdecl
+
+namespace {
+
+constexpr std::size_t kMaxSteps = 8;
+constexpr unsigned kMaxLogLines = 400;
+
+using XmlAttributeFn = bool(__thiscall*)(const void* node, const char* name, const void** out);
+const auto kXmlAttribute = reinterpret_cast<XmlAttributeFn>(0x00598F37);
+using XmlTextFn = const char*(__thiscall*)(const void* text);
+const auto kXmlText = reinterpret_cast<XmlTextFn>(0x00402733);
+
+struct Step {
+  float below;   // share of the 100 % hit points
+  float factor;  // attacks this many times as often
+};
+
+struct Ability {
+  std::vector<Step> steps;  // lowest threshold first
+  bool active = true;
+};
+
+const std::vector<Step> kDefaultSteps = {{0.3f, 1.5f}, {0.5f, 1.25f}};
+
+std::unordered_map<std::int32_t, Ability> g_tags;  // by proto ID; cleared at each data load
+uhc::ProtoSwitch g_techs;
+bool g_log = false;
+unsigned g_logLines = 0;
+std::unordered_map<std::int32_t, float> g_lastFactor;  // "log" only: by unit ID
+
+template <typename T>
+T Field(const char* base, std::uint32_t offset) {
+  return *reinterpret_cast<const T*>(base + offset);
+}
+
+const char* ProtoName(const char* proto) {
+  const char* name = Field<const char*>(proto, 0x10);
+  return name == nullptr ? "?" : name;
+}
+
+const char* Attribute(const char* node, const char* name) {
+  const void* text = nullptr;
+  return kXmlAttribute(node, name, &text) && text != nullptr ? kXmlText(text) : nullptr;
+}
+
+const std::vector<Step>& StepsOf(const Ability* tag) {
+  return tag == nullptr || tag->steps.empty() ? kDefaultSteps : tag->steps;
+}
+
+void LogChange(const char* unit, const char* proto, float share, float factor, std::int32_t rof, std::int32_t interval) {
+  auto [last, added] = g_lastFactor.try_emplace(Field<std::int32_t>(unit, 0x10), 1.0f);
+  if (last->second == factor || g_logLines >= kMaxLogLines) {
+    return;
+  }
+  last->second = factor;
+  ++g_logLines;
+  uhc::Log(L"desperateFight: unit %d (%hs) of player %d at %.0f %% of its hit points attacks x%g: every %d ms, not %d",
+           Field<std::int32_t>(unit, 0x10), ProtoName(proto), Field<std::int32_t>(Field<const char*>(unit, 0x44), 0),
+           static_cast<double>(share * 100.0f), static_cast<double>(factor), interval, rof);
+}
+
+// From the five ROF reads (rofreads.h): the interval in ms, divided by the factor of the unit's hit points.
+std::int32_t __stdcall DesperateRof(const char* unitAction, std::int32_t rof, uhc::RofRead) {
+  const char* unit = Field<const char*>(unitAction, 0x10);
+  const char* proto = unit == nullptr ? nullptr : Field<const char*>(unit, 0x5C);
+  if (proto == nullptr) {
+    return rof;
+  }
+  const auto found = g_tags.find(Field<std::int32_t>(proto, 8));
+  const Ability* tag = found == g_tags.end() ? nullptr : &found->second;
+  if (!g_techs.On(proto, tag != nullptr && tag->active)) {
+    return rof;
+  }
+  const float full = UhcOverhealReferenceOf(unit);
+  if (!(full > 0.0f)) {
+    return rof;
+  }
+  const float share = Field<float>(unit, 0x64) / full;
+  float factor = 1.0f;
+  for (const Step& step : StepsOf(tag)) {
+    if (share < step.below) {
+      factor = step.factor;
+      break;
+    }
+  }
+  const double scaled = static_cast<double>(rof) / static_cast<double>(factor);
+  const std::int32_t interval = factor == 1.0f ? rof : scaled > 2.0e9 ? 2000000000 : scaled < 1.0 ? 1 : static_cast<std::int32_t>(scaled);
+  if (g_log) {
+    LogChange(unit, proto, share, factor, rof, interval);
+  }
+  return interval;
+}
+
+void SyncGate() { uhc::SetRofGate(&DesperateRof, !g_tags.empty() || !g_techs.Empty()); }
+
+void Reset(char*) {
+  g_tags.clear();
+  g_techs.Clear();
+  g_lastFactor.clear();
+  g_logLines = 0;
+  SyncGate();
+}
+
+bool ParseNumber(const std::wstring& text, double low, double high, float* out) {
+  wchar_t* end = nullptr;
+  const double value = std::wcstod(text.c_str(), &end);
+  while (end != nullptr && *end == L' ') {
+    ++end;
+  }
+  if (text.empty() || end == text.c_str() || *end != L'\0' || !(value > low) || value > high) {
+    return false;
+  }
+  *out = static_cast<float>(value);
+  return true;
+}
+
+bool __cdecl ReadTag(void*, const char* node, char* proto) {
+  const wchar_t* text = Field<const wchar_t*>(node, 0x14);
+  const std::wstring value = text == nullptr ? L"" : text;
+  const char* below = Attribute(node, "below");
+  const char* active = Attribute(node, "active");
+  const std::int32_t id = Field<std::int32_t>(proto, 8);
+  const auto found = g_tags.find(id);
+  Ability ability = found == g_tags.end() ? Ability{} : found->second;
+  if (active != nullptr && std::string(active) == "0") {
+    ability.active = false;
+  }
+  if (below == nullptr && value.find_first_not_of(L" \t\r\n") == std::wstring::npos) {
+    g_tags[id] = ability;
+    SyncGate();
+    if (g_log) {
+      uhc::Log(L"desperateFight: proto %hs: the default thresholds%ls", ProtoName(proto),
+               ability.active ? L"" : L", off until a tech turns it on");
+    }
+    return true;
+  }
+  Step step{};
+  if (below == nullptr || !ParseNumber(std::wstring(below, below + std::char_traits<char>::length(below)), 0.0, 1.0, &step.below) ||
+      !ParseNumber(value, 0.0, 100.0, &step.factor) || ability.steps.size() == kMaxSteps) {
+    uhc::Log(L"desperateFight: proto %hs: expected <DesperateFight below=\"share\">factor</DesperateFight>, a share above 0 "
+             L"and up to 1, a factor above 0 and up to 100, at most %u of them; this one is ignored",
+             ProtoName(proto), static_cast<unsigned>(kMaxSteps));
+    return true;
+  }
+  ability.steps.push_back(step);
+  std::stable_sort(ability.steps.begin(), ability.steps.end(), [](const Step& a, const Step& b) { return a.below < b.below; });
+  g_tags[id] = ability;
+  SyncGate();
+  if (g_log) {
+    uhc::Log(L"desperateFight: proto %hs attacks x%g below %g %% of its hit points%ls", ProtoName(proto),
+             static_cast<double>(step.factor), static_cast<double>(step.below * 100.0f),
+             ability.active ? L"" : L", off until a tech turns it on");
+  }
+  return true;
+}
+
+void ChangeByTech(char* proto, const char* base, float amount, std::uint8_t relativity, bool unapply) {
+  const auto tag = g_tags.find(Field<std::int32_t>(base, 8));
+  const bool on = g_techs.Change(proto, tag != g_tags.end() && tag->second.active, amount, relativity, unapply);
+  SyncGate();
+  if (g_log && g_logLines < kMaxLogLines) {
+    ++g_logLines;
+    uhc::Log(L"desperateFight: a tech turns it %ls for a player's %hs", on ? L"on" : L"off", ProtoName(proto));
+  }
+}
+
+}  // namespace
+
+namespace uhc {
+
+Outcome ApplyDesperateFight(const Config& config) {
+  const Config::Args* args = config.First("desperateFight");
+  if (args == nullptr) {
+    return Outcome::kNotConfigured;
+  }
+  for (const std::string& arg : *args) {
+    if (_stricmp(arg.c_str(), "log") != 0) {
+      Log(L"desperateFight: unexpected argument %hs (only \"log\"); feature not applied", arg.c_str());
+      return Outcome::kFailed;
+    }
+    g_log = true;
+  }
+  if (!VerifyAll("desperateFight", {&sites::kXmlAttribute, &sites::kXmlText, &sites::kMaxHitpointsGetter,
+                                    &sites::kEffectValueApply}) ||
+      !OnDatabaseLoad(&Reset) || !AddProtoTagHandler("DesperateFight", &ReadTag) ||
+      !AddTechSubtype("DesperateFight", &ChangeByTech) || !AddRofFilter(&DesperateRof, "desperateFight")) {
+    return Outcome::kFailed;
+  }
+  Log(L"desperateFight: units with <DesperateFight> attack faster under its shares of their hit points (Data subtype "
+      L"DesperateFight; multiplayer unverified)");
+  return Outcome::kApplied;
+}
+
+}  // namespace uhc
 ```
 
 ## containedUnitsROF
@@ -7277,6 +7928,369 @@ stock:
 fire:
     jmp fireShot
 UhcPowerShotsHook ENDP
+
+END
+```
+
+## attackTargetLock
+
+Contract: [attackTargetLock](../porting-to-another-dll.md#attacktargetlock).
+
+Besides the core helpers, it needs: [`actiontags.h`](helpers.md#action-tags), [`unittypes.h`](helpers.md#extra-abstract-unit-types).
+
+Sites: `AttackChoiceCompare` `0x48A585` (10 B), `AttackInRange` `0x48A5CD` (8 B), `TurretAttackWait` `0x48BFC7` (21 B), `AttackChoiceOther` `0x4E5346` (7 B).
+
+### src/features/targetlock.cpp
+
+```cpp
+// attackTargetLock [log]: an attack whose action carries <TargetLock>M</TargetLock> holds on to its target once it has
+// begun: while it waits for its next shot and while its attack animation runs up to the shot, a target up to M metres
+// past the attack's range counts as in range. Farther than that, or out of the player's sight, the attack is dropped.
+//
+// Stock: the attack unit action's update FUN_0048A330 asks for the attack the tactic would use on the target now
+// (0x48A570) and, when it is another one, orders that one instead (0x48A587 -> 0x4E5346); then it asks whether the
+// target is in range (vtable +CCh with [ua+24h], at 0x48A5C8, the answer in BL) and whether the player sees it
+// (0x48A605, else state 0Fh), and switches on the state [ua+61h]:
+//   - 1, the attack animation: flag 15h is set when it begins (0x48D41E) and cleared by its first Attack tag, the shot
+//     (0x48F739). While it is set, no range is asked: the shot goes off at any distance. After it, a target out of
+//     range sends the unit walking (0x48BFC7, setState(0)).
+//   - 0Ch and 15h, the wait for the next shot (the idle or the reload animation): out of range, setState(0) as well
+//     (0x4E6CE3, 0x4F6FAC). The unit has to walk back into range before it begins again.
+// In a game: a target walking away dropped the attack in the wait and after the shot, never in the run-up to the shot;
+// there the attack was dropped by sight, and by a target that came so close that the tactic picked the hand attack.
+//
+// Two hooks (hooks/targetlock_hooks.asm), both for a tagged action only:
+//   - 0x48A5CD, with the range answer "no": in states 1, 0Ch and 15h the same range function is asked again with
+//     [ua+24h] + M, and its "yes" takes the place of the "no". In state 1 before the shot, a "no" there too ends the
+//     attack through the stock setState(0), which stock would not do: M is the limit of the lock.
+//   - 0x48A585, when the tactic would now use another attack: in state 1 before the shot, the attack goes on as it is.
+//     The answer "no attack at all" (a target no longer an enemy) comes before it, at 0x48A578, and stays stock.
+// State 0 (the walk into range) and the sight test are stock, so the lock starts only in range. A dead target, a new
+// order and a stun replace or end the unit action before or outside these two places. The shot is the stock one: it is
+// aimed when it is launched, at where the target then is.
+//
+// Everything read here is part of the simulation (the unit action, the positions, the data), and nothing is kept.
+#include <windows.h>
+
+#include <compare>
+#include <cstdint>
+#include <cwchar>
+#include <map>
+
+#include "../actiontags.h"
+#include "../features.h"
+#include "../generated/sites.h"
+#include "../log.h"
+#include "../patch.h"
+#include "../unittypes.h"
+
+extern "C" {
+void UhcTargetLockRangeHook();   // hooks/targetlock_hooks.asm
+void UhcTargetLockAttackHook();  // hooks/targetlock_hooks.asm
+// Above 0 while some action carries <TargetLock>: the hooks ask the functions below only then.
+std::int32_t g_uhcTargetLockOn = 0;
+}
+
+namespace {
+
+constexpr std::uint32_t kGameGlobal = 0x00C66234;  // game; +13Ch world
+constexpr std::uint8_t kStateAttack = 0x01;        // the attack animation
+constexpr std::uint8_t kStateWait = 0x0C;          // the wait for the next shot, idle animation
+constexpr std::uint8_t kStateReload = 0x15;        // the same, reload animation
+constexpr std::int32_t kFlagBeforeShot = 0x15;     // set when the attack animation begins, cleared by its first shot
+constexpr float kDefaultMargin = 4.0f;
+constexpr float kMaxMargin = 100.0f;
+constexpr unsigned kMaxLogLines = 400;
+
+template <typename T>
+T Field(const void* base, std::uint32_t offset) {
+  return *reinterpret_cast<const T*>(static_cast<const char*>(base) + offset);
+}
+
+std::int32_t Now() {
+  const char* game = *reinterpret_cast<const char* const*>(kGameGlobal);
+  const char* world = game == nullptr ? nullptr : Field<const char*>(game, 0x13C);
+  return world == nullptr ? 0 : Field<std::int32_t>(world, 0x108);
+}
+
+const char* ProtoName(const char* proto) {
+  const char* name = proto == nullptr ? nullptr : Field<const char*>(proto, 0x10);
+  return name != nullptr ? name : "?";
+}
+
+struct ActionKey {
+  std::int32_t proto;
+  std::int32_t name;
+  auto operator<=>(const ActionKey&) const = default;
+};
+
+std::map<ActionKey, float> g_margins;  // filled while the data loads; a later tag of the same action wins
+bool g_log = false;
+unsigned g_logLines = 0;
+unsigned g_tagLines = 0;
+unsigned g_invalidLines = 0;
+std::map<std::int32_t, std::uint32_t> g_lastLine;  // log only: unit -> what its last line said
+
+void ResetForDataLoad(char*) {
+  g_margins.clear();
+  g_lastLine.clear();
+  g_logLines = 0;
+  g_tagLines = 0;
+  g_invalidLines = 0;
+  g_uhcTargetLockOn = 0;
+}
+
+bool IsSpace(wchar_t c) { return c == L' ' || c == L'\t' || c == L'\r' || c == L'\n'; }
+
+// Metres from 0 to 100; an empty tag is the default.
+bool ParseMargin(const wchar_t* text, float* out) {
+  while (text != nullptr && IsSpace(*text)) {
+    ++text;
+  }
+  if (text == nullptr || *text == L'\0') {
+    *out = kDefaultMargin;
+    return true;
+  }
+  wchar_t* end = nullptr;
+  const double value = std::wcstod(text, &end);
+  if (end == text) {
+    return false;
+  }
+  while (IsSpace(*end)) {
+    ++end;
+  }
+  if (*end != L'\0' || !(value >= 0.0 && value <= kMaxMargin)) {
+    return false;
+  }
+  *out = static_cast<float>(value);
+  return true;
+}
+
+void ActionTagRead(const uhc::ActionTag& tag) {
+  if (_wcsicmp(tag.name, L"TargetLock") != 0) {
+    return;
+  }
+  const wchar_t* source = tag.source == uhc::ActionSource::kTactics ? L"tactics" : L"protoy";
+  const ActionKey key{Field<std::int32_t>(tag.proto, 0x04), Field<std::int32_t>(tag.action, 0x04)};
+  float margin = 0.0f;
+  if (key.name < 0 || !ParseMargin(tag.text, &margin)) {
+    if (g_invalidLines < 50) {
+      ++g_invalidLines;
+      uhc::Log(key.name < 0 ? L"attackTargetLock: %hs (%ls): <TargetLock> before the action's <name>; ignored"
+                            : L"attackTargetLock: %hs (%ls): <TargetLock>%ls</TargetLock> is not a number of metres "
+                              L"from 0 to 100; ignored",
+               ProtoName(tag.proto), source, tag.text == nullptr ? L"" : tag.text);
+    }
+    return;
+  }
+  g_margins[key] = margin;
+  g_uhcTargetLockOn = 1;
+  if (g_log && g_tagLines < 200) {
+    ++g_tagLines;
+    uhc::Log(L"attackTargetLock: %hs, action name %d (%ls): TargetLock %.2f", ProtoName(tag.proto), key.name, source,
+             margin);
+  }
+}
+
+// The margin of the unit action's attack, or below 0 without the tag.
+float MarginOf(const char* unitAction) {
+  const char* unit = Field<const char*>(unitAction, 0x10);
+  const char* action = Field<const char*>(unitAction, 0x04);
+  const char* proto = unit == nullptr ? nullptr : Field<const char*>(unit, 0x5C);
+  if (proto == nullptr || action == nullptr) {
+    return -1.0f;
+  }
+  const auto found = g_margins.find(ActionKey{Field<std::int32_t>(proto, 0x04), Field<std::int32_t>(action, 0x04)});
+  return found == g_margins.end() ? -1.0f : found->second;
+}
+
+// The attack animation runs and has not fired yet.
+bool BeforeShot(const char* unitAction) {
+  if (Field<std::uint8_t>(unitAction, 0x61) != kStateAttack ||
+      Field<std::uint32_t>(unitAction, 0x34) <= static_cast<std::uint32_t>(kFlagBeforeShot)) {
+    return false;
+  }
+  const std::uint8_t* bits = Field<const std::uint8_t*>(unitAction, 0x30);
+  return (bits[kFlagBeforeShot >> 3] >> (kFlagBeforeShot & 7) & 1) != 0;
+}
+
+enum class Said : std::uint32_t { kHeldWait = 1, kHeldAttack, kDropped, kKept };
+
+// One line per unit, attack and kind of answer, as the hooks run at every update.
+void LogAnswer(const char* unitAction, const char* target, float margin, Said said) {
+  const char* unit = Field<const char*>(unitAction, 0x10);
+  const std::int32_t id = Field<std::int32_t>(unit, 0x10);
+  const std::uint32_t what = Field<std::uint32_t>(unitAction, 0x78) * 8 + static_cast<std::uint32_t>(said);
+  if (g_logLines >= kMaxLogLines || g_lastLine[id] == what) {
+    return;
+  }
+  g_lastLine[id] = what;
+  ++g_logLines;
+  using DistanceFn = float(__thiscall*)(const char* unit, const char* target);
+  const float distance = reinterpret_cast<DistanceFn>(Field<const void* const*>(unit, 0)[0xBC / 4])(unit, target);
+  uhc::Log(L"attackTargetLock: %d ms, unit %d (%hs), target %d at %.1f, range %.1f + %.1f: %ls", Now(), id,
+           ProtoName(Field<const char*>(unit, 0x5C)), Field<std::int32_t>(target, 0x10), distance,
+           Field<float>(unitAction, 0x24), margin,
+           said == Said::kHeldWait     ? L"held while it waits for the next shot"
+           : said == Said::kHeldAttack ? L"held during the attack animation"
+           : said == Said::kKept       ? L"the attack under way goes on, though the tactic would now use another"
+                                       : L"too far, the attack is dropped before its shot");
+}
+
+}  // namespace
+
+extern "C" {
+
+// From the hook at 0x48A5CD, when the target is out of the attack's range: 0 = out of range, as stock; 1 = as in range;
+// 2 = end the attack (setState(0)).
+std::int32_t __stdcall UhcTargetLockRange(const char* unitAction, const char* target) {
+  const std::uint8_t state = Field<std::uint8_t>(unitAction, 0x61);
+  if (target == nullptr || (state != kStateAttack && state != kStateWait && state != kStateReload)) {
+    return 0;
+  }
+  const float margin = MarginOf(unitAction);
+  if (margin < 0.0f) {
+    return 0;
+  }
+  const char* unit = Field<const char*>(unitAction, 0x10);
+  using InRangeFn = bool(__thiscall*)(const char* unit, const char* target, float range);
+  const auto inRange = reinterpret_cast<InRangeFn>(Field<const void* const*>(unit, 0)[0xCC / 4]);
+  const bool beforeShot = BeforeShot(unitAction);
+  const bool held = inRange(unit, target, Field<float>(unitAction, 0x24) + margin);
+  if (g_log && (held || beforeShot)) {
+    LogAnswer(unitAction, target, margin,
+              !held ? Said::kDropped : state == kStateAttack ? Said::kHeldAttack : Said::kHeldWait);
+  }
+  return held ? 1 : beforeShot ? 2 : 0;
+}
+
+// From the hook at 0x48A585, when the tactic would now use another attack on the target: 1 to go on with this one.
+std::int32_t __stdcall UhcTargetLockKeepAttack(const char* unitAction, const char* target) {
+  if (target == nullptr || !BeforeShot(unitAction)) {
+    return 0;
+  }
+  const float margin = MarginOf(unitAction);
+  if (margin < 0.0f) {
+    return 0;
+  }
+  if (g_log) {
+    LogAnswer(unitAction, target, margin, Said::kKept);
+  }
+  return 1;
+}
+
+}  // extern "C"
+
+namespace uhc {
+
+Outcome ApplyAttackTargetLock(const Config& config) {
+  const Config::Args* args = config.First("attackTargetLock");
+  if (args == nullptr) {
+    return Outcome::kNotConfigured;
+  }
+  for (const std::string& arg : *args) {
+    if (_stricmp(arg.c_str(), "log") == 0) {
+      g_log = true;
+    } else {
+      Log(L"attackTargetLock: unexpected argument %hs (expected: [log]); feature not applied", arg.c_str());
+      return Outcome::kFailed;
+    }
+  }
+  if (!VerifyAll("attackTargetLock", {&sites::kAttackChoiceCompare, &sites::kAttackChoiceOther,
+                                      &sites::kAttackInRange, &sites::kTurretAttackWait}) ||
+      !OnDatabaseLoad(&ResetForDataLoad) || !AddActionTagHandler(&ActionTagRead)) {
+    return Outcome::kFailed;
+  }
+  // cmp eax,[ecx] / jne 4E5346h (8 B) at 0x48A585; cmp dword ptr [esi+34h],1 / mov bl,al (6 B) at 0x48A5CD.
+  if (!WriteJmp(sites::kAttackChoiceCompare.va, reinterpret_cast<const void*>(&UhcTargetLockAttackHook), 8) ||
+      !WriteJmp(sites::kAttackInRange.va, reinterpret_cast<const void*>(&UhcTargetLockRangeHook), 6)) {
+    return Outcome::kFailed;
+  }
+  Log(L"attackTargetLock: an attack whose action has <TargetLock>M keeps its target up to M metres past its range "
+      L"while it waits for its next shot and prepares it%ls (multiplayer unverified)",
+      g_log ? L"; tags and locks logged" : L"");
+  return Outcome::kApplied;
+}
+
+}  // namespace uhc
+```
+
+### src/hooks/targetlock_hooks.asm
+
+```asm
+; attackTargetLock (features/targetlock.cpp): two decisions of the attack update FUN_0048A330. Entered through a jmp
+; written over the stock code, left through an explicit jmp to a verified continuation.
+.686
+.model flat, c
+option casemap :none
+
+include common.inc
+
+UhcTargetLockRange PROTO STDCALL :DWORD, :DWORD
+UhcTargetLockKeepAttack PROTO STDCALL :DWORD, :DWORD
+
+EXTERNDEF g_uhcTargetLockOn:DWORD   ; above 0 while some action carries <TargetLock>
+
+.data
+attackGoesOn    dd 0048A58Dh    ; cmp edi,ebx: the update goes on with this attack
+otherAttack     dd 004E5346h    ; the stock jne target: the order for the other attack
+afterRange      dd 0048A5D3h    ; jbe 48A5E7h, on the flags of the compare the hook re-executes
+dropAttack      dd 0048BFC7h    ; setState(0), then the update's epilogue
+
+.code
+
+; Replaces cmp eax,[ecx] / jne 4E5346h (8 bytes) at 0x48A585, in the attack update (vtable 0xB96278 +3Ch). EAX = the
+; name index of the attack the tactic would use on the target now (0 or more), ECX = the action under way [esi+4],
+; ESI = the unit action, EDI = the target unit, EBX = 0. The same attack goes on at 0x48A58D. For another one,
+; UhcTargetLockKeepAttack decides (EAX, ECX and EDX saved): 1 = go on with the attack under way, else the stock order.
+UhcTargetLockAttackHook PROC
+    TRACE_ONCE "attackTargetLock (0x48A585)"
+    cmp eax, dword ptr [ecx]
+    je same
+    cmp g_uhcTargetLockOn, 0
+    je stock
+    push eax
+    push ecx
+    push edx
+    push edi
+    push esi
+    call UhcTargetLockKeepAttack        ; EAX = 1: keep the attack
+    test eax, eax
+    pop edx
+    pop ecx
+    pop eax
+    jne same
+stock:
+    jmp otherAttack
+same:
+    jmp attackGoesOn
+UhcTargetLockAttackHook ENDP
+
+; Replaces cmp dword ptr [esi+34h],1 / mov bl,al (6 bytes) at 0x48A5CD, after the range question (vtable +CCh of the
+; unit, with the attack's range [esi+24h]); the jmp at 0x48A7C7 lands on its head. AL = in range, ESI = the unit
+; action, EDI = the target unit or 0. The update keeps the answer in BL and goes on at 0x48A5D3, which reads nothing
+; but the flags of the compare; EAX, ECX and EDX are loaded again before they are read (0x48A5D5..0x48A5E7). For a "no",
+; UhcTargetLockRange decides: 1 = BL says in range, 2 = the attack ends through the stock setState(0) at 0x48BFC7,
+; which leaves with the update's own frame, as at its other uses; else stock.
+UhcTargetLockRangeHook PROC
+    TRACE_ONCE "attackTargetLock (0x48A5CD)"
+    mov bl, al
+    test al, al
+    jne stock
+    cmp g_uhcTargetLockOn, 0
+    je stock
+    push edi
+    push esi
+    call UhcTargetLockRange             ; EAX = 0, 1 or 2
+    cmp eax, 2
+    je drop
+    mov bl, al
+stock:
+    cmp dword ptr [esi+34h], 1
+    jmp afterRange
+drop:
+    jmp dropAttack
+UhcTargetLockRangeHook ENDP
 
 END
 ```
@@ -16904,6 +17918,28 @@ void StockSpawn(char* unit, char* copy, const Guerrilla& g) {
   *count = oldCount;
 }
 
+// Says why a player's dead building (not a wall) gave nothing: a civ without a guerrilla looks like a key that does not work.
+// `nearby`: its civ has the nearby mode, so the kill or the build held it back.
+void LogNoGuerrilla(const char* database, const char* unit, const Guerrilla& g, bool nearby) {
+  const char* copy = Field<const char*>(unit, 0x5C);
+  ResolveTypes(database);
+  if (!IsType(copy, g_building) || IsType(copy, g_wall)) {
+    return;
+  }
+  const char* player = Field<const char*>(unit, 0x44);
+  if (Field<std::int32_t>(player, 0) == 0) {
+    return;  // player 0's treasures are typed Building too
+  }
+  const std::int32_t civId = CivIdOf(player);
+  const wchar_t* why = nearby ? L"a foundation, a delete or a trigger's kill sets off nothing"
+                       : g.on ? L"this building's count is 0"
+                              : L"the civ has no <Partisans> and no <PartisanNearby>, and this building has no "
+                                L"<CivPartisan> line for it";
+  LogLine(L"partisans: unit %d (%hs) of player %d (civ %d, %hs) died: no guerrilla: %ls", Field<std::int32_t>(unit, 0x10),
+          ProtoName(copy), Field<std::int32_t>(player, 0), civId,
+          civId < 0 ? "none" : CivName(kCivById(database, civId)), why);
+}
+
 // The cooldown marker of a building (stat 6Dh, word 0 'PCDN'), or nullptr.
 char* CooldownMarker(const char* building) {
   return uhc::markers::Find(building, kStatCooldown, kCooldownWord);
@@ -17019,6 +18055,9 @@ void __stdcall UhcPartisansOnDeath(char* unit, std::int32_t flag) {
   }
   const Guerrilla g = GuerrillaOf(database, player, copy);
   if (!g.on || g.count <= 0) {
+    if (g_log) {
+      LogNoGuerrilla(database, unit, g, nearby != nullptr);
+    }
     return;  // the stock order of the tests does not matter: none has an effect
   }
   if (flag != 0 || !kIsBuilt(unit)) {
@@ -17121,11 +18160,347 @@ UhcPartisansHook ENDP
 END
 ```
 
+## lowHitpointHeal
+
+Contract: [lowHitpointHeal](../porting-to-another-dll.md#lowhitpointheal).
+
+Besides the core helpers, it needs: [`hploss.h`](helpers.md#hit-point-losses), [`protoswitch.h`](helpers.md#onoff-switch-of-a-passive-ability), [`prototags.h`](helpers.md#proto-tags), [`savedmarkers.h`](helpers.md#state-kept-for-a-saved-game), [`techsubtypes.h`](helpers.md#tech-subtypes), [`unittypes.h`](helpers.md#extra-abstract-unit-types), [`worldtick.h`](helpers.md#world-tick).
+
+Sites: `XmlText` `0x402733` (9 B), `IsBuilt` `0x44DDB4` (31 B), `MaxHitpointsGetter` `0x480408` (38 B), `HpSetter` `0x4820A1` (34 B), `OverhealAddEntry` `0x4823A3` (10 B), `KnockoutTest` `0x4B51CB` (32 B), `XmlAttribute` `0x598F37` (16 B), `EffectValueApply` `0x7F892A` (16 B), `UnitAliveSlot` `0xB9355C` (4 B).
+
+### src/features/lowhitpointheal.cpp
+
+```cpp
+// lowHitpointHeal [log]: a unit whose hit points get very low heals at once, then not again for a long time.
+//
+// <LowHitpointHeal below="0.1" cooldown="300">1</LowHitpointHeal> in a proto: when the unit is left with less than
+// that share of its 100 % hit points, it heals to the share in the text, and cannot do it again for that many seconds
+// of game time. Whatever is left out takes the defaults shown. active="0": the proto starts without the ability, for a
+// tech to turn it on. The Data tech subtype LowHitpointHeal (1 on, 0 off) does that on the player's copy of the proto;
+// on a proto with no tag it uses the defaults.
+//
+// The shared add-HP hook (hploss.h) only notes the unit that loses hit points. After the world update of that step
+// (worldtick.h), with every hit of the step applied, a noted unit that is alive, built, on its feet and under its
+// threshold heals through the stock setter 0x4820A1. So a hit that kills is never undone, and several hits in one step
+// count together. A unit under its threshold with its cooldown still running stays noted, and heals when it ends.
+// Noted units are walked in unit ID order, the same on every machine.
+//
+// Saved games: the time of the last heal is a marker of stat 72h on the unit (savedmarkers.h), and it is the only copy.
+// In a game that just started or loaded, one walk over the units notes those already under their threshold.
+//
+// "100 %" is overhealHitpointBars' reference: the maximum for a unit it does not mark, or with that key off.
+#include <windows.h>
+
+#include <cstdint>
+#include <cstdlib>
+#include <cwctype>
+#include <set>
+#include <string>
+#include <unordered_map>
+
+#include "../features.h"
+#include "../generated/sites.h"
+#include "../hploss.h"
+#include "../log.h"
+#include "../patch.h"
+#include "../protoswitch.h"
+#include "../prototags.h"
+#include "../savedmarkers.h"
+#include "../techsubtypes.h"
+#include "../unittypes.h"
+#include "../worldtick.h"
+
+extern "C" float UhcOverhealReferenceOf(const char* unit);  // overheal_hooks.asm, cdecl
+
+namespace {
+
+constexpr std::uint32_t kGameGlobal = 0x00C66234;     // game; +13Ch world
+constexpr std::int32_t kStat = 0x72;                  // words: kMagic, the game time of the last heal
+constexpr std::uint32_t kMagic = 0x4C484801;          // 'LHH', kind 1
+constexpr std::uint8_t kKnockedOutAction = 0x2B;      // the type byte [+60h] of a knocked out unit's action
+constexpr std::int32_t kDeadBit = 11;                 // in the unit's state bits [+4], count [+8]
+constexpr unsigned kMaxLogLines = 400;
+
+using XmlAttributeFn = bool(__thiscall*)(const void* node, const char* name, const void** out);
+const auto kXmlAttribute = reinterpret_cast<XmlAttributeFn>(0x00598F37);
+using XmlTextFn = const char*(__thiscall*)(const void* text);
+const auto kXmlText = reinterpret_cast<XmlTextFn>(0x00402733);
+using SetHpFn = void(__thiscall*)(char* unit, float value, std::int32_t flag);
+const auto kSetHp = reinterpret_cast<SetHpFn>(0x004820A1);
+using UnitTestFn = bool(__thiscall*)(const char* unit);
+const auto kIsBuilt = reinterpret_cast<UnitTestFn>(0x0044DDB4);
+
+struct Ability {
+  float below = 0.1f;               // share of the 100 % hit points
+  float heal = 1.0f;                // heals to this share
+  std::uint32_t cooldownMs = 300000;
+  bool active = true;
+};
+const Ability kDefaults;
+
+std::unordered_map<std::int32_t, Ability> g_tags;  // by proto ID; cleared at each data load
+uhc::ProtoSwitch g_techs;
+std::set<std::int32_t> g_noted;  // unit IDs to look at after the step
+bool g_walk = false;             // look at every unit after the step: a tech turned the ability on
+const char* g_world = nullptr;
+std::uint32_t g_lastTime = 0;
+std::uint32_t g_lastStep = 0;
+bool g_log = false;
+unsigned g_logLines = 0;
+std::set<std::int32_t> g_waiting;  // "log" only: units whose wait for the cooldown is logged
+
+template <typename T>
+T Field(const char* base, std::uint32_t offset) {
+  return *reinterpret_cast<const T*>(base + offset);
+}
+
+bool LogLine() { return g_log && g_logLines < kMaxLogLines && ++g_logLines != 0; }
+
+const char* ProtoName(const char* proto) {
+  const char* name = Field<const char*>(proto, 0x10);
+  return name == nullptr ? "?" : name;
+}
+
+const char* World() {
+  const char* game = *reinterpret_cast<const char* const*>(kGameGlobal);
+  return game == nullptr ? nullptr : Field<const char*>(game, 0x13C);
+}
+
+char* UnitById(const char* world, std::int32_t id) {
+  if (id < 0 || (id & 0x3FFFF) >= Field<std::int32_t>(world, 0x10)) {
+    return nullptr;
+  }
+  char* unit = Field<char* const*>(world, 0x0C)[id & 0x3FFFF];
+  return unit != nullptr && Field<std::int32_t>(unit, 0x10) == id ? unit : nullptr;
+}
+
+// The unit's ability, by its proto (its player's copy), or nullptr without one.
+const Ability* AbilityOf(const char* unit) {
+  const char* proto = Field<const char*>(unit, 0x5C);
+  if (proto == nullptr) {
+    return nullptr;
+  }
+  const auto found = g_tags.find(Field<std::int32_t>(proto, 8));
+  const Ability* tag = found == g_tags.end() ? nullptr : &found->second;
+  if (!g_techs.On(proto, tag != nullptr && tag->active)) {
+    return nullptr;
+  }
+  return tag == nullptr ? &kDefaults : tag;
+}
+
+// Alive, built and not knocked out (a knocked out unit recovers its hit points slowly, under an action of its own).
+bool CanHeal(const char* unit) {
+  if (!(Field<float>(unit, 0x64) > 0.0f)) {
+    return false;
+  }
+  if (Field<std::int32_t>(unit, 8) > kDeadBit &&
+      (Field<const std::uint8_t*>(unit, 4)[kDeadBit >> 3] & (1u << (kDeadBit & 7))) != 0) {
+    return false;
+  }
+  const char* manager = Field<const char*>(unit, 0x58);
+  const char* action = manager == nullptr ? nullptr : Field<const char*>(manager, 0x24);
+  if (action != nullptr && Field<std::uint8_t>(action, 0x60) == kKnockedOutAction) {
+    return false;
+  }
+  return (*reinterpret_cast<UnitTestFn const* const*>(unit))[0xA4 / 4](unit) && kIsBuilt(unit);
+}
+
+void HpLoss(const char* unit, float) {
+  if ((g_tags.empty() && g_techs.Empty()) || AbilityOf(unit) == nullptr) {
+    return;
+  }
+  g_noted.insert(Field<std::int32_t>(unit, 0x10));
+}
+
+void WriteLastHeal(char* unit, std::uint32_t now) {
+  namespace markers = uhc::markers;
+  char* marker = markers::Find(unit, kStat, kMagic);
+  if (marker == nullptr) {
+    marker = markers::Take(unit, kStat);
+  }
+  if (marker != nullptr) {
+    markers::Word(marker, 0) = kMagic;
+    markers::Word(marker, 1) = now;
+  }
+}
+
+// After the step: heals the unit if it is time. False: nothing more to do with it until it loses hit points again.
+bool Check(char* unit, std::uint32_t now) {
+  const Ability* ability = AbilityOf(unit);
+  if (ability == nullptr || !CanHeal(unit)) {
+    return false;
+  }
+  const float full = UhcOverhealReferenceOf(unit);
+  const float hp = Field<float>(unit, 0x64);
+  if (!(full > 0.0f) || !(hp < full * ability->below)) {
+    return false;
+  }
+  const std::int32_t id = Field<std::int32_t>(unit, 0x10);
+  if (char* marker = uhc::markers::Find(unit, kStat, kMagic)) {
+    const std::uint32_t since = now - uhc::markers::Word(marker, 1);
+    if (since < ability->cooldownMs) {
+      if (g_log && g_waiting.insert(id).second && LogLine()) {
+        uhc::Log(L"lowHitpointHeal: unit %d (%hs) of player %d at %.1f of %.1f waits %.1f s more", id,
+                 ProtoName(Field<const char*>(unit, 0x5C)), Field<std::int32_t>(Field<const char*>(unit, 0x44), 0),
+                 static_cast<double>(hp), static_cast<double>(full), (ability->cooldownMs - since) / 1000.0);
+      }
+      return true;
+    }
+  }
+  kSetHp(unit, full * ability->heal, 0);
+  WriteLastHeal(unit, now);
+  g_waiting.erase(id);
+  if (LogLine()) {
+    uhc::Log(L"lowHitpointHeal: %.1f s: unit %d (%hs) of player %d heals from %.1f to %.1f of %.1f; not again for %g s",
+             now / 1000.0, id, ProtoName(Field<const char*>(unit, 0x5C)),
+             Field<std::int32_t>(Field<const char*>(unit, 0x44), 0), static_cast<double>(hp),
+             static_cast<double>(Field<float>(unit, 0x64)), static_cast<double>(full), ability->cooldownMs / 1000.0);
+  }
+  return false;
+}
+
+// Notes every unit with the ability; the check that follows forgets those above their threshold.
+void NoteAll(const char* world) {
+  const std::int32_t count = Field<std::int32_t>(world, 0x10);
+  char* const* units = Field<char* const*>(world, 0x0C);
+  for (std::int32_t i = 0; i < count; ++i) {
+    if (units[i] != nullptr && AbilityOf(units[i]) != nullptr) {
+      g_noted.insert(Field<std::int32_t>(units[i], 0x10));
+    }
+  }
+}
+
+void Tick(char* world, std::int32_t) {
+  if (world != World()) {
+    return;  // the home city's world, for example
+  }
+  const std::uint32_t now = Field<std::uint32_t>(world, 0x108);
+  const std::uint32_t step = Field<std::uint32_t>(world, 0xF8);
+  const bool sameGame = world == g_world && now >= g_lastTime && step - g_lastStep <= 1;
+  g_world = world;
+  g_lastTime = now;
+  g_lastStep = step;
+  if (g_tags.empty() && g_techs.Empty()) {
+    return;
+  }
+  if (!sameGame) {
+    g_noted.clear();
+    g_waiting.clear();
+    g_walk = true;
+  }
+  if (g_walk) {
+    g_walk = false;
+    NoteAll(world);
+  }
+  for (auto it = g_noted.begin(); it != g_noted.end();) {
+    char* unit = UnitById(world, *it);
+    it = unit != nullptr && Check(unit, now) ? std::next(it) : g_noted.erase(it);
+  }
+}
+
+void Reset(char*) {
+  g_tags.clear();
+  g_techs.Clear();
+  g_noted.clear();
+  g_waiting.clear();
+  g_logLines = 0;
+}
+
+bool Number(const std::string& text, double low, double high, float* out) {
+  char* end = nullptr;
+  const double value = std::strtod(text.c_str(), &end);
+  if (text.empty() || end != text.c_str() + text.size() || !(value >= low) || value > high) {
+    return false;
+  }
+  *out = static_cast<float>(value);
+  return true;
+}
+
+const char* Attribute(const char* node, const char* name) {
+  const void* text = nullptr;
+  return kXmlAttribute(node, name, &text) && text != nullptr ? kXmlText(text) : nullptr;
+}
+
+bool __cdecl ReadTag(void*, const char* node, char* proto) {
+  Ability ability;
+  const wchar_t* text = Field<const wchar_t*>(node, 0x14);
+  std::string heal;
+  for (const wchar_t* c = text; c != nullptr && *c != L'\0'; ++c) {
+    if (!std::iswspace(*c)) {
+      heal += static_cast<char>(*c);
+    }
+  }
+  const char* below = Attribute(node, "below");
+  const char* cooldown = Attribute(node, "cooldown");
+  const char* active = Attribute(node, "active");
+  float seconds = ability.cooldownMs / 1000.0f;
+  if ((below != nullptr && !Number(below, 0.0, 1.0, &ability.below)) ||
+      (cooldown != nullptr && !Number(cooldown, 0.0, 86400.0, &seconds)) ||
+      (!heal.empty() && !Number(heal, 0.0, 1.0, &ability.heal)) || !(ability.heal > ability.below)) {
+    uhc::Log(L"lowHitpointHeal: proto %hs: expected <LowHitpointHeal below=\"share\" cooldown=\"seconds\">share</LowHitpointHeal>, "
+             L"shares from 0 to 1, the text above \"below\", 0 to 86400 seconds; the tag is ignored",
+             ProtoName(proto));
+    return true;
+  }
+  ability.cooldownMs = static_cast<std::uint32_t>(static_cast<double>(seconds) * 1000.0 + 0.5);
+  ability.active = active == nullptr || std::string(active) != "0";
+  g_tags[Field<std::int32_t>(proto, 8)] = ability;
+  if (g_log) {
+    uhc::Log(L"lowHitpointHeal: proto %hs heals to %g %% below %g %% of its hit points, every %g s at most%ls", ProtoName(proto),
+             static_cast<double>(ability.heal * 100.0f), static_cast<double>(ability.below * 100.0f),
+             static_cast<double>(seconds), ability.active ? L"" : L", off until a tech turns it on");
+  }
+  return true;
+}
+
+void ChangeByTech(char* proto, const char* base, float amount, std::uint8_t relativity, bool unapply) {
+  const auto tag = g_tags.find(Field<std::int32_t>(base, 8));
+  const bool on = g_techs.Change(proto, tag != g_tags.end() && tag->second.active, amount, relativity, unapply);
+  g_walk = true;
+  if (LogLine()) {
+    uhc::Log(L"lowHitpointHeal: a tech turns it %ls for a player's %hs", on ? L"on" : L"off", ProtoName(proto));
+  }
+}
+
+}  // namespace
+
+namespace uhc {
+
+Outcome ApplyLowHitpointHeal(const Config& config) {
+  const Config::Args* args = config.First("lowHitpointHeal");
+  if (args == nullptr) {
+    return Outcome::kNotConfigured;
+  }
+  for (const std::string& arg : *args) {
+    if (_stricmp(arg.c_str(), "log") != 0) {
+      Log(L"lowHitpointHeal: unexpected argument %hs (only \"log\"); feature not applied", arg.c_str());
+      return Outcome::kFailed;
+    }
+    g_log = true;
+  }
+  // An earlier key may already have written the add-HP hook: its bytes are then ours.
+  const Site* addEntry = OverhealAddHookInstalled() ? &sites::kHpSetter : &sites::kOverhealAddEntry;
+  if (!VerifyAll("lowHitpointHeal", {addEntry, &sites::kHpSetter, &sites::kMaxHitpointsGetter, &sites::kUnitAliveSlot,
+                                     &sites::kIsBuilt, &sites::kKnockoutTest, &sites::kXmlAttribute, &sites::kXmlText,
+                                     &sites::kEffectValueApply}) ||
+      !OnDatabaseLoad(&Reset) || !AddProtoTagHandler("LowHitpointHeal", &ReadTag) ||
+      !AddTechSubtype("LowHitpointHeal", &ChangeByTech) || !AddHpLossObserver(&HpLoss) || !InstallOverhealAddHook() ||
+      !AddWorldTick(&Tick)) {
+    return Outcome::kFailed;
+  }
+  Log(L"lowHitpointHeal: units with <LowHitpointHeal> heal when their hit points get low (Data subtype "
+      L"LowHitpointHeal; multiplayer unverified)");
+  return Outcome::kApplied;
+}
+
+}  // namespace uhc
+```
+
 ## detonationDeath
 
 Contract: [detonationDeath](../porting-to-another-dll.md#detonationdeath).
 
-Besides the core helpers, it needs: [`deathobservers.h`](helpers.md#death-observers), [`prototags.h`](helpers.md#proto-tags), [`unittypes.h`](helpers.md#extra-abstract-unit-types), [`worldtick.h`](helpers.md#world-tick).
+Besides the core helpers, it needs: [`deathobservers.h`](helpers.md#death-observers), [`hploss.h`](helpers.md#hit-point-losses), [`prototags.h`](helpers.md#proto-tags), [`unittypes.h`](helpers.md#extra-abstract-unit-types), [`worldtick.h`](helpers.md#world-tick).
 
 Sites: `MaxHitpointsGetter` `0x480408` (38 B), `HpSetter` `0x4820A1` (34 B), `OverhealAddEntry` `0x4823A3` (10 B), `DetonationTakeDamageHp` `0x49B822` (5 B), `KillQueueAsk` `0x4B4DC2` (8 B), `KnockoutTest` `0x4B51CB` (32 B), `DetonationAreaHead` `0x4C9D89` (10 B), `TerrainImpact` `0x4CB11C` (21 B), `ImpactEffectByName` `0x58F017` (12 B), `DeleteCommandRegister` `0x7CCF89` (3 B), `DeleteCommandFlags` `0x7CD002` (12 B), `DeleteSetHpCall` `0x7CD0CF` (5 B), `DeleteKillCall` `0x7CD0DC` (5 B), `UnitAliveSlot` `0xB9355C` (4 B).
 
@@ -17200,17 +18575,12 @@ Sites: `MaxHitpointsGetter` `0x480408` (38 B), `HpSetter` `0x4820A1` (34 B), `Ov
 #include "../deathobservers.h"
 #include "../features.h"
 #include "../generated/sites.h"
+#include "../hploss.h"
 #include "../log.h"
 #include "../patch.h"
 #include "../prototags.h"
 #include "../unittypes.h"
 #include "../worldtick.h"
-
-namespace uhc {
-extern void (*g_hpLoss)(const char* unit, float amount);  // overhealsources.cpp
-bool InstallOverhealAddHook();
-bool OverhealAddHookInstalled();
-}  // namespace uhc
 
 namespace {
 
@@ -17763,10 +19133,9 @@ Outcome ApplyDetonationDeath(const Config& config) {
       !AddDeathObserver(&Kill) ||
       !WriteCall(kDeleteSetHpCall, reinterpret_cast<const void*>(&UhcDetonationSetHpHook)) ||
       !WriteCall(kDeleteKillCall, reinterpret_cast<const void*>(&UhcDetonationKillAskHook)) || !InstallOverhealAddHook() ||
-      !AddWorldTick(&Tick)) {
+      !AddHpLossObserver(&HpLoss) || !AddWorldTick(&Tick)) {
     return Outcome::kFailed;
   }
-  g_hpLoss = &HpLoss;
   Log(L"detonationDeath: the proto tags DetonationProtoAction, DetonationCommand, DetonationHitpointThreshold, "
       L"DetonationHitpointDecay, DetonationImpactEffect and DetonationOnKnockout are on (multiplayer unverified)");
   return Outcome::kApplied;

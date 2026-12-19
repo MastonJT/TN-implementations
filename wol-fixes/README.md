@@ -5,7 +5,8 @@ feature of the DLL, with a backup and a `--restore`. They run from the console (
 Python 3.12 or newer) or from Engine Ext Manager ([`tools/modder-tool`](../tools/modder-tool/README.md)), which
 downloads them from the release. Each pack's `README.txt` says what it changes and why.
 
-The other folders hold notes, final checks and replies for the WoL team.
+The other folders hold notes for the WoL team. The replies to it and the final checks up to 2026-12-18 are in the history:
+[`wol-fixes` at `004004db`](https://github.com/Gorgorito12/things-new/tree/004004db9fd569046fd24b4dfe0a562a33179d96/wol-fixes).
 
 ## The file packs (`_common/zipfix.py`)
 
@@ -94,3 +95,4 @@ its files byte for byte and GitHub serves the bytes that were hashed and tested.
 | `check_exit`, `check_modes`, `status_ignore` | How its `--check` reads: an exit code; the option sets to try (a pack applied in another mode); check lines that are not a failure. |
 | `requires_external` | What a console-only pack needs (fonts). |
 | `notes`, `check_skip` | A note for the Packs tab; a reason to skip the round trip in `check.py`. |
+| `check_needs` | `{"file", "text", "why"}`: `check.py` skips the round trip, and says the pack was not tested, while that file of its WoL folder lacks the text. For a pack that needs newer WoL data. |

@@ -20,6 +20,7 @@ The zip holds one folder, UHC-<version>/, with:
   art/effects/uhc_rings/  the aura rings of tools/rings, for a game's art folder
   art/ui/uhc/health_overheal.ddt  the orange end of the portrait HP bar (tools/bars, overhealHitpointBars)
   art/ui/uhc/pie/pie_00.ddt ... pie_31.ddt  the small progress pie after a panel row (tools/pie, nurseryFactor)
+  art/ui/uhc/badges/3x_hc_icon.ddt ... 9x_hc_icon.ddt  the card badges x3 to x9 (tools/badges, cardCountBadges)
   art/ui/uhc/stat_icon_launchpoints.ddt  the cannon of an attack row's "x6" (tools/icons, multiLaunchpoint)
   dxvk/d3d9.dll, dxvk/LICENSE.txt   DXVK 3.1.1 (32-bit) and its zlib license, for rendererOption
   LICENSE.txt
@@ -263,7 +264,7 @@ enableAllTeams                Team 3 and Team 4 in the single-player setup
 twoScoutCivs Civ ...          these civs get the two-hero interface
 nativeCivs Civ ...            these civs count as native civs (dances, council)
 bigButtonCivs, noBigButtonBlds   the native big button for more civs / not on buildings
-enableFarmAnim, enableRectFarmAnim   gatherers work these buildings like a Mill / Rice Paddy
+enableFarmAnim, enableRectFarmAnim   gatherers work these buildings like a Mill / a native Farm
 farmingRadius I X Z ...       per enableFarmAnim entry, the gatherers' area (stock 4.5)
 trainSingleAbstractType [T]   units of type T leave training one at a time
 wonderCivUnitType Proto ...   these units may start a wonder civ's age-up
@@ -315,6 +316,8 @@ shipmentCounts [log]          cards shipped per player and card age, kept in sav
 freeUnitsPerBuilding [log]    Data subtype FreeHomeCityUnitPerBuilding: amount units per `per`
                               finished buildings of a type, counted when the effect applies
 kothTimer [players|teams] N=s ...   King of the Hill time by the number of players or teams
+kothBaseProtection [radius] [seconds] [log]   King of the Hill: no enemy damage near a player's
+                              first Town Center (50 m, the whole match)
 maintainWaitForPop [UnitType] [log]  marked buildings keep a finished auto-produced unit
                               (Maintain action) until there is population room
 transformUpdatesLOS [log]     units transformed by a tech or revolution get the new LOS
@@ -337,6 +340,10 @@ inventoryBars [UnitType] [always] [noSites] [trees] [other=RRGGBB] [log]   while
                               a bar of what a unit, mine or carcass still holds
 playerIcon <avatarId>         LAN lobby: your slot shows that avatar of data\\avatar_*.xml,
                               kept over civ changes
+matchPortraitFix              match chat: a player with no avatar shows the civ's portrait, not
+                              the same monk for everyone
+randomMapPick [N]             a random map set does not repeat its last N maps (5), also after a
+                              restart; in a lobby, the host's
 randomCivLobby                LAN lobby: "Random" in the Home Cities dialog; the civ is drawn
                               when you are Ready and goes out as a normal pick
 civlessPlayerGuard            game start: a player whose civ cannot be set gets one from the
@@ -397,8 +404,18 @@ techGadgets <Tech> <GadgetAfter> [<GadgetBefore>]   (repeatable) a gadget of the
 cultureUI [file.xml]          the minimised in-game interface takes textures by the player's civ
                               and by tech stages (data\\uhc\\cultureui.xml); a texture X is drawn
                               as X_<suffix> where art\\ui\\ingame\\X_<suffix>.ddt exists
-showButtonHotkeys [log]       train and build buttons show their hotkey in the top-left corner
+showButtonHotkeys [log]       train, build and unit mode buttons show their hotkey in the top-left corner
 civSpecificTechText [log]     {{E^...^}}{{J^...^}} culture blocks in tech names and rollovers
+levyMessages [log]            a levy's TextOutput shows when it is called, not when its tech becomes active
+cardCountBadges [log]         a home city card shows x3 to x9, the times it can be sent, not only x2
+sliderArt [log]               barTrackArt="<path>" and barThumbArt="<path>" on a slider or scroll bar of an interface
+                              file: its own pictures
+wheelScrollsText [rows] [log]  the mouse wheel scrolls the text under the cursor, if it has a scroll bar
+researchInAllSelected [log]   <Flag>ResearchInAllSelected</Flag>: a click on that tech or levy starts it in
+                              every selected building that can (a tech needs YPInfiniteTech too)
+timedTechs [notext] [log]     <EffectDuration>60</EffectDuration> in a tech: its effect ends after those seconds and it
+                              can be researched again; <BuildingPopulation>10</BuildingPopulation>: population room
+                              of the building that researched it only
 incomeRates [seconds] [perMinute|perSecond] [log]   {{uhcIncome(<resource>)}} in a formatText
                               gadget: what the shown player gathered and trickled over the
                               last seconds (default 20), per second or per minute
@@ -413,6 +430,8 @@ nurseryFactor [log]           NurseryFactor* units keep a factor that grows with
                               AutoGather rate and a shipment
 containedUnitsROF [log]       ScaleByContainedUnits target="ROF": an attack fires faster with
                               the units inside (ROF / count, at most DamageFactorCap)
+desperateFight [log]          <DesperateFight below="0.5">1.25: attacks come faster under a share of the hit
+                              points, by proto tag or tech
 numberOfShots [projectiles] [log]   <NumberOfShots> shots <ShotInterval> s apart before the
                               reload, the firing pose kept between them (<BurstPose>);
                               projectiles: <NumberProjectiles> per shot
@@ -428,6 +447,8 @@ handChargeRetarget [log]      experimental: a blocked hand attacker switches to 
                               enemy with room
 powerShots [log]              an ability's attack with <PowerShots>N fires at each Attack tag of
                               its animation, up to N shots a use, instead of one
+attackTargetLock [log]        an attack with <TargetLock>M holds its target up to M metres past
+                              its range while it waits for its shot and prepares it
 turretArc <Proto> <aim> ... [log]   an attack with <Turret> turns its gun on the mount, not the
                               unit, toward a target inside the turret's arc
 unitResourceAuras [log]       auras with ModifyType UnitResource gather from units in range
@@ -443,6 +464,8 @@ veterancyBonus [notext] [log] [file]   <VeterancyBonus> rows give a proto bonuse
                               rank mark; tech="..." rows; data\\uhc\\veterancy.xml: rows by unit type and
                               <Civilization> blocks, rank names and colours; notext: no floating text at a new rank
 killSpawn [log]               civs.xml <killSpawn>: enemies a civ kills become animals, by weight
+shieldAuras [stack] [armor] [log]   auras with ModifyType Shield: the carrier takes a share of the damage
+                              enemies deal to the units around it
 damagePropagation [log]       <DamagePropagation> on touching buildings (walls, buildings side by side) shares each hit
                               over the whole chain, split or copied, per civ
 partisans [log]               the guerrilla per civ (<CivPartisan>), by tech, and from the nearby buildings of a civ with <PartisanNearby>,
@@ -459,6 +482,8 @@ transformSpan [log]           transformspan on a TransformUnit effect turns the 
 hcTargetTechs [log]           tech flags HCTargetEnemy and HCTargetAll
 perCivEffects [log]           onlyciv on a tech <Effect>: it works (and shows) only for that civ
 detonationDeath [log]         <DetonationProtoAction> fires an action when a unit dies
+lowHitpointHeal [log]         <LowHitpointHeal below="0.1" cooldown="300">1: a unit left under that share of its
+                              hit points heals, once per cooldown, by proto tag or tech
 accuracyTechs [log]           a Data tech effect may change an action's Accuracy
 cratePriority <Civ|all> <Res> <Res> <Res>   a civ's order of gathering crates (repeatable;
                               a line "cratePriority log" logs)
@@ -605,6 +630,8 @@ def main_dinput8(argv, force):
             z.write(bar, f"{top}/art/ui/uhc/{bar.name}")
         for frame in sorted((ROOT / "tools" / "pie").glob("*.ddt")):
             z.write(frame, f"{top}/art/ui/uhc/pie/{frame.name}")
+        for badge in sorted((ROOT / "tools" / "badges").glob("*.ddt")):
+            z.write(badge, f"{top}/art/ui/uhc/badges/{badge.name}")
         for icon in sorted((ROOT / "tools" / "icons").glob("*.ddt")):
             z.write(icon, f"{top}/art/ui/uhc/{icon.name}")
         z.writestr(f"{top}/dxvk/d3d9.dll", dxvk_dll)
@@ -646,6 +673,8 @@ def main(argv):
             z.write(bar, f"{top}/art/ui/uhc/{bar.name}")
         for frame in sorted((ROOT / "tools" / "pie").glob("*.ddt")):
             z.write(frame, f"{top}/art/ui/uhc/pie/{frame.name}")
+        for badge in sorted((ROOT / "tools" / "badges").glob("*.ddt")):
+            z.write(badge, f"{top}/art/ui/uhc/badges/{badge.name}")
         for icon in sorted((ROOT / "tools" / "icons").glob("*.ddt")):
             z.write(icon, f"{top}/art/ui/uhc/{icon.name}")
         z.writestr(f"{top}/dxvk/d3d9.dll", dxvk_dll)

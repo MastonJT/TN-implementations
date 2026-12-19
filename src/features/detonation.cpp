@@ -66,17 +66,12 @@
 #include "../deathobservers.h"
 #include "../features.h"
 #include "../generated/sites.h"
+#include "../hploss.h"
 #include "../log.h"
 #include "../patch.h"
 #include "../prototags.h"
 #include "../unittypes.h"
 #include "../worldtick.h"
-
-namespace uhc {
-extern void (*g_hpLoss)(const char* unit, float amount);  // overhealsources.cpp
-bool InstallOverhealAddHook();
-bool OverhealAddHookInstalled();
-}  // namespace uhc
 
 namespace {
 
@@ -629,10 +624,9 @@ Outcome ApplyDetonationDeath(const Config& config) {
       !AddDeathObserver(&Kill) ||
       !WriteCall(kDeleteSetHpCall, reinterpret_cast<const void*>(&UhcDetonationSetHpHook)) ||
       !WriteCall(kDeleteKillCall, reinterpret_cast<const void*>(&UhcDetonationKillAskHook)) || !InstallOverhealAddHook() ||
-      !AddWorldTick(&Tick)) {
+      !AddHpLossObserver(&HpLoss) || !AddWorldTick(&Tick)) {
     return Outcome::kFailed;
   }
-  g_hpLoss = &HpLoss;
   Log(L"detonationDeath: the proto tags DetonationProtoAction, DetonationCommand, DetonationHitpointThreshold, "
       L"DetonationHitpointDecay, DetonationImpactEffect and DetonationOnKnockout are on (multiplayer unverified)");
   return Outcome::kApplied;

@@ -50,6 +50,8 @@ PAGES = {
         "Can-research test": ["src/canresearch.h", "src/canresearch.cpp", "src/hooks/canresearch_hooks.asm"],
         "Tech rollover": ["src/techrollover.h", "src/techrollover.cpp", "src/hooks/techrollover_hooks.asm"],
         "Button corner texts": ["src/buttoncorners.h", "src/buttoncorners.cpp", "src/hooks/buttoncorners_hooks.asm"],
+        "On/off switch of a passive ability": ["src/protoswitch.h"],
+        "Hit point losses": ["src/hploss.h", "src/features/overhealsources.cpp"],
         "ROF reads": ["src/rofreads.h", "src/rofreads.cpp", "src/hooks/rofreads_hooks.asm"],
         "Floating bars": ["src/floatingbars.h", "src/floatingbars.cpp", "src/hooks/floatingbars_hooks.asm"],
         "UI gadgets": ["src/uigadgets.h", "src/uigadgets.cpp"],
@@ -105,8 +107,10 @@ PAGES = {
         "dodgeAnyUnit, dodgeSoundSet and criticalSoundSet": ["src/features/dodge.cpp", "src/hooks/dodge_hooks.asm"],
         "damageOverTime": ["src/takedamage.h", "src/takedamage.cpp", "src/hooks/takedamage_hooks.asm",
                            "src/features/damageovertime.cpp"],
+        "shieldAuras": ["src/features/shieldauras.cpp"],
         "damagePropagation": ["src/features/damagepropagation.cpp", "src/hooks/dmgprop_hooks.asm"],
         "spreadAnyAccuracy": ["src/features/spread.cpp", "src/hooks/spread_hooks.asm"],
+        "desperateFight": ["src/features/desperatefight.cpp"],
         "containedUnitsROF": ["src/features/containedrof.cpp", "src/hooks/containedrof_hooks.asm"],
         "numberOfShots": ["src/launchhook.h", "src/launchhook.cpp", "src/hooks/launchhook_hooks.asm",
                           "src/features/shots.cpp", "src/hooks/shots_hooks.asm"],
@@ -114,6 +118,7 @@ PAGES = {
         "retargetInAction": ["src/features/retarget.cpp", "src/hooks/retarget_hooks.asm"],
         "handReachCharge and handChargeRetarget": ["src/features/handcharge.cpp", "src/hooks/handcharge_hooks.asm"],
         "powerShots": ["src/features/powershots.cpp", "src/hooks/powershots_hooks.asm"],
+        "attackTargetLock": ["src/features/targetlock.cpp", "src/hooks/targetlock_hooks.asm"],
         "turretArc": ["src/attackactions.h", "src/grannyhooks.h", "src/grannyhooks.cpp", "src/features/turretarc.cpp",
                       "src/hooks/turretarc_hooks.asm"],
         "accuracyTechs": ["src/features/accuracy.cpp"],
@@ -132,6 +137,7 @@ PAGES = {
         "veterancyBonus": ["src/features/veterancy.cpp"],
         "killSpawn": ["src/features/killspawn.cpp"],
         "partisans": ["src/features/partisans.cpp", "src/hooks/partisans_hooks.asm"],
+        "lowHitpointHeal": ["src/features/lowhitpointheal.cpp"],
         "detonationDeath": ["src/features/detonation.cpp", "src/hooks/detonation_hooks.asm"],
         "impactBoneFix": ["src/features/impactbones.cpp", "src/hooks/impactbone_hooks.asm"],
         "customImpactTypes": ["src/features/impacttypes.cpp", "src/hooks/impacttype_hooks.asm"],
@@ -167,6 +173,9 @@ PAGES = {
                             "src/trainqueue.cpp", "src/hooks/trainqueue_hooks.asm"],
         "increasingTrainBlocks": ["src/features/increasingblocks.cpp", "src/hooks/increasingblocks_hooks.asm",
                                   "src/trainqueue.cpp", "src/hooks/trainqueue_hooks.asm"],
+        "levyMessages": ["src/features/levymessages.cpp", "src/hooks/levymessages_hooks.asm"],
+        "researchInAllSelected": ["src/features/researchinallselected.cpp", "src/hooks/researchall_hooks.asm"],
+        "timedTechs": ["src/features/timedtechs.cpp"],
         "civNotDeleteable": ["src/features/civnotdeleteable.cpp", "src/hooks/civnotdeleteable_hooks.asm"],
         "sharedBuildLimit": ["src/features/sharedlimit.cpp", "src/hooks/sharedlimit_hooks.asm"],
         "ifTechObtainableOverLimit": ["src/features/overlimitshipment.cpp", "src/hooks/overlimit_hooks.asm"],
@@ -200,6 +209,7 @@ PAGES = {
         "ageUpBarTechs": ["src/features/ageupbar.cpp", "src/hooks/ageupbar_hooks.asm"],
         "researchLimit": ["src/features/researchlimit.cpp"],
         "kothTimer": ["src/features/kothtimer.cpp", "src/hooks/kothtimer_hooks.asm"],
+        "kothBaseProtection": ["src/features/kothbaseprotection.cpp"],
         "transformUpdatesLOS": ["src/features/transform.cpp", "src/hooks/transform_hooks.asm"],
         "transformSpan": ["src/features/transformspan.cpp"],
         "transformInventory": ["src/features/transforminv.cpp", "src/hooks/transforminv_hooks.asm"],
@@ -217,10 +227,16 @@ PAGES = {
         "attackTypeIcons": ["src/features/attacktypeicons.cpp", "src/hooks/attacktypeicons_hooks.asm"],
         "minUIStats": ["src/features/minuistats.cpp", "src/hooks/minuistats_hooks.asm"],
         "playerIcon": ["src/features/playericon.cpp", "src/hooks/playericon_hooks.asm"],
+        "cardCountBadges": ["src/features/cardcountbadges.cpp", "src/hooks/cardcountbadges_hooks.asm"],
+        "sliderArt": ["src/features/sliderart.cpp", "src/hooks/sliderart_hooks.asm"],
+        "wheelScrollsText": ["src/features/wheeltext.cpp", "src/hooks/wheeltext_hooks.asm"],
+        "matchPortraitFix": ["src/features/matchportrait.cpp", "src/hooks/matchportrait_hooks.asm"],
+        "randomMapPick": ["src/features/randommappick.cpp", "src/hooks/randommappick_hooks.asm"],
         "loadingScreenCount": ["src/features/loadingscreens.cpp"],
         "randomCivLobby": ["src/features/randomciv.cpp", "src/hooks/randomciv_hooks.asm"],
         "autoScout": ["src/features/autoscout.cpp", "src/hooks/autoscout_hooks.asm"],
-        "moveStartAnimation": ["src/features/movestart.cpp", "src/hooks/movestart_hooks.asm"],
+        "moveStartAnimation": ["src/grannyhooks.h", "src/grannyhooks.cpp", "src/features/movestart.cpp",
+                               "src/hooks/movestart_hooks.asm"],
         "transformChecks": ["src/features/transformchecks.cpp", "src/hooks/transformchecks_hooks.asm",
                             "src/panelbuttons.cpp", "src/panelbuttons.h", "src/hooks/panelbuttons_hooks.asm"],
         "editorSearch": ["src/features/editorsearch.cpp", "src/hooks/editorsearch_hooks.asm"],
@@ -244,7 +260,7 @@ HELPER_OF = {
     "canresearch.h": "can-research-test", "techrollover.h": "tech-rollover", "buttoncorners.h": "button-corner-texts",
     "rofreads.h": "rof-reads", "floatingbars.h": "floating-bars", "progresspie.h": "progress-pie",
     "statpanelrows.h": "stat-panel-rows-the-normal-interface", "garrisonobservers.h": "garrison-entries",
-    "rolloverciv.h": "rollover-civ",
+    "rolloverciv.h": "rollover-civ", "hploss.h": "hit-point-losses", "protoswitch.h": "onoff-switch-of-a-passive-ability",
 }
 LANG = {".cpp": "cpp", ".h": "cpp", ".asm": "asm", ".inc": "asm"}
 
@@ -326,13 +342,18 @@ def build():
     return {f"{page}.md": page_text(page, title, sections, table) for page, (title, sections) in PAGES.items()}
 
 
+def on_disk(name):
+    """A page as it is now, with LF line ends; None if there is none."""
+    path = OUT / name
+    return path.read_bytes().decode("utf-8").replace("\r\n", "\n") if path.exists() else None
+
+
 def main(argv):
     if argv not in ([], ["--check"]):
         sys.exit(__doc__)
     pages = build()
     if argv:
-        bad = [n for n, text in pages.items()
-               if not (OUT / n).exists() or (OUT / n).read_bytes().decode("utf-8").replace("\r\n", "\n") != text]
+        bad = [n for n, text in pages.items() if on_disk(n) != text]
         extra = [p.name for p in OUT.glob("*.md") if p.name not in pages] if OUT.exists() else []
         if bad or extra:
             print("porting_code: out of date:", ", ".join(bad + extra))
@@ -340,10 +361,11 @@ def main(argv):
         print(f"porting_code: {len(pages)} pages match src/")
         return
     OUT.mkdir(exist_ok=True)
-    for name, text in pages.items():
-        (OUT / name).write_bytes(text.encode("utf-8"))
-    sizes = {n: len(t.encode("utf-8")) // 1024 for n, t in pages.items()}
-    print("porting_code: wrote", sizes, "KB")
+    # Only the pages that change: one rewritten for its line ends alone shows up as modified in git.
+    changed = [name for name, text in pages.items() if on_disk(name) != text]
+    for name in changed:
+        (OUT / name).write_bytes(pages[name].encode("utf-8"))
+    print("porting_code: wrote", ", ".join(changed) or "nothing, every page matches src/")
 
 
 if __name__ == "__main__":

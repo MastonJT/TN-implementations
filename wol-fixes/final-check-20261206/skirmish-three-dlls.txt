@@ -1,7 +1,0 @@
-t=71s p2objects=12 settlers=7 buildings=1 hooks=135
-t=133s p2objects=13 settlers=8 buildings=1 hooks=135
-t=194s p2objects=17 settlers=11 buildings=2 hooks=138
-t=255s p2objects=20 settlers=13 buildings=3 hooks=139
-t=316s p2objects=22 settlers=15 buildings=3 hooks=140
-t=378s p2objects=24 settlers=16 buildings=4 hooks=144
-t=439s p2objects=30 settlers=17 buildings=5 hooks=144

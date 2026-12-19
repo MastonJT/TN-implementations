@@ -104,12 +104,14 @@ SHORT WINAPI GetAsyncKeyStateHook(int) { return 0; }
 LRESULT CALLBACK BackgroundWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam) {
   const auto old = reinterpret_cast<WNDPROC>(GetPropW(window, kOldProcProp));
   if (message >= WM_MOUSEFIRST && message <= WM_MOUSELAST) {
-    if (message == WM_MOUSEWHEEL || message == WM_MOUSEHWHEEL) {
-      return 0;
-    }
+    const bool wheel = message == WM_MOUSEWHEEL || message == WM_MOUSEHWHEEL;
     POINT point = {GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam)};
-    const POINT client = point;
-    ClientToScreen(window, &point);
+    POINT client = point;
+    if (wheel) {  // a wheel message carries screen coordinates
+      ScreenToClient(window, &client);
+    } else {
+      ClientToScreen(window, &point);
+    }
     const DWORD real = GetMessagePos();
     if (GET_X_LPARAM(real) == point.x && GET_Y_LPARAM(real) == point.y) {
       return 0;  // the user's mouse

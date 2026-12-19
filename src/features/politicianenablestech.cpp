@@ -108,6 +108,7 @@ std::map<std::wstring, std::wstring> g_icons;
 std::map<std::int32_t, std::vector<std::int32_t>> g_tags;
 std::map<std::int32_t, std::wstring> g_iconById;
 bool g_resolved = false;
+bool g_newTechtree = false;  // a data load began; no techtree of it read yet
 bool g_loggedLayout = false;
 
 std::wstring Lower(const wchar_t* text) {
@@ -135,15 +136,25 @@ std::string Narrow(const std::wstring& text) {
   return out;
 }
 
+// A saved game loaded from a match loads the protos again but not the techtree: what was read from it stays until a
+// techtree is read again.
 void NewDatabase(char*) {
-  g_tagNames.clear();
-  g_icons.clear();
+  g_newTechtree = true;
   g_tags.clear();
   g_iconById.clear();
   g_resolved = false;
 }
 
+void StartTechtree() {
+  if (g_newTechtree) {
+    g_newTechtree = false;
+    g_tagNames.clear();
+    g_icons.clear();
+  }
+}
+
 void TagRead(const char*, const wchar_t* techName, const wchar_t* text) {
+  StartTechtree();
   const std::wstring name = Trim(text);
   if (name.empty()) {
     uhc::Log(L"politicianEnablesTech: an empty <PoliticianEnablesTech> in tech %ls; ignored", techName);
@@ -155,6 +166,7 @@ void TagRead(const char*, const wchar_t* techName, const wchar_t* text) {
 }
 
 void IconRead(const char*, const wchar_t* techName, const wchar_t* text) {
+  StartTechtree();
   const std::wstring icon = Trim(text);
   if (!icon.empty()) {
     g_icons[Lower(techName)] = icon;

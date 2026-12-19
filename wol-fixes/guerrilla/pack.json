@@ -53,9 +53,9 @@
  ],
  "hashes": {
   "apply_fix.py": "e1d795115031a2f55faa8123f9131b3255afefbe1d10b8bd3598f067befbd6b5",
-  "README.txt": "031984b9bdd3bf2388aec67e50e65b0aea5d0378d75ca206ce682b2d943f6a6e"
+  "README.txt": "e7ea76860f6a69daf12a5ef2f1a90d7632a53962db205e69b7ed0f672b44d632"
  },
- "size": 21617,
+ "size": 22718,
  "edits": [
   "data/civs.xml",
   "data/protoy.xml"

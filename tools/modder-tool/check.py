@@ -19,7 +19,8 @@ It exits with 1 and names each problem when:
   not applied, apply with its default options and --no-cfg, --check says applied, --restore, and every file is
   byte for byte what it was (the cfg too). The copy is made from --source, which is only read (default
   C:\\AoE3-UHC-WoLReal), into a temporary folder that is deleted at the end (--keep keeps it). A pack.json may carry
-  "check_skip": "<reason>" for a pack that needs more than that copy; the reason is printed.
+  "check_skip": "<reason>" for a pack that needs more than that copy; the reason is printed. "check_needs": {"file",
+  "text", "why"} skips it only while that file of --source lacks the text (older WoL data), and prints why.
 --quick is for the list before every commit; the full run is for before a release (make_release.py runs it).
 """
 import ast
@@ -224,6 +225,9 @@ def check_packs(fixes, problems, notes):
                                     "pack adds it: nothing is replaced)")
             if targets is None:
                 notes.append(f"pack {name}: replaces_whole_files is checked only by the round trip (no originals.json)")
+        need = m.get("check_needs")
+        if need is not None and (not isinstance(need, dict) or sorted(need) != ["file", "text", "why"]):
+            problems.append(f"pack {name}: \"check_needs\" is not {{\"file\", \"text\", \"why\"}}")
         if m.get("check_skip"):
             notes.append(f"pack {name}: round trip skipped: {m['check_skip']}")
         found[name] = p
@@ -291,6 +295,12 @@ def differences(root, before):
     return out
 
 
+def has_text(path, text):
+    """Whether a data file (UTF-8 or UTF-16) holds the text."""
+    raw = path.read_bytes() if path.is_file() else b""
+    return text.encode("utf-8") in raw or text.encode("utf-16-le") in raw
+
+
 def round_trips(found, source, keep, problems, notes, only):
     template = b"# engine-ext.cfg written by check.py\r\n#bufferedFileReads 64\r\n"
     work = pathlib.Path(tempfile.mkdtemp(prefix="engine-ext-check-"))
@@ -308,6 +318,11 @@ def round_trips(found, source, keep, problems, notes, only):
                 notes.append(f"pack {name}: round trip skipped: it needs {p.external} (console only)")
                 continue
             if p.meta.get("check_skip"):
+                continue
+            need = p.meta.get("check_needs")
+            if need and not has_text(source / need["file"], need["text"]):
+                notes.append(f"pack {name}: NOT TESTED, round trip skipped: {source} lacks {need['text']} in "
+                             f"{need['file']}: {need['why']}")
                 continue
             t1 = time.time()
             under = []

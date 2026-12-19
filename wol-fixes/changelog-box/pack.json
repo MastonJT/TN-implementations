@@ -1,0 +1,38 @@
+{
+ "contract": 1,
+ "name": "changelog-box",
+ "title": "Latest changes box",
+ "description": "The home screen's latest changes in the panel, frame and fonts of the map descriptions, with a thin scroll bar for a long text.",
+ "version": "0.13.3",
+ "files": [
+  "apply_fix.py",
+  "pack.json",
+  "README.txt",
+  "art/"
+ ],
+ "backup": "changelog-box-backup",
+ "check_exit": true,
+ "no_cfg_flag": true,
+ "options": [],
+ "keys": [
+  {
+   "line": "sliderArt"
+  },
+  {
+   "line": "wheelScrollsText"
+  }
+ ],
+ "edits": [
+  "data/uipregamenew.xml"
+ ],
+ "readme": "README.txt",
+ "hashes": {
+  "apply_fix.py": "726585eb838c85c7913dc178bda257cc361275df5a613a95fde20d1c42e427d5",
+  "README.txt": "4945c4b77db42ee562961271512fccf89178ebccc827d2e504449f31ca6791a1",
+  "art/ui/uhc/changelog_thumb.ddt": "bdfb3b9915247fd63c145ebcefc3839952182df82fb043ae8dc305b41d44a9d0",
+  "art/ui/uhc/changelog_track.ddt": "f4ed5c82e53f6055c9bf5bbf7c9dfdf6a3fecde0346e51476da7854142a752b5",
+  "art/ui/uhc/slider_background_vertical_18.ddt": "f4ed5c82e53f6055c9bf5bbf7c9dfdf6a3fecde0346e51476da7854142a752b5",
+  "art/ui/uhc/slider_pip_vertical.ddt": "bdfb3b9915247fd63c145ebcefc3839952182df82fb043ae8dc305b41d44a9d0"
+ },
+ "size": 81220
+}

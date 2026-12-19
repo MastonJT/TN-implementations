@@ -1,7 +1,7 @@
 ; Hooks for enableFarmAnim, enableRectFarmAnim and farmingRadius (src/features/farms.cpp). Each
 ; site is in a chain that compares a gather target's proto ID with the cached Mill ([db+5E58h]),
-; Rice Paddy ([db+607Ch]) and other IDs. A listed proto takes the branch stock takes for a Mill
-; (kind 1) or a Rice Paddy (kind 2), with the registers that branch has; anything else runs the
+; Farm ([db+607Ch]) and other IDs. A listed proto takes the branch stock takes for a Mill
+; (kind 1) or a Farm (kind 2), with the registers that branch has; anything else runs the
 ; replaced stock instruction(s). Every hook leaves through an explicit jmp.
 .686
 .model flat, c
@@ -16,7 +16,7 @@ EXTERNDEF g_uhcFarmKind:SDWORD
 .data
 farm1Cont     dd 004EDA8Bh   ; mov ebx,[edx+5E58h]
 farm1Mill     dd 004E3069h   ; the chain's Mill branch
-farm1Rect     dd 006A8A55h   ; the chain's Rice Paddy branch
+farm1Rect     dd 006A8A55h   ; the chain's Farm branch
 farm2Cont     dd 004EDD6Ch   ; the next compares (stock jne target)
 farm2Mill     dd 006A8E67h
 farm2Rect     dd 0050DF51h
@@ -75,7 +75,7 @@ done:
 ENDM
 
 ; 0x4EDA85: mov edx,[ebp+140h] (6 B), before the chain on [[esi+5Ch]+8]. At the chain's Mill
-; branch (0x4EDAA3) and Rice Paddy branch (0x4EDB20) stock has EDX = db, ECX = ESI, EAX = the
+; branch (0x4EDAA3) and Farm branch (0x4EDB20) stock has EDX = db, ECX = ESI, EAX = the
 ; proto ID and EBX = the compared ID.
 UhcFarm1Hook PROC
     TRACE_ONCE "enableFarmAnim site 1 (0x4EDA85)"
@@ -103,7 +103,7 @@ asRect:
 UhcFarm1Hook ENDP
 
 ; 0x50DE33: jne 4EDD6Ch (6 B) after cmp eax,ebx; EAX = the proto ID of EDI. Equal falls to
-; jmp 6A8E67h (the Mill branch); the Rice Paddy branch is 0x50DF51 (stock 0x4EDDAA, with
+; jmp 6A8E67h (the Mill branch); the Farm branch is 0x50DF51 (stock 0x4EDDAA, with
 ; EBX = [db+607Ch], ECX = EDI, EDX = the game).
 UhcFarm2Hook PROC
     TRACE_ONCE "enableFarmAnim site 2 (0x50DE33)"
@@ -125,7 +125,7 @@ asRect:
 UhcFarm2Hook ENDP
 
 ; 0x73D41A: jne 73D427h / mov eax,[eax+5F4Ch] (8 B) after cmp ebx,[eax+5FB0h]; EBX = the proto
-; ID, EAX = db. Listed farms of either kind take the Mill / Farm / Rice Paddy branch 0x73D49B.
+; ID, EAX = db. Listed farms of either kind take the Mill / Farm branch 0x73D49B.
 UhcFarm3Hook PROC
     TRACE_ONCE "enableFarmAnim site 3 (0x73D41A)"
     je sacred
@@ -226,7 +226,7 @@ ok:
     jmp rect1Ok
 UhcRectFarm1Hook ENDP
 
-; 0x4741F0: je 4743DDh (6 B) after test esi,esi; EBX = the unit. Stock's Rice Paddy branch
+; 0x4741F0: je 4743DDh (6 B) after test esi,esi; EBX = the unit. Stock's Farm branch
 ; (0x474221) has [esp+14h] = [ebx+18h], EDX = the game, EBP = [db+607Ch], ECX = EBX, EAX = the
 ; proto ID.
 UhcRectFarm2Hook PROC
@@ -253,7 +253,7 @@ null:
     jmp rect2Null
 UhcRectFarm2Hook ENDP
 
-; 0x4EEDB4: mov ecx,[0C66234h] (6 B); EAX = the proto ID of EDI. Stock's Rice Paddy branch
+; 0x4EEDB4: mov ecx,[0C66234h] (6 B); EAX = the proto ID of EDI. Stock's Farm branch
 ; (0x4EEDD8) has EDX = db, EBP = [db+607Ch], ECX = EDI.
 UhcRectFarm3Hook PROC
     TRACE_ONCE "enableRectFarmAnim site 3 (0x4EEDB4)"
@@ -270,7 +270,7 @@ asRect:
     jmp rect3Rect
 UhcRectFarm3Hook ENDP
 
-; 0x4EEE9E: mov ecx,[0C66234h] (6 B), before the chain on [[edi+5Ch]+8]. Stock's Rice Paddy
+; 0x4EEE9E: mov ecx,[0C66234h] (6 B), before the chain on [[edi+5Ch]+8]. Stock's Farm
 ; branch (0x4EEEC2) has EDX = db, EBP = [db+607Ch], ECX = EDI, EAX = the proto ID.
 UhcRectFarm4Hook PROC
     TRACE_ONCE "enableRectFarmAnim site 4 (0x4EEE9E)"

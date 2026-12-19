@@ -93,7 +93,14 @@ def backup(root, rel):
 # --- reading the data -------------------------------------------------------------------------------------------
 
 TECH_RE = re.compile(r"(<Tech\s+name\s*=\s*['\"]([^'\"]+)['\"][^>]*>)(.*?)(</Tech>)", re.S)
+COMMENT_RE = re.compile(r"<!--.*?-->", re.S)
 UNIT_RE = re.compile(r"<Unit\s+id\s*=\s*['\"]\d+['\"]\s+name\s*=\s*['\"]([^'\"]+)['\"][^>]*>(.*?)</Unit>", re.S)
+
+
+def live_techs(text):
+    """The <Tech> matches outside XML comments: a marker written inside a comment would close it."""
+    spans = [m.span() for m in COMMENT_RE.finditer(text)]
+    return [m for m in TECH_RE.finditer(text) if not any(a < m.start() < b for a, b in spans)]
 
 
 def flags(body):
@@ -113,7 +120,7 @@ def shipped_units(body):
 
 
 def read_data(proto_text, tree_text):
-    techs = {m.group(2): m.group(3) for m in TECH_RE.finditer(tree_text)}
+    techs = {m.group(2): m.group(3) for m in live_techs(tree_text)}
     units = dict(UNIT_RE.findall(proto_text))
     # Colonies and their shipments.
     colonies = {}
@@ -202,8 +209,11 @@ def edit_tree(text, additions, ships):
     """The techtree with the lines added; counts of what was added."""
     by_tech = {name: lines for name, lines, _ in additions}
     counts = {"effects": 0, "flags": 0, "mexico": 0}
+    live = {m.start() for m in live_techs(text)}
 
     def one(m):
+        if m.start() not in live:
+            return m.group(0)
         head, name, body, tail = m.group(1), m.group(2), m.group(3), m.group(4)
         if MARK in body:
             return m.group(0)
@@ -270,6 +280,9 @@ def apply(root, dry_run):
     if dry_run:
         report(colonies, ages, additions)
         return
+    if not ships:
+        sys.exit("apply_fix: no immigrant colony of this data has IMShip* shipments (they came to WoL's data by "
+                 "2026-12-09): nothing changed")
     new_tree, counts = edit_tree(tree, additions, set(ships))
     if new_tree != tree:
         backup(root, TECHTREE)

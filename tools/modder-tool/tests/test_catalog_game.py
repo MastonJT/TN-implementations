@@ -18,7 +18,7 @@ class CatalogTest(unittest.TestCase):
 
     def test_content(self):
         c = Catalog.load()
-        self.assertEqual(len(c.keys), 181)
+        self.assertEqual(len(c.keys), 202)
         self.assertEqual(sorted(e["key"] for e in c.recommended()),
                          ["bufferedFileReads", "fastLastInLine", "fastVertexFill", "modelCacheLimit"])
         self.assertEqual(c.get("BUFFEREDFILEREADS")["recommended_args"], "64")

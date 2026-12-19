@@ -3,8 +3,9 @@
 Usage: python -I tools/export_public.py --check
        python -I tools/export_public.py --out <public-clone>
 
-This repository is private. The public repo (Gorgorito12/tad-engine-extensions) gets a copy of an
-allowlist of files, never this repository's history. Changes flow one way, private -> public:
+This repository is public too, but holds the mod material and the notes. The second public repo
+(Gorgorito12/tad-engine-extensions) gets a copy of an allowlist of files with neutral text, never this
+repository's history; "public" and "private" below mean what it gets or not. Changes flow one way, from here to it:
 never pull or merge the public repo back into this one.
 
 What the export does:
@@ -18,8 +19,8 @@ What the export does:
     .md link points to a file or a heading anchor that is not exported.
 
 --check builds the export in memory and only reports. --out empties the target folder (all but
-its .git and KEEP_IN_CLONE) and writes the export there; commit and push it by hand. The script itself, CLAUDE.md
-and the private docs are never exported: this file's BANNED list alone would name what the
+its .git and KEEP_IN_CLONE) and writes the export there; commit and push it by hand. The script itself, AGENTS.md,
+CLAUDE.md and the private docs are never exported: this file's BANNED list alone would name what the
 public repo leaves out.
 """
 import argparse

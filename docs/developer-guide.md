@@ -29,6 +29,18 @@ dumpbin /exports build\Release\UHC.dll
   ([how-it-works.md](how-it-works.md#beside-another-dll)).
 - `dumpbin /exports` must list `_UHCMain@0`, the exact name the loader asks for.
 
+### The checks
+
+`python -I tools/check.py` runs the checks that need no game, in about 5 seconds; `--fix` writes the generated files
+first. They run by themselves in two places:
+
+- **At every commit and merge**, once this clone has `git config core.hooksPath tools/githooks` (its worktrees share
+  it). A commit that fails them is stopped, whoever makes it: an agent, GitHub Desktop or you. They read the files in
+  the folder, not only the staged ones. A clean merge that git stopped is finished with `check.py --fix`, `git add` and
+  `git commit`.
+- **At every pull request and on `main`**, in `.github/workflows/checks.yml`, with a Release build and its exports. The
+  dates are left out there, since they need the whole history.
+
 **Layout:**
 
 | Path | What |
@@ -92,7 +104,8 @@ listings differ. `python -I tools/testbed.py safety record` / `safety check` doe
 
 ### The test copies
 
-Moved here from `CLAUDE.md` (2026-11-04), so that file stays short.
+Not every PC has all of these: list `C:\AoE3-UHC*` and `C:\WoL-Test` first. A missing one is made again with the
+`robocopy` line of its entry.
 
 `C:\AoE3-UHC-Test` is a robocopy of the Steam `bin\` folder, with two changes:
 - `age3y.exe` is replaced by the Knights and Barbarians exe (stock + UHC loader, `d21d0173…`);
@@ -117,7 +130,7 @@ To test:
 
 `tools/xmbedit.py from-xml <in.xml> <out.xmb> --compress` compiles an edited XML; compiling the stock `protoy.xml` gives the stock XMB document byte for byte (decompressed).
 
-**More WoL copies.** `C:\AoE3-UHC-WoLReal2`, `3`, `4` and `5` are robocopies (12 GB each; 3 and 4 from `C:\WoL-Test`, 2026-11-05), to run tests beside `C:\AoE3-UHC-WoLReal`, up to four at once. `C:\WoL-Test` is in Spanish and has ReShade, so a copy made from it needs the English `data\stringtabley.xml` of another copy (the Spanish one stays as `.es-la`) and `d3d9.dll` renamed to `d3d9.dll.off`. Pass `--bed C:\AoE3-UHC-WoLReal3`. `C:\AoE3-UHC-WoLReal6`, `7` and `8` are robocopies of `5` (2026-11-20), so up to eight run at once. The last character of the folder picks the window's place on the test monitor: 2 top right, 3 bottom left, 4 bottom right, 5 centre, 6 top centre, 7 bottom centre, 8 middle left, 9 middle right, anything else top left (`place_window` in `tools/testbed.py`). Past the four corners the windows overlap; `shot` and `record` use PrintWindow, which works on a covered window, and clicks are posted, so that does no harm. A data edit in one copy does not reach the others. They share `My Games`, so the profile (`Users3`) is one, unless the copy has its own: `testbed.py --bed <copy> profile isolate` copies `My Games\Wars of Liberty` to `My Games\Wars of Liberty <copy name>` and points the copy there through string 42265 (cStringLuaFolder) of every `stringtabley.xml` in it (data, its saved translations and `translations\*`), so a language swap keeps it; `profile isolate off` points it back, byte for byte. Since 2026-11-20 copies 2 and 4 to 8 are isolated: a test there may change its profile (home city, resolution, model detail) while other games run. `C:\AoE3-UHC-WoLReal` and `3` use the shared profile: a test that edits it there runs with no other game on the shared profile open. A copy's `data\stringtabley.xml` therefore differs from `C:\WoL-Test`'s in that one string.
+**More WoL copies.** `C:\AoE3-UHC-WoLReal2`, `3`, `4` and `5` are robocopies (12 GB each; 3 and 4 from `C:\WoL-Test`, 2026-11-05), to run tests beside `C:\AoE3-UHC-WoLReal`, up to four at once. Copies that share a My Games folder start one after another; with `profile isolate` in each, they start at the same time. `C:\WoL-Test` is in Spanish and has ReShade, so a copy made from it needs the English `data\stringtabley.xml` of another copy (the Spanish one stays as `.es-la`) and `d3d9.dll` renamed to `d3d9.dll.off`. Pass `--bed C:\AoE3-UHC-WoLReal3`. `C:\AoE3-UHC-WoLReal6`, `7` and `8` are robocopies of `5` (2026-11-20), so up to eight run at once. The last character of the folder picks the window's place on the test monitor: 2 top right, 3 bottom left, 4 bottom right, 5 centre, 6 top centre, 7 bottom centre, 8 middle left, 9 middle right, anything else top left (`place_window` in `tools/testbed.py`). Past the four corners the windows overlap; `shot` and `record` use PrintWindow, which works on a covered window, and clicks are posted, so that does no harm. A data edit in one copy does not reach the others. They share `My Games`, so the profile (`Users3`) is one, unless the copy has its own: `testbed.py --bed <copy> profile isolate` copies `My Games\Wars of Liberty` to `My Games\Wars of Liberty <copy name>` and points the copy there through string 42265 (cStringLuaFolder) of every `stringtabley.xml` in it (data, its saved translations and `translations\*`), so a language swap keeps it; `profile isolate off` points it back, byte for byte. Since 2026-11-20 copies 2 and 4 to 8 are isolated: a test there may change its profile (home city, resolution, model detail) while other games run. `C:\AoE3-UHC-WoLReal` and `3` use the shared profile: a test that edits it there runs with no other game on the shared profile open. A copy's `data\stringtabley.xml` therefore differs from `C:\WoL-Test`'s in that one string.
 
 **WoL's `WoL.dll` in a copy (2026-11-17).** WoL loads it with its own `dinput8.dll` proxy, before `uhc.dll`. Two ways,
 both in a WoL copy, with the copy's 4 KB `wol.dll` (2019, unused) kept aside, since `WoL.dll` takes its name:
@@ -161,6 +174,11 @@ game's ports, so they cannot join each other, and the features are tested in sin
 
 **Real WoL copy (2026-11-02).** `C:\AoE3-UHC-WoLReal` is a copy of the Wars of Liberty mod (from `C:\WoL-Test`) running **our** `UHC.dll`, for the WoL migration ([`docs/wol-migration.md`](wol-migration.md): bed, skirmish clicks, progress, key table). Pass `--bed C:\AoE3-UHC-WoLReal`:
 - WoL's exe reads `Startup\wol.cfg` (not `uhc.cfg`), `AI4\`, `RM4\` and `My Games\Wars of Liberty`; `testbed.py profile` prints them and `deploy`/`map`/`scenario` follow them;
+- Beside WoL's own DLL, `Startup\wol.cfg` must be WoL's whole file: with a short test cfg there, matches close the
+  game at its start (0x7C252C, 8 of 9 on 2026-12-18), with any of our keys or none. Our keys go in `engine-ext.cfg`.
+- With `skirmish --map uhcsheep` and a random AI, about 3 starts in 8 end at once ("Victory is yours!", the clock at 0):
+  the same rate with 11 keys and with only `multipleInstances` and `perfStats` (2026-12-18, 8 starts each; cause not
+  known). Start again; `mapsweep.py --ai <personality>` on a real map did not show it.
 - WoL's DLL is kept as `uhc.dll.wol-orig`; `wolai.upl`/`wolPlugin.upl` are WoL's binaries, loaded by `customSyscalls` in the bed, never shipped;
 - `C:\WoL-Test` is the control with WoL's own DLL (A/B runs, memory probes); never touch Steam's `Wars of Liberty` folder (`testbed.py safety check wol`);
 - the profile is shared with the user's real WoL (backup `NewProfile3.xml.bak-uhc-20261102`); use ESOC maps in skirmishes (the `*NEW*` maps are broken).
@@ -210,11 +228,29 @@ Checked on 2026-11-18: [main menu](media/testbed-lang-en-menu.jpg), [skirmish se
 `optiongrfxres` "1920 x 1080", `optiongrfxwindowmode` true, `optiongrfxaaquality` 2, `optiongrfxshadowdetail` 3. A game
 writes the profile back when it exits, with what it loaded, so never change these for a test. After each of your
 games closes, `testbed.py profile video` checks them (exit code 1 when one differs) and `profile video restore` writes
-them back. Two more settings tests change, read at startup too: `optionminimizedui` (WoL's minimized panel) and
-`LastSelectedSPHC` (`profile hc`; empty, the skirmish button opens "Create Your Home City" and the Play button stays
+them back. **Every test, screenshot and video uses the minimized UI** (`optionminimizedui` true): the same command checks
+and restores it, and `launch` refuses without it; `launch normal-ui` is for the extra check of the normal panel. One more
+setting tests change, read at startup too: `LastSelectedSPHC` (`profile hc`; empty, the skirmish button opens "Create Your Home City" and the Play button stays
 grey). Put them back as you found them, and remember that copies started while your edit was there loaded it as well
 and will write it back when they exit.
 
+
+### Test videos
+
+Every new feature is filmed, and so is a control with the key off.
+- **The feature shows on screen:** the units it acts on selected (`record --select`), a still camera (`--frame`),
+  `--perf`, `normalZoom` set by console before the game loads, `--crop` at native pixels, `--master` into
+  `rea/media-masters/`, and the GIF from `tools/make_gifs.py` (next section). Vary the civ, public civs only.
+- **A change that makes a video or picture wrong replaces it in the same commit.** When a key's behaviour, tags, cfg
+  options or look change (a rule, a removed tag, a new UI version), check every GIF, MP4 and picture of its section in
+  the modding guide, `bug-fixes.md` and the packs' READMEs: re-film it, or delete it with its MP4, its `tools/gifs.txt`
+  cut and its caption. A video kept on purpose (a "before" comparison, an option that still works) gets a caption that
+  says when it was filmed and what changed. Then nothing outside `tools/gifs.txt` may name a deleted file (`git grep`),
+  and no unreferenced copy is left in `docs/media`.
+- **An aura is filmed with its ring,** the one of `tools/rings` (drawn by aoe3-blender-tools' `make_rings.py --folder
+  uhc_rings`) copied to `art/effects/uhc_rings` in the bed and removed after, in a scene with a Town Center. The ring
+  marks only what gets the effect: if a frame cannot show that, change the scene. Say in the control's caption when
+  the ring is there with the key off.
 
 ### GIFs
 
@@ -496,13 +532,13 @@ The worked example is `healNonIdle` (`src/features/heal.cpp`, `src/hooks/heal_ho
      refuses a section without it). A key that fixes a bug of the game or of WoL's data, or only makes the
      game faster, goes the same way in [bug-fixes.md](bug-fixes.md) instead ("Bug fixes", under the
      guide's theme, or "Performance");
-   - `python -I tools/guide_dates.py`, for the day, date and time of the feature in the guide;
    - its source files in `PAGES` of `tools/porting_code.py`, under a section named as its heading in
-     section 4 of [porting-to-another-dll.md](porting-to-another-dll.md), then
-     `python -I tools/porting_code.py`;
+     section 4 of [porting-to-another-dll.md](porting-to-another-dll.md);
    - the key in the key list of `README.txt`, in `tools/package_release.py`;
    - a line in [examples/Startup/uhc.cfg](../examples/Startup/uhc.cfg), commented;
-   - `python -I tools/export_public.py --check`.
+   - last, `python -I tools/check.py --fix`: it writes the porting pages, the feature's date in the guide, the key
+     catalog and the pack hashes, then runs every check ([the checks](#the-checks)). Add what it changes to the same
+     commit.
 
 Test data goes in the test copy only. For example, add a marker unit type with
 `tools/xmbedit.py add-unittype`.
@@ -563,7 +599,7 @@ where it is explained; the rules written nowhere else are spelled out here.
   `applied` and their `hook reached` lines.
 - [ ] **Unit tests:** there is no test target yet. Once there is one, pure C++ logic (cfg and
   argument parsing, calculations) gets unit tests that run without the game.
-- [ ] **The AI still plays** after data or combat changes ([CLAUDE.md](../CLAUDE.md#commands),
+- [ ] **The AI still plays** after data or combat changes ([AGENTS.md](../AGENTS.md#testing),
   "Check the AI after data or combat changes").
 - [ ] **Engine Ext Manager:** the key or pack appears and works in Engine Ext Manager (`check.py` passes): a key is
   documented in `examples/Startup/uhc.cfg` and `catalog.json` is regenerated
@@ -602,11 +638,12 @@ where it is explained; the rules written nowhere else are spelled out here.
 **Process**
 - [ ] **Scope:** if a part turns out much more expensive than planned, deliver what works and
   document the rest as pending instead of stretching the task.
-- [ ] **One commit per key;** each commit builds and exports `_UHCMain@0` ([section 1](#1-build)).
+- [ ] **One commit per key;** each commit passes [the checks](#the-checks), builds and exports `_UHCMain@0`
+  ([section 1](#1-build)).
 - [ ] **Test data backed up** before any edit, with an `*.orig`-style suffix as the existing test
   copies do (`protoy.xml.uhc-orig`, `*.wol-orig`; [test data](#driving-the-game-unattended)).
 - [ ] **Docs updated:** [section 3](#3-adding-a-feature-step-by-step), step 9, and the doc list in
-  [CLAUDE.md](../CLAUDE.md#layout).
+  [AGENTS.md](../AGENTS.md#layout).
 - [ ] **Status words** as already defined: `unverified` / `confirmed` / `mismatch`
   ([conventions](#5-conventions)), and in the feature tables `confirmed (single player)` and the
   like (the tables of the [modding guide](modding-guide.md#5-feature-reference)).
@@ -634,20 +671,20 @@ where it is explained; the rules written nowhere else are spelled out here.
 
 ### Static analysis: REA and Ghidra
 
-This project used [REA](https://github.com/morluto/rea) (npm package `rea-agents`, 6.7.0) as an
+This project used [REA](https://github.com/morluto/rea) (npm package `rea-agents`, 7.0.0) as an
 MCP server, with Ghidra as its provider. Any disassembler or decompiler works the same way on
 these addresses.
 
 **Setup:**
-- Ghidra 12.1.x. REA 6.7 accepts only 12.1; do not upgrade to 12.2.
-- JDK 21. On Windows, REA finds Java only through `JAVA_HOME`.
+- Ghidra 12.2 or a newer 12.x: REA 7 accepts nothing older.
+- JDK 25. On Windows, REA finds Java only through `JAVA_HOME`.
 - Environment for the REA server: `GHIDRA_INSTALL_DIR`, `JAVA_HOME`,
   `REA_ANALYSIS_PROVIDER=ghidra`, a long startup timeout (`REA_GHIDRA_STARTUP_TIMEOUT_MS`) and
   enough memory (`GHIDRA_HEADLESS_MAXMEM=8G`).
 
 **Using it:**
-- The first analysis of the 11.6 MB exe takes 15 to 30 minutes. Do not cancel it: cancelling
-  discards the database.
+- `open_binary` returns in seconds and the analysis of the 11.6 MB exe runs on the first query, about 150 s (measured
+  2026-11-30). Do not cancel it: cancelling discards the database.
 - On Windows the Ghidra mode is read-only: functions cannot be renamed, so record names in the
   docs.
 - Useful operations: string search, cross-references, `resolve_containing_procedure`,
@@ -792,6 +829,7 @@ The steps by hand:
                                filled) and the rank marks
        art\ui\uhc\health_overheal.ddt  the portrait bar's overheal end, of tools/bars (aoe3-blender-tools' make_bar.py)
        art\ui\uhc\pie\     tools/pie: the 32 frames of nurseryFactor's small progress pie (make_pie.py)
+       art\ui\uhc\badges\  tools/badges: cardCountBadges' card badges x3 to x9 (tools/make_badges.py)
        dxvk\d3d9.dll, dxvk\LICENSE.txt   DXVK 3.1.1 (x32) and its zlib license, for rendererOption
        README.txt          the modder's quick start
        LICENSE.txt

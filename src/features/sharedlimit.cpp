@@ -147,7 +147,12 @@ void ChangeEnabled(char* proto, const char*, float amount, std::uint8_t relativi
   }
 }
 
-void ForgetOnDataLoad(char*) { g_enabled.clear(); }
+// The protos are read again after this (a skirmish start, a loaded game): their tags must not add to the last read's.
+void ForgetOnDataLoad(char*) {
+  g_enabled.clear();
+  g_shares.clear();
+  g_tagged.clear();
+}
 
 template <typename T>
 T Field(const char* base, std::uint32_t offset) {

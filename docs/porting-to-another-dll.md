@@ -6,7 +6,7 @@ what each feature does in WoL (the `wol.cfg` line, the data, the log, the videos
 [modding guide](modding-guide.md#5-feature-reference). For the engine internals, see
 [how-it-works.md](how-it-works.md).
 
-This page covers every key the modding guide marks **new**, 73 keys in all:
+This page covers every key the modding guide marks **new**, 110 keys in all:
 
 | Theme | Keys | Code |
 |---|---|---|
@@ -15,11 +15,11 @@ This page covers every key the modding guide marks **new**, 73 keys in all:
 | Data and scripting | `dataLint`, `customHotkeyContexts`, `techRenameEffect` | [data](porting-code/data.md) |
 | Civs | `danceBonusCivs`, `startingTC`, `civFirstTC`, `scenarioCivs`, `ageUpBuildings`, `politicianPlacesFix`, `politicianEnablesTech` | [civs](porting-code/civs.md) |
 | Healing and hit points | `healNonIdle`, `smartHealTargets`, `overhealHitpointBars`, `overhealSources`, `overhealDecay` | [healing](porting-code/healing.md) |
-| Combat | `dodgeAnyUnit`, `dodgeChance`, `dodgeSoundSet`, `criticalSoundSet`, `damageOverTime`, `spreadAnyAccuracy`, `containedUnitsROF`, `accuracyTechs`, `veterancyBonus`, `pillageGold`, `broadsideMuzzleLimit`, `snareOnlyHitUnit`, `cantBeSlowed`, `snareValues`, `stealthTargeting`, `directionalAttack`, `killBountyTechs`, `resourceBounty`, `teamKillBounty`, `auraStacking`, `detonationDeath`, `impactBoneFix`, `customImpactTypes`, `numberOfShots`, `retargetInAction`, `handReachCharge`, `handChargeRetarget`, `attackOrderApproach`, `powerShots`, `turretArc` | [combat](porting-code/combat.md) |
+| Combat | `dodgeAnyUnit`, `dodgeChance`, `dodgeSoundSet`, `criticalSoundSet`, `damageOverTime`, `shieldAuras`, `spreadAnyAccuracy`, `containedUnitsROF`, `accuracyTechs`, `veterancyBonus`, `pillageGold`, `broadsideMuzzleLimit`, `snareOnlyHitUnit`, `cantBeSlowed`, `snareValues`, `stealthTargeting`, `directionalAttack`, `killBountyTechs`, `resourceBounty`, `teamKillBounty`, `auraStacking`, `detonationDeath`, `impactBoneFix`, `customImpactTypes`, `numberOfShots`, `retargetInAction`, `handReachCharge`, `handChargeRetarget`, `attackOrderApproach`, `powerShots`, `turretArc`, `desperateFight`, `lowHitpointHeal`, `attackTargetLock` | [combat](porting-code/combat.md) |
 | Gathering | `showGatherRate`, `displayedRange`, `workRateByAbstractType`, `autoGatherScaleByContained`, `cratePriority`, `unitResourceAuras`, `linkedResource`, `resourceGatherAuras`, `resourceDebt`, `autoGatherFrom`, `buildingGather`, `gatherBoth`, `herdWalkAwayFix`, `faithResource` | [gathering](porting-code/gathering.md) |
 | Buildings and training | `liveBuildingWorkRate`, `buildingWorkRateAuras`, `costEscalationTechs`, `randomCost`, `unitTypeTechs`, `trainBatchSize`, `maintainWaitForPop`, `noTrainNearEnemyTC`, `lifespanAfterConstruction`, `gaiaSocketsOnly`, `hcShipmentPointFallback`, `sharedBuildLimit`, `ifTechObtainableOverLimit`, `doNotQueue`, `researchOnTheMove`, `nextResearchFree`, `researchGrants`, `shipTechLimit`, `homeCityTechsInUnits`, `annexFacing`, `customWalls` | [buildings](porting-code/buildings.md) |
 | Techs and transforms | `techPrereqRecheck`, `transformUpdatesLOS`, `transformInventory`, `transformSpan`, `hcTargetTechs`, `perCivEffects`, `resendableCards`, `quickArrivalCards` | [techs](porting-code/techs.md) |
-| Interface | `abilitySlots`, `wonderPanelSkipAuras`, `nativePreview`, `noCorpseDopples`, `steadyHitpointBars`, `inventoryBars`, `minUIStats`, `playerIcon`, `randomCivLobby` (with `civlessPlayerGuard`), `autoScout` | [interface](porting-code/interface.md) |
+| Interface | `abilitySlots`, `wonderPanelSkipAuras`, `nativePreview`, `noCorpseDopples`, `steadyHitpointBars`, `inventoryBars`, `minUIStats`, `playerIcon`, `cardCountBadges`, `sliderArt`, `wheelScrollsText`, `matchPortraitFix`, `randomMapPick`, `randomCivLobby` (with `civlessPlayerGuard`), `autoScout` | [interface](porting-code/interface.md) |
 | What they all use | the site table, patching, the log, shared hooks | [helpers](porting-code/helpers.md) |
 
 The code pages are the code itself, C++ and MASM, generated from `src/` with `tools/porting_code.py`, so
@@ -586,6 +586,17 @@ Code: [combat](porting-code/combat.md#detonationdeath). It needs `AddProtoTagHan
 - **Test:** the tag on a proto: when one dies, what stands around it takes the action's damage, and the action's impact
   effect (or the tag's) plays there.
 
+### lowHitpointHeal
+
+Code: [combat](porting-code/combat.md#lowhitpointheal), with the hit point losses, the world tick, the saved markers, the
+proto tags and the tech subtypes of the [helpers](porting-code/helpers.md#hit-point-losses).
+
+- **No site of its own:** the shared add-HP hook (`0x4823A3`, 8 B), which calls the loss observers for a negative amount,
+  and the world tick (`0x481A57`). Never heal inside the first: the loss is not applied yet.
+- **The heal:** `0x4820A1` (`thiscall(unit, float, 0)`), after the step, for a unit with hit points above 0.
+- **The cooldown:** a marker of stat 72h, word 0 `0x4C484801`, word 1 the game time of the last heal.
+- **Test:** `Damage Unit Percent` 95 on a Halberdier: back to 100 % in the same step; again 5 s later: it stays at 5 %.
+
 ### impactBoneFix
 
 Code: [combat](porting-code/combat.md#impactbonefix).
@@ -757,6 +768,18 @@ Code: [combat](porting-code/combat.md#containedunitsrof).
 Check it in the game: put `<scalebycontainedunits target="ROF"></scalebycontainedunits>` on a Blockhouse's `RangedAttack`:
 empty, it does not fire; with 2 settlers inside it fires every 1.5 s instead of 3 s.
 
+### desperateFight
+
+Code: [combat](porting-code/combat.md#desperatefight), with the ROF reads, the proto tags and the tech subtypes of the
+[helpers](porting-code/helpers.md#rof-reads).
+
+- **No site of its own:** a filter of the five ROF reads of `containedUnitsROF` (`0x4A1189`, `0x48F8B5`, `0x48A821`,
+  `0x48A99A`, `0x48EA0C`). It divides the interval by the factor of the unit's share of hit points, `[unit+64h]` over the
+  `float` of `0x480408`.
+- **The tag** goes through the proto tag hook (`0x51DB0F`), the subtype `DesperateFight` through the tech subtype hooks; the
+  value of a tech is kept per player's copy of the proto and computed with `0x7F892A`.
+- **Test:** a Skirmisher at 20 % of its hit points shoots a building every 2 s instead of 3.
+
 ### numberOfShots
 
 Code: [combat](porting-code/combat.md#numberofshots). It needs the ROF filters of `rofreads.*` (the five reads above) and
@@ -867,6 +890,21 @@ Code: [combat](porting-code/combat.md#powershots). It needs `AddActionTagHandler
 - **No range of WoL's DLL overlaps** 0x4B7766..0x4B7772, 0x48EA3D..0x48EAA1, 0x48F7F1 or 0x48CF7B (`wol-memdiff.txt`).
 - **Test:** the explorer's "Hammer Fanning" (`SharpshooterAttack`, three Attack tags) on a 5000 HP guardian: 2250 damage
   a use with `<PowerShots>3`, 750 without; with `retargetInAction` three 270 HP guardians fall in one use.
+
+### attackTargetLock
+
+Code: [combat](porting-code/combat.md#attacktargetlock). It needs `AddActionTagHandler` for `<TargetLock>`.
+
+- **Hook 1** at `0x48A585`, 8 bytes (`3B 01 0F 85 B9 AD 05 00`: `cmp eax,[ecx] / jne 4E5346h`), in the attack update
+  FUN_0048A330. Entry: EAX = the name index of the attack the tactic would use now, ECX = the action under way, ESI = the
+  unit action, EDI = the target, EBX = 0. The same index: `jmp 48A58Dh`. Another one: `jmp 48A58Dh` too for a tagged
+  action in state `[esi+61h]` 1 with flag 15h set (its shot not fired yet), else `jmp 4E5346h`. Save EAX, ECX and EDX.
+- **Hook 2** at `0x48A5CD`, 6 bytes (`83 7E 34 01 8A D8`: `cmp dword ptr [esi+34h],1 / mov bl,al`), after the range
+  question of vtable `+CCh`. The hook moves AL to BL; for a "no" on a tagged action in state 1, 0Ch or 15h it asks the same
+  function with `[esi+24h]` + M: a "yes" sets BL = 1; a "no" in state 1 with flag 15h set leaves through `jmp 48BFC7h`
+  (setState(0) and the update's epilogue). Otherwise it does the compare again and `jmp 48A5D3h`, where a `jbe` reads its
+  flags.
+- **Must preserve:** EBX, ESI, EDI and the frame; after hook 2, EAX, ECX and EDX are dead.
 
 ### turretArc
 
@@ -1213,6 +1251,19 @@ Code: [techs](porting-code/techs.md#kothtimer).
 - **The counts:** players 1 .. `[world+5Ch]` − 1 of `[world+58h]`, teams the distinct `[player+10h]` among them.
 - **Data only:** the stock formula's four tags in `DefaultVP.xml` already give a linear time by players and teams.
 - **Test:** a King of the Hill game with 2 and 3 players: the panel shows the table's times.
+
+### kothBaseProtection
+
+Code: [techs](porting-code/techs.md#kothbaseprotection), and the TakeDamage wrapper in
+[combat](porting-code/combat.md#damageovertime) (`takedamage.h`, `takedamage.cpp`, `takedamage_hooks.asm`).
+
+- **The hook** is that wrapper's, at `0x49B3D9`. The key has none of its own: `AddTakeDamageGuard` adds a test before the
+  stock call; true returns 0.
+- **The mode:** look for the hill, a unit whose `[[unit+5Ch]+4]` is `[db+5F88h]`. Do not read `[0xCF07BD]`: a loaded game
+  does not set it.
+- **The base:** the unit `[player+4F0h]`, of the owner and of the owner's allies.
+- **Test:** in a match with the hill, cavalry on a house 35 m from the enemy's Town Center deals nothing, and destroys it
+  once that Town Center is gone.
 
 ### shipmentCounts
 
@@ -1833,6 +1884,13 @@ Code: [combat](porting-code/combat.md#snarevalues). It needs `AddActionTagHandle
 - **Test:** a Pikeman's snare on a Crossbowman: the stock 0.65 for about 3 s, the tags' values with them, and no snare with
   a tech that leaves a duration of 0.
 
+### shieldAuras
+
+- **Files:** `features/shieldauras.cpp`, with the helpers `takedamage.*`, `modifytypes.*` and `modifiers.h`. No hook of its own.
+- **Add the name** `Shield` to your `<ModifyType>` parser as a stat the game does not use (ours is 49h), and call the handler
+  from your hook at TakeDamage's entry, before the stock call; when it returns true, skip that call and return its `dealt`.
+- **Deal both parts through the stock function below your hook,** or the carrier's part is shared again.
+
 ### auraStacking
 
 Code: [combat](porting-code/combat.md#aurastacking). It needs `AddActionTagHandler` and `OnDatabaseLoad`, in the
@@ -2223,8 +2281,9 @@ Code: [buildings](porting-code/buildings.md#trainbatchsize). It needs `AddProtoT
 Code: [buildings](porting-code/buildings.md#donotqueue). It needs `AddProtoTagHandler`, in the
 [helpers](porting-code/helpers.md#proto-tags).
 
-- **Site:** the `call` at `0x9CE81A`, of `0x494894`.
-- **Test:** the tag on a unit: with others queued, it goes first and comes out first.
+- **Sites:** a 5-byte `jmp` at `0x9CA1F0`, the head of the test whether a queued action may advance: the key replaces the
+  whole function. For the shipments, the `call` at `0x85AD38`, of `0x857204`.
+- **Test:** the tag on a unit: with others queued, it trains at once beside them and holds nothing up.
 
 ### researchOnTheMove
 

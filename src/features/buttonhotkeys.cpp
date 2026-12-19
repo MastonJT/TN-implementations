@@ -1,4 +1,4 @@
-// showButtonHotkeys: the hotkey of each train and build button, in its top-left corner.
+// showButtonHotkeys: the hotkey of each train, build and unit mode button, in its top-left corner.
 //
 // The key is the one the button's tooltip shows: the game caches one key text per proto (FUN_007EF89E, filled by
 // FUN_008F8F5E from the applied keymap, so the mod's DefaultKeyMapY.xml and the player's remaps, and reset when the
@@ -12,8 +12,9 @@
 // that test (0xAB490B) calls UhcHotkeyCaseBlindFind instead; the test's other callers keep the exact compare.
 //
 // Which buttons and the drawing: the shared button corner texts (buttoncorners.h): a train button's click is
-// trainInSelectedByID(<proto>, 1), a build button's uiBuildMode(<proto>); that proto's key is the text, anything else
-// none. UI only.
+// trainInSelectedByID(<proto>, 1), a build button's uiBuildMode(<proto>); that proto's key is the text. A unit mode's
+// (limber, bombard) is squadMode(<mode>, ...), and its key comes from the cache its tooltip reads (0x7F0277, filled by
+// 0x93F80E from the keymap's setSquadMode("<name>")); the mode in use keeps its key. Anything else has none. UI only.
 #include <windows.h>
 
 #include <cstdint>
@@ -36,6 +37,7 @@ constexpr std::uint32_t kGameGlobal = 0x00C66234;  // game: +140h database
 
 using KeyTextFn = void**(__fastcall*)(char* database, void* unusedEdx, std::int32_t protoId);
 const auto kKeyText = reinterpret_cast<KeyTextFn>(0x007F0224);
+const auto kModeKeyText = reinterpret_cast<KeyTextFn>(0x007F0277);  // the same, by unit mode ID
 
 template <typename T>
 T Field(const void* base, std::uint32_t offset) {
@@ -122,38 +124,51 @@ std::wstring Format(const wchar_t* event) {
   return prefix + text;
 }
 
-// The proto of a train or build command, or -1.
-std::int32_t ProtoOf(const char* click) {
-  static const char* const kCommands[] = {"trainInSelectedByID(", "uiBuildMode("};
-  for (const char* command : kCommands) {
-    const std::size_t length = std::strlen(command);
-    if (std::strncmp(click, command, length) == 0) {
-      char* end = nullptr;
-      const long value = std::strtol(click + length, &end, 10);
-      return end != click + length ? static_cast<std::int32_t>(value) : -1;
-    }
+// The ID that a click command of this kind names, or -1.
+std::int32_t IdOf(const char* click, const char* command) {
+  const std::size_t length = std::strlen(command);
+  if (std::strncmp(click, command, length) != 0) {
+    return -1;
   }
-  return -1;
+  char* end = nullptr;
+  const long value = std::strtol(click + length, &end, 10);
+  return end != click + length ? static_cast<std::int32_t>(value) : -1;
 }
 
-std::wstring KeyOf(std::int32_t proto) {
+struct Command {
+  const char* text;
+  KeyTextFn key;
+};
+const Command kCommands[] = {
+    {"trainInSelectedByID(", kKeyText},
+    {"uiBuildMode(", kKeyText},
+    {"squadMode(", kModeKeyText},
+};
+
+std::wstring KeyOf(KeyTextFn key, std::int32_t id) {
   char* game = *reinterpret_cast<char**>(kGameGlobal);
   char* database = game == nullptr ? nullptr : Field<char*>(game, 0x140);
-  if (database == nullptr || proto < 0) {
+  if (database == nullptr) {
     return {};
   }
-  void** text = kKeyText(database, nullptr, proto);
+  void** text = key(database, nullptr, id);
   const wchar_t* event = text == nullptr ? nullptr : static_cast<const wchar_t*>(*text);
   return event == nullptr || *event == L'\0' ? std::wstring() : Format(event);
 }
 
-// The button's text: the key of its train or build proto.
+// The button's text: the key of its train or build proto, or of its unit mode.
 bool KeyText(const char* click, unsigned, bool refresh, std::wstring* text, float*) {
-  const std::int32_t proto = ProtoOf(click);
-  if (proto < 0) {
+  std::int32_t id = -1;
+  for (const Command& command : kCommands) {
+    id = IdOf(click, command.text);
+    if (id >= 0) {
+      *text = KeyOf(command.key, id);
+      break;
+    }
+  }
+  if (id < 0) {
     return false;
   }
-  *text = KeyOf(proto);
   if (refresh && g_log) {
     const auto last = g_logged.find(click);
     if (last == g_logged.end() || last->second != *text) {
@@ -185,7 +200,7 @@ Outcome ApplyShowButtonHotkeys(const Config& config) {
       return Outcome::kFailed;
     }
   }
-  if (!VerifyAll("showButtonHotkeys", {&sites::kHotkeyKeyText, &sites::kHotkeyTipFindCall})) {
+  if (!VerifyAll("showButtonHotkeys", {&sites::kHotkeyKeyText, &sites::kHotkeyModeKeyText, &sites::kHotkeyTipFindCall})) {
     return Outcome::kFailed;
   }
   if (!AddTooltipKeyContext("showButtonHotkeys", L"game")) {
@@ -197,7 +212,7 @@ Outcome ApplyShowButtonHotkeys(const Config& config) {
   if (!WriteCall(sites::kHotkeyTipFindCall.va, reinterpret_cast<const void*>(&UhcHotkeyCaseBlindFind))) {
     return Outcome::kFailed;
   }
-  Log(L"showButtonHotkeys: train and build buttons show their hotkey in the top-left corner%ls",
+  Log(L"showButtonHotkeys: train, build and unit mode buttons show their hotkey in the top-left corner%ls",
       g_log ? L", every key logged" : L"");
   return Outcome::kApplied;
 }

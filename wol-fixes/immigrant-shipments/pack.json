@@ -11,6 +11,11 @@
  ],
  "backup": "immigrant-shipments-backup",
  "no_cfg_flag": true,
+ "check_needs": {
+  "file": "data/techtreey.xml",
+  "text": "IMShip",
+  "why": "the public 1.2.0e has no IMShip* techs; put protoy.xml and techtreey.xml of WoL's development data (2026-12-09 or later) in <folder>/data and run check.py --source <folder> --pack immigrant-shipments"
+ },
  "options": [],
  "keys": [
   {
@@ -22,8 +27,8 @@
  ],
  "readme": "README.txt",
  "hashes": {
-  "apply_fix.py": "c52975e53a6773a9ddc26149987112e50b0fd41fa8ae7b69d5f37805fda60aa1",
+  "apply_fix.py": "8b4a7154ce90e5669004d3c9b2d9d6ba5c9ce1535e26f4571b1fd932049a1bc6",
   "README.txt": "5b0b4a25dc0fe2f65e2eb138ba2d5ee60600271d7156cc0d45e8327e0e4518ac"
  },
- "size": 19763
+ "size": 20374
 }

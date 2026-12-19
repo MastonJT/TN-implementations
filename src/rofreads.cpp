@@ -20,7 +20,7 @@ std::int32_t g_uhcRofGate = 0;
 
 namespace {
 
-constexpr std::size_t kMaxFilters = 4;
+constexpr std::size_t kMaxFilters = 6;
 
 struct Slot {
   uhc::RofFilter filter;

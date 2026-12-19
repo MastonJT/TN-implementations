@@ -15,6 +15,9 @@ Contents:
 - [trainBatchSize](#trainbatchsize)
 - [roundRobinTrain](#roundrobintrain)
 - [increasingTrainBlocks](#increasingtrainblocks)
+- [levyMessages](#levymessages)
+- [researchInAllSelected](#researchinallselected)
+- [timedTechs](#timedtechs)
 - [civNotDeleteable](#civnotdeleteable)
 - [sharedBuildLimit](#sharedbuildlimit)
 - [ifTechObtainableOverLimit](#iftechobtainableoverlimit)
@@ -4998,6 +5001,1237 @@ UhcTrainCancelRefundHook ENDP
 END
 ```
 
+## levyMessages
+
+Contract: [levyMessages](../porting-to-another-dll.md#levymessages).
+
+Sites: `LevyTextApply` `0x7FBC8D` (15 B), `LevyRunCommand` `0x8D281F` (63 B), `LevyTechStatus` `0x94ADAA` (33 B), `LevyResearchedTest` `0x94D11C` (13 B), `LevyDoneCall` `0x9D573C` (12 B), `LevyTextVtable` `0xB96A7C` (4 B).
+
+### src/features/levymessages.cpp
+
+```cpp
+// levyMessages [log]: the text of a levy shows when the levy is called, not when it becomes available.
+//
+// A levy is a command of protounitcommands.xml that runs spawnUnits and has an <associatedtech>. Calling it is the
+// action CommandResearch (start 0x9D543F): it takes the cost and the research points of that tech, and when it ends it
+// runs the command's text (0x9D5743, the call of 0x8D281F). It never activates the tech, so the tech's <Effect
+// type="TextOutput"> does not run then. It runs when the tech becomes active (0x94CF27), which is what makes the
+// command available: for a levy of a civ's starting techs that is while the match loads, where nobody sees it; for one
+// that an age or another tech turns on, it is in the middle of the match, as a false alarm ("... has been called").
+//
+// The key changes both ends, for the techs linked to a spawnUnits command and no other:
+//
+//   - their TextOutput effects print nothing when the tech becomes active (the effect's apply, 0x7FBC8D), and the line
+//     "<tech> has been researched" of the activation is left out too (its test of the flag YPNoTextMessage, 0x94D120);
+//   - when a called levy ends, those TextOutput effects run, with the game's own function: all="true" tells every
+//     player but the one who called it, without it only that player reads it. %s is the caller's name, as in the game.
+//
+// A tech may have both lines. UI text only: nothing of the simulation changes, and nothing is saved.
+#include <windows.h>
+
+#include <cstdint>
+#include <cwchar>
+#include <string>
+
+#include "../features.h"
+#include "../generated/sites.h"
+#include "../log.h"
+#include "../patch.h"
+
+extern "C" {
+void UhcLevyTextHook();
+void UhcLevyResearchedHook();
+void UhcLevyDoneHook();
+}
+
+namespace {
+
+constexpr std::uint32_t kGameGlobal = 0x00C66234;  // game; +13Ch world, +140h database
+constexpr std::uint32_t kTextApply = 0x007FBC8D;
+constexpr std::uint32_t kResearchedTest = 0x0094D120;
+constexpr std::uint32_t kDoneCall = 0x009D5743;
+constexpr std::uint32_t kTextOutputVtable = 0x00B96A40;
+constexpr std::int32_t kNoTextMessage = 0x37;  // YPNoTextMessage
+
+// The command records [db+2968h], count [db+296Ch], 4Ch bytes each.
+constexpr std::uint32_t kCommands = 0x2968;
+constexpr std::uint32_t kCommandSize = 0x4C;
+constexpr std::uint32_t kCommandTech = 0x20;
+
+// A tech's definition: +0 its ID, its effects [+24h], their count [+28h].
+constexpr std::uint32_t kEffects = 0x24;
+constexpr std::uint32_t kEffectCount = 0x28;
+
+using PlayerByIdFn = char*(__thiscall*)(const char* world, std::int32_t id);
+using TechStatusFn = const char*(__thiscall*)(const char* techs, std::int32_t player, std::int32_t tech);
+using FlagTestFn = bool(__thiscall*)(const void* bits, std::int32_t flag);
+using RunCommandFn = bool(__thiscall*)(char* player, std::int32_t command, const char* unit);
+using EffectApplyFn = void(__thiscall*)(const char* effect, char* player, std::int32_t tech, std::int32_t a,
+                                        std::int32_t b);
+
+const auto kTechStatus = reinterpret_cast<TechStatusFn>(0x0094ADAA);
+const auto kFlagTest = reinterpret_cast<FlagTestFn>(0x0044D863);
+const auto kRunCommand = reinterpret_cast<RunCommandFn>(0x008D281F);
+const auto kApplyText = reinterpret_cast<EffectApplyFn>(kTextApply);
+
+template <typename T>
+T Field(const char* base, std::uint32_t offset) {
+  return *reinterpret_cast<const T*>(base + offset);
+}
+
+bool g_log = false;
+bool g_calling = false;  // a called levy's text is being printed
+
+const char* GameField(std::uint32_t offset) {
+  const char* game = *reinterpret_cast<const char* const*>(kGameGlobal);
+  return game == nullptr ? nullptr : Field<const char*>(game, offset);
+}
+
+// The record of command `index`, or null.
+const char* Command(std::int32_t index) {
+  const char* db = GameField(0x140);
+  if (db == nullptr || index < 0 || index >= Field<std::int32_t>(db, kCommands + 4)) {
+    return nullptr;
+  }
+  const char* records = Field<const char*>(db, kCommands);
+  return records == nullptr ? nullptr : records + static_cast<std::uint32_t>(index) * kCommandSize;
+}
+
+bool SpawnsUnits(const char* record) {
+  const auto* text = Field<const wchar_t*>(record, 0);
+  return text != nullptr && _wcsnicmp(text, L"spawnUnits", 10) == 0;
+}
+
+// Runs at every tech activation with a text: a few hundred records, read as they are, so a data reload needs nothing.
+bool IsLevyTech(std::int32_t tech) {
+  if (tech < 0) {
+    return false;
+  }
+  for (std::int32_t i = 0;; ++i) {
+    const char* record = Command(i);
+    if (record == nullptr) {
+      return false;
+    }
+    if (Field<std::int32_t>(record, kCommandTech) == tech && SpawnsUnits(record)) {
+      return true;
+    }
+  }
+}
+
+void PrintLevyText(char* player, std::int32_t command) {
+  const char* record = Command(command);
+  const char* world = GameField(0x13C);
+  if (record == nullptr || world == nullptr || !SpawnsUnits(record)) {
+    return;
+  }
+  const std::int32_t tech = Field<std::int32_t>(record, kCommandTech);
+  const char* techs = Field<const char*>(world, 0x7C);
+  if (tech < 0 || techs == nullptr) {
+    return;
+  }
+  const std::int32_t id = Field<std::int32_t>(player, 0);
+  const char* status = kTechStatus(techs, id, tech);
+  const char* definition = status == nullptr ? nullptr : Field<const char*>(status, 0);
+  if (definition == nullptr) {
+    return;
+  }
+  const auto* effects = Field<const char* const*>(definition, kEffects);
+  const std::int32_t count = Field<std::int32_t>(definition, kEffectCount);
+  int printed = 0;
+  g_calling = true;
+  for (std::int32_t i = 0; effects != nullptr && i < count; ++i) {
+    if (effects[i] != nullptr && Field<std::uint32_t>(effects[i], 0) == kTextOutputVtable) {
+      kApplyText(effects[i], player, tech, 0, 0);
+      ++printed;
+    }
+  }
+  g_calling = false;
+  if (g_log) {
+    uhc::Log(L"levyMessages: player %d called a levy (command %d, tech %d): %d text(s) printed", id, command, tech,
+             printed);
+  }
+}
+
+}  // namespace
+
+// The TextOutput effect of `tech` is about to run: true to print nothing.
+extern "C" bool __stdcall UhcLevyTextMuted(const char* player, std::int32_t tech) {
+  if (g_calling || !IsLevyTech(tech)) {
+    return false;
+  }
+  if (g_log) {
+    uhc::Log(L"levyMessages: player %d: the levy tech %d became active; its text waits for the call",
+             player == nullptr ? -1 : Field<std::int32_t>(player, 0), tech);
+  }
+  return true;
+}
+
+// The activation's test of the flag YPNoTextMessage on the tech status: true leaves out "... has been researched".
+extern "C" bool __stdcall UhcLevyResearchedMuted(const char* status) {
+  const char* definition = Field<const char*>(status, 0);
+  return kFlagTest(status, kNoTextMessage) ||
+         (definition != nullptr && IsLevyTech(Field<std::int32_t>(definition, 0)));
+}
+
+// A called levy ended: run its command as the game does, then print its text.
+extern "C" bool __stdcall UhcLevyDone(char* player, std::int32_t command, const char* unit) {
+  const bool done = kRunCommand(player, command, unit);
+  if (player != nullptr) {
+    PrintLevyText(player, command);
+  }
+  return done;
+}
+
+namespace uhc {
+
+Outcome ApplyLevyMessages(const Config& config) {
+  const Config::Args* args = config.First("levyMessages");
+  if (args == nullptr) {
+    return Outcome::kNotConfigured;
+  }
+  g_log = false;
+  for (const std::string& arg : *args) {
+    if (_stricmp(arg.c_str(), "log") == 0) {
+      g_log = true;
+    } else {
+      Log(L"levyMessages: unexpected argument %hs (expected: [log]); feature not applied", arg.c_str());
+      return Outcome::kFailed;
+    }
+  }
+  if (!VerifyAll("levyMessages", {&sites::kLevyTextApply, &sites::kLevyTextVtable, &sites::kLevyResearchedTest,
+                                  &sites::kLevyDoneCall, &sites::kLevyRunCommand, &sites::kLevyTechStatus})) {
+    return Outcome::kFailed;
+  }
+  if (!WriteJmp(kTextApply, reinterpret_cast<const void*>(&UhcLevyTextHook), 5) ||
+      !WriteCall(kResearchedTest, reinterpret_cast<const void*>(&UhcLevyResearchedHook)) ||
+      !WriteCall(kDoneCall, reinterpret_cast<const void*>(&UhcLevyDoneHook))) {
+    return Outcome::kFailed;
+  }
+  Log(L"levyMessages: applied%ls", g_log ? L" (log)" : L"");
+  return Outcome::kApplied;
+}
+
+}  // namespace uhc
+```
+
+### src/hooks/levymessages_hooks.asm
+
+```asm
+; Hooks for levyMessages (src/features/levymessages.cpp): the TextOutput effect, the "has been researched" test of a
+; tech's activation, and the end of a called levy.
+.686
+.model flat, c
+option casemap :none
+
+include common.inc
+
+UhcLevyTextMuted       PROTO STDCALL player:DWORD, tech:DWORD
+UhcLevyResearchedMuted PROTO STDCALL status:DWORD
+UhcLevyDone            PROTO STDCALL player:DWORD, command:DWORD, unit:DWORD
+
+.data
+textNext dd 007FBC92h    ; sub esp,8
+
+.code
+
+; Replaces mov eax,[0C66234h] (5 bytes) at 0x7FBC8D, the head of the TextOutput effect's apply: thiscall(effect,
+; player, tech ID, a, b), ret 10h.
+UhcLevyTextHook PROC
+    TRACE_ONCE "levyMessages text effect (0x7FBC8D)"
+    push ecx
+    mov eax, [esp+8]            ; the player
+    mov edx, [esp+0Ch]          ; the tech ID
+    invoke UhcLevyTextMuted, eax, edx
+    pop ecx
+    test al, al
+    jne muted
+    mov eax, dword ptr ds:[0C66234h]
+    jmp textNext
+muted:
+    ret 10h
+UhcLevyTextHook ENDP
+
+; Replaces the target of the call at 0x94D120 (0x44D863: thiscall(tech status, flag 37h), ret 4).
+UhcLevyResearchedHook PROC
+    TRACE_ONCE "levyMessages researched line (0x94D120)"
+    invoke UhcLevyResearchedMuted, ecx
+    ret 4
+UhcLevyResearchedHook ENDP
+
+; Replaces the target of the call at 0x9D5743 (0x8D281F: thiscall(player, command, unit), ret 8).
+UhcLevyDoneHook PROC
+    TRACE_ONCE "levyMessages called levy (0x9D5743)"
+    mov eax, [esp+4]            ; the command's index
+    mov edx, [esp+8]            ; the building
+    invoke UhcLevyDone, ecx, eax, edx
+    ret 8
+UhcLevyDoneHook ENDP
+
+END
+```
+
+## researchInAllSelected
+
+Contract: [researchInAllSelected](../porting-to-another-dll.md#researchinallselected).
+
+Sites: `CommandUsed` `0x447F3C` (11 B), `SelectedItem` `0x4BA9AE` (25 B), `CommandRunning` `0x4C60AA` (11 B), `CommandResearchHead` `0x7DB932` (8 B), `CommandOrderCall` `0x7DB97C` (8 B), `ResearchByIdHead` `0x7DF3F9` (7 B), `ResearchSelectedLoop` `0x7DF674` (20 B), `ResearchProgress` `0x94C285` (10 B), `ResearchingMark` `0x94C4A5` (7 B).
+
+### src/features/researchinallselected.cpp
+
+```cpp
+// researchInAllSelected [log]: a click on a tech with <Flag>ResearchInAllSelected</Flag>, or on a command whose
+// associated tech has it, starts it in every selected building that can, as a click on a unit trains one in each.
+//
+// Stock: the button of a tech runs researchByID(tech, unit, player) (0x7DF3F9) and the button of a command with an
+// associated tech runs commandResearch(command, unit) (0x7DB932), both with the one building the panel shows, from
+// the command panel, the native panel and the trade route panel alike. Each sends one order (kinds 1 and 3Eh). The
+// hotkey command researchTechInSelected("X") (0x7DF54D) already walks the selection and calls 0x7DF3F9 for each.
+//
+// The key hooks the heads of the two handlers. The stock order goes first, for the building clicked; then, when that
+// building is in the local player's selection and the tech is marked, the same stock order is sent for each other
+// selected building of the player that is finished, lists the tech or the command and passes the tests stock makes
+// for its button. Nothing is paid or started here: each order is checked and paid when it runs, on every PC, so a
+// building that cannot be paid for is refused as in stock. The call from researchTechInSelected is left alone.
+//
+// Stock, a tech is researched in one building at a time, also with YPInfiniteTech: the start sets bit 0Eh of its
+// status (0x94C4A5) and each update its progress (0x94C285, the byte +20h), and the can-research test refuses a tech
+// with either, with "is not ready to research". Both functions leave a tech with UniqueProtoUnitInstance (bit 0Dh)
+// alone, which is what lets it run in several buildings. The key hooks their heads and gives a marked tech with
+// YPInfiniteTech (bit 1Dh) the same treatment: neither is set, so each selected building takes it and a further click
+// queues it again, up to the queue's length. Clearing the bit is stock's (the research's first update does it). The
+// progress is written as 0 at each update, because a game saved without the key holds the one its research had, and
+// nothing else would clear it: the tech would stay "not ready" for the rest of the match.
+// This is a rule of the match: every player needs the key and the same data.
+//
+// A marked tech that can be researched once keeps its one building. A command is kept per building by stock.
+#include <cstdint>
+#include <string>
+#include <vector>
+
+#include "../features.h"
+#include "../generated/sites.h"
+#include "../log.h"
+#include "../patch.h"
+#include "../techflags.h"
+
+extern "C" {
+void UhcResearchByIdHook();
+void UhcCommandResearchHook();
+void UhcResearchingMarkHook();
+void UhcResearchProgressHook();
+// The stock handler 0x7DF3F9 past the hook: cdecl(tech, unit, player, click sound).
+void __cdecl UhcResearchByIdStock(std::int32_t tech, std::int32_t unit, std::int32_t player, std::int32_t sound);
+}
+
+namespace {
+
+constexpr std::uint32_t kGameGlobal = 0x00C66234;  // game; +13Ch world, +140h database, +3C0h local player ID
+constexpr std::uint32_t kResearchById = 0x007DF3F9;
+constexpr std::uint32_t kCommandResearch = 0x007DB932;
+constexpr std::uint32_t kResearchingMark = 0x0094C4A5;
+constexpr std::uint32_t kResearchProgress = 0x0094C285;
+constexpr std::uint32_t kSelectedLoopReturn = 0x007DF685;  // researchTechInSelected's own call
+constexpr std::int32_t kMaxTech = 1 << 20;
+constexpr int kMaxLogLines = 200;
+
+constexpr std::uint32_t kUniqueInstance = 0x0D;
+constexpr std::uint32_t kInfinite = 0x1D;
+
+// The command records [db+2968h], count [db+296Ch], 4Ch bytes each.
+constexpr std::uint32_t kCommands = 0x2968;
+constexpr std::uint32_t kCommandSize = 0x4C;
+constexpr std::uint32_t kCommandTech = 0x20;
+constexpr std::uint32_t kCommandPrereq = 0x24;
+
+constexpr std::uint8_t kTechRow = 1;
+constexpr std::uint8_t kCommandRow = 2;
+
+struct Selected {
+  std::int32_t order;
+  std::int32_t kind;  // 0 a unit
+  std::int32_t unit;
+};
+
+using SelectionFn = const char*(__thiscall*)(const char* game);
+using SelectedAtFn = const Selected*(__thiscall*)(const char* list, std::int32_t index);
+using UnitByIdFn = const char*(__thiscall*)(const char* world, std::int32_t id);
+using TechStatusFn = const char*(__thiscall*)(const char* techs, std::int32_t player, std::int32_t tech);
+using PlayerTechFn = bool(__thiscall*)(const char* player, std::int32_t tech);
+using CanResearchFn = bool(__thiscall*)(const char* status, const char* unit);
+using ActiveFn = bool(__thiscall*)(const char* status, std::int32_t unused);
+using UnitTestFn = bool(__thiscall*)(const char* unit);
+using CallingFn = bool(__thiscall*)(const char* actions, std::int32_t command);
+using InListFn = bool(__thiscall*)(const char* list, const std::int32_t* value);
+using SendCommandFn = bool(__thiscall*)(const char* game, std::int32_t player, std::int32_t command,
+                                        std::int32_t unit);
+
+const auto kSelection = reinterpret_cast<SelectionFn>(0x004051B6);
+const auto kSelectedAt = reinterpret_cast<SelectedAtFn>(0x004BA9AE);
+const auto kUnitById = reinterpret_cast<UnitByIdFn>(0x0044CC6D);
+const auto kTechStatus = reinterpret_cast<TechStatusFn>(0x0094ADAA);
+const auto kPlayerHasTech = reinterpret_cast<PlayerTechFn>(0x004C5725);
+const auto kCanResearch = reinterpret_cast<CanResearchFn>(0x004C6968);
+const auto kTechActive = reinterpret_cast<ActiveFn>(0x00480476);
+const auto kIsBuilt = reinterpret_cast<UnitTestFn>(0x0044DDB4);
+const auto kCalling = reinterpret_cast<CallingFn>(0x004C60AA);
+const auto kInList = reinterpret_cast<InListFn>(0x00447F3C);
+const auto kSendCommand = reinterpret_cast<SendCommandFn>(0x0083049F);
+
+template <typename T>
+T Field(const char* base, std::uint32_t offset) {
+  return *reinterpret_cast<const T*>(base + offset);
+}
+
+std::vector<bool> g_flagged;  // by tech ID; filled while the techtree loads
+bool g_log = false;
+int g_logLines = 0;
+std::vector<std::int32_t> g_toldOnce;  // techs whose "researched once" line is in the log
+
+bool LogLine() { return g_log && g_logLines < kMaxLogLines && ++g_logLines != 0; }
+
+bool ReadFlag(char* record, const char* name) {
+  if (_stricmp(name, "ResearchInAllSelected") != 0) {
+    return false;
+  }
+  const char* def = Field<const char*>(record, 0);
+  const std::int32_t tech = def == nullptr ? -1 : Field<std::int32_t>(def, 0);
+  if (tech < 0 || tech >= kMaxTech) {
+    return true;
+  }
+  if (static_cast<std::size_t>(tech) >= g_flagged.size()) {
+    g_flagged.resize(static_cast<std::size_t>(tech) + 1, false);
+  }
+  g_flagged[static_cast<std::size_t>(tech)] = true;
+  if (LogLine()) {
+    uhc::Log(L"researchInAllSelected: tech %d has the ResearchInAllSelected flag", tech);
+  }
+  return true;
+}
+
+bool Flagged(std::int32_t tech) {
+  return tech >= 0 && static_cast<std::size_t>(tech) < g_flagged.size() && g_flagged[static_cast<std::size_t>(tech)];
+}
+
+bool HasBit(const char* status, std::uint32_t bit) {
+  return bit < Field<std::uint32_t>(status, 8) &&
+         (Field<const std::uint8_t*>(status, 4)[bit / 8] >> (bit % 8) & 1) != 0;
+}
+
+const char* Game() { return *reinterpret_cast<const char* const*>(kGameGlobal); }
+
+const char* CommandRecord(const char* game, std::int32_t command) {
+  const char* db = Field<const char*>(game, 0x140);
+  if (db == nullptr || command < 0 || command >= Field<std::int32_t>(db, kCommands + 4)) {
+    return nullptr;
+  }
+  const char* records = Field<const char*>(db, kCommands);
+  return records == nullptr ? nullptr : records + static_cast<std::uint32_t>(command) * kCommandSize;
+}
+
+// The unit's proto has a row of this kind with this ID (6-byte entries {word ID, byte kind, ...}).
+bool Lists(const char* unit, std::uint8_t kind, std::int32_t id) {
+  const char* proto = Field<const char*>(unit, 0x5C);
+  if (proto == nullptr) {
+    return false;
+  }
+  const auto* entries = Field<const std::uint8_t*>(proto, 0xE8);
+  const std::int32_t count = Field<std::int32_t>(proto, 0xEC);
+  for (std::int32_t i = 0; entries != nullptr && i < count; ++i) {
+    const std::uint8_t* entry = entries + 6 * i;
+    if (entry[2] == kind && *reinterpret_cast<const std::uint16_t*>(entry) == static_cast<std::uint16_t>(id)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+// What stock tests for a command's button beside its tech: not being called in the building, not used up there, and
+// the command it needs called before.
+bool CommandFree(const char* unit, const char* record, std::int32_t command) {
+  const char* actions = Field<const char*>(unit, 0x58);
+  if (actions == nullptr || kCalling(actions, command)) {
+    return false;
+  }
+  const char* extra = Field<const char*>(unit, 0xB4);
+  const char* used = extra == nullptr ? nullptr : Field<const char*>(extra, 0xC8);
+  if (used != nullptr && kInList(used + 0x4C, &command)) {
+    return false;
+  }
+  const std::int32_t prereq = Field<std::int32_t>(record, kCommandPrereq);
+  return prereq < 0 || (used != nullptr && kInList(used + 0x4C, &prereq));
+}
+
+// The other selected buildings that can take the order. Empty when the clicked one is not in the selection.
+// `record` is the command's, null for a tech.
+std::vector<std::int32_t> OtherBuildings(const char* game, std::int32_t clicked, std::int32_t tech,
+                                         const char* record, std::int32_t command) {
+  std::vector<std::int32_t> others;
+  const char* world = Field<const char*>(game, 0x13C);
+  const char* techs = world == nullptr ? nullptr : Field<const char*>(world, 0x7C);
+  const char* list = kSelection(game);
+  const std::int32_t local = Field<std::int32_t>(game, 0x3C0);
+  if (techs == nullptr || list == nullptr) {
+    return others;
+  }
+  bool clickedSelected = false;
+  const std::int32_t count = Field<std::int32_t>(list, 8);
+  for (std::int32_t i = 0; i < count; ++i) {
+    const Selected* item = kSelectedAt(list, i);
+    if (item->kind != 0) {
+      continue;
+    }
+    if (item->unit == clicked) {
+      clickedSelected = true;
+      continue;
+    }
+    const char* unit = kUnitById(world, item->unit);
+    const char* player = unit == nullptr ? nullptr : Field<const char*>(unit, 0x44);
+    if (player == nullptr || Field<std::int32_t>(player, 0) != local || !kIsBuilt(unit)) {
+      continue;
+    }
+    const char* status = kTechStatus(techs, local, tech);
+    if (status == nullptr) {
+      continue;
+    }
+    const bool can = record == nullptr
+                         ? Lists(unit, kTechRow, tech) && kPlayerHasTech(player, tech) && kCanResearch(status, unit)
+                         : Lists(unit, kCommandRow, command) && kTechActive(status, 0) &&
+                               CommandFree(unit, record, command);
+    if (can) {
+      others.push_back(item->unit);
+    } else if (LogLine()) {
+      uhc::Log(L"researchInAllSelected: selected unit %d cannot take it; skipped", item->unit);
+    }
+  }
+  if (!clickedSelected) {
+    others.clear();
+  }
+  return others;
+}
+
+bool ResearchedOnce(const char* game, std::int32_t player, std::int32_t tech) {
+  const char* world = Field<const char*>(game, 0x13C);
+  const char* techs = world == nullptr ? nullptr : Field<const char*>(world, 0x7C);
+  const char* status = techs == nullptr ? nullptr : kTechStatus(techs, player, tech);
+  return status == nullptr || (!HasBit(status, kInfinite) && !HasBit(status, kUniqueInstance));
+}
+
+}  // namespace
+
+// From the hooks of the mark and of the progress: true keeps the tech free for other buildings.
+extern "C" bool __stdcall UhcResearchInParallel(const char* status) {
+  const char* def = status == nullptr ? nullptr : Field<const char*>(status, 0);
+  return def != nullptr && Flagged(Field<std::int32_t>(def, 0)) && HasBit(status, kInfinite);
+}
+
+// From the hook, after the stock order of the building clicked.
+extern "C" void __stdcall UhcResearchInAll(std::int32_t tech, std::int32_t unit, std::int32_t player,
+                                           std::uint32_t caller) {
+  const char* game = Game();
+  if (caller == kSelectedLoopReturn || game == nullptr || !Flagged(tech)) {
+    return;
+  }
+  const std::int32_t local = Field<std::int32_t>(game, 0x3C0);
+  if (player != -1 && player != local) {
+    return;
+  }
+  if (ResearchedOnce(game, local, tech)) {
+    for (const std::int32_t told : g_toldOnce) {
+      if (told == tech) {
+        return;
+      }
+    }
+    g_toldOnce.push_back(tech);
+    uhc::Log(L"researchInAllSelected: tech %d is researched once (no YPInfiniteTech): one building only, as in stock",
+             tech);
+    return;
+  }
+  const std::vector<std::int32_t> others = OtherBuildings(game, unit, tech, nullptr, -1);
+  for (const std::int32_t other : others) {
+    UhcResearchByIdStock(tech, other, local, 0);
+  }
+  if (!others.empty() && LogLine()) {
+    uhc::Log(L"researchInAllSelected: tech %d ordered in unit %d and %d more", tech, unit,
+             static_cast<std::int32_t>(others.size()));
+  }
+}
+
+extern "C" void __stdcall UhcCommandInAll(std::int32_t command, std::int32_t unit) {
+  const char* game = Game();
+  const char* record = game == nullptr ? nullptr : CommandRecord(game, command);
+  if (record == nullptr) {
+    return;
+  }
+  const std::int32_t tech = Field<std::int32_t>(record, kCommandTech);
+  if (!Flagged(tech)) {
+    return;
+  }
+  const std::vector<std::int32_t> others = OtherBuildings(game, unit, tech, record, command);
+  for (const std::int32_t other : others) {
+    kSendCommand(game, Field<std::int32_t>(game, 0x3C0), command, other);
+  }
+  if (!others.empty() && LogLine()) {
+    uhc::Log(L"researchInAllSelected: command %d ordered in unit %d and %d more", command, unit,
+             static_cast<std::int32_t>(others.size()));
+  }
+}
+
+namespace uhc {
+
+Outcome ApplyResearchInAllSelected(const Config& config) {
+  const Config::Args* args = config.First("researchInAllSelected");
+  if (args == nullptr) {
+    return Outcome::kNotConfigured;
+  }
+  for (const std::string& arg : *args) {
+    if (_stricmp(arg.c_str(), "log") != 0) {
+      Log(L"researchInAllSelected: unknown option %hs (expected: [log]); feature not applied", arg.c_str());
+      return Outcome::kFailed;
+    }
+    g_log = true;
+  }
+  if (!VerifyAll("researchInAllSelected",
+                 {&sites::kResearchByIdHead, &sites::kCommandResearchHead, &sites::kResearchSelectedLoop,
+                  &sites::kCommandOrderCall, &sites::kSelectedItem, &sites::kCommandRunning, &sites::kCommandUsed,
+                  &sites::kResearchingMark, &sites::kResearchProgress}) ||
+      !AddTechFlagHandler("researchInAllSelected", ReadFlag) ||
+      !WriteJmp(kResearchById, reinterpret_cast<const void*>(&UhcResearchByIdHook), 5) ||
+      !WriteJmp(kCommandResearch, reinterpret_cast<const void*>(&UhcCommandResearchHook), 6) ||
+      !WriteJmp(kResearchingMark, reinterpret_cast<const void*>(&UhcResearchingMarkHook), 5) ||
+      !WriteJmp(kResearchProgress, reinterpret_cast<const void*>(&UhcResearchProgressHook), 8)) {
+    return Outcome::kFailed;
+  }
+  return Outcome::kApplied;
+}
+
+}  // namespace uhc
+```
+
+### src/hooks/researchall_hooks.asm
+
+```asm
+; Hooks for researchInAllSelected (src/features/researchinallselected.cpp): the two handlers behind the panel's
+; buttons, researchByID and commandResearch.
+.686
+.model flat, c
+option casemap :none
+
+include common.inc
+
+UhcResearchInAll PROTO STDCALL tech:DWORD, unit:DWORD, player:DWORD, caller:DWORD
+UhcCommandInAll  PROTO STDCALL command:DWORD, unit:DWORD
+UhcResearchInParallel PROTO STDCALL status:DWORD
+
+.data
+researchNext dd 007DF3FEh   ; test eax,eax
+commandNext  dd 007DB938h   ; test ecx,ecx
+markNext     dd 0094C4AAh   ; jbe 94C4BAh, on the flags of the compare
+progressNext dd 0094C28Dh   ; jbe 94C2A5h, the same
+
+.code
+
+; The stock researchByID: cdecl(tech, unit, player, sound). Re-executes the replaced mov eax,[0C66234h].
+UhcResearchByIdStock PROC
+    mov eax, dword ptr ds:[0C66234h]
+    jmp researchNext
+UhcResearchByIdStock ENDP
+
+commandStock PROC
+    mov ecx, dword ptr ds:[0C66234h]
+    jmp commandNext
+commandStock ENDP
+
+; Replaces the head of 0x7DF3F9 (5 bytes). The stock code may change its own copy of the arguments, so it gets one.
+UhcResearchByIdHook PROC
+    TRACE_ONCE "researchInAllSelected tech order (0x7DF3F9)"
+    push [esp+10h]              ; sound
+    push [esp+10h]              ; player
+    push [esp+10h]              ; unit
+    push [esp+10h]              ; tech
+    call UhcResearchByIdStock
+    add esp, 10h
+    mov eax, [esp]              ; the caller
+    mov ecx, [esp+4]
+    mov edx, [esp+8]
+    push eax
+    push [esp+10h]              ; player
+    push edx
+    push ecx
+    call UhcResearchInAll
+    ret
+UhcResearchByIdHook ENDP
+
+; Replaces the head of 0x7DB932 (6 bytes): cdecl(command, unit).
+UhcCommandResearchHook PROC
+    TRACE_ONCE "researchInAllSelected command order (0x7DB932)"
+    push [esp+8]                ; unit
+    push [esp+8]                ; command
+    call commandStock
+    add esp, 8
+    mov eax, [esp+4]
+    mov edx, [esp+8]
+    invoke UhcCommandInAll, eax, edx
+    ret
+UhcCommandResearchHook ENDP
+
+; Replaces push ecx / cmp dword ptr [ecx+8],0Dh (5 bytes) at 0x94C4A5: thiscall(tech status, byte on), ret 4.
+UhcResearchingMarkHook PROC
+    TRACE_ONCE "researchInAllSelected researching mark (0x94C4A5)"
+    cmp byte ptr [esp+4], 0     ; clearing is stock's
+    je stock
+    push ecx
+    invoke UhcResearchInParallel, ecx
+    pop ecx
+    test al, al
+    je stock
+    ret 4
+stock:
+    push ecx
+    cmp dword ptr [ecx+8], 0Dh
+    jmp markNext
+UhcResearchingMarkHook ENDP
+
+; Replaces push ecx / push esi / mov esi,ecx / cmp dword ptr [esi+8],0Dh (8 bytes) at 0x94C285: thiscall(tech
+; status, float progress), ret 4; false when nothing was set. Runs at every update of a research.
+UhcResearchProgressHook PROC
+    cmp dword ptr [esp+4], 0    ; 0.0 clears it: stock's
+    je stock
+    push ecx
+    invoke UhcResearchInParallel, ecx
+    pop ecx
+    test al, al
+    je stock
+    mov byte ptr [ecx+20h], 0   ; also drops the progress a game saved without the key holds
+    xor al, al
+    ret 4
+stock:
+    push ecx
+    push esi
+    mov esi, ecx
+    cmp dword ptr [esi+8], 0Dh
+    jmp progressNext
+UhcResearchProgressHook ENDP
+
+END
+```
+
+## timedTechs
+
+Contract: [timedTechs](../porting-to-another-dll.md#timedtechs).
+
+Besides the core helpers, it needs: [`canresearch.h`](helpers.md#can-research-test), [`savedmarkers.h`](helpers.md#state-kept-for-a-saved-game), [`techrollover.h`](helpers.md#tech-rollover), [`techtags.h`](helpers.md#tech-tags), [`unitpanel.h`](helpers.md#unit-panel-row-the-minimized-interface), [`unittypes.h`](helpers.md#extra-abstract-unit-types), [`worldtick.h`](helpers.md#world-tick).
+
+Sites: `TimedTechAddRoom` `0x506A5F` (12 B), `TimedTechRoomKey` `0x506A6B` (22 B), `TimedTechRemoveCall` `0x94DDBF` (9 B), `TimedTechActivateCall` `0x9E6374` (12 B).
+
+### src/features/timedtechs.cpp
+
+```cpp
+// timedTechs [notext] [log]: a tech whose effect ends by itself, and the tech is for research again.
+//
+//   <EffectDuration>60</EffectDuration>         game seconds the effect lasts, counted from the end of the research
+//   <BuildingPopulation>10</BuildingPopulation> population room only the building that researched it gives meanwhile
+//
+// Both are children of the <Tech>. Stock has no time limit for a tech, and its PopulationCapAddition effect changes
+// every unit of a proto.
+//
+// The building's room. A research ends in the Research action's state 0Ah, whose call 0x9E637B activates the tech with
+// the unit: the one place that still knows the building. The key wraps that call. The room goes through the stock
+// function 0x506A5F(player, delta), which every building uses when it starts and stops counting. A marker on the unit
+// (savedmarkers.h, stat 73h) keeps the tech, the end in game time and the room, one marker per tech, so it goes
+// through a saved game. The player's raw room [player+74h] is saved too, so a load adds nothing. After each world
+// update the key takes the room back when the time is over, when the building is gone, or when it lost its marker (a
+// transform in place); a converted building takes its room to the new owner. While a building has the marker of a
+// tech, the can-research test refuses that tech there (canresearch.h), and only there; a research already queued there
+// starts the time again when it ends, without a second room.
+//
+// The tech's other effects. For a tech that can be researched once, the player's status entry keeps the time of the
+// activation ([entry+1Ch], saved by stock). When the duration is over the key undoes it with stock's own functions:
+// removeEffects 0x94DCB2, set unobtainable 0x94CDB3 and set obtainable 0x94C33A, which put the tech back in its
+// building. It works however the tech became active (a research, a TechStatus effect, a trigger). A tech with
+// YPInfiniteTech stays available to the other buildings, and its effects pile up at each research, so only its
+// building's room ends.
+// Everything runs on game time and in the order of the unit and player IDs: the same on every machine. This is a rule
+// of the match: every player needs the key and the same data.
+#include <cmath>
+#include <cstdint>
+#include <cstdlib>
+#include <cwchar>
+#include <map>
+#include <string>
+#include <utility>
+
+#include "../canresearch.h"
+#include "../features.h"
+#include "../generated/sites.h"
+#include "../log.h"
+#include "../patch.h"
+#include "../savedmarkers.h"
+#include "../techrollover.h"
+#include "../techtags.h"
+#include "../unitpanel.h"
+#include "../unittypes.h"
+#include "../worldtick.h"
+
+extern "C" std::int32_t g_uhcPopScale;  // features/limits.cpp: decimalPopulation's K, 1 without it
+
+namespace {
+
+constexpr std::uint32_t kGameGlobal = 0x00C66234;  // +13Ch world, +140h database
+constexpr std::uint32_t kActivateCall = 0x009E637B;
+constexpr std::uint32_t kPopKey = 0x00C6F894;      // what the population fields of a player are encoded with
+constexpr std::int32_t kStat = 0x73;               // savedmarkers.h: no other key uses it
+constexpr std::uint32_t kWord = 0x54540001;        // word 0: 'TT' << 16 | 1; then the tech, the end (ms), the room
+constexpr int kPlayers = 16;
+constexpr int kMaxLogLines = 400;
+
+constexpr std::uint32_t kActive = 1;
+constexpr std::uint32_t kHomeCity = 18;
+constexpr std::uint32_t kTeam = 19;
+constexpr std::uint32_t kInfinite = 29;
+constexpr std::uint32_t kForceUnapply = 41;  // set unobtainable 0x94CDB3 removes the effects itself
+
+using ActivateFn = bool(__thiscall*)(char* entry, char* player, char* unit, std::int32_t, std::uint8_t* ok,
+                                     std::int32_t flags);
+using AddRoomFn = void(__thiscall*)(char* player, std::int32_t delta);
+using RoomFn = std::int32_t(__thiscall*)(const char* player);
+using EntryFn = char*(__thiscall*)(const char* techs, std::int32_t player, std::int32_t tech);
+using PlayerByIdFn = char*(__thiscall*)(const char* world, std::int32_t id);
+using RemoveEffectsFn = bool(__thiscall*)(char* definition, char* player, char* unit, std::int32_t team);
+using SetStatusFn = bool(__thiscall*)(char* entry, char* player, char* unit);
+using TechByNameFn = std::int32_t(__thiscall*)(const char* database, const char* name);
+using IsAliveFn = bool(__thiscall*)(const char* unit);
+const auto kActivate = reinterpret_cast<ActivateFn>(0x0094CF27);
+const auto kAddRoom = reinterpret_cast<AddRoomFn>(0x00506A5F);
+const auto kRoom = reinterpret_cast<RoomFn>(0x004581A1);
+const auto kEntry = reinterpret_cast<EntryFn>(0x0094ADAA);
+const auto kPlayerById = reinterpret_cast<PlayerByIdFn>(0x0044CB21);
+const auto kRemoveEffects = reinterpret_cast<RemoveEffectsFn>(0x0094DCB2);
+const auto kSetUnobtainable = reinterpret_cast<SetStatusFn>(0x0094CDB3);
+const auto kSetObtainable = reinterpret_cast<SetStatusFn>(0x0094C33A);
+const auto kTechByName = reinterpret_cast<TechByNameFn>(0x00600BE1);
+
+template <typename T>
+T Field(const char* base, std::uint32_t offset) {
+  return *reinterpret_cast<const T*>(base + offset);
+}
+
+struct Timed {
+  std::wstring name;
+  float seconds = 0.0f;
+  float room = 0.0f;
+};
+std::map<std::wstring, Timed> g_read;   // by lowercase tech name; the data load fills it
+std::map<std::int32_t, Timed> g_techs;  // the same by tech ID, from the first use after a load
+bool g_resolved = false;
+
+struct Room {
+  std::int32_t player;  // who has the room now
+  std::int32_t room;    // in the unit of [player+74h]
+};
+std::map<std::pair<std::int32_t, std::int32_t>, Room> g_rooms;  // (unit ID, tech ID): the markers in the world
+
+const char* g_world = nullptr;
+std::uint32_t g_lastTime = 0;
+std::uint32_t g_lastStep = 0;
+
+bool g_text = true;
+bool g_log = false;
+int g_logLines = 0;
+
+bool LogOk() { return g_log && g_logLines < kMaxLogLines && ++g_logLines != 0; }
+
+const char* Game() { return *reinterpret_cast<const char* const*>(kGameGlobal); }
+
+char* MainWorld() { return Game() == nullptr ? nullptr : Field<char*>(Game(), 0x13C); }
+
+std::uint32_t Now(const char* world) { return Field<std::uint32_t>(world, 0x108); }
+
+char* UnitById(const char* world, std::int32_t id) {
+  if (id < 0 || (id & 0x3FFFF) >= Field<std::int32_t>(world, 0x10)) {
+    return nullptr;
+  }
+  char* unit = Field<char* const*>(world, 0x0C)[id & 0x3FFFF];
+  return unit != nullptr && Field<std::int32_t>(unit, 0x10) == id ? unit : nullptr;
+}
+
+bool IsAlive(const char* unit) { return (*reinterpret_cast<IsAliveFn const* const*>(unit))[0xA4 / 4](unit); }
+
+bool HasBit(const char* entry, std::uint32_t bit) {
+  return bit < Field<std::uint32_t>(entry, 8) &&
+         (Field<const std::uint8_t*>(entry, 4)[bit / 8] >> (bit % 8) & 1) != 0;
+}
+
+std::int32_t TechIdOf(const char* entry) {
+  const char* definition = entry == nullptr ? nullptr : Field<const char*>(entry, 0);
+  return definition == nullptr ? -1 : Field<std::int32_t>(definition, 0);
+}
+
+std::uint32_t DurationMs(const Timed& tech) {
+  return static_cast<std::uint32_t>(std::lround(static_cast<double>(tech.seconds) * 1000.0));
+}
+
+std::int32_t RoomOf(const Timed& tech) {
+  return static_cast<std::int32_t>(std::lround(static_cast<double>(tech.room) * g_uhcPopScale));
+}
+
+// The player's room before the cap of the match, as 0x506A5F keeps it. For the log.
+std::int32_t RawRoom(const char* player) {
+  const std::uint32_t key = *reinterpret_cast<const std::uint32_t*>(kPopKey);
+  return static_cast<std::int32_t>(Field<std::uint32_t>(player, 0x74) ^ _rotl(key, 2 * Field<std::int32_t>(player, 0)));
+}
+
+// --- Data -----------------------------------------------------------------------------------------------------
+
+Timed& ReadSlot(const wchar_t* techName) {
+  std::wstring key = techName;
+  for (wchar_t& c : key) {
+    c = static_cast<wchar_t>(towlower(c));
+  }
+  Timed& tech = g_read[key];
+  tech.name = techName;
+  return tech;
+}
+
+void ReadNumber(const wchar_t* tag, const wchar_t* techName, const wchar_t* text, float low, float high,
+                float Timed::*field) {
+  wchar_t* end = nullptr;
+  const double value = text == nullptr ? 0.0 : std::wcstod(text, &end);
+  if (text == nullptr || end == text || !(value >= low) || !(value <= high)) {
+    uhc::Log(L"timedTechs: tech %ls: <%ls> needs a number from %g to %g, not \"%ls\"; ignored", techName, tag,
+             static_cast<double>(low), static_cast<double>(high), text == nullptr ? L"" : text);
+    return;
+  }
+  ReadSlot(techName).*field = static_cast<float>(value);
+}
+
+void ReadDuration(const char*, const wchar_t* techName, const wchar_t* text) {
+  ReadNumber(L"EffectDuration", techName, text, 1.0f, 36000.0f, &Timed::seconds);
+}
+
+void ReadRoom(const char*, const wchar_t* techName, const wchar_t* text) {
+  ReadNumber(L"BuildingPopulation", techName, text, -1000.0f, 1000.0f, &Timed::room);
+}
+
+// A saved game loaded from a match reads the protos again but not the techtree, so the tags stay; only the IDs are
+// looked up again.
+void ForgetOnDataLoad(char*) {
+  g_techs.clear();
+  g_rooms.clear();
+  g_resolved = false;
+  g_world = nullptr;
+}
+
+void Resolve() {
+  const char* database = Game() == nullptr ? nullptr : Field<const char*>(Game(), 0x140);
+  if (g_resolved || database == nullptr) {
+    return;
+  }
+  g_resolved = true;
+  for (const auto& [key, tech] : g_read) {
+    if (tech.seconds <= 0.0f) {
+      uhc::Log(L"timedTechs: tech %ls has <BuildingPopulation> but no <EffectDuration>; ignored", tech.name.c_str());
+      continue;
+    }
+    std::string name;
+    for (const wchar_t c : tech.name) {
+      name.push_back(c < 0x80 ? static_cast<char>(c) : '?');
+    }
+    const std::int32_t id = kTechByName(database, name.c_str());
+    if (id < 0) {
+      uhc::Log(L"timedTechs: tech %ls not found by its name; ignored", tech.name.c_str());
+      continue;
+    }
+    g_techs[id] = tech;
+    uhc::Log(L"timedTechs: tech %d (%ls) lasts %g s, building population %g", id, tech.name.c_str(),
+             static_cast<double>(tech.seconds), static_cast<double>(tech.room));
+  }
+}
+
+const Timed* TimedTech(std::int32_t id) {
+  Resolve();
+  const auto found = g_techs.find(id);
+  return found == g_techs.end() ? nullptr : &found->second;
+}
+
+// --- The room of a building -----------------------------------------------------------------------------------
+
+char* Marker(const char* unit, std::int32_t tech) {
+  char* found = nullptr;
+  uhc::markers::ForEach(unit, kStat, [&](char* marker) {
+    if (uhc::markers::Word(marker, 0) != kWord || static_cast<std::int32_t>(uhc::markers::Word(marker, 1)) != tech) {
+      return true;
+    }
+    found = marker;
+    return false;
+  });
+  return found;
+}
+
+void AddRoom(const char* world, std::int32_t playerId, std::int32_t room, std::int32_t unit, std::int32_t tech,
+             const wchar_t* why) {
+  char* player = kPlayerById(world, playerId);
+  if (player == nullptr || room == 0) {
+    return;
+  }
+  kAddRoom(player, room);
+  if (LogOk()) {
+    uhc::Log(L"timedTechs: player %d, unit %d, tech %d: room %+d (%ls); now %d, %d with the limits (game time %u ms)",
+             playerId, unit, tech, room, why, RawRoom(player), kRoom(player), Now(world));
+  }
+}
+
+// A game that just started or loaded: the markers of its units. Their room is in the saved [player+74h] already.
+void Rebuild(const char* world) {
+  g_rooms.clear();
+  const std::int32_t count = Field<std::int32_t>(world, 0x10);
+  char* const* table = Field<char* const*>(world, 0x0C);
+  for (std::int32_t i = 0; table != nullptr && i < count; ++i) {
+    const char* unit = table[i];
+    const char* owner = unit == nullptr ? nullptr : Field<const char*>(unit, 0x44);
+    if (owner == nullptr) {
+      continue;
+    }
+    const std::int32_t id = Field<std::int32_t>(unit, 0x10);
+    const std::int32_t playerId = Field<std::int32_t>(owner, 0);
+    uhc::markers::ForEach(unit, kStat, [&](char* marker) {
+      if (uhc::markers::Word(marker, 0) == kWord) {
+        g_rooms[{id, static_cast<std::int32_t>(uhc::markers::Word(marker, 1))}] =
+            Room{playerId, static_cast<std::int32_t>(uhc::markers::Word(marker, 3))};
+      }
+      return true;
+    });
+  }
+  for (const auto& [key, room] : g_rooms) {
+    const char* player = kPlayerById(world, room.player);
+    uhc::Log(L"timedTechs: the game has unit %d of player %d with room %+d from tech %d; the player's room is %d",
+             key.first, room.player, room.room, key.second, player == nullptr ? 0 : RawRoom(player));
+  }
+}
+
+void Sync(const char* world) {
+  const std::uint32_t now = Now(world);
+  const std::uint32_t step = Field<std::uint32_t>(world, 0xF8);
+  if (world != g_world || now < g_lastTime || step - g_lastStep > 1) {
+    g_world = world;
+    Rebuild(world);
+  }
+  g_lastTime = now;
+  g_lastStep = step;
+}
+
+void EndRooms(const char* world) {
+  const std::uint32_t now = Now(world);
+  for (auto it = g_rooms.begin(); it != g_rooms.end();) {
+    const auto [unitId, tech] = it->first;
+    Room& room = it->second;
+    char* unit = UnitById(world, unitId);
+    const char* owner = unit == nullptr ? nullptr : Field<const char*>(unit, 0x44);
+    char* marker = owner == nullptr || !IsAlive(unit) ? nullptr : Marker(unit, tech);
+    const bool over = marker != nullptr && now >= uhc::markers::Word(marker, 2);
+    if (marker == nullptr || over) {
+      AddRoom(world, room.player, -room.room, unitId, tech, over ? L"time over" : L"the building is gone");
+      if (marker != nullptr) {
+        uhc::markers::Free(marker);
+      }
+      it = g_rooms.erase(it);
+      continue;
+    }
+    const std::int32_t playerId = Field<std::int32_t>(owner, 0);
+    if (playerId != room.player) {
+      AddRoom(world, room.player, -room.room, unitId, tech, L"new owner");
+      AddRoom(world, playerId, room.room, unitId, tech, L"new owner");
+      room.player = playerId;
+    }
+    ++it;
+  }
+}
+
+void StartRoom(const char* world, char* unit, std::int32_t tech, const Timed& timed) {
+  const std::int32_t unitId = Field<std::int32_t>(unit, 0x10);
+  const std::uint32_t end = Now(world) + DurationMs(timed);
+  if (char* marker = Marker(unit, tech)) {
+    uhc::markers::Word(marker, 2) = end;
+    if (LogOk()) {
+      uhc::Log(L"timedTechs: unit %d researched tech %d again: its time starts again, to %u ms", unitId, tech, end);
+    }
+    return;
+  }
+  char* marker = uhc::markers::Take(unit, kStat);
+  const char* owner = Field<const char*>(unit, 0x44);
+  if (marker == nullptr || owner == nullptr) {
+    uhc::Log(L"timedTechs: unit %d cannot keep the room of tech %d; not given", unitId, tech);
+    return;
+  }
+  const std::int32_t room = RoomOf(timed);
+  uhc::markers::Word(marker, 0) = kWord;
+  uhc::markers::Word(marker, 1) = static_cast<std::uint32_t>(tech);
+  uhc::markers::Word(marker, 2) = end;
+  uhc::markers::Word(marker, 3) = static_cast<std::uint32_t>(room);
+  const std::int32_t playerId = Field<std::int32_t>(owner, 0);
+  g_rooms[{unitId, tech}] = Room{playerId, room};
+  AddRoom(world, playerId, room, unitId, tech, L"researched");
+}
+
+// --- A tech researched once ----------------------------------------------------------------------------------
+
+// The time left of a tech that ends for the whole player, 0 when it does not or is not active.
+std::uint32_t PlayerTimeLeft(const char* world, const char* entry, const Timed& timed) {
+  if (!HasBit(entry, kActive) || HasBit(entry, kInfinite) || HasBit(entry, kHomeCity)) {
+    return 0;
+  }
+  const std::uint32_t end = Field<std::uint32_t>(entry, 0x1C) + DurationMs(timed);
+  return end > Now(world) ? end - Now(world) : 0;
+}
+
+void EndPlayerTechs(const char* world) {
+  const char* techs = Field<const char*>(world, 0x7C);
+  if (techs == nullptr) {
+    return;
+  }
+  for (const auto& [id, timed] : g_techs) {
+    for (std::int32_t playerId = 1; playerId < kPlayers; ++playerId) {
+      char* player = kPlayerById(world, playerId);
+      char* entry = player == nullptr ? nullptr : kEntry(techs, playerId, id);
+      if (entry == nullptr || !HasBit(entry, kActive) || HasBit(entry, kInfinite) || HasBit(entry, kHomeCity) ||
+          PlayerTimeLeft(world, entry, timed) != 0) {
+        continue;
+      }
+      if (!HasBit(entry, kForceUnapply)) {
+        kRemoveEffects(Field<char*>(entry, 0), player, nullptr, HasBit(entry, kTeam) ? 1 : 0);
+      }
+      kSetUnobtainable(entry, player, nullptr);
+      kSetObtainable(entry, player, nullptr);
+      if (LogOk()) {
+        uhc::Log(L"timedTechs: player %d: tech %d (%ls) is over, its effects removed (game time %u ms)", playerId, id,
+                 timed.name.c_str(), Now(world));
+      }
+    }
+  }
+}
+
+void Tick(char* world, std::int32_t) {
+  if (world != MainWorld()) {
+    return;
+  }
+  Resolve();
+  if (g_techs.empty()) {
+    return;
+  }
+  Sync(world);
+  EndRooms(world);
+  EndPlayerTechs(world);
+}
+
+// The call 0x9E637B, where a Research action ends: the stock activation, then the building's room.
+bool __fastcall ActivateInBuilding(char* entry, void*, char* player, char* unit, std::int32_t a3, std::uint8_t* ok,
+                                   std::int32_t flags) {
+  static bool reached = false;
+  if (!reached) {
+    reached = true;
+    uhc::Log(L"hook reached: timedTechs research end (0x9E637B)");
+  }
+  const std::int32_t tech = TechIdOf(entry);
+  const bool result = kActivate(entry, player, unit, a3, ok, flags);
+  const char* world = MainWorld();
+  const Timed* timed = world == nullptr || unit == nullptr ? nullptr : TimedTech(tech);
+  if (timed != nullptr && timed->room != 0.0f) {
+    Sync(world);  // a research that ends before the first tick of a loaded game
+    StartRoom(world, unit, tech, *timed);
+  }
+  return result;
+}
+
+bool RefuseWhileActive(const char* status, const char* unit) {
+  if (g_rooms.empty() || unit == nullptr) {
+    return false;
+  }
+  return g_rooms.count({Field<std::int32_t>(unit, 0x10), TechIdOf(status)}) != 0;
+}
+
+// --- What the player sees ------------------------------------------------------------------------------------
+
+std::uint32_t Seconds(std::uint32_t ms) { return (ms + 999) / 1000; }
+
+void TimeLine(const char* entry, const char*, const char* unit, void* rollover, char*) {
+  const char* world = MainWorld();
+  const Timed* timed = world == nullptr || entry == nullptr ? nullptr : TimedTech(TechIdOf(entry));
+  if (timed == nullptr || HasBit(entry, kHomeCity) || (HasBit(entry, kInfinite) && timed->room == 0.0f)) {
+    return;  // no such tag, or one that ends nothing
+  }
+  std::uint32_t left = PlayerTimeLeft(world, entry, *timed);
+  const char* marker = unit == nullptr ? nullptr : Marker(unit, TechIdOf(entry));
+  if (marker != nullptr) {
+    const std::uint32_t end = uhc::markers::Word(const_cast<char*>(marker), 2);
+    left = end > Now(world) ? end - Now(world) : 0;
+  }
+  wchar_t line[96];
+  if (left != 0) {
+    swprintf_s(line, L"\n<color=0.4, 1, 0.4>Active: %u s left</color>", Seconds(left));
+  } else {
+    swprintf_s(line, L"\n<color=0.4, 1, 0.4>Lasts %g s</color>", static_cast<double>(timed->seconds));
+  }
+  uhc::AppendTechRollover(rollover, line);
+}
+
+bool __stdcall RoomRow(const char* panel, const char* unit) {
+  const char* world = MainWorld();
+  if (world == nullptr || g_rooms.empty()) {
+    return false;
+  }
+  std::int32_t room = 0;
+  std::uint32_t end = 0;  // the first to end
+  uhc::markers::ForEach(unit, kStat, [&](char* marker) {
+    if (uhc::markers::Word(marker, 0) == kWord) {
+      room += static_cast<std::int32_t>(uhc::markers::Word(marker, 3));
+      const std::uint32_t its = uhc::markers::Word(marker, 2);
+      end = end == 0 || its < end ? its : end;
+    }
+    return true;
+  });
+  if (end == 0) {
+    return false;
+  }
+  wchar_t value[64];
+  swprintf_s(value, L"%+g, %u s", static_cast<double>(room) / g_uhcPopScale,
+             Seconds(end > Now(world) ? end - Now(world) : 0));
+  return uhc::SetUnitPanelRow(panel, L"Extra population", value);
+}
+
+}  // namespace
+
+namespace uhc {
+
+Outcome ApplyTimedTechs(const Config& config) {
+  const Config::Args* args = config.First("timedTechs");
+  if (args == nullptr) {
+    return Outcome::kNotConfigured;
+  }
+  for (const std::string& arg : *args) {
+    if (_stricmp(arg.c_str(), "log") == 0) {
+      g_log = true;
+    } else if (_stricmp(arg.c_str(), "notext") == 0) {
+      g_text = false;
+    } else {
+      Log(L"timedTechs: unknown option %hs (expected: [notext] [log]); feature not applied", arg.c_str());
+      return Outcome::kFailed;
+    }
+  }
+  if (!VerifyAll("timedTechs", {&sites::kTimedTechActivateCall, &sites::kTimedTechAddRoom, &sites::kTimedTechRoomKey,
+                                &sites::kTimedTechRemoveCall}) ||
+      !OnDatabaseLoad(&ForgetOnDataLoad) || !AddTechTagHandler("EffectDuration", &ReadDuration) ||
+      !AddTechTagHandler("BuildingPopulation", &ReadRoom) || !AddCanResearchFilter("timedTechs", &RefuseWhileActive) ||
+      !AddWorldTick(&Tick) ||
+      (g_text && (!AddTechRolloverLine("timedTechs", &TimeLine) || !AddUnitPanelRow(&RoomRow))) ||
+      !WriteCall(kActivateCall, reinterpret_cast<const void*>(&ActivateInBuilding))) {
+    return Outcome::kFailed;
+  }
+  Log(L"timedTechs: a rule of the match: every player needs the key and the same techtree");
+  return Outcome::kApplied;
+}
+
+}  // namespace uhc
+```
+
 ## civNotDeleteable
 
 Contract: [civNotDeleteable](../porting-to-another-dll.md#civnotdeleteable).
@@ -5717,7 +6951,12 @@ void ChangeEnabled(char* proto, const char*, float amount, std::uint8_t relativi
   }
 }
 
-void ForgetOnDataLoad(char*) { g_enabled.clear(); }
+// The protos are read again after this (a skirmish start, a loaded game): their tags must not add to the last read's.
+void ForgetOnDataLoad(char*) {
+  g_enabled.clear();
+  g_shares.clear();
+  g_tagged.clear();
+}
 
 template <typename T>
 T Field(const char* base, std::uint32_t offset) {
@@ -6876,6 +8115,7 @@ namespace {
 constexpr std::uint32_t kGameGlobal = 0x00C66234;  // game; +13Ch world, +140h database, +3C0h the local player
 constexpr std::uint32_t kResourceCount = 0x00C6DF38;
 constexpr std::uint32_t kStockRefund = 0x009D31CE;
+constexpr std::uint32_t kSingleUseBuilders = 0x00DCB13C;  // the count of the build executor's list at 0xDCB138
 constexpr std::size_t kTypeNames = 0x190;
 constexpr std::size_t kProtoCost = 0x70;
 constexpr int kPlayers = 16;
@@ -7147,7 +8387,8 @@ void Sync() {
   }
   const std::uint32_t now = Field<std::uint32_t>(world, 0x108);
   const std::uint32_t step = Field<std::uint32_t>(world, 0xF8);
-  if (world != g_world || now < g_lastTime || step < g_lastStep) {
+  // Tick runs this at every step, so a jump is another game: a loaded one may reuse the old world's address.
+  if (world != g_world || now < g_lastTime || step - g_lastStep > 1) {
     g_world = world;
     Rebuild(world);
   }
@@ -7347,7 +8588,9 @@ extern "C" void __fastcall UhcNbfRefund(char* action, void*, std::int32_t a1, ch
 // After the build command made a foundation (0x7D80D4): one free build pays for it when the player has one and it is
 // of his free type (the executor priced it at 0 then, at 0x7D7A85).
 extern "C" void __stdcall UhcNbfCreated(char* unit) {
-  if (unit == nullptr) {
+  // A wagon (a single-use builder) pays nothing: the executor zeroes the cost at 0x7D7FF4 while its list of them has
+  // any. The free build stays for a building that costs something.
+  if (unit == nullptr || *reinterpret_cast<const std::int32_t*>(kSingleUseBuilders) > 0) {
     return;
   }
   Sync();

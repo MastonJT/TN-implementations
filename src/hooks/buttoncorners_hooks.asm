@@ -1,5 +1,6 @@
-; Button corner texts (buttoncorners.h: showButtonHotkeys, researchLimit): the three command panels' per-button
-; points (each right after the button's click command is set on it, EDI the button gadget) and nothing else.
+; Button corner texts (buttoncorners.h: showButtonHotkeys, researchLimit): the per-button points of the three command
+; panels and of the unit modes (each right after the button's click command is set on it, EDI the button gadget) and
+; nothing else.
 ; Each hook re-executes the instruction it replaces and leaves through an explicit jmp to the verified continuation.
 .686
 .model flat, c
@@ -8,11 +9,13 @@ option casemap :none
 include common.inc
 
 UhcCornerButton PROTO STDCALL gadget:DWORD, click:DWORD, id:DWORD
+UhcCornerModeButton PROTO STDCALL gadget:DWORD, mode:DWORD
 
 .data
 cmdNext    dd 004625DAh    ; push edx / mov ecx,edi / call 4C555Dh (the shift-click command)
 nativeNext dd 009AE084h    ; push ecx / mov ecx,edi / call 4C555Dh
 routeNext  dd 009B7EC6h    ; push eax / mov ecx,edi / call 4C555Dh
+modeNext   dd 00996EFCh    ; push edx / mov ecx,edi / call 4C555Dh
 
 .code
 
@@ -61,5 +64,20 @@ UhcCornerRouteHook PROC
     lea eax, [esp+330h]
     jmp routeNext
 UhcCornerRouteHook ENDP
+
+; 0x996EF5 in the layout of a unit's modes (limber, bombard, ...): lea edx,[esp+2B0h] (7 B). EDI is the button, one of
+; the command panel's own grid, so it must be laid out here too or it keeps the text of the train or build button that
+; was there before. [esp+20h] is the mode's ID. The click command at [esp+0B0h] is empty for the mode in use, which
+; keeps its key, so the mode goes instead of it.
+UhcCornerModeHook PROC
+    TRACE_ONCE "button corners unit modes (0x996EF5)"
+    pushad
+    push dword ptr [esp+20h+20h]
+    push edi
+    call UhcCornerModeButton
+    popad
+    lea edx, [esp+2B0h]
+    jmp modeNext
+UhcCornerModeHook ENDP
 
 END

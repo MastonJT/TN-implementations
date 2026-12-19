@@ -1,0 +1,14 @@
+#!/bin/sh
+# Stops a commit while a check fails or a generated file is out of date (tools/check.py, about 5 seconds).
+# Turn it on once per clone: git config core.hooksPath tools/githooks
+cd "$(git rev-parse --show-toplevel)" || exit 1
+for python in python py python3; do
+    # The Microsoft Store's stand-in for a missing Python is on PATH too, but runs nothing.
+    if "$python" -I -c "" >/dev/null 2>&1; then
+        "$python" -I tools/check.py >&2 && exit 0
+        echo "Commit stopped by tools/githooks/pre-commit: see the messages above." >&2
+        exit 1
+    fi
+done
+echo "tools/githooks/pre-commit: no Python found, so the checks did not run." >&2
+exit 0

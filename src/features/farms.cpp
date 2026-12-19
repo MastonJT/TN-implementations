@@ -1,9 +1,9 @@
 // enableFarmAnim Proto ... / enableRectFarmAnim Proto ... / farmingRadius Index X Z ...:
-// listed buildings work like a Mill (enableFarmAnim) or a Rice Paddy (enableRectFarmAnim) for the
-// gather code that compares a target's proto with the cached Mill ([db+5E58h]) and Rice Paddy
+// listed buildings work like a Mill (enableFarmAnim) or a Farm (enableRectFarmAnim) for the
+// gather code that compares a target's proto with the cached Mill ([db+5E58h]) and Farm
 // ([db+607Ch]) IDs: gatherer placement, the gather action and its animation. farmingRadius sets,
 // per enableFarmAnim entry (1-based), the area its gatherers spread over (stock 4.5 x 4.5).
-// Each hook takes the branch stock takes for a Mill or a Rice Paddy, with the registers that
+// Each hook takes the branch stock takes for a Mill or a Farm, with the registers that
 // branch has; hooks/farm_hooks.asm. Names resolve lazily (namelists.h).
 #include <cstdint>
 #include <cstdlib>
@@ -47,7 +47,7 @@ void UhcRectFarm3Hook();
 void UhcRectFarm4Hook();
 void UhcFarmRadiusHook();
 
-// 1 = a listed farm (Mill-like), 2 = a listed rect farm (Rice Paddy-like), 0 = neither. Also
+// 1 = a listed farm (Mill-like), 2 = a listed rect farm (Farm-like), 0 = neither. Also
 // stored in g_uhcFarmKind for hooks that call it inside pushad.
 std::int32_t __stdcall UhcFarmKind(std::int32_t proto) {
   std::int32_t kind = 0;
@@ -116,7 +116,7 @@ Outcome ApplyFarmAnim(const Config& config) {
   if (!InstallFarmHooks("enableFarmAnim")) {
     return Outcome::kFailed;
   }
-  Log(L"enableFarmAnim/enableRectFarmAnim: %zu proto(s) work like a Mill, %zu like a Rice Paddy; resolved when "
+  Log(L"enableFarmAnim/enableRectFarmAnim: %zu proto(s) work like a Mill, %zu like a Farm; resolved when "
       L"protoy.xml is read",
       farms != nullptr ? farms->size() : 0, rects != nullptr ? rects->size() : 0);
   return Outcome::kApplied;

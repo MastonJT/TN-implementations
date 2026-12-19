@@ -58,6 +58,7 @@
 #include "../techflags.h"
 #include "../techrollover.h"
 #include "../techsubtypes.h"
+#include "../worldtick.h"
 
 namespace {
 
@@ -237,6 +238,10 @@ void Sync() {
   g_lastTime = now;
   g_lastStep = step;
 }
+
+// Sync takes a jump of more than one step for another game, so it has to run at every step: asked only by the panel and
+// the payments, it would forget the queued researches whenever nothing asked for two steps, and differently per machine.
+void Tick(char*, std::int32_t) { Sync(); }
 
 std::int32_t CountOf(const char* node) { return Field<std::uint8_t>(node, kNodeCount); }
 
@@ -536,7 +541,7 @@ Outcome ApplyResearchLimit(const Config& config) {
                        &sites::kResearchLimitActivate}) ||
       !AddTechTechSubtype("ResearchLimit", &ParseLimit, &OnLimit) || !AddTechFlagHandler(key, &ReadFlag) ||
       !AddResearchPayer(key, &Claim, &Started) || !AddResearchRefundObserver(key, &Refunded) ||
-      !AddCanResearchFilter(key, &Refuse) || !AddButtonCornerText(key, &CornerText, true) ||
+      !AddCanResearchFilter(key, &Refuse) || !AddWorldTick(&Tick) || !AddButtonCornerText(key, &CornerText, true) ||
       (g_text && !AddTechRolloverLine(key, &RolloverLine))) {
     return Outcome::kFailed;
   }

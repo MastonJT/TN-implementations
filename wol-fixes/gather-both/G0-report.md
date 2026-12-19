@@ -3,7 +3,7 @@
 JTMaston: "We would like to have a way to allow a building to have two resource inventories of different resource types,
 and have a flag that would allow gatherers to collect from both at the same time."
 
-**Built after JTMaston's answers (G1, 2026-11-30): see the modding guide, section `gatherBoth`, and `wol-fixes/reply-to-maston-20261206-G.txt`. The split rate, the pens and the `Data` / `Data2` finding replaced parts of the proposal below.**
+**Built after JTMaston's answers (G1, 2026-11-30): see the modding guide, section `gatherBoth`, and [`reply-to-maston-20261206-G.txt`](https://github.com/Gorgorito12/things-new/blob/004004db9fd569046fd24b4dfe0a562a33179d96/wol-fixes/reply-to-maston-20261206-G.txt). The split rate, the pens and the `Data` / `Data2` finding replaced parts of the proposal below.**
 
 Stage 0 only: REA and reading, no game run, no code. The findings with their evidence are in
 [`docs/engine-symbols.md`, "Two resources in one inventory, and what a gatherer takes"](../../docs/engine-symbols.md#two-resources-in-one-inventory-and-what-a-gatherer-takes-for-wol-125-double-gathering-survey-g0-2026-11-30)
@@ -140,7 +140,7 @@ same on every machine.
 
 ## 4. Questions for JTMaston (English)
 
-Draft also in `wol-fixes/reply-to-maston-20261206-G.txt`.
+Draft also in [`reply-to-maston-20261206-G.txt`](https://github.com/Gorgorito12/things-new/blob/004004db9fd569046fd24b4dfe0a562a33179d96/wol-fixes/reply-to-maston-20261206-G.txt).
 
 1. Which WoL building is it for (proto name, or the civ), and which two resources and amounts? Finite, or
    `UnlimitedSupply` like a Mill?

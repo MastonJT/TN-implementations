@@ -23,7 +23,7 @@
  ],
  "hashes": {
   "apply_fix.py": "b82078ff005692c9da4d6d681963442b8a1752ad7808495c5fa909509f5ed842",
-  "README.txt": "93aab26f0f9dedbe21cb80c73657c744ca20199e4fc035fd698d3fc668a36223",
+  "README.txt": "fc51b610a8a1e1c38093a0e1b26e74b609bf1bf5845d8693a28567e538ae06bf",
   "files/art/WoL/units/explorers/europeans/fanning/explorer_fanning_attack.gr2": "63ef4d461ed7e7d913432fa8f3f38cf1f93136a92c2fc465473876cc9a4a87e4",
   "files/art/WoL/units/explorers/europeans/fanning/explorer_fanning_attack.gr2.precomp": "3273f524eca8f3f678489c2dd59792615176e8ae26bb49811d00305b1e681932",
   "files/art/WoL/units/explorers/europeans/fanning/explorer_fanning_idle.gr2": "c84a439bd0155d5e20604d990618918966f5ba3c18ac9f8f7238d5937f8beecd",
@@ -31,7 +31,7 @@
   "files/explorer-anims.xml": "66ee6297edd4a99dbd652f1dc40c3ea2efd6b8e9b81b3d65c17f14cea5bed4cf",
   "files/particleset.xml": "d27e86bd6cb904ccee17467d2611a059f7a7569a7d2f7e9da10b4928d041d208"
  },
- "size": 97901,
+ "size": 97847,
  "edits": [
   "data/protoy.xml"
  ],

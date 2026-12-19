@@ -11,7 +11,12 @@ error. Under that line the section gets:
 - the same for its latest test video: the newest commit of docs/media/<key>-wol*.mp4 or
   docs/media/<key>-<suffix>-wol*.mp4. A video counts for the longest key of the section headings
   (or video name of VIDEO_ALIASES) that its name before "-wol" equals or starts with, followed by
-  "-". A video that is not committed yet counts as "now", so run this before the commit that adds it.
+  "-".
+
+A key or a video that is not committed yet counts as "now", so run this before the commit that adds it. A date
+already written that is less than an hour (KEEP) from git's stays as it is: the commit comes some minutes after this
+run, and would otherwise need a second commit for the new time. During a merge, the commits of the branch being merged
+count too.
 
 "## Latest changes" lists every section, newest first. Its table holds the latest change of each
 section: a new test video counts as new.
@@ -20,6 +25,7 @@ What each row says comes from the index tables of section 5: the first sentence 
 and "In-game status". --check only reports what would change. This script is never exported.
 """
 import datetime
+import os
 import pathlib
 import re
 import subprocess
@@ -33,6 +39,9 @@ SECTION_5, SECTION_6 = "## 5. Feature reference", "## 6. Editing the game data"
 LATEST = "## Latest changes"
 NEXT_AFTER_LATEST = "## Adding these features to WoL"
 
+STAMP = "%A %Y-%m-%d %H:%M"  # Thursday 2026-10-29 13:19
+KEEP = datetime.timedelta(hours=1)
+
 # A key whose video is not named after it (its own videos count too).
 VIDEO_ALIASES = {"dodgeanyunit": "dodge", "dodgechance": "dodge", "overhealsources": "overhealhitpointbars",
                  "overhealdecay": "overhealhitpointbars",
@@ -44,21 +53,42 @@ def git(*args):
 
 
 def stamp(when):
-    """Thursday 2026-10-29 13:19"""
-    return when.strftime("%A %Y-%m-%d %H:%M")
+    return when.strftime(STAMP)
 
 
-def key_added_dates():
-    """Lowercase key -> the date of the first commit whose src/features.h names it."""
+def kept(when, written):
+    """The date already written (or None) while it is less than KEEP from git's, else git's."""
+    if written is None or when is None or stamp(when) == written:
+        return when
+    old = datetime.datetime.strptime(written, STAMP)
+    return old if abs(when - old) < KEEP else when
+
+
+def heads():
+    """HEAD, and while a merge is being made the commits it merges. Git runs pre-merge-commit before it writes
+    MERGE_HEAD, and names them only in the environment (GITHEAD_<commit>)."""
+    path = ROOT / git("rev-parse", "--git-path", "MERGE_HEAD").strip()
+    merged = path.read_text().split() if path.exists() else []
+    merged += [k[len("GITHEAD_"):] for k in os.environ if re.fullmatch(r"GITHEAD_[0-9A-Fa-f]{40,64}", k)]
+    return ["HEAD", *dict.fromkeys(m.lower() for m in merged)]
+
+
+def names_in(text):
+    """The lowercase keys a src/features.h names."""
+    return [key.strip() for name in re.findall(r'"([a-z0-9_/ ]+)"', text.lower()) for key in name.split("/")]
+
+
+def key_added_dates(commits, now):
+    """Lowercase key -> the date of the first commit whose src/features.h names it, or now."""
     added = {}
-    log = git("log", "--reverse", "--format=%H %aI", "--", "src/features.h")
+    log = git("log", "--reverse", "--format=%H %aI", *commits, "--", "src/features.h")
     for line in log.splitlines():
         commit, when = line.split(" ", 1)
         when = datetime.datetime.fromisoformat(when).replace(tzinfo=None)
-        text = git("show", f"{commit}:src/features.h").lower()
-        for name in re.findall(r'"([a-z0-9_/ ]+)"', text):
-            for key in name.split("/"):
-                added.setdefault(key.strip(), when)
+        for key in names_in(git("show", f"{commit}:src/features.h")):
+            added.setdefault(key, when)
+    for key in names_in((ROOT / "src" / "features.h").read_text(encoding="utf-8", errors="replace")):
+        added.setdefault(key, now)
     return added
 
 
@@ -69,10 +99,19 @@ def video_key(stem, known):
     return max(matches, key=len) if matches else None
 
 
-def video_dates(known):
+def uncommitted_videos(commits):
+    """The videos on disk that are new or changed against every one of the commits."""
+    changed = [set(git("diff", "--name-only", "--no-renames", "--diff-filter=AM", c, "--", "docs/media").splitlines())
+               for c in commits]
+    untracked = git("ls-files", "--others", "--exclude-standard", "--", "docs/media").splitlines()
+    return set.intersection(*changed) | set(untracked)
+
+
+def video_dates(known, commits, now):
     """Known key or video name (lowercase) -> the date of its newest test video."""
     dates = {}
-    log = git("log", "--format=@%aI", "--name-only", "--diff-filter=AM", "--", "docs/media/*-wol*.mp4")
+    log = git("log", "--format=@%aI", "--name-only", "--diff-filter=AM", *commits, "--",
+              "docs/media/*-wol*.mp4")
     when = None
     for line in log.splitlines():
         if line.startswith("@"):
@@ -81,9 +120,8 @@ def video_dates(known):
             key = video_key(pathlib.Path(line).name.split("-wol")[0], known)
             if key is not None:
                 dates.setdefault(key, when)  # the log is newest first
-    now = datetime.datetime.now()
-    for line in git("status", "--porcelain", "--", "docs/media").splitlines():
-        match = re.search(r"([^/\s]+?)-wol[^/\s]*\.mp4", line)
+    for path in uncommitted_videos(commits):
+        match = re.search(r"([^/\s]+?)-wol[^/\s]*\.mp4", path)
         key = video_key(match.group(1), known) if match else None
         if key is not None:
             dates[key] = now
@@ -125,7 +163,8 @@ def update(text, fixes):
     start, end = text.index(SECTION_5), text.index(SECTION_6)
     fstart = fixes.index(FIXES_FIRST)
     known = known_keys(text[start:end], fixes[fstart:])
-    added_dates, videos = key_added_dates(), video_dates(known)
+    commits, now = heads(), datetime.datetime.now()
+    added_dates, videos = key_added_dates(commits, now), video_dates(known, commits, now)
     text, entries = sections(text, start, end, "", added_dates, videos)
     fixes, more = sections(fixes, fstart, len(fixes), "bug-fixes.md", added_dates, videos)
     entries += more
@@ -146,7 +185,7 @@ def sections(text, start, end, prefix, added_dates, videos):
         keys = section_keys(heading)
         found = [added_dates[k.lower()] for k in keys if k.lower() in added_dates]
         if not found:
-            sys.exit(f"guide_dates: no commit of src/features.h names {heading}")
+            sys.exit(f"guide_dates: src/features.h does not name {heading}, nor did any commit of it")
         added = min(found)
         names = {n for k in keys for n in (k.lower(), VIDEO_ALIASES.get(k.lower(), k.lower()))}
         filmed = [videos[s] for s in names if s in videos]
@@ -154,6 +193,9 @@ def sections(text, start, end, prefix, added_dates, videos):
         summary = re.match(r"\A\n?(\*[^*\n][^\n]*\*)\n", rest)
         if summary is None:
             sys.exit(f"guide_dates: {heading} has no one-line description under its heading")
+        old = re.match(r"\n*\*\*Added:\*\* ([^\n·]+?)(?: · \*\*Filmed in WoL:\*\* ([^\n]+?))?\n", rest[summary.end():])
+        if old is not None:
+            added, filmed = kept(added, old.group(1)), kept(filmed, old.group(2))
         rest = re.sub(r"\A\n?(\*\*Added:\*\*[^\n]*\n)+", "", rest[summary.end():])
         rest = rest.lstrip("\n")
         if filmed is not None:

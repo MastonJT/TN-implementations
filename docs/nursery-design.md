@@ -174,7 +174,7 @@ AutoGather; A/B with `perfprobe.py` and 30 nurseries; the AI still compiles; GIF
 
 ## 5. Questions for JTMaston
 
-The English text sent to him is in `_share/maston-20261125/N/` and `wol-fixes/reply-to-maston-20261125-N.txt`.
+The English text sent to him is in `_share/maston-20261125/N/` and [`reply-to-maston-20261125-N.txt`](https://github.com/Gorgorito12/things-new/blob/004004db9fd569046fd24b4dfe0a562a33179d96/wol-fixes/reply-to-maston-20261125-N.txt).
 
 1. **"Exponential":** does each step add a share of the current factor (more minks breed faster: 4 → 5 → 6 → 8 → 10),
    does the step itself grow (1, 2, 4, 8…), or does the time between steps shorten? And from 0, should it start (one
@@ -262,7 +262,7 @@ cheat path. The buttons grey out with the reason (`AddPanelButtonFilter`).
 **The normal interface's stat panel.** The row after the HP row, 0x4D76DB, is now a shared hook (`statpanelrows.*`),
 first `overhealHitpointBars`' row, then this key's.
 
-**Readings still open** (in the English reply, `wol-fixes/reply-to-maston-20261126-N2.txt`):
+**Readings still open** (in the English reply, [`reply-to-maston-20261126-N2.txt`](https://github.com/Gorgorito12/things-new/blob/004004db9fd569046fd24b4dfe0a562a33179d96/wol-fixes/reply-to-maston-20261126-N2.txt)):
 - t back to 0 only when the factor is emptied (a sale to 2 keeps t, so the next step can fill the nursery at once);
 - a full nursery keeps a garrisoned unit inside instead of taking it for nothing; an addition is cut at the cap;
 - the units of a command ignore the population cap, and a command with no room for all its units does nothing;
@@ -277,7 +277,7 @@ and a load keep `8/5` and t; 16 Banks A/B update 0.15 ms with and without; a ski
 
 ## 8. The third version (2026-11-26)
 
-JTMaston's answers to the six questions of the second version (`wol-fixes/reply-to-maston-20261126-N2.txt` and `-P.txt`),
+JTMaston's answers to the six questions of the second version ([`reply-to-maston-20261126-N2.txt`](https://github.com/Gorgorito12/things-new/blob/004004db9fd569046fd24b4dfe0a562a33179d96/wol-fixes/reply-to-maston-20261126-N2.txt) and `-P.txt`),
 and what agent N3 built (plan of 2026-11-26, part N3):
 
 | Question | Answer | Third version |

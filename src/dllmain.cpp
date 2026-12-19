@@ -15,6 +15,7 @@ namespace uhc {
 const wchar_t kLogFile[] = L"UHC.log";
 const wchar_t kDataFolder[] = L"data\\uhc\\";
 const wchar_t kOptionsFile[] = L"uhc-options.cfg";
+const wchar_t kRecentMapsFile[] = L"uhc-recent-maps.txt";
 }  // namespace uhc
 
 namespace {

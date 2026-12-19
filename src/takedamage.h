@@ -1,5 +1,6 @@
 // One wrapper around TakeDamage FUN_0049B3D9 (float thiscall(unit, 13 arguments), ret 34h), shared by every key
-// that acts on a hit (damageOverTime, damagePropagation): a single jmp at its entry, whichever of those keys are on.
+// that acts on a hit (damageOverTime, damagePropagation, kothBaseProtection): a single jmp at its entry, whichever of
+// those keys are on.
 #pragma once
 
 #include <cstdint>
@@ -25,7 +26,8 @@ struct TakeDamageArgs {
   static bool Flag(std::int32_t value) { return (value & 0xFF) != 0; }
 };
 
-// The stock TakeDamage, below the wrapper: no handler or observer sees this call. Returns the damage dealt.
+// The stock TakeDamage, below the wrapper: no handler or observer sees this call, only the guards. Returns the damage
+// dealt.
 float TakeDamageStock(char* unit, const TakeDamageArgs& args);
 
 // Asked in the order the keys added them (their kFeatures order); the first that returns true has dealt the hit
@@ -34,8 +36,14 @@ using TakeDamageHandler = bool (*)(char* unit, const TakeDamageArgs& args, float
 // Called after the hit (stock or a handler's) with the original arguments and the damage dealt.
 using TakeDamageObserver = void (*)(char* unit, const TakeDamageArgs& args, float dealt);
 
+// Asked by TakeDamageStock before the stock call, so it sees every hit: the game's, a handler's shares and the ticks a
+// key deals. The first that returns true cancels that hit: 0 damage, and none of its effects on the unit. It runs at
+// every hit of the game: cheapest test first.
+using TakeDamageGuard = bool (*)(const char* unit, const TakeDamageArgs& args);
+
 // Each writes the wrapper's jmp the first time (after checking the site's stock bytes) and adds its callback.
 bool AddTakeDamageHandler(TakeDamageHandler handler);
 bool AddTakeDamageObserver(TakeDamageObserver observer);
+bool AddTakeDamageGuard(TakeDamageGuard guard);
 
 }  // namespace uhc

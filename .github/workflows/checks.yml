@@ -1,0 +1,61 @@
+# The checks of tools/check.py and a Release build, for every pull request and for main. It publishes nothing.
+name: checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  generated-files:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      # No dates: they need the whole history (4.5 GB), and the commit hook checks them.
+      - run: python -I tools/check.py --no-dates
+
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: src
+      - name: Build UHC.dll and dinput8.dll
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $cmake = & $vswhere -latest -prerelease -find 'Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe' | Select-Object -First 1
+          if (-not $cmake) { throw 'no CMake in Visual Studio' }
+          # No -G: Visual Studio's own CMake picks the one the image has, and GitHub replaces it every year.
+          & $cmake -S . -B build -A Win32
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & $cmake --build build --config Release --parallel
+          exit $LASTEXITCODE
+      - name: The exports the loader and the game ask for
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $dumpbin = & $vswhere -latest -prerelease -find 'VC\Tools\MSVC\*\bin\Hostx64\x86\dumpbin.exe' | Select-Object -Last 1
+          if (-not $dumpbin) { throw 'no dumpbin in Visual Studio' }
+          $wanted = @{ 'UHC.dll' = '_UHCMain@0'; 'dinput8.dll' = 'DirectInput8Create' }
+          foreach ($dll in $wanted.Keys) {
+              $exports = & $dumpbin /nologo /exports "build\Release\$dll" | Out-String
+              if ($LASTEXITCODE -or -not $exports.Contains($wanted[$dll])) { throw "$dll does not export $($wanted[$dll])" }
+              "$dll exports $($wanted[$dll])"
+          }

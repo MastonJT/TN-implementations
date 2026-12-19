@@ -47,6 +47,7 @@
 #include "../actiontags.h"
 #include "../features.h"
 #include "../generated/sites.h"
+#include "../hploss.h"
 #include "../log.h"
 #include "../patch.h"
 #include "../techsubtypes.h"
@@ -60,12 +61,14 @@ std::int32_t UhcOverhealMarked(const char* proto);
 
 namespace uhc {
 extern void (*g_overhealGain)(const char* unit, bool restartDelay);  // set by overhealDecay
-extern void (*g_hpLoss)(const char* unit, float amount);             // set by detonationDeath: every loss
 }
 
 namespace {
 
 constexpr std::size_t kMaxTypes = 8;
+constexpr std::size_t kMaxLossObservers = 4;
+uhc::HpLossObserver g_lossObservers[kMaxLossObservers] = {};  // hploss.h: called for every loss
+std::size_t g_lossObserverCount = 0;
 constexpr int kMaxLogLines = 200;
 constexpr std::int32_t kMinCap = 100;
 constexpr std::int32_t kMaxCap = 1000;
@@ -409,8 +412,8 @@ float __stdcall UhcOverhealSearchRatio(const char* candidate, const char* healer
 // it (then its cap); with overhealDecay a unit that still goes above its reference is noted.
 void __stdcall UhcOverhealAddHp(const char* unit, float* amount) {
   if (!(*amount > 0.0f)) {
-    if (*amount < 0.0f && uhc::g_hpLoss != nullptr) {
-      uhc::g_hpLoss(unit, *amount);
+    for (std::size_t i = 0; *amount < 0.0f && i < g_lossObserverCount; ++i) {
+      g_lossObservers[i](unit, *amount);
     }
     return;
   }
@@ -475,7 +478,15 @@ std::int32_t TypeIndex(const char* healer) {
 namespace uhc {
 
 void (*g_overhealGain)(const char* unit, bool restartDelay) = nullptr;
-void (*g_hpLoss)(const char* unit, float amount) = nullptr;
+
+bool AddHpLossObserver(HpLossObserver observer) {
+  if (g_lossObserverCount == kMaxLossObservers) {
+    Log(L"hit point losses: more than %u observers", static_cast<unsigned>(kMaxLossObservers));
+    return false;
+  }
+  g_lossObservers[g_lossObserverCount++] = observer;
+  return true;
+}
 
 bool InstallOverhealAddHook() {
   if (!g_addHooked) {

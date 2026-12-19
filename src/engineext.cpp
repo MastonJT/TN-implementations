@@ -36,6 +36,7 @@ namespace uhc {
 const wchar_t kLogFile[] = L"engine-ext\\engine-ext.log";
 const wchar_t kDataFolder[] = L"engine-ext\\";
 const wchar_t kOptionsFile[] = L"engine-ext\\uhc-options.cfg";
+const wchar_t kRecentMapsFile[] = L"engine-ext\\uhc-recent-maps.txt";
 }  // namespace uhc
 
 namespace {

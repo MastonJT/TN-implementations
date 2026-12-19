@@ -31,14 +31,28 @@ A new test video counts as a change: a feature filmed again in WoL moves back to
 
 | Date and time | Key | What changed | Status |
 |---|---|---|---|
+| Friday 2026-12-18 22:50 | [`moveStartAnimation`](#movestartanimation) | Filmed in WoL, with a control. Plays a one-shot animation before the selected idle units begin marching. | The named clip in the unit's anim file. The Cuban Leather Cannon pack supplies the example below. |
 | Friday 2026-12-18 19:55 | [`trimDecks`](#trimdecks) | Added. A deck saved with more cards than its home city's limit loses the cards past it, from its end or its start: `trimDecks end` cuts a 25-card deck of a 22-card civ to its first 22 cards. | Nothing. |
+| Friday 2026-12-18 19:21 | [`attackTargetLock`](#attacktargetlock) | Added. An attack with `<TargetLock>M</TargetLock>` holds its target up to M metres past its range while it waits for its next shot and prepares it, so a grenadier throws at a target that walks off instead of starting again. | The tag on the attacks that want it (the Grenadier's three `Grenade...RangedAttack` in `wolInfantryRangedGrenadier.tactics`). |
+| Friday 2026-12-18 19:02 | [`lowHitpointHeal`](#lowhitpointheal) | Added. A unit with `<LowHitpointHeal>` heals to 100 % when it is left under 10 % of its hit points, then not again until a long cooldown ends; the share, the heal and the cooldown are in the tag. | The tag on the protos, or a `Data` tech. |
+| Friday 2026-12-18 19:00 | [`timedTechs`](#timedtechs) | Added. `<EffectDuration>60</EffectDuration>` in a tech: 60 seconds after its research ends its effects go and it can be researched again. | The tags on the techs that want it. |
+| Friday 2026-12-18 18:53 | [`desperateFight`](#desperatefight) | Filmed in WoL, with a control. A unit with `<DesperateFight>` attacks faster under 50 % of its hit points, and faster still under 30 %; the shares and the factors are in the tag. | The tag on the protos, or a `Data` tech. |
+| Friday 2026-12-18 18:48 | [`shieldAuras`](#shieldauras) | Added. An aura with `<ModifyType>Shield</ModifyType>`: its carrier takes a share of the damage that the units around it receive from an enemy (DE's Deflection). | The aura on the units that want it, in their tactics. |
+| Friday 2026-12-18 15:43 | [`sliderArt`](#sliderart) | Added. A slider or scroll bar of an interface file with pictures of its own. | `barTrackArt` and `barThumbArt` on the gadget in a `data\ui*.xml`, and the two `.ddt`. The pack `wol-fixes/changelog-box` uses it. |
+| Friday 2026-12-18 15:43 | [`wheelScrollsText`](#wheelscrollstext) | Added. The mouse wheel scrolls the text under the cursor, when it has a scroll bar. | Nothing. |
+| Friday 2026-12-18 15:25 | [`kothBaseProtection`](#kothbaseprotection) | Added. In King of the Hill, enemy damage does nothing to the units and buildings near a player's first Town Center. | Nothing. |
+| Friday 2026-12-18 14:37 | [`cardCountBadges`](#cardcountbadges) | Added. A home city card shows how many times it can be sent, x3 to x9, in the match and on the card and deck screens; the game has only x2. | The seven pictures `art\ui\uhc\badges\3x_hc_icon.ddt` to `9x_hc_icon.ddt` (in the release zip). |
+| Friday 2026-12-18 14:28 | [`randomMapPick`](bug-fixes.md#randommappick) | Filmed in WoL, with a control. A random map set does not give again the last maps it gave, also after a restart of the game. | Nothing. |
+| Friday 2026-12-18 14:26 | [`researchInAllSelected`](#researchinallselected) | Added. A click on a tech or a levy with `<Flag>ResearchInAllSelected</Flag>` starts it in every selected building that can, as a click on a unit trains one in each. | The flag on the techs that want it. |
+| Friday 2026-12-18 13:04 | [`matchPortraitFix`](bug-fixes.md#matchportraitfix) | Added. In the chat of a match, a player's line shows the portrait of their civ instead of the Chinese monk. | Nothing: the portrait is the civ's `<smallportraittexture>`. |
+| Friday 2026-12-18 12:52 | [`levyMessages`](#levymessages) | Added. The chat text of a levy shows when the levy is called, not when it becomes available. | Nothing: the levies' own `TextOutput` effects. |
+| Friday 2026-12-18 12:38 | [`showButtonHotkeys`](#showbuttonhotkeys) | Filmed in WoL, with a control. Each train, build and unit mode button (Limber, Bombard) shows its hotkey in its top-left corner, as DE does: the key the button's tooltip names, WoL's keymap and the player's own changes included. | Nothing. |
 | Thursday 2026-12-17 15:25 | [`ageUpBarTechs`](#ageupbartechs) | Added. A research of a tech with `<Flag>AgeUpBar</Flag>` fills the age-up bar at the top of the screen, as an age-up does, in whichever building it runs. | The flag on the techs that want it (WoL's Nation States politicians). |
 | Thursday 2026-12-17 14:58 | [`nextBuildFree`](#nextbuildfree) | Added. A tech gives a player free builds: the first foundation he places of a unit type costs nothing, and comes back if it is deleted or destroyed unfinished. | The `Data` effect in `techtreey.xml`, the type on the buildings, and the icons in `art\ui\uhc\freebuild`. |
 | Wednesday 2026-12-16 11:36 | [`ifTechObtainableOverLimit`](#iftechobtainableoverlimit) | Added. A card with `YPIgnorePopCostBuildLimitFreeHCUnitIfTechObtainable` delivers its `FreeHomeCityUnitIfTechObtainable` units even over their build limit, as the other edition does. | The flag and the effects on the cards; the gate techs in the cfg line. |
 | Thursday 2026-12-10 19:49 | [`researchLimit`](#researchlimit) | Added. A tech effect gives a player uses of a tech, as a card's maxcount: `<Effect type='Data' subtype='ResearchLimit' amount='1' relativity='Absolute'><Target type='Tech'>X</Target></Effect>`; `<Flag>ShowResearchLimit</Flag>` shows the uses left on its button. | [`wol-fixes/immigrant-shipments`](../wol-fixes/immigrant-shipments/README.txt): the effects on the Latin American age-ups and the colony cards. |
 | Wednesday 2026-12-09 12:04 | [`broadsideArc`](#broadsidearc) | Added. A `BroadsideAttack` action with `<BroadsideArc>D</BroadsideArc>` fires each cannon only when its target is within D degrees of that cannon's beam. | The tag on the ships' broadside actions that want it (in their tactics `<action>` or a `<ProtoAction>`). |
 | Wednesday 2026-12-09 12:04 | [`broadsideBothSides`](#broadsidebothsides) | Added. A `BroadsideAttack` action with `<BroadsideBothSides>1</BroadsideBothSides>` also fires its other side, at a target of its own on that side. | The tag on the ships' broadside actions that want it. |
-| Sunday 2026-12-06 15:58 | [`moveStartAnimation`](#movestartanimation) | Added. Plays a one-shot animation before the selected idle units begin marching. | The named clip in the unit's anim file. The Cuban Leather Cannon pack supplies the example below. |
 | Friday 2026-12-04 23:48 | [`loadingScreenCount`](#loadingscreencount) | Added. The loading screen picks one of N pictures instead of the stock 3. | Its pictures, `loading1024y0` to `loading1024y<N-1>` (WoL has 28). |
 | Tuesday 2026-12-01 14:44 | [`randomCivLobby`](#randomcivlobby) | Added. A LAN lobby's Home Cities dialog starts with "Random": when the player is Ready, a civ is drawn among the civs of their own home cities, and that home city is chosen for them; everyone sees the result. | Nothing; civs added later are included on their own. |
 | Tuesday 2026-12-01 14:44 | [`civlessPlayerGuard`](bug-fixes.md#civlessplayerguard) | Added. At the start of a game, a player whose civ the game cannot set (a Random Personality AI whose civs the other players hold) gets a civ drawn with the game's synced random numbers, instead of the game closing. | Nothing. |
@@ -49,7 +63,6 @@ A new test video counts as a change: a feature filmed again in WoL moves back to
 | Monday 2026-11-30 20:43 | [`roundRobinTrain`](#roundrobintrain) | Added. `<RoundRobinBlockTrain>` in a civ makes a building train a cycle of units in place of one unit, e.g. | The tags in `civs.xml`. |
 | Monday 2026-11-30 20:43 | [`increasingTrainBlocks`](#increasingtrainblocks) | Added. `<IncreasingBlockTrain>` in a civ makes a building train a unit in blocks that grow by one each time one is queued, each paid and timed for its units. | The tags in `civs.xml`; a `BlockTrainCount` effect for a reset. |
 | Monday 2026-11-30 20:25 | [`gatherBoth`](#gatherboth) | Filmed in WoL, with a control. A building (or a herd animal, or a hunt) that holds two resources is gathered for both at once, the gather rate split between them. | The marker `AbstractGatherBoth` and an `<InitialResource>` per resource on the building; for pens, their tactic switch removed. |
-| Monday 2026-11-30 09:25 | [`showButtonHotkeys`](#showbuttonhotkeys) | Added. Each train and build button shows its hotkey in its top-left corner, as DE does: the key the button's tooltip names, WoL's keymap and the player's own changes included. | Nothing. |
 | Monday 2026-11-30 09:25 | [`civSpecificTechText`](#civspecifictechtext) | Added. The culture blocks of a text, `{E^...^}{J^...^}`, work in tech names, rollovers and long rollovers as they do for huntables and the Trading Post: each civ sees the block of its `<key>` in `civs.xml`. | The blocks in the tech strings of `stringtabley.xml`. |
 | Monday 2026-11-30 08:47 | [`freeUnitsPerBuilding`](#freeunitsperbuilding) | Added. The `Data` effect `FreeHomeCityUnitPerBuilding` sends X units of a unit for every A finished buildings of a type the player has when the effect applies (7 Houses, `per='3'`, `amount='2'`: 4 units), at the home city gather point. | The effect in the cards or techs that want it. |
 | Sunday 2026-11-29 21:49 | [`civDeckSize`](#civdecksize) | Added. A maximum deck size per civ: `civDeckSize 21 Mexicans Peruvians` gives those civs' home cities at most 21 cards, the other civs keep their level's limit. | Nothing. |
@@ -175,7 +188,7 @@ A new test video counts as a change: a feature filmed again in WoL moves back to
 | Wednesday 2026-11-04 13:58 | [`nativeCivs`](#nativecivs) | Filmed in WoL, with a control. WallMapu, Tupinamba and Tawantinsuyu count as native civs: fire pit, dances and council age-up. | Those civs' data. |
 | Wednesday 2026-11-04 13:58 | [`wonderCivUnitType`](#wondercivunittype) | Filmed in WoL, with a control. `Rangatira` may start the Maori age-up. | Nothing. |
 | Wednesday 2026-11-04 13:58 | [`multiarmor`](#multiarmor) | Filmed in WoL, with a control. A proto keeps one armor per damage type, and `Armor` tech effects change the one their `damagetype` names. | Several `<Armor>` lines on the protos. |
-| Wednesday 2026-11-04 13:58 | [`enableFarmAnim`](#enablefarmanim-enablerectfarmanim-and-farmingradius), [`enableRectFarmAnim`](#enablefarmanim-enablerectfarmanim-and-farmingradius), [`farmingRadius`](#enablefarmanim-enablerectfarmanim-and-farmingradius) | Filmed in WoL, with a control. Mill and Rice Paddy gathering on WoL's farm buildings, and a gather area per building. | Nothing. |
+| Wednesday 2026-11-04 13:58 | [`enableFarmAnim`](#enablefarmanim-enablerectfarmanim-and-farmingradius), [`enableRectFarmAnim`](#enablefarmanim-enablerectfarmanim-and-farmingradius), [`farmingRadius`](#enablefarmanim-enablerectfarmanim-and-farmingradius) | Filmed in WoL, with a control. Mill and Farm gathering on WoL's farm buildings, and a gather area per building. | Nothing. |
 | Wednesday 2026-11-04 13:58 | [`nowalkfarm`](#nowalkfarm) | Filmed in WoL, with a control. Gatherers on a farm keep the spot they take. | Nothing. |
 | Wednesday 2026-11-04 13:58 | [`marketUnits`](#marketunits) | Filmed in WoL, with a control. Owning a unit of a listed proto (`WOLMarketGreek`, `SoukCaravan`, …) counts as owning a Market. | Nothing. |
 | Wednesday 2026-11-04 13:58 | [`trainSingleAbstractType`](#trainsingleabstracttype) | Filmed in WoL, with a control. Marked units leave a training building one at a time, not as a batch. | `AbstractTrainLimitOne` on the protos (36 have it). |
@@ -513,8 +526,8 @@ A tool for testing, not for WoL's players: nothing needs porting.
   same folder still refuse each other, because they would share that folder's files (`UHC.log`, the
   `perfExecFile` file, …). Only one of the two copies needs the key.
 - **`background` and your mouse:** this copy also ignores the real mouse and keyboard: it does not follow the
-  cursor, real clicks and keys do not reach it, and it cannot move or confine your cursor. Only messages posted by a
-  test tool reach it. Don't use it to play.
+  cursor, real clicks, wheel steps and keys do not reach it, and it cannot move or confine your cursor. Only messages
+  sent by a test tool reach it (wheel steps too, with `SendMessage`). Don't use it to play.
 - **`background`:** this copy's windows open behind every other window, stay there and never take the
   focus. The copy cannot cover another window or receive the clicks and keys meant for it. This is
   for unattended tests driven through `perfExecFile`
@@ -2018,6 +2031,80 @@ kbUnitSyscalls
   mine and a bush at full showed "full". `kbUnitGetNumberTargeters` was reached but gave 0 in that
   window (every gatherer was already working its target).
 
+#### shieldAuras
+
+*A unit protects the allies around it: part of every hit an enemy lands on them is taken by the protector instead.*
+
+**Added:** Friday 2026-12-18 18:48 · **Filmed in WoL:** Friday 2026-12-18 18:48
+
+![shieldAuras in WoL](media/shieldAuras-wol.gif)
+
+*In WoL, with `shieldAuras log` (a skirmish on a test map, the minimised interface, player 1 Chinese against Germans; in the
+test copy the Envoy's tactics have the aura below):* an enemy Outpost shoots at the Skirmishers, 21 a shot after their armor.
+The one it aims at loses 15.75 and the Envoy behind them 5.25, each time; the log lines at the bottom name both. At 34 s it
+has 69.0 of 132 left and the Envoy 199.0 of 220. [Full video (MP4)](media/shieldAuras-wol.mp4).
+
+![shieldAuras in WoL, key off](media/shieldAuras-wol-control.gif)
+
+*In WoL, key off (the same data and map):* the game does not know `Shield`, so the Skirmisher loses the whole 21 at each shot and
+the Envoy nothing. At 34 s the one aimed at has 48.0 left and the Envoy its 220; at 41 s it is down to 6.0. The ring shows here too: it comes from the aura, not from the key.
+[Full video (MP4)](media/shieldAuras-wol-control.mp4).
+
+```
+shieldAuras [stack] [armor] [log]
+```
+
+```xml
+<!-- in the carrier's .tactics; the numbers are DE's usual ones -->
+<action>
+    <name>ShieldAura</name>
+    <type>AutoRangedModify</type>
+    <persistent>1</persistent>
+    <maxrange>12</maxrange>
+    <modifyabstracttype>AbstractInfantry</modifyabstracttype>   <!-- or modifyprotoid: whom it protects -->
+    <modifytype>Shield</modifytype>
+    <modifymultiplier>0.25</modifymultiplier>                   <!-- the share the carrier takes: 25 % -->
+    <modelattachment>effects\ypack_auras\daimyopower.xml</modelattachment>   <!-- optional: a ring on the protected -->
+    <modelattachmentbone>bonethatdoesntexist</modelattachmentbone>
+</action>
+```
+
+and `<action>ShieldAura</action>` in each `<tactic>` in which the unit protects.
+
+- **It does not turn shots away.** DE's passive "Deflection" is this aura: its guide says `Shield` "redirects damage received by
+  targeted units by the rate defined in ModifyMultiplier". DE gives it 0.25 within 12 m on most carriers, 0.20 and 0.30 on
+  the mercenary wagon, and 32 m on its battleship.
+- **A hit of 12.6** on a Skirmisher next to a carrier of 0.25: the Skirmisher loses 9.45 and the carrier 3.15. The hit is worked
+  out on the unit hit, with its armor; the carrier loses its share as it is, whatever its own armor.
+- **`armor`:** the carrier takes the share of the hit as a hit of its own, with its own armor and the attacker's bonuses against
+  it. The same hit then costs a carrier with no ranged armor 4.50 (18 before armor × 0.25).
+- **Several carriers:** only the one with the largest share pays; with equal shares, the one with the most HP. With **`stack`** every
+  carrier pays its share of what the others left: 0.40, 0.25 and 0.25 leave the unit 0.6 × 0.75 × 0.75 = 34 % of the hit.
+- **The unit hit always takes at least 5 %** of a hit; a `<ModifyMultiplier>` above 0.95 counts as 0.95.
+- **The carrier can die of it,** and the kill is the attacker's. It is not protected by its own aura, but another carrier can
+  protect it when its type fits. A carrier that is garrisoned, dead or of an enemy does not pay.
+- **What is shared:** the hits of enemies and of treasure guardians, area attacks included (each unit hit shares its own). Not
+  shared: the ticks of [`damageOverTime`](#damageovertime), hits from the owner or an ally, and a hit on a building that
+  [`damagePropagation`](#damagepropagation) already shares.
+- **Whom it protects:** the carrier's own player's units, not those of a team ally: the game's auras reach the same player, or
+  enemies with `<TargetEnemy>`, and an enemy is never paid for.
+- **The rest is the game's own aura:** `<Active>0</Active>` until a tech turns it on, the model on the protected units. [`auraStacking`](#aurastacking) adds `<ForbidUnitType>` to leave units out, as DE does with its Guardians.
+- **In the panel,** [`minUIStats`](#minuistats) writes `25% shielded` on a protected unit, beside our other auras.
+- **What DE does not say:** its code for this is not readable, so the armor of the carrier, several carriers and the minimum of 5 %
+  are our choice, not DE's; the two options cover the other readings.
+- **Changes the simulation:** every player needs the same setting and data.
+- **Saved games:** nothing of the key's own is saved; the aura and its modifiers are the game's.
+- **Log:** `shieldAuras: applied`, the first shared hit, and with `log` each one (400 lines):
+  `unit 12 (Skirmisher) hit by player 2 (unit 15): 9.45 to it, 3.15 to carrier 13 (Halberdier), share 0.250 of 1 aura(s)`.
+- **Tested in WoL (2026-12-18, single player, skirmishes against a German AI and a random one):** the shares above, read from the
+  log and from the units' HP, with one carrier (0.25), three (0.40, 0.25, 0.25) and `stack armor`; Crossbowmen, a Falconet
+  (132 and 44 of a hit of 176) and an Outpost; a cavalry unit, not of the aura's type, and an infantryman 30 m away took
+  whole hits; a carrier with 2 HP left took 2.00, died, and the next hits were whole; a game saved and loaded went on sharing; the same in
+  `dinput8.dll` beside WoL's own DLL (`engine-ext.cfg`).
+  Not tested: multiplayer, recorded games, a converted unit, treasure guardians, and an aura a tech turns on.
+- **Performance** (2026-12-18, `legacybench.py`, a saved fight with three kinds of carrier, three 30 s runs each, in turns): median
+  751 fps with the key (696 to 764) and 752 without (712 to 757); the update 0.34 ms in both.
+
 #### auraStacking
 
 *An aura can skip chosen units; that several carriers of one aura do not multiply is the game's own `<ModifyExclusive>`.*
@@ -2475,7 +2562,8 @@ politicianEnablesTech [log] [flag <u> <v>]
   (with `--strings`), and Mexicans at 1920 × 1080. Every tooltip, click and accept worked, and the Age V politicians
   (no tags) looked as with the key off. The longest name, "Resurrectionist Congregation", fits on one line. At 1024 ×
   768 the icons are drawn 22 × 30 px, a little taller than wide, as the layout's size stretches them, like the flags at
-  4:3. Not tested: multiplayer, a saved game, a revolution.
+  4:3. A game saved and loaded from inside its own match keeps the techs in the dialog (2026-12-18, Colombians; before
+  that date every politician lost them until the game was started again). Not tested: multiplayer, a revolution.
 
 #### ageUpBarTechs
 
@@ -3584,11 +3672,13 @@ Attacks, armor, and what a hit does.
 | [`spreadAnyAccuracy`](#spreadanyaccuracy) | Reads `<maxspread>` and `<spreadfactor>`, which 317 of WoL's tactics files have and the exe ignores, for every miss, and makes every shot of marked units, `InstantBallistics` included, scatter like that whatever their accuracy and hit what it lands on. | **new** | The tags are there; the unit type or proto name of the units that should always scatter, in the cfg. | confirmed (single player) |
 | [`accuracyTechs`](#accuracytechs) | A tech can change an action's `<Accuracy>`, with a `Data` effect of subtype `Accuracy`. | **new** | The `Data` effects in `techtreey.xml`. | confirmed |
 | [`containedUnitsROF`](#containedunitsrof) | An attack with `<ScaleByContainedUnits target="ROF">` fires faster with the units inside: its ROF is divided by their number, at most `<DamageFactorCap>`. | **new** | The attribute on the attacks that want it (none has it today). | confirmed |
+| [`desperateFight`](#desperatefight) | A unit with `<DesperateFight>` attacks faster under 50 % of its hit points, and faster still under 30 %; the shares and the factors are in the tag. | **new** | The tag on the protos, or a `Data` tech. | confirmed (single player) |
 | [`numberOfShots`](#numberofshots) | An attack with `<NumberOfShots>` fires that many shots, `<ShotInterval>` seconds apart, keeping its firing pose between them (`<BurstPose>`), before its reload; with `projectiles`, `<NumberProjectiles>` launches that many projectiles per shot. | **new** | The tags on the attacks that want them; `projectiles` reads the `numberprojectiles` WoL's tactics already have. | confirmed (single player) |
 | [`multiLaunchpoint`](#multilaunchpoint) | A building with several launch points fires from each one on its own, each at the building's ROF, staggered, at the best target inside its own cone, so a fort surrounded on all sides fires all its cannons. | **new** | `<MultiLaunchpoint>1</MultiLaunchpoint>` in the building's attack action, or a card with the `Data` subtype `MultiLaunchpoint`; for the panel row's icon, the release's `art\ui\uhc\stat_icon_launchpoints.ddt`. | confirmed (single player) |
 | [`retargetInAction`](#retargetinaction) | An attack with `<RetargetInAction>1</RetargetInAction>` whose target dies before the last shot of its attack animation (a machine gun's Attack tags, a burst's quick shot) fires the rest at a new target in range, instead of losing them. | **new** | The tag on the attacks that want it (the machine guns' `CannonAttack` in `organGun.tactics`). | confirmed (single player) |
 | [`handReachCharge`](#handreachcharge) | A hand attack with more reach than 2.5 m (the Nowkar's 4 m lance, the Jamal after `HCAzzagayah`) walks in to its minimum range in a charge instead of stopping at its full reach, so the riders behind it find room to strike over it; a rider blocked inside its reach strikes from where it stands. | **new** | Nothing: it works on the reach the data already gives. | confirmed (single player) |
 | [`powerShots`](#powershots) | An ability's attack (an explorer's "Hammer Fanning") with `<PowerShots>N</PowerShots>` fires a shot at each Attack tag of its animation, up to N a use, instead of only the first. | **new** | The tag on the abilities' attacks (the Explorer's `SharpshooterAttack` and `CrackshotAttack`): the `wol-fixes/hammer-fanning` pack. | confirmed (single player) |
+| [`attackTargetLock`](#attacktargetlock) | An attack with `<TargetLock>M</TargetLock>` holds its target up to M metres past its range while it waits for its next shot and prepares it, so a grenadier throws at a target that walks off instead of starting again. | **new** | The tag on the attacks that want it (the Grenadier's three `Grenade...RangedAttack` in `wolInfantryRangedGrenadier.tactics`). | confirmed (single player) |
 | [`turretArc`](#turretarc) | An attack with `<Turret>` turns its gun on the mount toward a target inside the turret's arc, the unit's body still; beyond the arc the unit turns until the target sits at the gun's rest. | **new** | `<Turret>` on the attack in its tactics, a model with a turning gun bone and its aim file (aoe3-blender-tools' `make_gun_camel.py`: the gatling camel pack). | confirmed (single player) |
 | [`broadsideArc`](#broadsidearc) | A `BroadsideAttack` action with `<BroadsideArc>D</BroadsideArc>` fires each cannon only when its target is within D degrees of that cannon's beam. | **new** | The tag on the ships' broadside actions that want it (in their tactics `<action>` or a `<ProtoAction>`). | not yet tested in game |
 | [`broadsideBothSides`](#broadsidebothsides) | A `BroadsideAttack` action with `<BroadsideBothSides>1</BroadsideBothSides>` also fires its other side, at a target of its own on that side. | **new** | The tag on the ships' broadside actions that want it. | not yet tested in game |
@@ -3601,6 +3691,8 @@ Attacks, armor, and what a hit does.
 | [`killSpawn`](#killspawn) | A civ turns the enemies it kills into livestock: `<killSpawn>` in civs.xml lists the animals and their weights, with a chance and the victims' types; a `Data` tech can change the chance. | **new** | The tags on the civ in `civs.xml`. | confirmed (single player) |
 | [`partisans`](#partisans) | The guerrilla of a destroyed building per civ: `<CivPartisan civ>` on the building gives each civ its own unit and count, `Data` techs change them, and `<PartisanNearby>` on a civ makes each of its nearby buildings with a guerrilla give its own, which walks to that building's gather point, the destroyed one giving none, and its `cooldown` attribute makes each of them wait that many seconds before it gives again, which a tech can change. | **new** | `<CivPartisan>` on the building in `protoy.xml`; `<PartisanNearby cooldown>` on the civ in `civs.xml`; the techs in `techtreey.xml`. | confirmed (single player) |
 | [`damagePropagation`](#damagepropagation) | A hit on a building of a chain of touching buildings with `<DamagePropagation>` (walls, or buildings placed side by side) is shared by the whole chain: split equally by default, or copied to every piece with `mode="copy"`, per civ. | **new** | `<DamagePropagation>` on the buildings in `protoy.xml`. | confirmed (single player) |
+| [`shieldAuras`](#shieldauras) | An aura with `<ModifyType>Shield</ModifyType>`: its carrier takes a share of the damage that the units around it receive from an enemy (DE's Deflection). | **new** | The aura on the units that want it, in their tactics. | confirmed (single player) |
+| [`lowHitpointHeal`](#lowhitpointheal) | A unit with `<LowHitpointHeal>` heals to 100 % when it is left under 10 % of its hit points, then not again until a long cooldown ends; the share, the heal and the cooldown are in the tag. | **new** | The tag on the protos, or a `Data` tech. | confirmed (single player) |
 | [`removeConversionRestriction`](#removeconversionrestriction) | Lets `ConvertGuardian` convert any unit, not only treasure guardians. | **in `wol.cfg`** | Nothing. | not confirmed |
 | [`customImpactTypes`](#customimpacttypes) | New impact type names, after the game's 15, for `impacttype` in a `.dmg`, `<ImpactType>` and the elements of an `.impacteffect`. | **new** | The names in the cfg, their elements in the `.impacteffect` files (compiled to `.xmb`), and `impacttype` in the `.dmg`. | confirmed (single player, picture; sound not filmed) |
 
@@ -4625,6 +4717,83 @@ containedUnitsROF [log]
   `ROF read: attack start (0x4A1189)`, `ROF read: after a shot (0x48F8B5)` and so on); with both keys the burst's last
   shot waits the divided ROF.
 
+#### desperateFight
+
+*A unit close to death fights harder: it attacks faster under half of its hit points, and faster still under 30 %.*
+
+**Added:** Friday 2026-12-18 18:49 · **Filmed in WoL:** Friday 2026-12-18 18:53
+
+![desperateFight in WoL](media/desperateFight-wol.gif)
+
+*In WoL, with `desperateFight log` and `<DesperateFight/>` on the `Halberdier` (a skirmish on a test map, the minimised
+interface, British against a German AI):* three pairs of British Halberdiers, selected, throw torches at a German House
+each. The pair at the top left has 20 % of its hit points (a throw every 2 s), the middle one 40 % (2.4 s) and the one at
+the bottom right 100 % (3 s). The House of the first pair falls at about 37 s of game time and the next one about five seconds later;
+the third still stands with 120 hit points when the video ends. At two and a half times the speed.
+[Full video (MP4)](media/desperateFight-wol.mp4).
+
+![desperateFight in WoL, key off](media/desperateFight-wol-control.gif)
+
+*In WoL, key off (the same scene, the same hit points):* every pair throws every 3 s, and the three Houses go down
+together: at 48 s of game time each has 120 hit points left. The same speed. [Full video (MP4)](media/desperateFight-wol-control.mp4).
+
+```
+desperateFight [log]
+```
+
+```xml
+<!-- protoy.xml, inside the unit's <Unit> -->
+<DesperateFight/>                                   <!-- below 50 %: x1.25; below 30 %: x1.5 -->
+
+<DesperateFight below="0.5">1.25</DesperateFight>   <!-- the same, written out: one tag per threshold -->
+<DesperateFight below="0.3">1.5</DesperateFight>
+
+<DesperateFight active="0"/>                        <!-- off until a tech turns it on -->
+```
+
+```xml
+<!-- techtreey.xml: gives it to a player's units (amount 1; 0 takes it away) -->
+<Effect type='Data' amount='1.00' subtype='DesperateFight' relativity='Absolute'>
+  <Target type='ProtoUnit'>Halberdier</Target></Effect>
+```
+
+- **The values:** `below` is a share of the unit's hit points, above 0 and up to 1. The text is how many times as often it
+  attacks: 1.5 turns a ROF of 3 s into 2 s; a value under 1 makes it slower. Up to 8 tags. The lowest threshold the unit
+  is under decides, so the factors do not multiply. The request names the thresholds but no amounts: 1.25 and 1.5 are
+  ours, so change them as you need.
+- **What gets faster:** every attack with a ROF, melee and ranged, and its animation. The damage of each hit stays the same.
+- **It follows the hit points:** a healed unit goes back to its normal rate at its next attack.
+- **By tech:** the subtype only turns the ability on or off for a player's units; the values stay the tag's. On a proto with
+  no tag it uses the default ones.
+- **With other keys:** [`containedUnitsROF`](#containedunitsrof) and [`numberOfShots`](#numberofshots) change the interval
+  first, then this factor divides it. Rate of fire techs and auras still multiply the result. For a unit marked by
+  [`overhealHitpointBars`](#overhealhitpointbars), 100 % is its reference, without the overheal.
+- **Not covered:** the panel still shows the data's ROF, and nothing on the unit tells that the ability is active. An attack
+  whose ROF comes from something other than its action (an ability's own) is not changed.
+- **Saved games:** nothing to save; a tech's effect is applied again by the game when it loads.
+- **Simulation:** yes. Every player needs the same line and data.
+- **Log:** `desperateFight: applied`. With `log`, the tags read and each change of a unit's rate (up to 400): `unit 16
+  (Skirmisher) of player 1 at 20 % of its hit points attacks x1.5: every 2000 ms, not 3000`. A wrong tag is named in the
+  log and ignored.
+- **Status:** confirmed (2026-12-18, single player, WoL copy, German AI):
+  - ranged, a Skirmisher on a House for 18 s: 79 damage at 100 % of its hit points (6 shots, one every 3 s) and 119 at
+    20 % (9 shots, one every 2 s);
+  - melee, an Uhlan on a House in the same time: 120 damage at 100 %, 200 at 20 %; in fights, Hussars and Uhlans under 50
+    and 30 % at 1200 and 1000 ms instead of 1500;
+  - a Hussar healed in the middle of a fight went back to 1500 ms;
+  - a tech turned it on for `Dragoon` (`active="0"`) and `Pikeman` (no tag); a save of before the tech, loaded in the same
+    process, was without it until the tech came again;
+  - the German AI's units have it too, and the AI plays on (no XS error);
+  - beside WoL's DLL (our `dinput8.dll`, WoL's own `uhc.dll` and whole `wol.cfg`) and with `containedUnitsROF` and
+    `numberOfShots` on: 14 shots in 29 s at 20 % of the hit points;
+  - a wrong tag (`below="2"`) is named in the log and the unit has no ability.
+- **Not tested:** multiplayer, ships, and a unit with bursts (`numberOfShots`) under its threshold.
+- **Performance** (2026-12-18, `legacybench.py`, 120 Hussars against 120 Uhlans with both abilities, `desperateFight` and
+  `lowHitpointHeal` on and off, three 30 s runs each, in turns): while both armies are whole (seconds 2 to 8) 590 to 615 fps
+  with the keys and 596 to 621 without, the update 0.57 to 0.61 ms and 0.56 to 0.59. Later the runs with the keys are slower
+  (median 631 and 692 fps), as the healed units live on and fight; one frame of 65 to 95 ms falls at the same second in two runs
+  with the keys and in one without.
+
 #### numberOfShots
 
 *An attack can fire several quick shots before it reloads, and a shot can fire several projectiles, like a shotgun.*
@@ -5128,6 +5297,76 @@ powerShots [log]
     a flash is already about half a pistol's length ahead of the muzzle, the particles' own speed (8 m/s,
     `musket_fire_A.particle`; inferred).
   - Not tested: multiplayer, beside WoL's DLL.
+
+#### attackTargetLock
+
+*A grenadier that has begun to prepare its grenade throws it, even if the enemy steps out of range or runs up to it.*
+
+**Added:** Friday 2026-12-18 19:21 · **Filmed in WoL:** Friday 2026-12-18 19:21
+
+![attackTargetLock in WoL](media/attackTargetLock-wol.gif)
+
+*In WoL, with `attackTargetLock log` and `<TargetLock>4</TargetLock>` on the Humbaracı's grenade attacks
+(`grenadier.tactics`, test data), in a scenario: four Humbaracı, selected, and four enemy Hussars that ride up to them
+and away every 4 s; filmed on 2026-12-18:* each thrower finishes every grenade it begins, also with a rider already beside
+it or 4 m past the range (the log lines at the bottom: `held during the attack animation`, `the attack under way goes
+on`): 22 grenades and 9 sabre strokes in 34 s of game time, no throw dropped. [Full video (MP4)](media/attackTargetLock-wol.mp4).
+
+![attackTargetLock in WoL, key off](media/attackTargetLock-wol-control.gif)
+
+*The same scene without the key and the tag:* when the riders come close, the throwers put the grenade away and draw the
+sabre: 11 grenades, 19 sabre strokes and 10 throws dropped for the sabre. [Full video
+(MP4)](media/attackTargetLock-wol-control.mp4).
+
+```
+attackTargetLock [log]
+```
+
+- **In WoL today:** a Grenadier needs 1.32 s from the start of its throw to the release, a Humbaracı 1.98 s (measured in
+  game). During that time the game does **not** look at the range: with the target in sight, the grenade leaves even
+  when it has walked 8 m past it. What makes the unit drop the throw is something else, measured with Humbaracı
+  against targets that keep walking in and out of range (100 s):
+  - the target comes close and the tactic changes to the hand attack: 68 of 140 set-ups;
+  - the target leaves the thrower's **sight**. `<LOS>` is 15 and the range 12, so a thrower on its own loses a target that
+    goes 3 m past its range: 10 of 140;
+  - between two throws, while the unit stands with the grenade in hand waiting for its rate of fire, a target out of range
+    sends it walking, and a target as fast as the unit is not caught again.
+- **The tag:** `<TargetLock>M</TargetLock>` in the attack's tactics `<action>` or its `<ProtoAction>` (the last one read
+  wins): M is the extra distance in metres, 0 to 100, 4 when the tag is empty. Once the target is in range:
+  - the unit holds it up to the range plus M, waits for its rate of fire and prepares the shot where it stands, and fires;
+  - a target that runs up to it no longer changes the attack before the shot is out;
+  - it lets go when the target is farther than the range plus M, or in the fog for its player. A dead target and a new
+    order work as always: the order is obeyed at once, also in the middle of a throw.
+
+  ```xml
+  <action>
+      <name stringid="6000250">GrenadeVolleyRangedAttack</name>
+      <TargetLock>4</TargetLock>
+      ...
+  </action>
+  ```
+
+- **Which value:** 4 is what the request asked for. It is also a limit the game does not have: against cavalry, which runs
+  9 to 13 m during one throw, 4 drops some throws that the game would finish (5 of 132 in the test). With 10 or more only
+  the sight decides. Distances count from the edge of one unit to the edge of the other.
+- **Where the grenade lands:** where the target is when it leaves the hand, at any distance, and it does its normal damage
+  there. A target that keeps running can be out of the blast when it lands, as before.
+- **Balance:** a tagged unit throws more often at moving targets: 126 of 132 throws begun were finished, against 54 of 140.
+- **Log:** `attackTargetLock: applied`, `hook reached: attackTargetLock (0x48A5CD)`. With `log`: each tag read (at most
+  200) and what the lock did (at most 400): `target 3 at 12.8, range 12.0 + 4.0: held while it waits for the next shot`.
+- **Simulation:** changes combat: every player needs the same line and data.
+- **Saved games:** nothing to keep: the tag is read with the data, and the rest is the attack's own state.
+- **Not always more damage.** The grenade is aimed at where the target is when it leaves the hand, so a throw at a moving
+  target often misses, where the sabre would have hit. In the filmed scene three of the four riders die with and without
+  the key. In four other tests of 60 to 100 s the units threw 33 to 96 % more grenades, and the damage went from 14 % less
+  to 27 % more. Test it with your own targets before you tag a whole unit line.
+- **Tested in WoL (2026-12-18, single player):** targets inside the margin, past it and into the fog (with a margin of
+  12); a move order and an attack order in the middle of a throw, obeyed at once by both throwers; an untagged thrower
+  (`ypConsulateYoungGarde`) still changes to its hand attack; 224 tagged throwers against a German AI, saved in the middle
+  of the fight and loaded; and `dinput8.dll` beside WoL's DLL with WoL's whole `wol.cfg`. Not tested: a stun in the middle
+  of a throw.
+- **Performance** (2026-12-18, `legacybench.py`, a saved fight of 220 tagged throwers, three 30 s runs each, in turns): median 621
+  fps with the key (596 to 644) and 626 without (613 to 643); the update 0.49 and 0.48 ms.
 
 #### turretArc
 
@@ -6114,6 +6353,12 @@ partisans [log]
   is loaded. A building keeps **when** it last gave, not how long it has left, and its wait is asked again at each
   destruction: a tech that shortens the wait also frees a building that is already waiting, as soon as the new wait has
   passed since it gave.
+- **Trying it against the AI:** the guerrilla belongs to the civ of the player who **loses** the building. In a skirmish
+  the AI never has the civ of the human player (the game leaves that civ out of the personality list, and a random AI
+  does not get it either), so with the tags on one civ only, and you playing it, your buildings give their guerrilla and
+  the AI's give nothing. To see the AI's, play another civ and pick a personality of the civ with the tags (for the
+  Spanish, Isabella II), or give the tags to the AI's civ too. When you storm a base in one go, the cooldown and the
+  order count too: the buildings that have a guerrilla wait, or have already fallen, and the later ones give nothing.
 - **`<PartisanCooldown>` (the tag of 2026-12-01):** no longer read. With the key on, the log says, once per civ,
   `partisans: civ 22 (Spanish): <PartisanCooldown> is no longer read: the cooldown is now the attribute cooldown="S" of
   <PartisanNearby>, as in <PartisanNearby cooldown="60">30</PartisanNearby>; ignored`.
@@ -6141,7 +6386,10 @@ partisans [log]
   49.4)` or `no gather point: they stay beside it`; a building waiting `partisans:   unit 1 (Barracks, 4.0 m): on
   cooldown, 40.0 s left`; when nothing comes out, why: `...; nothing (none in range)` or `partisans:   nothing: all 2 on
   cooldown`. A guerrilla held back says why: `partisans: unit 26 (HouseMed) of
-  player 1 died: no guerrilla (not finished, build 4 %)`, or `(the kill's first flag is set, build 100 %)`.
+  player 1 died: no guerrilla (not finished, build 4 %)`, or `(the kill's first flag is set, build 100 %)`. A building
+  (not a wall) of a civ without a guerrilla says so too (since 2026-12-18): `partisans: unit 13 (House) of player 2
+  (civ 16, French) died: no guerrilla: the civ has no <Partisans> and no <PartisanNearby>, and this building has no
+  <CivPartisan> line for it`.
 - **Tested in WoL (2026-11-27), the nearby mode v2, skirmishes on test maps, player 1 Spanish, player 2 the Serbian AI
   (`wolPetar`), the pack applied with `--nearby 30` and test data in the test copy (restored after), posted input and
   triggers only:**
@@ -6305,6 +6553,88 @@ damagePropagation [log]
   the game's update 0.17 ms a frame with the key, 0.23 ms without; no frame over 50 ms with the key.
 - **Tested in WoL** (2026-11-28, single player, Ethiopians against Egyptians, and a skirmish against a European AI):
   see "How it was tested" in [how-it-works.md](how-it-works.md#damagepropagation). WoL #115.
+
+#### lowHitpointHeal
+
+*A unit about to die heals completely, once every few minutes.*
+
+**Added:** Friday 2026-12-18 19:02 · **Filmed in WoL:** Friday 2026-12-18 19:02
+
+![lowHitpointHeal in WoL](media/lowHitpointHeal-wol.gif)
+
+*In WoL, with `lowHitpointHeal log` and `<LowHitpointHeal/>` on the `Hussar` (a skirmish on a test map, the minimised
+interface, British against a German AI):* a British Hussar, selected, fights six German Crossbowmen. At 19.2 s of game time
+it is left with 23.6 of its 320 hit points and is back at 320 at once (the line at the bottom). It goes on and kills five
+of them; the next time it falls under 10 % the cooldown still has 280 s to go, and it dies. At two and a half times the
+speed.
+[Full video (MP4)](media/lowHitpointHeal-wol.mp4).
+
+![lowHitpointHeal in WoL, key off](media/lowHitpointHeal-wol-control.gif)
+
+*In WoL, key off (the same Hussar against the same six Crossbowmen):* nothing heals it. It falls at about 23 s of game
+time, after killing two of them. At twice the speed. [Full video (MP4)](media/lowHitpointHeal-wol-control.mp4).
+
+```
+lowHitpointHeal [log]
+```
+
+```xml
+<!-- protoy.xml, inside the unit's <Unit> -->
+<LowHitpointHeal/>                                             <!-- below 10 %: heals to 100 %, then not for 300 s -->
+<LowHitpointHeal below="0.1" cooldown="300">1</LowHitpointHeal>    <!-- the same, written out -->
+<LowHitpointHeal below="0.2" cooldown="600">0.5</LowHitpointHeal>  <!-- below 20 %: heals to 50 %, every 10 minutes -->
+<LowHitpointHeal active="0"/>                                  <!-- off until a tech turns it on -->
+```
+
+```xml
+<!-- techtreey.xml: gives it to a player's units (amount 1; 0 takes it away) -->
+<Effect type='Data' amount='1.00' subtype='LowHitpointHeal' relativity='Absolute'>
+  <Target type='ProtoUnit'>Halberdier</Target></Effect>
+```
+
+- **The values:** `below` and the text are shares of the unit's hit points, from 0 to 1; the text must be above `below`.
+  `cooldown` is in seconds of game time, 0 to 86400. One tag per proto. The request says only "a very large cooldown": 300 s
+  is ours, so change it as you need.
+- **When it heals:** at the end of the step in which the unit loses the hit points, whatever took them: melee, shots, area
+  damage, poison ([`damageOverTime`](#damageovertime)), a trigger. Several hits in the same step count together.
+- **A hit that kills still kills:** the unit must be left with hit points. Units with few hit points, or against strong
+  attacks, can go from above the threshold to dead in one hit: raise `below` for them.
+- **During the cooldown** the unit takes damage as any other. If it is still alive and under the threshold when the cooldown
+  ends, it heals then, with no new hit.
+- **Not healed:** a knocked out explorer or hero, and a building that is not finished.
+- **By tech:** the subtype only turns the ability on or off for a player's units; the values stay the tag's. On a proto with
+  no tag it uses the default ones. A unit already under the threshold heals as soon as the tech is in.
+- **With other keys:** for a unit marked by [`overhealHitpointBars`](#overhealhitpointbars), 100 % is its reference, without
+  the overheal. With [`desperateFight`](#desperatefight), the healed unit goes back to its normal rate.
+- **A transform** into another proto (`TransformUnit`) ends the cooldown: the game drops what the unit carries.
+- **Not covered:** nothing on the unit shows the heal or its cooldown.
+- **Saved games:** the cooldown goes on after a load.
+- **Simulation:** yes. Every player needs the same line and data.
+- **Log:** `lowHitpointHeal: applied`. With `log`, the tags read, each heal and each wait (up to 400): `20.0 s: unit 22
+  (Halberdier) of player 1 heals from 10.0 to 200.0 of 200.0; not again for 300 s`. A wrong tag is named in the log and
+  ignored.
+- **Status:** confirmed (2026-12-18, single player, WoL copy, German AI):
+  - trigger damage of 95 %: a Halberdier from 10 to 200, a Hussar from 17.6 to 352, an Outpost with
+    `below="0.2"` and the text 0.5 from 300 to 1000 of 2000;
+  - hit again 5 s later, the Halberdier stayed at 10; the Hussar, with a cooldown of 15 s, healed 15.0 s after its first
+    heal with no new hit;
+  - real fights, the German AI's units too: Hussars against Halberdiers, and a Dopplesoldner among Grenadiers (area damage);
+  - poison: a Dopplesoldner whose attackers were already gone healed on the tick that left it at 67.5 of 230
+    (`below="0.3"`);
+  - hits that kill: a trigger's 5000 on a Halberdier at full hit points, and a Falconet's shot on a Dopplesoldner at 34 %.
+    Both died, with the heal ready;
+  - an Explorer knocked out by 5000 damage was not healed, and recovered slowly as always;
+  - saved at 66 s with the Hussar waiting, the game closed and started again, loaded: it healed at 75.0 s, when its cooldown
+    ended, and the Halberdier went on waiting;
+  - a tech (at 45 s) healed at once a `Dragoon` (`active="0"`) and a `Pikeman` (no tag) that were under the threshold. A save
+    of before the tech, loaded in the same process: no heal until the tech came;
+  - beside WoL's DLL (our `dinput8.dll`, WoL's own `uhc.dll` and whole `wol.cfg`), with the overheal keys, `damageOverTime`,
+    `damagePropagation` and `detonationDeath` on: 14 keys applied, 0 failed, and the Dragoon healed;
+  - with `overhealHitpointBars AbstractCavalry`, a Hussar with 640 maximum and 320 starting hit points went from 25.6 to
+    320, not to 640;
+  - the AI plays on (no XS error).
+- **Not tested:** multiplayer, ships, a transform during the cooldown, and a unit with `DetonationHitpointThreshold` too.
+- **Performance:** measured together with [`desperateFight`](#desperatefight): no cost while the armies are equal.
 
 #### killBountyTechs, resourceBounty and teamKillBounty
 
@@ -6679,7 +7009,7 @@ Resources, gatherers, and what pays for them.
 | [`resourceGatherAuras`](#resourcegatherauras) | Auras can change the gather rate of one kind of target (`MineGatherRate`, …) or one resource (`GoldGatherRate`, …). | **new** | A `<ModifyType>` with those names. | confirmed |
 | [`resourceDebt`](#resourcedebt) | Only trickles and the rates of units may take a stockpile below 0. | **new** | A negative `ResourceTrickleRate` and `MinimumResourceTrickleRate`, or a negative AutoGather. | confirmed |
 | [`cratePriority`](#cratepriority) | The order in which a civ's units gather crates, instead of the exe's hardcoded one. | **new** | One line per civ in `wol.cfg`. | confirmed |
-| [`enableFarmAnim`](#enablefarmanim-enablerectfarmanim-and-farmingradius), [`enableRectFarmAnim`](#enablefarmanim-enablerectfarmanim-and-farmingradius), [`farmingRadius`](#enablefarmanim-enablerectfarmanim-and-farmingradius) | Mill and Rice Paddy gathering on WoL's farm buildings, and a gather area per building. | **in `wol.cfg`** | Nothing. | confirmed |
+| [`enableFarmAnim`](#enablefarmanim-enablerectfarmanim-and-farmingradius), [`enableRectFarmAnim`](#enablefarmanim-enablerectfarmanim-and-farmingradius), [`farmingRadius`](#enablefarmanim-enablerectfarmanim-and-farmingradius) | Mill and Farm gathering on WoL's farm buildings, and a gather area per building. | **in `wol.cfg`** | Nothing. | confirmed |
 | [`nowalkfarm`](#nowalkfarm) | Gatherers on a farm keep the spot they take. | **in `wol.cfg`** | Nothing. | confirmed |
 | [`faithResource`](#faithresource) | Optional: resource 4 becomes faith, gathered by villagers praying at their church or mosque, cut from the home city's skill points; a faith Gather plays its own animation. | **new** | The opt-in pack `wol-fixes/faith/` (and `wol-fixes/faith-panel/` for the panel row). | confirmed (single player) |
 | [`marketUnits`](#marketunits) | Owning a unit of a listed proto (`WOLMarketGreek`, `SoukCaravan`, …) counts as owning a Market. | **in `wol.cfg`** | Nothing. | confirmed |
@@ -6897,6 +7227,28 @@ gatherBoth [UnitType] [log]
   `WorkRateSpecific` case, subtype 90 goes to its default, 0x8FAEF4: tested, the line stayed at 0.70). WoL's
   `techtreey.xml` has 208 such `Data` effects (for example `SelectiveBreeding`'s on `LivestockPen`, and others on
   `Ranch`, `NABarn`, `ypVillage`, `HuntingLodge`), against 812 with `Data2`: by the code they change nothing today.
+- **Techs on the plain line:** an ordinary `WorkRate` effect (`unittype ='SomeEstate'`, `Data`) changes the plain line only:
+  the game takes the first line of that type. When the action has a plain line and `resource=` lines for the building, the
+  gatherer uses the `resource=` lines, and each is multiplied by what the techs made of the plain one (x2 on the plain
+  line: x2 on each). So keep the plain line, add the `resource=` lines next to it, and the existing upgrades work with no
+  change in `techtreey.xml`. A plain line in the unit's tactics counts too (`settler.tactics` has one for `Farm`). Before
+  2026-12-18 those upgrades did nothing to a gatherer with `resource=` lines.
+- **A mixed farm** (villagers on food only, any herdable on it): mark the building and give it both resources as above,
+  then, in the Gather action of the villagers, next to their plain line:
+
+  ```xml
+  <Rate type="Farm">0.500000</Rate>                   <!-- stays: the upgrades change this one -->
+  <Rate resource="Food" type="Farm">0.500000</Rate>   <!-- added: food only, at the whole rate -->
+  ```
+
+  A herdable needs a rate for the building and fattens on what it has a `<CarryCapacity>` for. WoL's food herdables have
+  a `Farm` line already; `WoolSheep`, `MerinoRam` and `KarakulSheep` need one (`<Rate type="Farm">0.40</Rate>`).
+- **Villagers on one side, herdables on the other:** this comes from the building's model, not from the gather rates. The
+  game sends villagers to the model's attach points named `CORN` and every other gatherer to those named `ANIMAL`, each
+  to the nearest free one. It does so for `Farm`, and for the buildings listed in
+  [`enableRectFarmAnim`](#enablefarmanim-enablerectfarmanim-and-farmingradius). Around a Mill, a Plantation or a pen,
+  everyone takes a random place around the building. So another building needs a model with both sets of points and its
+  name in `enableRectFarmAnim`.
 - **When one runs out:** the other gets the whole rate and the gatherers stay; when both are gone they look for another
   target as stock, and a `DieAtZeroResources` unit dies.
 - **Herdables at a pen:** a herdable fattens on every resource the pen holds that it has a rate and a `<CarryCapacity>`
@@ -6965,6 +7317,17 @@ gatherBoth [UnitType] [log]
 - **Log:** `gatherBoth: units of unittype AbstractGatherBoth let gatherers collect all held resources at once`; with
   `log`, the first 200 gather ticks: `unit 1 (Settler) -> unit 0 (Mill) [split, stockpile]: r0=0.250/s + r2=0.250/s`
   (`per-res` with `resource=` lines, `herd` for a herdable; r0 gold, r2 food).
+- **The mixed farm, tested** (2026-12-18, single player, WoL copy, `tools/gatherboth_testdata.py --mixed`: two native Farms
+  with food and gold; every unit sent with the normal right click):
+  - Settlers with the food line gather food only, 0.50/s each, and an ordinary `WorkRate` x2 tech takes them to 1.00/s;
+    an `ypSettlerAsian` with the plain line alone keeps the split, 0.25/s of each;
+  - `Sheep`, `Cow` (with a `<CarryCapacity>` for gold it fattens on both), `ypGoat`, `WoolSheep` (gold), `Zebu`, `Pig`,
+    `Hen` and `Llama` were all assigned and fattened, on the same Farms as the villagers; the same tech doubles the
+    `Sheep` and the `Cow`, its two other targets;
+  - three Settlers on the Plantation above (`resource=` lines 0.70 gold and 0.30 food): 1.03 gold/s and 0.43 food/s, and
+    2.09 and 0.44 after the `WorkRateSpecific` gold x2 tech, the same as on 2026-11-30. An ordinary `WorkRate` x2 tech on
+    top, which did nothing to them before, now doubles both: 4.12 and 0.88;
+  - saved, the game started again and loaded: the same rates.
 - **Status:** confirmed (2026-11-30, single player, WoL copy, scenario route with three players and a skirmish against a
   German AI, test data of `tools/gatherboth_testdata.py`; measured from memory over 30 to 40 s of game time):
   - a Mill with Gold 999 (infinite, plain Settler line 0.5): 3 Settlers gave 0.734 food and 0.734 gold a second (0.25
@@ -7778,7 +8141,7 @@ cratePriority all Gold Wood Food
 
 #### enableFarmAnim, enableRectFarmAnim and farmingRadius
 
-*A mod's farm buildings get Mill or Rice Paddy gathering, and their own work area.*
+*A mod's farm buildings get the gathering of the Mill or of the native Farm, and their own work area.*
 
 **Added:** Tuesday 2026-11-03 06:49 · **Filmed in WoL:** Wednesday 2026-11-04 13:58
 
@@ -7805,15 +8168,16 @@ farmingRadius Index X Z [Index X Z ...]
 ```
 
 - **Effect:** gatherers on a building of an `enableFarmAnim` proto are placed and animated as on a
-  Mill (they spread over the area around it); on an `enableRectFarmAnim` proto, as on a Rice
-  Paddy (they work in its rows). `farmingRadius` gives, per `enableFarmAnim` entry (`Index` counts
+  Mill (they spread over the area around it); on an `enableRectFarmAnim` proto, as on the
+  native `Farm`: each takes a point of the building's model, the villagers the points named `CORN` (its rows) and
+  the herdables those named `ANIMAL`, so a model with both sets keeps them apart. `farmingRadius` gives, per `enableFarmAnim` entry (`Index` counts
   that line's protos from 1), the X and Z extent of that spread (4.5 x 4.5 in the exe; up to 100). WoL's
   lines are `enableFarmAnim Fazenda OlivePlantation WOLPlantationIroquois WOLPasture Fountain`,
   `enableRectFarmAnim WOLFarmIroquois` and `farmingRadius 1 10.0 10.0 5 2.0 2.0`.
 - **WoL needs:** the building still needs a gather action in its tactics: these keys change where and how
   gatherers work, not whether the building can be gathered. A building whose tactics only modify other
   gatherers (`ModifyGather...`), as `Fazenda.tactics` does, gets no gatherers.
-- **Log:** `enableFarmAnim/enableRectFarmAnim: N proto(s) work like a Mill, M like a Rice Paddy`;
+- **Log:** `enableFarmAnim/enableRectFarmAnim: N proto(s) work like a Mill, M like a Farm`;
   when `protoy.xml` is read, `enableFarmAnim: K of N protos found in the data` (and each unknown
   name); `farmingRadius: N farm proto(s) get their own gather area`, or `needs enableFarmAnim`,
   `needs triples ...`, `bad triple ...` (not applied); `hook reached: enableFarmAnim site 1
@@ -7826,7 +8190,7 @@ farmingRadius Index X Z [Index X Z ...]
   `farmingRadius` 12 widened the spread from about 5 m to 11.9 m. Sites 3 and 8 did not run in
   that test.
 - **Fixed from the original DLL:** upstream reloads EBP before site 1 instead of keeping it, jumps to the
-  Mill and Rice Paddy branches without the registers those branches have, and at site 5 skips the
+  Mill and Farm branches without the registers those branches have, and at site 5 skips the
   Mill flag the code after it reads.
 
 #### nowalkfarm
@@ -9995,9 +10359,12 @@ What happens when a tech activates or a unit changes proto.
 | [`shipmentCounts`](#shipmentcounts) | Counts the home city cards each player ships of each age, the age that enables the card (each once it arrives, kept in saved games), for the `Data` effect `FreeHomeCityUnitByShipmentCount` (one unit per card, one age or a range) and the XS calls `xsGetShipmentCount` and `xsGetShipmentCountRange`. | **new** | The effect in the cards or techs that want it. | confirmed (single player) |
 | [`freeUnitsPerBuilding`](#freeunitsperbuilding) | The `Data` effect `FreeHomeCityUnitPerBuilding` sends X units of a unit for every A finished buildings of a type the player has when the effect applies (7 Houses, `per='3'`, `amount='2'`: 4 units), at the home city gather point. | **new** | The effect in the cards or techs that want it. | confirmed (single player) |
 | [`kothTimer`](#kothtimer) | The King of the Hill time comes from a table by the number of players, or of teams. | **new** | Nothing. | confirmed (single player) |
+| [`kothBaseProtection`](#kothbaseprotection) | In King of the Hill, enemy damage does nothing to the units and buildings near a player's first Town Center. | **new** | Nothing. | confirmed (single player) |
 | [`transformChecks`](#transformchecks) | A transform button turns grey with the reason when none of the selected units can transform, and a transform respects the target's build limit. | **new** | Transform buttons (`uiTransformSelectedUnit`): `wol-fixes/special-transforms` makes them for the four kraal maturings and the fireship. | confirmed (single player) |
 | [`garrisonConvert`](#garrisonconvert) | `<GarrisonConvertTo delay="5" eject="true" from="Settler">Pikeman</GarrisonConvertTo>` in a building: the units that enter it become that unit, at once or one every 5 seconds, kept inside or put out, with the train button's pie over the building's portrait; several tags take turns, a conversion waits at the population cap, and techs change the tags. | **new** | The tag on the buildings that want it. | confirmed (single player) |
 | [`researchLimit`](#researchlimit) | A tech effect gives a player uses of a tech, as a card's maxcount: `<Effect type='Data' subtype='ResearchLimit' amount='1' relativity='Absolute'><Target type='Tech'>X</Target></Effect>`; `<Flag>ShowResearchLimit</Flag>` shows the uses left on its button. | **new** | [`wol-fixes/immigrant-shipments`](../wol-fixes/immigrant-shipments/README.txt): the effects on the Latin American age-ups and the colony cards. | confirmed (single player, scenario route) |
+| [`researchInAllSelected`](#researchinallselected) | A click on a tech or a levy with `<Flag>ResearchInAllSelected</Flag>` starts it in every selected building that can, as a click on a unit trains one in each. | **new** | The flag on the techs that want it. | confirmed (single player) |
+| [`timedTechs`](#timedtechs) | `<EffectDuration>60</EffectDuration>` in a tech: 60 seconds after its research ends its effects go and it can be researched again. `<BuildingPopulation>10</BuildingPopulation>`: 10 population room that only the building that researched it gives meanwhile. | **new** | The tags on the techs that want it. | confirmed (single player) |
 
 #### researchLimit
 
@@ -10005,18 +10372,12 @@ What happens when a tech activates or a unit changes proto.
 
 **Added:** Thursday 2026-12-10 19:49
 
-![researchLimit in WoL: the uses left over the colony's shipment buttons](media/researchLimit-wol-panel.png)
+![researchLimit in WoL: the uses left over a colony's research buttons](media/researchLimit-wol-panel.png)
 
-*In WoL, with `researchLimit log` and the pack `wol-fixes/immigrant-shipments` (2026-12-10, a scenario on a test map,
-Ethiopians with an Italian Colony, after the Italian Age III age-up set by a trigger):* the Farrapo and Legione Agricola
-shipments show `1` in their top-left corner. The Prussian next to them is not a limited tech: no number.
-
-![researchLimit in WoL, step by step](media/researchLimit-wol.png)
-
-*The same test, step by step (the colonies' command panels):* before any age-up with the Italians both shipments are
-greyed with a red `0`; the Age III age-up gives one use each; once Farrapo is researched it is back to `0` while
-Legione Agricola keeps its `1`; the Age IV age-up adds one more each; the "Colonia Tovar" card gives the German Colony's
-three shipments at least one use each.
+*In WoL, the minimised interface, with `researchLimit log` (2026-12-18, British with an Italian Colony on a test map, test
+data that limits two of the colony's improvements):* the first improvement was given one use by the Italian Age III
+age-up, set by a trigger, and shows a green `1`; the second was given none: greyed, with a red `0`. With the pack
+`wol-fixes/immigrant-shipments` the colony's unit shipments show the same numbers.
 
 ```
 researchLimit [notext] [log]
@@ -10084,6 +10445,188 @@ researchLimit [notext] [log]
     the player has no home city there; a skirmish is the next test), Mexico's San Patricio in game, the AI researching
     a limited tech, the native and trade route panels (no click there for a greyed button: a greyed button shows no
     counter), the minimised interface, multiplayer, a video, and the A/B performance run.
+
+#### researchInAllSelected
+
+*One click on a tech or a levy starts it in every selected building, as a click on a unit trains one in each.*
+
+**Added:** Friday 2026-12-18 14:26 · **Filmed in WoL:** Friday 2026-12-18 14:26
+
+![researchInAllSelected in WoL](media/researchInAllSelected-wol.gif)
+
+*In WoL, with the key, the minimised interface (Germans, three German Houses selected, test data: the flag on
+`FiremenGER` and `<usemultiple/>` on its command):* one click on the Firemen button starts it in the three houses; each pays
+its 60 food and 60 gold and calls its 3 firemen. The second click does the same again.
+[Full video (MP4)](media/researchInAllSelected-wol.mp4).
+
+![researchInAllSelected in WoL, key off](media/researchInAllSelected-wol-control.gif)
+
+*Key off, the same match and data:* each click calls the firemen of one house only.
+[Full video (MP4)](media/researchInAllSelected-wol-control.mp4).
+
+```
+researchInAllSelected [log]
+```
+
+- **The request:** JTMaston's "Multi tech-power click stack": "if we have multiple german houses selected and click the
+  tech it should start researching in all of them instead of the last one selected just like unit training".
+- **What to write:** the flag in the techtree. For a levy, which is a command of `protounitcommands.xml`, it goes on the
+  tech of its `<associatedtech>`:
+
+  ```xml
+  <Tech name ='FiremenGER' type ='Normal'>
+      ...
+      <Flag>ResearchInAllSelected</Flag>
+  </Tech>
+  ```
+
+  A tech that buildings research themselves (a `<Tech>` row of the proto) needs `<Flag>YPInfiniteTech</Flag>` too.
+- **Effect:** the building clicked takes the order as always, then every other selected building of the player that is
+  finished, has that tech or command and can start it now. Buildings of other types in the selection are left out, and
+  so is one where the levy is already being called or was used. An unflagged tech or levy keeps its one building.
+- **The cost:** each building pays its own when its order runs. With resources for only some of them, those start and the
+  others are refused, as any click without the resources.
+- **Infinite techs (`YPInfiniteTech`):** without the key, such a tech too runs in one building of the player at a time
+  ("... is not ready to research"). With the key and the flag it runs in several, and more clicks queue it again in each,
+  as units. Its effects apply once per research, so `TupiParty` in two Town Centers sends its archers twice; a price that
+  each research raises goes up once per research, after they were paid. If the tech's own effects make it unobtainable
+  when it is done (WoL's Krupp Factory spawns, `SaudiMELevy`), the first one to finish counts and the game cancels the
+  others and gives their cost back; take that effect out of the tech if every building's should count.
+- **Techs researched once:** the flag changes nothing, since two buildings cannot research the same one; the log says so
+  once per tech. A tech with `UniqueProtoUnitInstance` is kept per building by the game and starts in each.
+- **Hotkeys:** a tech's hotkey (`researchTechInSelected`) already went through the selected buildings; the key does not
+  double it.
+- **Simulation:** yes, for infinite techs (they can run in several buildings): every player needs the key and the same
+  techtree. Everything else is the game's own orders, sent from the PC that clicked.
+- **Saved games:** nothing new is stored, so a save loads with or without the key. With the key off, what was already
+  running or queued in several buildings still finishes in each. Until the last one ends, a click on the tech answers
+  "... is not ready to research" and costs nothing; after that, one building at a time again.
+- **Log** (with `log`): `researchInAllSelected: tech 8112 has the ResearchInAllSelected flag` while the data loads, then
+  `researchInAllSelected: command 146 ordered in unit 8 and 2 more`.
+
+Tests (2026-12-18, a copy of WoL, single player, minimised interface, Chinese and Germans against the AI `wolOtto`):
+
+| Test | Result |
+|---|---|
+| Click on the Firemen button, three German Houses selected | pass: 3 started, 180 food and 180 gold paid, 9 firemen |
+| The same, key off | one house, 3 firemen |
+| Levy, two Town Centers, resources for one | pass: the first calls it, the second is refused |
+| The levy again while it runs in both | pass: nothing started twice |
+| An unflagged levy, two Town Centers | pass: one only |
+| `TupiParty` (infinite), two Town Centers, then six more orders by text and hotkey | pass: one more in each per order; each research sent its 5 archers |
+| `Gangsaw` (researched once) with the flag, two Markets | pass: one only, one log line |
+| `WOLKruppSpawnFalconet` (closes itself when done), two factories | pass: both start, neither is left in the queue |
+| `SaudiMELevy` (closes itself when done, 100 gold), two Town Centers with 650 gold | pass: both pay and start; one counts, the other is cancelled and its 100 gold comes back |
+| `Gangsaw` with `UniqueProtoUnitInstance` as well, two Markets | pass: both research it |
+| The order for a building that is not selected | pass: that building only |
+| A match against the AI `wolNapoleon` (French) on Arabia, 4 minutes, saved and loaded halfway | pass: no crash, no AI script error |
+| `dinput8.dll` beside WoL's own `uhc.dll`: firemen, levy, both infinite techs | pass |
+| An unfinished Market selected with a finished one, `Gangsaw` (made infinite) and the firemen ordered | pass: nothing queued in the unfinished one, only the other's cost paid; once built, it takes the tech |
+| Saved and loaded while `TupiParty` runs in two Town Centers, two more and a levy queued in each | pass: all 6 researches and both levies finish (30 archers, 12 minutemen), nothing paid again, a new click starts both |
+| The same save loaded with the key off | no crash, the 30 archers come, then a click starts one Town Center |
+| Saved with the key off while `TupiParty` runs, loaded with the key on | pass: a click during the research and one after it start both |
+| Saved with the key off while `TupiParty` waits behind Settlers, loaded with the key on | pass: refused at no cost until its turn comes, as in stock; then a click starts both |
+| `HuntingDogs` with the flag but not infinite, `PlacerMines` infinite but without the flag, two Markets, key on and off | pass: the same with both: one Market, the same progress, the same answer to a second click and to one after the end |
+
+Not tested: multiplayer, the native and the trade route panel (they send the same order).
+
+#### timedTechs
+
+*A tech's effect ends by itself after some seconds, and the tech is there to be researched again. It can also give population room to its own building only.*
+
+**Added:** Friday 2026-12-18 19:00 · **Filmed in WoL:** Friday 2026-12-18 19:00
+
+![timedTechs in WoL](media/timedTechs-wol.gif)
+
+*In WoL, with the key, the minimised interface (Colombians, test data: a tech on their house with `<EffectDuration>`15 and
+`<BuildingPopulation>`10):* when the research ends, the limit goes from 30 to 40, the panel counts down the 15 seconds and
+the button is gone. Then the limit is 30 again and the button is back; the second click does the same.
+[Full video (MP4)](media/timedTechs-wol.mp4).
+
+![timedTechs in WoL, key off](media/timedTechs-wol-control.gif)
+
+*Key off, the same clicks and data:* the food is paid and the research ends, but the limit stays at 30 and the button
+comes back at once.
+[Full video (MP4)](media/timedTechs-wol-control.mp4).
+
+```
+timedTechs [notext] [log]
+```
+
+- **The request:** "To simplify Venezuela's bonus: Is it possible to have a tech that increases temporarily the population
+  space of the house in which is researched, then after some time the effect dissapears and the tech goes back to the
+  building?" (Punchline), and "get the timed thing working? You know, there was a "delay" thing?" (Dr. Maxy).
+- **What to write:** in the techtree, as children of the `<Tech>`, and the tech in a `<Tech>` row of the house's proto as
+  any other. WoL 1.2.0e has no population bonus for Venezuela yet, so this is the whole of it:
+
+  ```xml
+  <Tech name ='VenezuelanHouseRoom' type ='Normal'>
+      ...
+      <ResearchPoints>10.0000</ResearchPoints>
+      <Flag>YPInfiniteTech</Flag>
+      <EffectDuration>60</EffectDuration>
+      <BuildingPopulation>10</BuildingPopulation>
+  </Tech>
+  ```
+
+  | Tag | What it says |
+  |---|---|
+  | `<EffectDuration>` | The game seconds the effect lasts, from the end of the research: 1 to 36000. |
+  | `<BuildingPopulation>` | The population room that the building that researched it gives for that time, -1000 to 1000. It needs `<EffectDuration>`. With [`decimalPopulation`](#decimalpopulation) it can have decimals. |
+
+- **With `YPInfiniteTech`, each house has its own:** its room, its time and its button. While it lasts the tech is not
+  offered in that house, and it is in the others. The game still researches such a tech in one building at a time; with
+  [`researchInAllSelected`](#researchinallselected) and its flag, one click starts it in all the selected houses.
+- **Without it, the tech is the player's:** one house at a time, and nobody can research it again until the time ends.
+  Its `<Effects>` end too, undone as the game undoes a tech's, so this works for any effect the game can undo:
+  `<EffectDuration>` alone makes a temporary bonus for the whole army. It also runs when another effect activates the
+  tech (`<Effect type ='TechStatus' status ='active'>X</Effect>` in a card, say).
+- **The `<Effects>` of a tech with `YPInfiniteTech` are not undone:** they pile up at each research, so only the room ends.
+  A home city card's own tech (`HomeCity`) never ends either: let it activate a timed one.
+
+| Case | What happens |
+|---|---|
+| Several houses at once | Each adds its room and ends at its own time. |
+| The house is destroyed or deleted | Its extra room goes with it, at once. The other effects of a tech researched once last until their time. |
+| The house is captured | The room goes to the new owner until the time ends. |
+| The population is above the limit when it ends | Nobody dies; the player cannot train until there is room again, as after losing a house. |
+| The research is cancelled | The cost comes back and nothing starts. |
+| The same tech queued twice in one house | The second research starts the time again; the room is not given twice. |
+| Two different timed techs in one house | Both count. |
+| The limit of the match (200, or `basePop`) | The room counts below it only, as a house's. |
+
+- **What the player sees:** the tech's rollover says how long it lasts, or the seconds left, and with one building selected
+  its panel shows `Extra population +10, 45 s`. `notext` removes both.
+- **The `delay` attribute:** the game never reads it on a tech's effect. WoL has it on 18 effects (12 `SetName`, 5
+  `Blockade` and the `TechStatus` with `delay='30.00'` of `AALatinAmericanStandardStartingTechs`), where it does nothing. In
+  a test, a tech made available with `delay ='20.00'` was there as soon as the research ended. `<EffectDuration>` sets how
+  long a tech lasts; it does not delay its start.
+- **Simulation:** yes: every player needs the key and the same techtree.
+- **Saved games:** the room and the time left are kept. Loaded without the key, the room given at that moment stays.
+- **Log** (with `log`): `timedTechs: player 1, unit 7, tech 10542: room +100 (researched); now 500, 500 with the limits`,
+  in tenths with `decimalPopulation 10`.
+
+Tests (2026-12-18, a copy of WoL, single player, minimised interface, Chinese and Colombians against the AI `wolNapoleon`;
+test data on `HouseMed`: an infinite tech with 10 room for 40 s, and one researched once with 5 room, Settler hitpoints
++100 and speed x1.5 for 25 s; the first rows with `decimalPopulation 10`):
+
+| Test | Result |
+|---|---|
+| Two houses one after the other, each with its 10 room, then the third with the other tech | pass: 40, 50, 60, 65, and each ends at its time, back to 40 |
+| The tech researched once: its effects | pass: Settlers 150 to 250 hitpoints, 150 again at the end, and the button is back |
+| Key off, the same data | the limit does not change, the button is back at once |
+| Saved and loaded with three effects active | pass: 65 room after the load, not more; all end at their time |
+| The same in a new start of the game | pass |
+| That save loaded with the key off | no crash; the extra 15 room stays for good |
+| The same tech queued twice in three selected houses (`researchInAllSelected`) | pass: the time starts again, 10 room each, not 20 |
+| A house converted while it lasts | pass: the old owner loses 10 + 10, the new one gets 10 + 10 and loses the extra 10 at the end |
+| A house destroyed, and one killed, while it lasts | pass: its 10 and its extra room go at once |
+| 53 population when the limit goes from 70 to 40 | pass: 53/40, nobody dies |
+| A research cancelled from the queue | pass: food back, no room |
+| `dinput8.dll` beside WoL's own `uhc.dll`, WoL's whole `wol.cfg` | pass: both techs, and a killed house |
+| A match against `wolNapoleon` (French) on ESOC Arkansas, 5 minutes, saved and loaded halfway, with every key of the round | pass: no crash, no AI script error |
+
+Not tested: multiplayer, a house that transforms in place (by the code, its extra room ends there).
 
 #### hcTargetTechs
 
@@ -10382,6 +10925,74 @@ kothTimer teams 2=900 3=600 4=480
   - Key off, 3 players: 600 s (10:00).
   - `players 2=abc 0=5`: not applied, logged.
   - Not tested: a real King of the Hill game started from the setup screen, 4 or more players, multiplayer.
+
+#### kothBaseProtection
+
+*In King of the Hill, enemies cannot hurt the units and buildings near a player's first Town Center, so the fight stays at the hill.*
+
+**Added:** Friday 2026-12-18 15:25 · **Filmed in WoL:** Friday 2026-12-18 15:25
+
+![kothBaseProtection in WoL](media/kothBaseProtection-wol.gif)
+
+*In WoL, with `kothBaseProtection 50 0 log` (a King of the Hill skirmish on a test map, the minimised interface, player 1
+Dutch, player 2 Spanish):* eight Hussars, selected, shoot a House of player 2 that is 40 m from its first Town Center, at the
+top right. The House stays at 1200 of 1200, and the log lines at the bottom show the cancelled hits. At twice the speed.
+[Full video (MP4)](media/kothBaseProtection-wol.mp4).
+
+![kothBaseProtection in WoL, key off](media/kothBaseProtection-wol-control.gif)
+
+*In WoL, key off (the same match and the same eight Hussars):* they began before the recording, so the House starts at 560
+of 1200; it falls about ten seconds later. [Full video (MP4)](media/kothBaseProtection-wol-control.mp4).
+
+```
+kothBaseProtection [radius] [seconds] [log]
+```
+
+- **Arguments:** the radius in metres, 1 to 1000 (default 50). Then for how many seconds of the match it works, 0 to 86400
+  (default 0: the whole match). Anything else: the key is not applied.
+- **What it protects:** the units and buildings of a player, and of its allies, whose centre is within the radius of the
+  centre of that player's first Town Center. All damage from an enemy player is cancelled there: shots, melee, siege,
+  area damage, and the ticks of `damageOverTime`. A hit that deals nothing does not poison either.
+- **What still works there:**
+  - the units inside can hit the enemies who come in: those are not near their own Town Center;
+  - Gaia: animals and treasure guards;
+  - triggers that damage or kill, and deleting one's own units;
+  - effects that are not damage, such as a conversion or a stun.
+- **Only in King of the Hill:** the key looks for the hill (`ypKingsHill`) in the match. WoL's random maps place it only in
+  that mode. A scenario with that unit counts as King of the Hill too.
+- **When the first Town Center is gone** (deleted by its owner, or destroyed by a trigger or after the time limit), the
+  protection of that base ends, and another Town Center does not take its place. The same while it is packed into a
+  unit that moves. In a Nomad start it begins when the first Town Center is finished.
+- **Off:** stock damage.
+- **Saved games:** nothing to save: the hill and the first Town Center are in the save (tested, also loaded after a restart
+  of the game).
+- **Simulation:** yes. Every player needs the same line.
+- **Cost:** it runs at every hit. Without the hill: a few compares, and once per second of game time, at the first hit, a
+  look at the list of units. Measured (2026-12-18, 120 Hussars against 120 Uhlans with no hill, 30 s, 3 runs each, in
+  turns): median 646 fps with the key and 656 without, and the runs overlap (623 to 654, 640 to 667). Not measured in a
+  big fight inside the protected zone.
+- **Log:** `kothBaseProtection: in King of the Hill, no enemy damage within 50 m of a player's first Town Center`. With
+  `log`, the first 200 cancelled hits of a match: `unit 10 (House) of player 2 takes nothing from player 1: it is near
+  the first Town Center of player 2`.
+- **Status:** confirmed (2026-12-18, single player, WoL copy, test map with two players, against a German AI):
+  - a King of the Hill game picked in the skirmish setup: 6 Falconets and 8 Hussars against two houses inside the radius and
+    two outside. Inside, 1200 of 1200 hit points after 45 s of attack; outside, 1200 to 600 and 1200 to 1140;
+  - trigger effects inside the radius work: `Damage Unit Percent` (1200 to 600), `Damage Unit` (1200 to 900) and `Kill`
+    (5 Settlers);
+  - saved, the game closed and started again, loaded: the hits inside are still cancelled;
+  - player 2's first Town Center removed by a trigger: 6 Hussars destroyed the house 36 m from it;
+  - `50 60`: a house attacked without a pause kept 1200 hit points up to 60 s, then was destroyed;
+  - a match without the hill, the key on: a house inside fell from 1200 to 840 in 20 s;
+  - the AI plays on (no XS error);
+  - three players, player 1 against 2 and 3: player 2's house and Priest near player 3's first Town Center keep all their
+    hit points against 3 Falconets (shots with area damage) and 2 Hussars, 58 and 93 hits cancelled;
+  - with [`damageOverTime`](#damageovertime), a Hussar poisoned in the open (2.7 hit points a second) loses nothing more from
+    50 m of its own first Town Center, and loses again once it is out;
+  - Gaia still hurts: a Wolf and a Grizzly Bear, both of the treasure guards' type `Guardian`, hurt and killed Settlers
+    about 30 m from their Town Center;
+  - beside WoL's DLL (our `dinput8.dll`, WoL's own `uhc.dll` and `wol.cfg`), with
+    [`damagePropagation`](#damagepropagation) sharing the hits of two houses, one inside and one outside: 8 Hussars on
+    either house take half of each hit from the outside one, and the inside one keeps its 1200 hit points.
 
 #### shipmentCounts
 
@@ -11007,8 +11618,205 @@ What the panels and the fog of war show.
 | [`incomeRates`](#incomerates) | A text for the resource panel, `{uhcIncome(food)}`: what the player's gatherers, AutoGather units and trickles bring in per second, as DE's panel shows its gather rates. | **new** | The text in the panel's layout (the oil panel pack, `wol-fixes/oil-panel/` with `--rates`, has it under each amount and in the tooltips). | confirmed (single player, UI) |
 | [`selectFattened`](#selectfattened) | A button and a hotkey select the player's livestock that has reached its maximum food, on the whole map; the button shows how many there are and hides at none. | **new** | The button and the hotkey: `wol-fixes/select-fattened`. | confirmed (single player, UI); hotkey not tested in game |
 | [`cultureUI`](#cultureui) | The minimised in-game interface takes its own textures per family of civs, and others again from the Great War: `X_as.ddt` beside `X.ddt` restyles texture X for the Asian family. | **new** | The art, one `.ddt` per texture and family (`<texture>_<family>[_gw].ddt`, from aoe3-blender-tools' templates), and `data\uhc\cultureui.xml` with the nine families: `wol-fixes/culture-ui/`. | confirmed (single player, UI, test colours) |
-| [`showButtonHotkeys`](#showbuttonhotkeys) | Each train and build button shows its hotkey in its top-left corner, as DE does: the key the button's tooltip names, WoL's keymap and the player's own changes included. | **new** | Nothing. | confirmed (single player, UI) |
+| [`showButtonHotkeys`](#showbuttonhotkeys) | Each train, build and unit mode button (Limber, Bombard) shows its hotkey in its top-left corner, as DE does: the key the button's tooltip names, WoL's keymap and the player's own changes included. | **new** | Nothing. | confirmed (single player, UI) |
 | [`civSpecificTechText`](#civspecifictechtext) | The culture blocks of a text, `{E^...^}{J^...^}`, work in tech names, rollovers and long rollovers as they do for huntables and the Trading Post: each civ sees the block of its `<key>` in `civs.xml`. | **new** | The blocks in the tech strings of `stringtabley.xml`. | confirmed (single player, UI) |
+| [`levyMessages`](#levymessages) | The chat text of a levy shows when the levy is called, not when it becomes available. | **new** | Nothing: the levies' own `TextOutput` effects. | confirmed (single player, UI) |
+| [`cardCountBadges`](#cardcountbadges) | A home city card shows how many times it can be sent, x3 to x9, in the match and on the card and deck screens; the game has only x2. | **new** | The seven pictures `art\ui\uhc\badges\3x_hc_icon.ddt` to `9x_hc_icon.ddt` (in the release zip). | confirmed (single player, UI) |
+| [`sliderArt`](#sliderart) | A slider or scroll bar of an interface file with pictures of its own. | **new** | `barTrackArt` and `barThumbArt` on the gadget in a `data\ui*.xml`, and the two `.ddt`. The pack `wol-fixes/changelog-box` uses it. | confirmed (single player, UI) |
+| [`wheelScrollsText`](#wheelscrollstext) | The mouse wheel scrolls the text under the cursor, when it has a scroll bar. | **new** | Nothing. | confirmed with simulated wheel steps (single player, UI); a real mouse not tried |
+
+#### cardCountBadges
+
+*A home city card shows how many times it can be sent, x3 to x9; the game has only x2.*
+
+**Added:** Friday 2026-12-18 14:37 · **Filmed in WoL:** Friday 2026-12-18 14:37
+
+![cardCountBadges in WoL](media/cardCountBadges-wol.gif)
+
+*In WoL, in a match, with test card counts:* the card of 3 sends is sent twice and then the card of 5; the numbers go
+down, and the last send of a card has no badge. [Full video (MP4)](media/cardCountBadges-wol.mp4).
+
+![cardCountBadges in WoL, key off](media/cardCountBadges-wol-control.gif)
+
+*Key off, the same match and sends:* every card with two sends or more left says x2.
+[Full video (MP4)](media/cardCountBadges-wol-control.mp4).
+
+![The deck screens, with the key and without it](media/cardCountBadges-decks.png)
+
+*The deck's rows in "Build a Deck", with the key (above) and without it (below):* without it only the card of exactly 2
+sends has a badge. The cards of 9, 10 and 16 sends show x9.
+
+![The Brazilian Bandeirantes card](media/cardCountBadges-brazil.png)
+
+*WoL's own data, "View All Cards", with the key:* the Brazilian `HCShipBandeirantes1`, 9 sends.
+
+```
+cardCountBadges [log]
+```
+
+- **In WoL today:** the game has two pictures for a card that can be sent more than once, x2 and infinity. In a match x2
+  shows on any card with more than one send left. "View All Cards" and "Build a Deck" show it only for a card of exactly
+  2, so a card of 3 or more has no badge there.
+- **Effect:** the card shows its own number, x3 to x9, in the same corner, size and lettering as x2. In a match it is the
+  sends left, and goes down with each one. On the two other screens it is the card's `<maxcount>`. 10 sends or more show
+  x9. The infinity badge, x2 and the small resource pictures do not change.
+- **Where it shows:** the card panel of a match, "View All Cards", and both halves of "Build a Deck".
+- **WoL needs:** the folder `art\ui\uhc\badges\` of the release zip (Engine Ext Manager copies it with the Art folder box).
+  A picture that is not there leaves x2 on its cards, and the log says which are missing. The pictures were drawn from the
+  game's x2 (`tools/make_badges.py`).
+- **WoL's cards today (1.2.0e):** one card has more than 2 sends, `HCShipBandeirantes1` (9). The key is there for new ones:
+  `<maxcount>4</maxcount>` in `homecity<civ>.xml` is enough.
+- **The tooltip, for the team:** the card's tooltip still says "This Card may be sent twice only." for any number above 1.
+  It is WoL's text, not the game's code: the game puts the number in the string 36867 of `stringtabley.xml`. With
+  `This Card may be sent %d times` there, the tooltip should agree with the badge (read in the code, not tried).
+- **Simulation:** none. Interface only: players may set it differently.
+- **Log:** `hook reached: cardCountBadges panel (0x9A5328)`, `... card list (0x9A1E8B)` and `... deck rows (0x99FC72)`. With
+  `log`, one line for the first card of each number: `cardCountBadges: first card with 16 sends: x9, texture ID 10294`.
+- **Status:** confirmed in WoL on 2026-12-18, in single player, at 1920 × 1080 and 1024 × 768: the three screens with
+  cards of 2 to 10 and 16 sends, sending cards, without the pictures and with the key off. Not tested: multiplayer, and
+  beside WoL's own DLL.
+
+#### sliderArt
+
+*A scroll bar can have its own look: two attributes name its pictures.*
+
+**Added:** Friday 2026-12-18 15:43 · **Filmed in WoL:** Friday 2026-12-18 15:43
+
+![The thin bar, and the game's](media/sliderArt-wol.gif)
+
+*In WoL's home screen, with the pack `changelog-box` and a long test text:* a click on the track and a drag of the thumb.
+[Full video (MP4)](media/sliderArt-wol.mp4).
+
+![The same bar, key off](media/sliderArt-wol-control.gif)
+
+*Key off, the same file:* the game draws its own wide bar, which works the same.
+[Full video (MP4)](media/sliderArt-wol-control.mp4).
+
+```
+sliderArt [log]
+```
+
+- **In WoL today:** every slider has the same pictures. The game loads `ui\file_system\slider_background_vertical_18` and
+  `slider_pip_vertical` (or the horizontal ones) by itself. `sliderPipArt`, `sliderAreaArt` and `sliderPipTextureCoords`,
+  which several files write, are not read by the game at all.
+- **Effect:** `barTrackArt` and `barThumbArt` on a slider or a `vertscrollbar` name the pictures of that one, as a path
+  under `art\` without the extension:
+
+  ```xml
+  <vertscrollbar slidervertical="" barTrackArt="ui\uhc\changelog_track" barThumbArt="ui\uhc\changelog_thumb"/>
+  ```
+
+- **Everything else stays:** a slider without the two attributes keeps the game's pictures. The old attributes are still
+  ignored, so the bars of the game lobby's chat and of the vote dialog do not change.
+- **The pictures:** a vertical bar shows the left 0.5625 of the track's picture over its whole width, and all of the
+  thumb's. The game gives the bar of a text 20 units of width (of 1024), so a thin bar is a picture that is mostly
+  transparent. Save them without mipmaps.
+- **A missing picture** leaves the game's own, and the log says so once:
+  `sliderArt: barTrackArt: no file art\<path>.ddt; that slider keeps the game's picture`. The file must be loose in `art\`.
+- **WoL needs:** the two attributes and the `.ddt`. The pack [`changelog-box`](#the-latest-changes-box-of-the-home-screen)
+  brings both for its box.
+- **Simulation:** none. Interface only: players may set it differently.
+- **Log:** `hook reached: sliderArt (0x5CDFCD)`. With `log`, one line per picture.
+- **Status:** confirmed in the real WoL (2026-12-18, single player, UI), with `UHC.dll` at 1920 × 1080 and 1024 × 768, and with
+  `dinput8.dll` beside WoL's own DLL at 1920 × 1080. The History screen and an empty game lobby were the same to the
+  pixel with the key on and off. Not tested: a lobby with chat lines, a slider that is not a text's bar, a horizontal one,
+  multiplayer, performance.
+
+#### wheelScrollsText
+
+*The mouse wheel scrolls a text that has a scroll bar; in the game only a click or a drag does.*
+
+**Added:** Friday 2026-12-18 15:43 · **Filmed in WoL:** Friday 2026-12-18 15:43
+
+![The wheel over a long text](media/wheelScrollsText-wol.gif)
+
+*In WoL's home screen, with the pack `changelog-box` and a long test text:* wheel steps down and up over the text.
+[Full video (MP4)](media/wheelScrollsText-wol.mp4).
+
+![The same steps, key off](media/wheelScrollsText-wol-control.gif)
+
+*Key off, the same steps:* the text does not move. [Full video (MP4)](media/wheelScrollsText-wol-control.mp4).
+
+```
+wheelScrollsText [rows] [log]
+```
+
+- **In WoL today:** a text with a scroll bar (`textScrollBar` in a `data\ui*.xml`) moves with its arrows, its track and its
+  thumb, not with the wheel.
+- **Effect:** with the cursor over such a text, or over its bar, each wheel step moves it `rows` rows (1 to 20, 3 if none is
+  given). When the text fits in its box, and anywhere else, the wheel does what it did.
+- **Where it shows:** the latest changes of the home screen with the pack `changelog-box`, and the two texts of the History
+  screen (Help and Tools), which WoL has already.
+- **WoL needs:** nothing.
+- **Simulation:** none. Interface only: players may set it differently.
+- **Log:** `hook reached: wheelScrollsText (0x6D0C3E)`. With `log`, one or two lines per wheel step.
+- **Status:** confirmed in the real WoL (2026-12-18, single player, UI) with wheel steps sent to the game's window, at 1920 × 1080
+  and 1024 × 768, and with `dinput8.dll` beside WoL's own DLL. In a match the wheel still zooms. **Not tested:** a real
+  mouse, whose steps reach the game through DirectInput, and not as the window messages of the test; another number of
+  rows than 3; multiplayer; performance.
+
+#### levyMessages
+
+*The chat text of a levy shows when the levy is called, not when it becomes available.*
+
+**Added:** Friday 2026-12-18 12:52 · **Filmed in WoL:** Friday 2026-12-18 12:52
+
+![levyMessages in WoL](media/levyMessages-wol.gif)
+
+*In WoL, with the key, the minimised interface:* player 2's Boyar levy becomes available and nothing shows; he calls
+it, and "A Boyar rose to arms to defend ... village!" shows when the Boyar arrives. [Full video (MP4)](media/levyMessages-wol.mp4).
+
+![levyMessages in WoL, key off](media/levyMessages-wol-control.gif)
+
+*Key off, the same match:* the text shows when the levy becomes available, and the call shows nothing.
+[Full video (MP4)](media/levyMessages-wol-control.mp4).
+
+```
+levyMessages [log]
+```
+
+- **The request:** JTMaston's "Levy bug" (#133): WoL's levies, such as the Landowners, "show up in the chat ... when they
+  become available instead of when calling the levy".
+- **Why it happened:** a levy is a command of `protounitcommands.xml` (`spawnUnits(...)`) with an `<associatedtech>`.
+  Calling it pays and waits for that tech but never makes it active, so the tech's `TextOutput` never runs at the call.
+  It runs when the tech becomes active, which is what shows the button. For the Minutemen and the Landowners that is
+  while the match loads, where nobody sees it; for the Boyars and the Voivods it is at the age-up, as a false alarm.
+  So the stock Levy has the same fault: its text never shows.
+- **Effect:** for every command that runs `spawnUnits` and has an `<associatedtech>`, the tech's `TextOutput` effects
+  show when the called units arrive, and neither they nor "... has been researched" show when the tech becomes active.
+  Every other tech keeps its texts as they are.
+- **Who reads it:** as the game does it. `<Effect all='true' type='TextOutput'>` tells every player but the one who
+  called, with his name in the `%s`. Without `all='true'` only the player who called reads it, and the game does not
+  fill in the `%s`: use a text without it. A tech can have both lines.
+- **A new levy** needs nothing more than its `TextOutput` effect; `YPNoTextMessage` is no longer needed on these techs.
+- **A levy to call again and again** needs `<usemultiple/>` on its command:
+  [A levy that can be called again](#a-levy-that-can-be-called-again).
+- **WoL's data, for the team:** `Serenos` and `SerenosAdvanced` use the string 9000154, "Prussian Levy"; "Serenos levied
+  in %s colony!" is 9001454. `Firemen` has its text (9005279) in a comment, and `FiremenAdvanced`, `FiremenGER`,
+  `KonigsbergFortifications` and `HanseaticLegion` have none: with the key they can have one.
+- **Simulation:** none. Display only; saved games are not changed.
+- **Log** (with `log`): `levyMessages: player 2: the levy tech 8705 became active; its text waits for the call`, then
+  `levyMessages: player 2 called a levy (command 149, tech 8705): 1 text(s) printed`.
+
+Tests (2026-12-18, a copy of WoL, single player, minimised interface, Chinese against the German AI `wolOtto`):
+
+| Test | Result |
+|---|---|
+| Player 2's `LandOwnerToBoyar` becomes active in the match, key on | pass: no text |
+| The same, key off | the fault: "A Boyar rose to arms to defend Otto Von Bismarck village!" with no levy called |
+| Player 2 calls the Boyar levy (the button's own order), key on | pass: the text shows to player 1 |
+| The same, key off | no text |
+| The player calls the Landowner, test data with a second `TextOutput` without `all` | pass: only he reads it; the `%s` stays as it is |
+| The same call with `dinput8.dll` beside WoL's own `uhc.dll` | pass: the key applied, the text waits and prints at the call |
+
+The AI does not call this levy by itself, so the test sent player 2's orders for it, with the tech data as WoL ships it.
+The units of a called levy are asked for by the PC of the player who called: in the films that order was sent by hand
+too, at the end of the levy's 10 seconds. The local player's own call brought its unit by itself.
+
+A 12-minute skirmish against the same AI on ESOC Arkansas, saved and loaded halfway: no XS error. After the load the log
+says again that the levies' texts wait for the call.
+
+**Not run:** a match with two people, a levy called after a load, and the normal interface.
 
 #### nativePreview
 
@@ -12308,7 +13116,7 @@ randomCivLobby [log]
 
 *Play a short animation before an idle unit begins a ground move.*
 
-**Added:** Sunday 2026-12-06 15:58 · **Filmed in WoL:** Sunday 2026-12-06 15:58
+**Added:** Sunday 2026-12-06 15:58 · **Filmed in WoL:** Friday 2026-12-18 22:50
 
 ```cfg
 moveStartAnimation LeatherCannon Bombard Bombard_push_start Bombard_push_stop
@@ -12322,6 +13130,42 @@ must match the proto and tactic and be idle. Multiplayer is unverified.
 Add a fourth argument to play an arrival clip when a unit finishes moving and returns to idle.
 If it switches straight from movement to another action, that action takes precedence.
 
+Repeat the line for other units or tactics. The first matching line wins. A mixed selection
+keeps its ordinary move. Each selected unit must match the same line.
+
+Two more arguments name the left and right start clips. For example, a unit with those
+animations can use this line.
+
+```cfg
+moveStartAnimation IMPlasenciaCannon Bombard Bombard_push_start Bombard_push_stop Bombard_push_left Bombard_push_right
+```
+
+Each unit chooses its clip from its facing and the first destination. A destination within
+30 degrees of straight ahead uses the regular start. A later ground order during the start
+replaces the destination and keeps the current clip. During the walk the game steers normally.
+With directional starts, the arrival clip waits for 100 ms of idle time so closely spaced
+moves can continue without another start. These clips do not play on stationary turns.
+
+For the Plasencia model with the flat `pm_00` through `pm_23` skeleton, append `pmSteps`
+to the six arguments to animate turns in place.
+
+```cfg
+moveStartAnimation IMPlasenciaCannon Bombard Bombard_push_start Bombard_push_stop Bombard_push_left Bombard_push_right pmSteps
+```
+
+At rest the figure bends, makes contact with both hands, then takes two, four or six
+steps around the pivot. The wheels roll in opposite directions. The figure lowers the
+prop and lets go after the turn. The full gesture takes 1.24 to 1.94 seconds of game
+time. The selection ellipse follows the game heading immediately, so it turns before the
+figure does. A correction under 3 degrees at rest, such as the one the game makes when a
+unit arrives, is followed without the gesture.
+During other stationary actions the figure takes a shorter turn from its current
+stance. A sudden change between clips blends the figure into the next pose over
+0.45 seconds, or 0.55 seconds on the way to a ground move. These visual blends
+add no commands or waiting time. Transport changes use the animations and durations
+in the unit's tactics file.
+Use the option only on this rig and leave it off for units with another root rotation override.
+
 In Engine Ext Manager, apply the [Cuban Leather Cannon pack](../wol-fixes/leather-cannon/README.txt)
 from Packs to install the model, animations, data and this configuration together.
 
@@ -12329,6 +13173,55 @@ from Packs to install the model, animations, data and this configuration togethe
 
 *Earlier wheel-push test, filmed on 2026-12-03. It shows the three-argument setting with the old walk.
 The pack uses the later rammer stow, two-handed walk and pickup.* [Full video (MP4)](media/moveStartAnimation-wol.mp4).
+
+![Plasencia cannon starting to the left and to the right in WoL](media/moveStartAnimation-plasencia-wol.gif)
+
+*In WoL (2026-12-18), the seven-argument line above on one `IMPlasenciaCannon` in Bombard, alone on
+a test map. Each ground order is a posted `uiWorkAtPointer`. The gunner turns the trail to the side of the
+destination (`Bombard_push_left` or `Bombard_push_right`, 0.35 s of game time), walks, and sets the trail down on
+arrival (`Bombard_push_stop`). The lines on the left are the key's log. The game clock of this copy runs about 1.7
+times faster than the recording, so the short clips pass quickly.*
+[Full video (MP4)](media/moveStartAnimation-plasencia-wol.mp4).
+
+![The same orders without the key](media/moveStartAnimation-plasencia-wol-control.gif)
+
+*Control: the same copy, map and orders with the `IMPlasenciaCannon` line taken out of the cfg. The cannon
+turns on the spot and leaves at once, with no start or arrival clip.*
+[Full video (MP4)](media/moveStartAnimation-plasencia-wol-control.mp4).
+
+![Plasencia cannon turning in place with pmSteps in WoL](media/moveStartAnimation-pmSteps-wol.gif)
+
+*`pmSteps` (2026-12-18): the map's triggers set the heading of the idle cannon every 2 s of game time, by 15 to 135 degrees. The gunner bends, takes the trail with both hands and steps around the
+wheels, which roll in opposite directions; the position never changes. The selection ellipse jumps to the new
+heading first and the figure follows.* [Full video (MP4)](media/moveStartAnimation-pmSteps-wol.mp4).
+
+![The same turns without the key](media/moveStartAnimation-pmSteps-wol-control.gif)
+
+*Control: the same map without the line. The whole model snaps to each heading in one frame.*
+[Full video (MP4)](media/moveStartAnimation-pmSteps-wol-control.mp4).
+
+- **Tested in WoL (2026-12-18, single player, our `UHC.dll`):** `applied`, `hook reached: moveStartAnimation
+  command queue`, `33 applied, 0 failed`, no XS error.
+  - Starts to the left, to the right and straight ahead, and the arrival clip.
+  - Twelve turns in place at rest, from 15 to 135 degrees, with the position fixed.
+  - Turns between two targets while firing (actions 7 and 15) with the short step and the 450 ms blend.
+  - Limber to Bombard and back four times, with the tactic file's own transition clips.
+- **Not tested:** multiplayer, a saved game loaded during a turn, and more than ten cannons at once.
+- **Pending:** the selection ellipse leads the figure during a `pmSteps` turn. The key turns only the bones;
+  the ellipse is drawn by the game from the unit's heading. The code that draws it was not found in one hour of
+  analysis (the decal effects `decal`, `decalselection` and `bump decal` are loaded at `0x7F0CE3`; the draw was
+  not reached), so it is left as it is.
+- **Cost** (`perfprobe.py`, 60 s each, ten idle cannons selected on screen, the game uncapped in a background
+  window, the same saved scenario, two runs each way):
+
+  | | fps | update | render | main thread | frames over 50 ms |
+  |---|---|---|---|---|---|
+  | line with `pmSteps` | 560 / 580 | 0.2 ms | 1.6 ms | 86.6 / 87.0 % | 1 / 0 |
+  | line off | 594 / 592 | 0.2 ms | 1.5 ms | 87.9 / 88.4 % | 0 / 0 |
+
+  About 0.07 ms of render time per frame for ten cannons (the observer checks each sampled model and saves its 24
+  transforms), which shows only because the scene runs at 600 fps; at 60 fps it is under half a percent of a frame.
+  Measured before the 3 degree rule, which adds no work.
 
 #### autoScout
 
@@ -12977,23 +13870,21 @@ samples), the bind 0x407D27 itself 0.3 % and 0.4 %: no cost that shows.
 
 #### showButtonHotkeys
 
-*Every button that trains a unit or places a building shows its hotkey, a small letter in its top-left corner.*
+*Every button that trains a unit, places a building or sets a unit's mode (Limber, Bombard) shows its hotkey, a small letter in its top-left corner.*
 
-**Added:** Monday 2026-11-30 09:25 · **Filmed in WoL:** Monday 2026-11-30 09:25
+**Added:** Monday 2026-11-30 09:25 · **Filmed in WoL:** Friday 2026-12-18 12:38
 
 ![showButtonHotkeys in WoL](media/showButtonHotkeys-wol.gif)
 
-*In WoL, British, the normal interface, a skirmish (the player's profile moves the Market from `M` to `Z`):* a Town
-Center (the Settler's `V`), a Settler's build buttons (`Z` for the remapped Market, `-` for walls), then a Trading Post
-on a Tupinamba socket (the native panel: `B` on its archer). [Full video (MP4)](media/showButtonHotkeys-wol.mp4).
-
-![showButtonHotkeys in WoL, minimised interface](media/showButtonHotkeys-wol-min.gif)
-
-*The same in the minimised interface (another skirmish, British).* [Full video (MP4)](media/showButtonHotkeys-wol-min.mp4).
+*In WoL, British, a skirmish on a test map (2026-12-18):* a Town Center (the Settler's `V`), a Settler's build buttons, a
+Barracks, then a Steel Gun: `A-B` (Bombard) and `A-L` (Limber) stay when Bombard is clicked and the mode in use
+changes; last, a Trebuchet, whose two modes have no key: no letter. [Full video (MP4)](media/showButtonHotkeys-wol.mp4).
 
 ![showButtonHotkeys in WoL, key off](media/showButtonHotkeys-wol-control.gif)
 
-*Key off (Ethiopians, a test scenario):* the stock buttons, no letters. [Full video (MP4)](media/showButtonHotkeys-wol-control.mp4).
+*Key off (the same map and selections):* the stock buttons, no letters. [Full video (MP4)](media/showButtonHotkeys-wol-control.mp4).
+
+![The unit modes' letters](media/showButtonHotkeys-modes.png)
 
 ```
 showButtonHotkeys [log]
@@ -13003,10 +13894,12 @@ showButtonHotkeys [log]
   and buildings build hotkeys to be displayed in a corner over their icons." The look (a white letter with a black
   outline, top left) was approved on 2026-11-30 from the mock-ups.
 - **Effect:** a button whose click trains a unit (`trainInSelectedByID`) or places a building (`uiBuildMode`) shows
-  that proto's key in its top-left corner, in the game's font `Arial Outlined 12` (white, a black outline; about 9 px
-  high at 1920 x 1080, it follows the screen like every game font). The corner is free on every button: the age mark
-  is bottom right, a price or "Free" in the middle. Upper case; `shift-`, `control-` and `alt-` become `S-`, `C-`
-  and `A-` (`S-A`); a named key keeps its first three letters (`Spa`); no key, no letter.
+  that proto's key in its top-left corner, and the button of a unit's mode (`squadMode`) that mode's key, in the
+  game's font `Arial Outlined 12` (white, a black outline) at 4/5 of its size; it follows the screen like every game
+  font. It was the full size until 2026-12-18: JTMaston asked for letters about 20% smaller. The same size serves
+  [`researchLimit`](#researchlimit)'s numbers. The corner is free on every button: the age mark is bottom right, a
+  price or "Free" in the middle. Upper case; `shift-`, `control-` and `alt-` become `S-`, `C-` and `A-` (`S-A`); a
+  named key keeps its first three letters (`Spa`); no key, no letter.
 - **Which key:** the one the button's tooltip already names, `Settler (V)`: the game looks each proto's key up once,
   in the applied keymap (WoL's `DefaultKeyMapY.xml`, then the player's changes from the hotkey menu, saved in the
   profile), and reads it again when the keymap is applied again. So a changed key shows at once, with no setting:
@@ -13018,14 +13911,20 @@ showButtonHotkeys [log]
 - **Case** (2026-12-13): the game matches a proto's `tis("X")` to the keymap's text letter for letter, case included,
   while the command itself finds its proto in any case. WoL's keymap writes `tis("HouseBrazil")` and the proto is
   `Housebrazil`, so the Bolivian Pongo's house built on `E` while its button and tooltip named no key. With this
-  key the match ignores case: the house shows `E` (picture below). In WoL's keymap of 2026-12-13, 28 names differ
+  key the match ignores case: the house shows `E`. In WoL's keymap of 2026-12-13, 28 names differ
   from their proto in case only (`HouseBrazil`, `NAMilitia` for `NAmilitia`, `AfricanVillager`, `logcabin`, ...); all
   now show their key. Only the key lookup's own call of the text search changes (0xAB490B).
+- **Unit modes** (2026-12-18, JTMaston's report): a cannon's Limber and Bombard buttons show `A-L` and `A-B` (`Alt+L`,
+  `Alt+B`), the keys their tooltips name, from the keymap's `setSquadMode("Limber")`; the mode in use keeps its letter.
+  A mode with no key in the keymap shows none. Before, these buttons were not laid out by the key, so they kept the
+  letter of the train or build button that the same place of the panel had shown last: the `V` on the canister shot
+  after a Town Center, and no `A-L` on Limber. To give a mode a letter, bind it in `DefaultKeyMapY.xml`:
+  `<command>setSquadMode("<name in battle.xml>")</command>`.
 - **Panels:** the command panel (normal and minimised interface), the native panel of a Trading Post on a native
-  socket and the trade route panel. Not on techs, the Commands row or the big buttons (out of scope).
+  socket and the trade route panel. The unit modes are in the command panel. Not on techs, the Commands row or the big buttons (out of scope).
 - **Simulation:** none. Interface only: players may set it differently.
 - **Log** (with `log`): `showButtonHotkeys: uiBuildMode(444): Z`, one line per command whose key changes, and
-  `: no key` for a train or build button without one (before 2026-12-10 the line also named the button:
+  `squadMode(4: A-L` for a unit mode, and `: no key` for a train, build or mode button without one (before 2026-12-10 the line also named the button:
   `button 2074, uiBuildMode(444): Z`). `hook reached: button corners command panel (0x4625D3)` and `... button corners
   draw (vtable 0xB90A30 +10h)`: the button hooks are shared with [`researchLimit`](#researchlimit) (2026-12-10), so the
   two keys go in the same cfg when two DLLs run.
@@ -13045,16 +13944,18 @@ Tests (2026-11-30, a copy of WoL, single player, posted input only):
 | Key off | pass: no letters |
 | Our `dinput8.dll` beside WoL's own `UHC.dll` (`engine-ext\engine-ext.cfg`), Ethiopians | pass: applied, hooks reached, the letters in place |
 | The AI (an AI in the British skirmishes) | pass: no XS error; 31 units at 450 s |
+| Unit modes (2026-12-18), British, minimised interface, skirmish on a test map: a Steel Gun and a Falconet | pass: `A-B` and `A-L` with Limber in use and, after a click on Bombard, with Bombard in use |
+| A mode with no key, right after a Town Center, a Settler and a cannon: a Trebuchet (`TrebuchetUnpack`, `TrebuchetPack`) | pass: no letter; with the DLL before the fix, the Town Center's `V` stayed on its first button, and a cannon picked after a Settler showed `G` and `E` |
+| Letter size (2026-12-18), the same map: Town Center, Settler, Barracks (`L`, none, `I`), and `researchLimit`'s numbers | pass: the outlined font at height 11 instead of 14 (1920 x 1080; log `button corners: font Arial at height 11, from Arial Outlined 12 (height 14)`), the black outline kept |
+| Our `dinput8.dll` beside WoL's own `UHC.dll` again (2026-12-18), British | pass: applied, the four button hooks reached, the same letters |
 | Case (2026-12-13), Bolivians, skirmish: the Pongo (`Mitayo`) | pass: `uiBuildMode(1498): E` on the house (`Housebrazil`), hook 0xAB490B reached; control, the DLL before the fix: `uiBuildMode(1498): no key`, and `E` still started a house |
 
 **Where the player sees it** (the screens of the interface rules):
 
 | Screen | |
 |---|---|
-| The game, normal interface | ![](media/showButtonHotkeys-normal-towncenter.png) ![](media/showButtonHotkeys-normal-build-remapped.png) ![](media/showButtonHotkeys-normal-native.png) |
-| The game, minimised interface | ![](media/showButtonHotkeys-min-towncenter.png) ![](media/showButtonHotkeys-min-build.png) |
+| The game, minimised interface | ![](media/showButtonHotkeys-min-towncenter.png) ![](media/showButtonHotkeys-min-build.png) ![](media/showButtonHotkeys-min-barracks.png) |
 | The tooltip | ![](media/showButtonHotkeys-tooltip-game-context.png) |
-| The Pongo's buttons (Bolivians, the case fix) | ![](media/showButtonHotkeys-case-housebrazil.png) |
 | Key off | ![](media/showButtonHotkeys-control-build.png) |
 | Beside WoL's DLL | ![](media/showButtonHotkeys-beside-wol-dll.png) |
 | Home city, deck builder, "View All Cards", tech tree | not applicable: cards and techs have no train or build hotkey |
@@ -13472,7 +14373,7 @@ English and Spanish) delivers it:
   finishes (the settled table of the aim file), so no foot is left in the air. To reload he walks in to the breech
   (0.5 s), does the same reload as from the saddle and walks back. Every clip passed aoe3-blender-tools'
   `check_anim.py` (0 failures, with the rule that keeps his palms in front of his chest). Nothing trains it yet (see
-  the questions in `reply-to-maston-20261124-gcamel.txt`).
+  the questions in [`reply-to-maston-20261124-gcamel.txt`](https://github.com/Gorgorito12/things-new/blob/004004db9fd569046fd24b4dfe0a562a33179d96/wol-fixes/reply-to-maston-20261124-gcamel.txt)).
 - **Round 6** (JTMaston, 2026-11-25: "the arc's bisector perpendicular to the camel's spine"; the user chose 120
   degrees, approved as a script with stills and as a preview on 2026-11-26): the deployed gun rests pointing out over
   the camel's right side (+90, square to its spine) and turns from +30 to +150; the gunner works it from the camel's
@@ -14073,6 +14974,39 @@ the Market's Improve, Buy and Sell are hidden until the research is done.
   scenario) and the Dutch (a skirmish); the edit on 2026-11-13, a Market and a Consulate (Ethiopians with the
   Japanese consulate tech, a scenario).
 
+### The latest changes box of the home screen
+
+The box at the bottom right of the home screen ("Current Version: ..." and "What's new: ...") in the look of the map
+descriptions: the same dark panel, frame and fonts, with the version as a gold title. A long text scrolls, with a thin bar or
+the mouse wheel. Asked for by the WoL team. It is the pack `wol-fixes/changelog-box`, with the keys
+[`sliderArt`](#sliderart) and [`wheelScrollsText`](#wheelscrollstext).
+
+![The latest changes box, before and after](media/changelog-box-before-after.png)
+
+*Above, WoL 1.2.0e; below, with the pack.*
+
+![The submenus over the box](media/changelog-box-wol.gif)
+
+*With the pack:* each submenu of the main menu opens over the box, Credits included, which the shade of WoL's box dims.
+[Full video (MP4)](media/changelog-box-wol.mp4).
+
+- **The edit:** `python wol-fixes/changelog-box/apply_fix.py "<WoL folder>"` changes three gadgets of
+  `data\uipregamenew.xml`, `Current version`, `latest changes` and `latest changes background`, and moves them inside the
+  main menu: the menu covers the whole screen and would take the bar's clicks. It adds the bar's two pictures,
+  `art\ui\uhc\changelog_track.ddt` and `changelog_thumb.ddt`; every other texture and font is one the game has.
+- **The text** stays in the strings 5000040 (the version) and 5000041 (the changes). At 1920 × 1080 the box shows 19 rows
+  at a time; a text that does not fit gets the bar, one that fits shows none.
+- **How long the text can be:** every row of a text of 400 lines and 57,794 characters could be reached. Line breaks work up
+  to 8,191 characters: from 8,192 the game shows them as a written `\n`. WoL 1.2.0e's text has 266.
+- **Without the keys:** without `sliderArt` the game draws its own wide red bar, which works the same; without
+  `wheelScrollsText` the wheel does nothing there.
+- **The text is 20 units narrower**, the width the game keeps for the bar even when it does not show: one line of WoL
+  1.2.0e's text now ends on the next row.
+- **With the campaign pack** (`wol-fixes/campaign`), which replaces that file whole: the campaign pack first, then this
+  one. In the other order the campaign pack refuses and writes nothing.
+- **Status:** confirmed in the real WoL (2026-12-18, single player, UI) at 1920 × 1080 and 1024 × 768, with WoL 1.2.0e's text and
+  with long test texts. The wheel was tested with simulated steps only, not with a real mouse.
+
 ### Five politicians in the European age-up
 
 JTMaston's #62 asks for up to five age-up choices, as in DE. The exe already holds five; WoL's European
@@ -14141,6 +15075,40 @@ Governor. [Full video (MP4)](media/fivePoliticians-wol.mp4). With WoL's four-pla
 - **Status:** confirmed (2026-11-13, single player): the Dutch with six obtainable age-I politicians showed five in
   the Town Center's dialog, with this file; with WoL's four-place file the same data crashed at 0x81A80C, and
   showed four with `politicianPlacesFix`. Accepting the fifth was not tried (800 food was not at hand).
+
+### A levy that can be called again
+
+JTMaston's "Infinite tech on protocommand" asks for a levy that can be called any number of times with `YPInfiniteTech`
+on its tech. No key is needed: the game does it with one tag on the command.
+
+![A levy called twice by the same houses](media/researchInAllSelected-wol.gif)
+
+*In WoL, test data:* `<usemultiple/>` on the `FiremenGER` command; the same houses call the firemen twice (the click
+reaches the three houses because of [`researchInAllSelected`](#researchinallselected)).
+
+```xml
+<!-- protounitcommands.xml -->
+<protounitcommand>
+    <name>FiremenGER</name>
+    <Icon>wol\units\infantry_ranged\Fireman\Fireman_icon</Icon>
+    <command>spawnUnits("WoLFiremen", 3, %d)</command>
+    <commandpassesunitid/>
+    <associatedtech>FiremenGER</associatedtech>
+    <rollovertextid>9005277</rollovertextid>
+    <usemultiple/>
+</protounitcommand>
+```
+
+- **Why the flag does nothing:** a called levy never researches its tech. It pays the tech's cost and waits its research
+  points, then the building notes the command as used. `<usemultiple/>`, which WoL already has on `FourOfAKind`, is what
+  skips that note. `YPInfiniteTech` on the linked tech is not read there.
+- **As many times as you like, one at a time per building:** while a building calls a levy its button is gone, and it
+  comes back when the units arrive. Each call pays the full cost. There is no wait between calls but the tech's
+  `<ResearchPoints>`.
+- **With [`levyMessages`](#levymessages)** the levy's text shows at every call.
+- **Multiplayer:** the file is game data, so every player needs the same one.
+- **Status:** confirmed (2026-12-18, single player): two Town Centers called `Levy` with the tag three times
+  each, with its text each time; `FiremenGER` with only `YPInfiniteTech` on its tech could be called once per house.
 
 ### Fixing scenarios after civs.xml changes
 

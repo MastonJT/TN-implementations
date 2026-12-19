@@ -71,6 +71,7 @@ set(UHC_SOURCES
   src/features/costescalation.cpp
   src/features/unittypetechs.cpp
   src/features/detonation.cpp
+  src/features/lowhitpointheal.cpp
   src/features/annexfacing.cpp
   src/features/hctargets.cpp
   src/features/percivfx.cpp
@@ -127,6 +128,11 @@ set(UHC_SOURCES
   src/features/editorsearch.cpp
   src/features/editorautosave.cpp
   src/features/playericon.cpp
+  src/features/matchportrait.cpp
+  src/features/randommappick.cpp
+  src/features/cardcountbadges.cpp
+  src/features/sliderart.cpp
+  src/features/wheeltext.cpp
   src/features/randomciv.cpp
   src/features/lifespan.cpp
   src/features/limits.cpp
@@ -173,6 +179,7 @@ set(UHC_SOURCES
   src/features/researchlimit.cpp
   src/features/hctechsinunits.cpp
   src/features/kothtimer.cpp
+  src/features/kothbaseprotection.cpp
   src/features/teams.cpp
   src/features/techrename.cpp
   src/features/techagereq.cpp
@@ -185,6 +192,9 @@ set(UHC_SOURCES
   src/features/roundrobintrain.cpp
   src/features/increasingblocks.cpp
   src/features/civnotdeleteable.cpp
+  src/features/levymessages.cpp
+  src/features/researchinallselected.cpp
+  src/features/timedtechs.cpp
   src/features/nextbuildfree.cpp
   src/features/transform.cpp
   src/features/transformspan.cpp
@@ -209,6 +219,7 @@ set(UHC_SOURCES
   src/features/workratetype.cpp
   src/features/gatherscale.cpp
   src/features/containedrof.cpp
+  src/features/desperatefight.cpp
   src/features/shots.cpp
   src/features/multilaunchpoint.cpp
   src/features/inventorybars.cpp
@@ -216,9 +227,11 @@ set(UHC_SOURCES
   src/features/handcharge.cpp
   src/features/attackapproach.cpp
   src/features/powershots.cpp
+  src/features/targetlock.cpp
   src/features/turretarc.cpp
   src/features/unitresource.cpp
   src/features/gatherauras.cpp
+  src/features/shieldauras.cpp
   src/features/resourcedebt.cpp
   src/hooks/abilityslot_hooks.asm
   src/hooks/cultureui_hooks.asm
@@ -306,6 +319,7 @@ set(UHC_SOURCES
   src/hooks/retarget_hooks.asm
   src/hooks/handcharge_hooks.asm
   src/hooks/powershots_hooks.asm
+  src/hooks/targetlock_hooks.asm
   src/hooks/turretarc_hooks.asm
   src/hooks/shots_hooks.asm
   src/hooks/launchhook_hooks.asm
@@ -335,6 +349,11 @@ set(UHC_SOURCES
   src/hooks/annexfacing_hooks.asm
   src/hooks/ghostobservers_hooks.asm
   src/hooks/playericon_hooks.asm
+  src/hooks/matchportrait_hooks.asm
+  src/hooks/randommappick_hooks.asm
+  src/hooks/cardcountbadges_hooks.asm
+  src/hooks/sliderart_hooks.asm
+  src/hooks/wheeltext_hooks.asm
   src/hooks/randomciv_hooks.asm
   src/hooks/detonation_hooks.asm
   src/hooks/xslog_hooks.asm
@@ -348,6 +367,8 @@ set(UHC_SOURCES
   src/hooks/roundrobintrain_hooks.asm
   src/hooks/increasingblocks_hooks.asm
   src/hooks/civnotdeleteable_hooks.asm
+  src/hooks/levymessages_hooks.asm
+  src/hooks/researchall_hooks.asm
   src/hooks/nextbuildfree_hooks.asm
   src/hooks/trainqueue_hooks.asm
   src/hooks/killobservers_hooks.asm

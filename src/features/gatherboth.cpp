@@ -13,6 +13,9 @@
 //   - A resource's own rate is the gatherer's <Rate resource="X" type="T"> line for the target when
 //     the action has such lines (each with its own WorkRateSpecific tech modifiers, as on a rice
 //     paddy; a resource without a line is not gathered), else its ordinary <Rate type="T"> line.
+//     An action with both kinds for the target (the line of its tactics counts) gathers by the
+//     resource lines, and each follows the techs of the plain one: a WorkRate effect changes the
+//     first line of the type (0x49EBB3, 0x5FA2FC), which is then the plain one.
 //     When one runs out, the remaining one gets its whole rate.
 //   - Own-inventory gatherers (herdables, proto-action flag 4) gather into their own inventory only
 //     the resources they have a rate and remaining CarryCapacity for, and walk away once all of
@@ -262,6 +265,27 @@ bool HasExplicitResourceRate(const char* protoAction, const char* target) {
     }
   }
   return false;
+}
+
+// The first line of `target`'s own proto ID when it is a plain one (no resource), or null. Only this line can carry a
+// WorkRate effect that the resource lines do not have.
+const RateEntry* FirstPlainLine(const char* protoAction, const char* target) {
+  const char* targetProto = protoAction == nullptr ? nullptr : Field<const char*>(target, 0x5C);
+  const auto* entries = targetProto == nullptr ? nullptr : Field<const RateEntry*>(protoAction, 0x0C);
+  const std::int32_t count = entries == nullptr ? 0 : Field<std::int32_t>(protoAction, 0x10);
+  for (std::int32_t i = 0; i < count; ++i) {
+    if (entries[i].typeId == Field<std::int32_t>(targetProto, 0x08)) {
+      return entries[i].resourceId < 0 ? &entries[i] : nullptr;
+    }
+  }
+  return nullptr;
+}
+
+// What the techs made of the plain line next to the resource lines: its rate now over its rate in the data, else 1.
+float PlainTechFactor(const char* protoAction, const char* baseAction, const char* target) {
+  const RateEntry* now = FirstPlainLine(protoAction, target);
+  const RateEntry* base = FirstPlainLine(baseAction, target);
+  return now != nullptr && base != nullptr && base->rate > kMinAmount ? now->rate / base->rate : 1.0f;
 }
 
 // Stock efficiency divisor (0x4ED0A6..0x4ED104).
@@ -522,6 +546,7 @@ std::uint8_t __stdcall UhcGatherBothTick(char* action, char* target, char* invUn
   const char* baseAction = FindBaseProtoAction(db, gatherer, protoAction);
 
   const bool explicitMode = HasExplicitResourceRate(protoAction, target);
+  const float techFactor = explicitMode ? PlainTechFactor(protoAction, baseAction, target) : 1.0f;
   const float genericCur = explicitMode ? 0.0f : kRateLookup(protoAction, target);
   const float genericBase = explicitMode ? 0.0f : (baseAction != nullptr ? kRateLookup(baseAction, target) : genericCur);
 
@@ -543,7 +568,7 @@ std::uint8_t __stdcall UhcGatherBothTick(char* action, char* target, char* invUn
     if (held[r] <= kMinAmount) {
       continue;
     }
-    const float cr = explicitMode ? kRateByRes(protoAction, target, r) : genericCur;
+    const float cr = explicitMode ? kRateByRes(protoAction, target, r) * techFactor : genericCur;
     const float br = explicitMode ? (baseAction != nullptr ? kRateByRes(baseAction, target, r) : cr) : genericBase;
     if (cr <= kMinAmount && br <= kMinAmount) {
       continue;

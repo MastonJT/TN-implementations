@@ -54,6 +54,7 @@ namespace {
 constexpr std::uint32_t kGameGlobal = 0x00C66234;  // game; +13Ch world, +140h database, +3C0h the local player
 constexpr std::uint32_t kResourceCount = 0x00C6DF38;
 constexpr std::uint32_t kStockRefund = 0x009D31CE;
+constexpr std::uint32_t kSingleUseBuilders = 0x00DCB13C;  // the count of the build executor's list at 0xDCB138
 constexpr std::size_t kTypeNames = 0x190;
 constexpr std::size_t kProtoCost = 0x70;
 constexpr int kPlayers = 16;
@@ -325,7 +326,8 @@ void Sync() {
   }
   const std::uint32_t now = Field<std::uint32_t>(world, 0x108);
   const std::uint32_t step = Field<std::uint32_t>(world, 0xF8);
-  if (world != g_world || now < g_lastTime || step < g_lastStep) {
+  // Tick runs this at every step, so a jump is another game: a loaded one may reuse the old world's address.
+  if (world != g_world || now < g_lastTime || step - g_lastStep > 1) {
     g_world = world;
     Rebuild(world);
   }
@@ -525,7 +527,9 @@ extern "C" void __fastcall UhcNbfRefund(char* action, void*, std::int32_t a1, ch
 // After the build command made a foundation (0x7D80D4): one free build pays for it when the player has one and it is
 // of his free type (the executor priced it at 0 then, at 0x7D7A85).
 extern "C" void __stdcall UhcNbfCreated(char* unit) {
-  if (unit == nullptr) {
+  // A wagon (a single-use builder) pays nothing: the executor zeroes the cost at 0x7D7FF4 while its list of them has
+  // any. The free build stays for a building that costs something.
+  if (unit == nullptr || *reinterpret_cast<const std::int32_t*>(kSingleUseBuilders) > 0) {
     return;
   }
   Sync();

@@ -1,5 +1,0 @@
-t=60 rc=0 p2units=14 p2settlers=8
-t=120 rc=0 p2units=17 p2settlers=11
-t=342s p2units=24 settlers=17 buildings=3
-t=404s p2units=26 settlers=18 buildings=4
-t=465s p2units=30 settlers=18 buildings=4

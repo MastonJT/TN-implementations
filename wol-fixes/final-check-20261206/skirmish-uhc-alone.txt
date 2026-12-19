@@ -1,7 +1,0 @@
-t=71s p2objects=14 settlers=8 buildings=2
-t=132s p2objects=15 settlers=9 buildings=2
-t=192s p2objects=19 settlers=13 buildings=2
-t=253s p2objects=21 settlers=15 buildings=2
-t=314s p2objects=23 settlers=16 buildings=3
-t=375s p2objects=24 settlers=16 buildings=4
-t=436s p2objects=30 settlers=17 buildings=4

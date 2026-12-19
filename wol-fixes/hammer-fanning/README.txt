@@ -44,7 +44,7 @@ clear of the body, the feet planted, the loop of the idle, and the flash's bone 
 (0.0 cm on the 11 WoL explorer models; the Danish and Swedish models have the same bone chains).
 
 Balance: every shot does the action's full damage (750 for Hammer Fanning, 1000 for Slip Hammering), so a use can
-now deal six times that. See reply-to-maston-20261127-H.txt for the questions.
+now deal six times that.
 
 Evidence of the tests: a0-findings.txt, a1-results.txt, a0-traces.txt, a0-uhc-log.txt and the videos in this folder;
 the guide's sections powerShots and retargetInAction.

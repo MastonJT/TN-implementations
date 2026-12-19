@@ -7,7 +7,8 @@ Usage: python -I tools/testbed.py [--bed <folder>] <command> ...
                              engine-ext folder, which leaves its UHC.dll alone; with cfg, also copy it as
                              the cfg the bed's exe reads (Startup\\uhc.cfg, or Startup\\wol.cfg
                              in the WoL bed; perfExecFile is appended when missing)
-  launch                     start age3y.exe +noIntroCinematics and wait for the main menu
+  launch [normal-ui]         start age3y.exe +noIntroCinematics and wait for the main menu; refuses when the
+                             profile has the minimized UI off, unless normal-ui says it is wanted
   close                      leave the game, close the window, kill it after 30 s
   exec <cmd> [<cmd> ...]     run console commands through perfExecFile and wait until they ran
   map <name> <spec> ...      write RM3\\<name>.xs/.xml, a test map (spec syntax below); RM4
@@ -56,7 +57,8 @@ Usage: python -I tools/testbed.py [--bed <folder>] <command> ...
                              after the bed, through string 42265 of every string table in the bed),
                              so a test may change its profile while other copies run; off goes back
   profile video [restore]    the video settings of the shared profile (resolution, window mode,
-                             antialiasing, shadows) against the expected ones; restore writes the
+                             antialiasing, shadows) and the minimized UI against the expected
+                             ones; restore writes the
                              expected ones back (the game must be closed)
   lang [status | en | restore]   which string tables the copy's data folder holds; en puts the
                              mod's English originals (translations\\_originals) in data\\, keeping
@@ -315,10 +317,18 @@ def profile_hc(bed, choice):
             print(f"testbed: {path.name}: skirmish home city -> {wanted[0]}")
 
 
-# The user's video settings (2026-11-18). Every copy shares the profile, and a game writes it back on exit with
-# what it loaded: a copy that started on other values leaves them there.
+# The user's video settings and the minimized UI, which every test uses (2026-11-18). Every copy shares the profile,
+# and a game writes it back on exit with what it loaded: a copy that started on other values leaves them there.
 VIDEO_SETTINGS = {"optiongrfxres": "1920 x 1080", "optiongrfxwindowmode": "true", "optiongrfxaaquality": "2",
-                  "optiongrfxshadowdetail": "3"}
+                  "optiongrfxshadowdetail": "3", "optionminimizedui": "true"}
+
+
+def check_minimized_ui(bed):
+    """Every test runs with the minimized UI; only a check of the normal panel says otherwise (launch normal-ui)."""
+    for path in sorted((my_games(bed) / "Users3").glob("*.xml")):
+        if '<Setting Name="optionminimizedui">false<' in path.read_bytes().decode("utf-16", "replace"):
+            sys.exit(f"testbed: {path} has the minimized UI off, and every test uses it: run `profile video restore`, "
+                     "or `launch normal-ui` to check the normal panel")
 
 
 def profile_video(bed, restore):
@@ -689,11 +699,13 @@ def bed_allows_second_copy(bed):
     return any(line.split()[:1] and line.split()[0].lower() == "multipleinstances" for line in lines)
 
 
-def start_lock():
-    """One copy at a time. Every copy of a mod shares its My Games folder, and two copies that start
-    together collide on the log file there: "Cannot create log file", and the game exits. The test
-    map of a skirmish is a shared file too. Returns the lock's path."""
-    lock = pathlib.Path(os.environ.get("TEMP", ".")) / "uhc-testbed-launch.lock"
+def start_lock(bed):
+    """One copy at a time per My Games folder. Two copies that share it and start together collide on
+    the log file there: "Cannot create log file", and the game exits. The test map of a skirmish is
+    a file there too. A bed with its own folder (`profile isolate`) has a lock of its own, so such
+    beds start at the same time. Returns the lock's path."""
+    own = f"-{bed.name}" if my_games(bed).name.endswith(f" {bed.name}") else ""
+    lock = pathlib.Path(os.environ.get("TEMP", ".")) / f"uhc-testbed-launch{own}.lock"
     deadline, told = time.time() + 300, False
     while True:
         try:
@@ -713,7 +725,7 @@ def start_lock():
 
 
 def launch(bed):
-    lock = start_lock()
+    lock = start_lock(bed)
     try:
         start_game(bed)
     finally:
@@ -843,7 +855,7 @@ def skirmish(bed, test_map=False):
     `map uhcsheep ...` wrote, copied to My Games for the start and removed after it."""
     folder = my_games(bed) / bed_profile(bed)["rm"]
     copies = []
-    lock = start_lock()
+    lock = start_lock(bed)
     try:
         if test_map:
             for ext in (".xs", ".xml"):
@@ -2012,6 +2024,8 @@ def main(argv):
             sys.exit("testbed: lang status | en | restore")
         lang(bed, mode)
     elif cmd == "launch":
+        if "normal-ui" not in args:
+            check_minimized_ui(bed)
         launch(bed)
     elif cmd == "close":
         close(bed)

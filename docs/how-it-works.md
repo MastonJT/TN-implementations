@@ -749,25 +749,26 @@ neither native nor listed means none; a unit whose proto (`[[unit+5Ch]+8]`) is i
 
 ### enableFarmAnim, enableRectFarmAnim and farmingRadius
 
-The gather code compares a target's proto ID with cached IDs in chains: Mill `[db+5E58h]`, Farm
-`[db+5E5Ch]`, Plantation `[db+5E60h]`, Rice Paddy `[db+607Ch]` and others, each `je` going to the
+The gather code compares a target's proto ID with cached IDs in chains: Mill `[db+5E58h]`,
+Plantation `[db+5E5Ch]`, `ypTradeMarketAsian` `[db+5E60h]`, the native `Farm` `[db+607Ch]`, `ypRicePaddy` `[db+5E70h]` and
+others (names read in game on 2026-12-18; these notes called `[db+607Ch]` the Rice Paddy before), each `je` going to the
 branch for that kind. A null proto goes to a cold stub (`or eax,-1`) that jumps back **to the
 compare**, so the compares themselves cannot be hooked; the sites are before or after them:
 
-| Site | Replaced | Listed Mill-like | Listed Rice Paddy-like |
+| Site | Replaced | Listed Mill-like | Listed Farm-like |
 |---|---|---|---|
-| 1 `0x4EDA85` | `mov edx,[ebp+140h]` | `0x4E3069` with EDX = db, EBX = Mill ID, ECX = ESI, EAX = proto | `0x6A8A55`, EBX = Rice Paddy ID |
-| 2 `0x50DE33` | `jne 4EDD6Ch` | `0x6A8E67` (the equal path) | `0x50DF51`, EBX = Rice Paddy ID, ECX = EDI, EDX = game |
+| 1 `0x4EDA85` | `mov edx,[ebp+140h]` | `0x4E3069` with EDX = db, EBX = Mill ID, ECX = ESI, EAX = proto | `0x6A8A55`, EBX = Farm ID |
+| 2 `0x50DE33` | `jne 4EDD6Ch` | `0x6A8E67` (the equal path) | `0x50DF51`, EBX = Farm ID, ECX = EDI, EDX = game |
 | 3 `0x73D41A` | `jne 73D427h; mov eax,[eax+5F4Ch]` | `0x73D49B` (both kinds) | same |
 | 4 `0x8CEC9F` | `call 4E2C50h` | `0x8CED20` (both kinds) | same |
 | 5 `0x9DDB79` | `cmp ecx,[eax+5E58h]` | the compare made equal (`cmp eax,eax`), so `sete dl` sets the Mill flag | — |
 | 6 `0x4EE07F`, 7 `0x4EE2FE` | `je 586DFFh` / `je 586E11h` | the `je` target | — |
 | 8 `0x6A8FE1` | `call 44CB0Ah; cmp eax,ebx; jne 6A900Ch` | `0x6A8FEA` | — |
 | R1 `0x9DDD80` | four loads, `cmp ecx,[eax+607Ch]` | — | `0x9DDD9E` (the equal path) |
-| R2 `0x4741F0` | `je 4743DDh` (after `test esi,esi`) | — | `0x689BBE` with `[esp+14h]` = `[ebx+18h]`, EBP = Rice Paddy ID, ECX = EBX, EAX = proto |
-| R3 `0x4EEDB4`, R4 `0x4EEE9E` | `mov ecx,[0C66234h]` | — | `0x4EEE18` / `0x4ED756`, EDX = db, EBP = Rice Paddy ID, ECX = EDI |
+| R2 `0x4741F0` | `je 4743DDh` (after `test esi,esi`) | — | `0x689BBE` with `[esp+14h]` = `[ebx+18h]`, EBP = Farm ID, ECX = EBX, EAX = proto |
+| R3 `0x4EEDB4`, R4 `0x4EEE9E` | `mov ecx,[0C66234h]` | — | `0x4EEE18` / `0x4ED756`, EDX = db, EBP = Farm ID, ECX = EDI |
 
-The registers listed are the ones stock has on its own branch for a Mill or a Rice Paddy (traced
+The registers listed are the ones stock has on its own branch for a Mill or a Farm (traced
 from each chain's `je`), so the code after sees what it would see for those buildings. Every other
 proto re-executes the replaced instructions. `UhcFarmKind` answers 1, 2 or 0 through
 `ProtoIdList` (`src/namelists.*`).
@@ -777,6 +778,18 @@ gatherer's offset twice with the synced random 0x422648 (stream 2, from EBP to X
 at `0x9DE06B` from EDX). For a farm proto with a radius (`[[edi+5Ch]+4]`), the hook makes the
 first draw with its X, stores it at `[esp+14h]` like stock, loads Z into EDX and continues at
 `0x9DE06B`; EAX, ECX and EDX are free there (the draws overwrite them).
+
+**Where each gatherer stands.** FUN_009DDADE (the gather action; target in EDI) writes the spot to `[action+94h]`:
+
+| Target | Spot |
+|---|---|
+| `Farm` `[db+607Ch]` and the protos of `enableRectFarmAnim` | The attach points of the building's model named `CORN` for a villager (abstract type 16h, `AbstractVillager`), `ANIMAL` for any other gatherer (0x9C43DE with a flag from 0x9DDDDA). It takes the nearest one that is free and that the gatherer can reach. |
+| `ypRicePaddy` `[db+5E70h]` | The `CORN` points for everyone (0x9C4510). |
+| Mill, Plantation, `ypTradeMarketAsian` and the protos of `enableFarmAnim` | One of 8 directions drawn at random, half the building's size plus a random 0 to 4.5 m (`farmingRadius`) from the centre. |
+| Any other building (a Livestock Pen) | One of 4 sides drawn at random. |
+
+The two names are registered at 0x52154E (`CORN`, ID at 0xDC14C0) and 0x521562 (`ANIMAL`, 0xDC14C8). A taken point is
+kept in the building's list `[target+94h]`, count `+98h` (0x9C1452 tests it, 0x471967 writes it).
 
 ### trainSingleAbstractType
 
@@ -1260,7 +1273,7 @@ kill flags 1 0 0 for the log) and `0x4B4DC2(1, 0, 0)` at 0x7CD0DC for a proto wi
 ID, and the kill handler's wrapper reads it to tell a delete from a trigger's kill, which has the same flags). A proto
 without `<DetonationCommand>` gets no blast on a delete; the stock `uiDeleteSelectedUnit` from `exec` crashes on a null
 UI pointer before the selection, so the test used the real Delete key. The threshold: `overhealsources.cpp`'s hook at
-0x4823A3 now reports every loss (`g_hpLoss`) before it is applied, and `detonationDeath` compares the HP after it with
+0x4823A3 now reports every loss (`AddHpLossObserver`, `hploss.h`) before it is applied, and `detonationDeath` compares the HP after it with
 the max HP of 0x480408 (modifiers counted); at or under the threshold it asks the kill queue with the combat flags once
 (a set of unit IDs until the handler runs), so the drain fires the blast exactly as for a killing blow; with a decay it
 only arms the unit. The decay: a `std::map` by unit ID walked after each world update (`AddWorldTick`, now 8 slots),
@@ -1364,6 +1377,26 @@ hit itself; otherwise it calls the stock function through the trampoline `UhcTak
 (damageOverTime's ticks, damagePropagation's shares). The jmp is written once, by the first key that adds a handler or
 an observer. Until 2026-11-28 the same jmp and trampoline belonged to damageOverTime alone (`dot_hooks.asm`); its
 wrapper became an observer with the same test after the stock call.
+
+### shieldAuras
+
+**Data.** The name `Shield` goes through the shared `<ModifyType>` hook (`modifytypes.h`) and reads as stat 49h, which no stock
+code produces or computes. The aura is the stock one, FUN_009D033E: each unit it reaches gets a modifier of that stat through
+`0x4DD22D`, with `<ModifyMultiplier>` as its value, and the action keeps `{unit ID, modifier ID}` for each target in
+`[action+68h]` (count `[+6Ch]`; written at `0x9D069F` and `0x9D06A5`).
+
+**The hit** (a handler of the shared TakeDamage wrapper, after `damagePropagation`). A unit that never had a stat modifier
+(`[[unit+B4h]+C8h]` null) goes to the stock function after two reads. Else its modifiers are walked (`modifiers.h`) for stat
+49h. A modifier does not name its carrier, so the pair above is looked for in the AutoRangedModify actions (vtable `0xB97168`)
+of every unit, once; the carrier found is remembered and its list is checked again at each hit, so the memory never
+changes a result, and a pair belongs to one carrier only. Nothing is saved.
+
+A carrier pays when it is alive, on the map (`[unit+6Ch]` = -1) and not an enemy of the unit's owner. The largest share wins,
+then the most HP, then the lowest ID; with `stack` all pay in that order. The unit's own part goes through the stock function
+with the multiplier (or the damage) and the cap scaled, so its armor, the kill and the alerts are the game's. The carrier's
+part is `dealt × share / (1 − share)`, given as damage, so without armor; with `armor` it is the scaled hit instead. Both with
+p8 = 1 (no second alert or sound), p11 = 0 (no flinch) and p12 = −2 (no impact). The sum is returned. A flag keeps a hit set off
+inside a share (a blast at the unit's death) from being shared again.
 
 ### damagePropagation
 
@@ -2068,6 +2101,26 @@ returns it with `ret`. With no table it returns 80000000h, and the hook restores
 
 **Why it is safe.** The function keeps its contract (thiscall, no arguments, EAX); EAX, ECX and EDX are free. The counts
 come from the game's player array, the same on every machine, and the time is an integer as stock's.
+
+### kothBaseProtection
+
+**Where it acts.** Every hit ends in TakeDamage (0x49B3D9), behind the shared wrapper (`src/takedamage.*`). The key adds a
+guard to `TakeDamageStock`, the trampoline below that wrapper. So it sees the game's hits, the shares `damagePropagation`
+deals and the ticks of `damageOverTime`. A guarded hit returns 0 before the stock code runs: no hit points, no flinch, no
+alert, and no poison, because `damageOverTime` attaches only to a hit that dealt damage.
+
+**The tests, in order.** The attacking player is above 0 (Gaia and triggers pass 0 or −1); the match has the hill; the game
+time is below the limit; the attacker's player is an enemy of the unit's owner (0x484D2D). Then, for the owner and each
+of its allies, the unit `[player+4F0h]`: alive, built (0x44DDB4), of the type `Building`, and its centre within the radius
+of the unit's centre, on the ground plane.
+
+**The mode.** Not the byte `[0xCF07BD]`: the load of a saved game does not write it, and game setting 27h does not come
+back either (read in game). In a loaded network game it could differ between the machines. The hill is a unit of the
+world, so it is in the save. The key looks for a unit of the proto `[db+5F88h]` at the first hit of each second of game
+time and keeps the answer for that second.
+
+**Why it is safe.** It only reads the game's state, the same on every machine, and stores nothing in the match, so a saved
+game needs nothing. `[player+4F0h]` is written once (0x67ABD4) and is saved with the player.
 
 ### shipmentCounts
 
@@ -4375,6 +4428,35 @@ then `UhcPlayerIconAfterPortrait(slot)`:
 - The verified bytes: both calls, the heads of FUN_00774D56, the handler and its AvatarID case, the getter, the setter
   and the string functions (sites `PlayerIcon*`).
 
+### matchPortraitFix
+
+**Stock.** Read with capstone, then traced in game (2026-12-18; read and write breakpoints on the two fields below).
+- The chat line of a player is built in the function around 0x644A72. For an AI (`[player]` with a personality,
+  0x470CB8 → 0x7E9870) it takes the personality's picture. For anyone else it draws the texture ID `[player+0DCh]`
+  (0x644ADA) and, when that is -1, the small portrait of the player's civ, `[civ+0D0h]` (0x644B06..0x644B21).
+- FUN_0070904B (the start of a match) and FUN_0070A488 read each player's AvatarID setting and look it up in the avatar
+  table with 0x7A77EF (`thiscall(table, string*)`, `ret 4`). An empty name takes the branch 0x7A7838, which returns the
+  table's **first** entry. The caller writes its path in `[player+0D8h]` and its texture ID in `[player+0DCh]`, so the
+  civ's portrait is never reached. With no answer, the caller skips both writes (0x709828, 0x70AA82).
+- The save writes the path `[player+0D8h]`; the load makes the ID from it (0x8DB7C1, 0x8D2DA1), and an empty path leaves
+  the ID at -1.
+
+**The change.** The calls 0x7097DF and 0x70AA43 go to `UhcMatchPortraitLookup`, with the stock function's convention: a
+name that is not empty goes to the stock lookup, an empty one answers null. The portrait, and the loaded game, are
+stock code. The chat draws a picture at its texture's own size, read at 0x644B41: a 128 × 128 portrait came out twice as
+large as the 64 × 64 avatars, so `UhcMatchPortraitSizeHook` caps both sides at 64 before the draw.
+
+| Site | Stolen | Hook does | Continues at |
+|---|---|---|---|
+| 0x7097DF | `call 7A77EFh` | `call UhcMatchPortraitLookup` | 0x7097E4, the test of the answer |
+| 0x70AA43 | `call 7A77EFh` | the same | 0x70AA48 |
+| 0x644B6C | `mov ecx,[esp+10h]` / `mov edx,[esp+14h]` (8 B) | the same, each capped at 64 | 0x644B74 |
+
+**Why it is safe.** Both callers test the answer for null, a case the stock lookup has too (a name that is not in the
+table). The two fields are read by the chat line, the save and the load; nothing in the simulation reads them: a trace
+on two players' fields while the chat, tribute, summary and objectives dialogs and the menu were opened caught only the
+save.
+
 ### randomCivLobby
 
 **Stock: how a LAN player gets a civ.** Read with REA and capstone (2026-12-01; bundles `random-civ-a0-20261201.json`
@@ -4453,6 +4535,49 @@ and `random-civ-a1-20261201.json` in `rea/evidence/age3y-b1a1dab7/`), then in ga
 - A Random slot can only become Ready with a real civ; the start-time guard is [`civlessPlayerGuard`](#civlessplayerguard).
 - The bool setter's hook returns at once for any setting but a Ready of the local slot.
 - The verified bytes: every site above and the functions the helpers call (sites `RandomCiv*`).
+
+### randomMapPick
+
+**Stock.** Read with capstone, then traced in game (2026-12-18).
+- The generator 0xC66588 has 8 streams (`[rng+4]`, 12 bytes each), all seeded at startup with the system clock in
+  milliseconds: two starts 21.2 s apart gave 241151525 and 241172660.
+- The single player setup draws a `GameRandomSeed` (0x7A4164), which replaces the one saved in the profile. It plays no
+  part in the choice of the map.
+- At the start of a match FUN_0070904B gives each AI with a random personality one draw of stream 2, then calls
+  FUN_00833AC4(stream 2, the set, out name, mask) at 0x7091DB when the map file is a set (0x831673). That function
+  reads each map's flags ([0xDCB4AC], the numbers of players it allows), counts those with a bit of the mask, draws
+  0..count-1 (0x833BA6 → 0x4228DF) and walks to that map. Only then do all the streams take `GameRandomSeed`.
+- In a lobby game the order is the opposite: 0x7052C3 gives every stream the shared `GameRandomSeed` first, then each
+  player's game makes the same draw. It is the first draw of stream 2 after the seed, so the place is
+  `((seed * 343FDh + 269EC3h) >> 16 & 7FFFh) % count`: for the seed 27933 and 81 places that is 43, the place drawn.
+- The lobby has no launch button. When the last player is Ready, the host runs 0xA2AEBF (session): it checks that it is
+  the host and that no launch runs (`[session+0C8h]`), sends message 14h with all the settings, then message 8, the
+  launch. On message 8 (0xA2CD5C) each machine closes the settings (`[session+4Ah]`) and tells its lobby page; about 7 s
+  later 0x7052C3 takes the seed. A setting that arrives is applied without a test of that mark (0xA2D088, 0xA419D7).
+
+**The hook.** The call at 0x833BA6 goes to `UhcRandomMapPickHook`, which passes the generator, the stream, the set
+(EDI), the mask (`[esp+24h]` of the caller) and the last place to `UhcRandomMapPick`. In a multiplayer game (the
+session's vtable +6Ch, the question FUN_0070A488 asks) it runs the stock draw and only remembers the map. Otherwise it lists the maps that fit,
+by name and once each, removes the recent ones, draws among the rest with the same function and stream, and answers the
+place of the chosen map in the stock order. The generator advances by one draw, as in stock.
+
+**The host's side.** `UhcRandomMapHostLaunchHook`, in 0xA2AEBF after its tests and before message 14h is built, calls
+`UhcRandomMapHostLaunch` with the session. It reads the map file (setting 0Ah), the mask (29h) and the seed (13h) from the
+settings `[session+5Ch]`, finds the set (0x831673) and runs FUN_00833AC4 with the draw's hook in a listing mode, which
+draws nothing. It leaves out the recent maps as in single player, then walks the seeds 0..7FFFh from the shared one, an odd
+step at a time, to the first whose place is allowed. A new seed goes out through the setter 0xA2B475 (session, 13h), which
+applies it on the host and sends it to each player; message 14h then carries it again.
+
+| Site | Stolen | Hook does | Continues at |
+|---|---|---|---|
+| 0xA2AF58 | `push 14h / lea ecx,[esp+30h]` | `jmp UhcRandomMapHostLaunchHook`: the helper, then the stolen bytes | 0xA2AF5E |
+| 0x833BA6 | `call 4228DFh` | `call UhcRandomMapPickHook` | 0x833BAB, the walk to the map |
+
+**Why it is safe.** In a lobby nobody's draw changes, only the number that all of them start from, and a seed the lobby
+refuses leaves the old one. A second launch cannot start from the setter's observers: `[session+0C8h]` is set before the
+hook. The answer is always a place the stock walk accepts (0..count-1 of the maps that fit). The caller
+reloads ECX, EDX, EBX and EBP after the call. The file name of the chosen map goes into the game's settings (0x70921D)
+before the world is made, so a saved or recorded game names the map, not the set.
 
 ### civlessPlayerGuard
 
@@ -4769,6 +4894,24 @@ An override ROF (`[[ua+6Ch]+28h]`) is not divided: the stock code uses it in pla
   code on every machine, and the log never feeds back.
 - Not covered: the panel's ROF text and the AI's own damage estimate read the data's ROF.
 
+### desperateFight
+
+**The interval.** A filter of the shared ROF reads (`rofreads.h`, the five reads of the tactics ROF described under
+`containedUnitsROF`), after `containedUnitsROF` and `numberOfShots`: the value those two give is divided by the factor.
+The read at an attack's start (0x4A1189) also sets the rate of its animation, so the swing or the shot plays faster too.
+The filter's gate is open only while some proto has the tag or a tech gave the ability to one; a unit without it costs
+one look at a table by proto ID.
+
+**The factor.** At each read: hit points `[unit+64h]` over the 100 % of the unit (the max of 0x480408, or
+`overhealHitpointBars`' reference for a unit it marks). The steps are kept sorted, lowest threshold first, and the first
+one above the unit's share decides. Nothing is stored on the unit, so a save, a transform or a conversion need nothing,
+and every machine reads the same hit points at the same step.
+
+**The tech switch** (`protoswitch.h`, shared with the other passive abilities). The Data subtype runs on the player's copy
+of the proto, and the new state is kept by that copy's address, with its proto ID as a guard, as `dodgeAnyUnit` does. The
+table is cleared when the data loads, which every match start and every load of a saved game do, and the game then runs
+the techs' effects again.
+
 ### numberOfShots
 
 **Stock.** An attack (vtable 0xB96278) fires one shot per cycle. A cycle begins at 0x4A1185: `[ua+78h]` = now, and the
@@ -5072,6 +5215,49 @@ later one wins): `PowerShots` 1..50; cleared on every data load.
 - Cost: one compare of a global at each Attack tag of a power's attack after its first shot; a map lookup when some
   action has the tag. Nothing for ordinary attacks (they never reach 0x4B7766).
 
+### attackTargetLock
+
+**What the engine does when the target moves (2026-12-18, capstone on the stock exe; throwers sampled every 8 ms in
+game).** The attack update FUN_0048A330 makes three tests on a live target before its state switch: the attack the
+tactic would use on it now (0x489ECC at 0x48A570; another one than the action's → 0x4E5346, an order for that attack),
+in range (vtable `+CCh` with `[ua+24h]`, the answer in BL) and seen by the player (0x48A605, else setState(0Fh)). Then, by
+state `[ua+61h]`:
+- **1, the attack animation.** Flag 15h is set as it begins and cleared by its first `Attack` tag. While it is set,
+  0x48A675 does not look at BL: [O] a thrower whose target walked off as the animation began still threw, with the target
+  8 m past the range, and hit it. After the tag, BL = 0 ends the attack (0x48BFC7, setState(0): the unit walks).
+- **0Ch and 15h, the wait for the next shot** (idle or reload animation): BL = 0 ends it the same way. The unit then has to
+  walk into range again, and a target as fast as the unit is never caught.
+
+So the shot under way is lost to two other things: the first test, when the target comes so close that the tactic picks
+the hand attack ([O] 68 of 140 set-ups against targets walking in and out), and the sight test, when the target leaves the
+thrower's own sight, 3 m past its range ([O] 10 of 140).
+
+**The hooks** (`hooks/targetlock_hooks.asm`, `features/targetlock.cpp`), both for an action with `<TargetLock>M`:
+- **0x48A5CD** (`cmp dword ptr [esi+34h],1 / mov bl,al`, 6 bytes; the jmp at 0x48A7C7 lands on its head), when the range
+  answer is "no" in state 1, 0Ch or 15h: the same function is asked with `[ua+24h]` + M, and its "yes" goes to BL. The wait
+  then ends in setState(1) where the unit stands (0x4A14DD), and the rest of the animation after a shot plays out. A "no"
+  in state 1 with flag 15h set leaves through the stock setState(0) at 0x48BFC7: M is also the limit of a shot under way,
+  which stock does not have.
+- **0x48A585** (`cmp eax,[ecx] / jne 4E5346h`, 8 bytes), when the tactic's attack is another one: in state 1 with flag 15h
+  set the update goes on at 0x48A58D with the attack under way. "No attack at all" (below 0: the target is no longer an
+  enemy) is tested before it and stays stock.
+
+State 0 is not touched: an attack starts only in range. A new order, a stun or a dead target never reach these tests. The
+shot is aimed at its launch, at where the target is then, and damages what stands there as any other shot: there is no
+range test at the launch.
+
+**Tags.** `TargetLock`, 0 to 100 metres (empty = 4), read through the shared action tag hook from a `<ProtoAction>` or a
+tactics `<action>` (the later one wins), kept by `{proto ID, action name index}` and cleared on every data load.
+
+**Why it is safe.**
+- Both sites, the continuation bytes after them, 0x4E5346 and 0x48BFC7 are verified; the hooks relocate nothing, and
+  0x48BFC7 runs with the frame it has at its stock uses (0x4F6FAC, 0x4E6CE3).
+- Deterministic: the decision reads the unit action, the positions and the data, with the game's own range function. The
+  sight test is the one the simulation makes for every attack. Nothing is kept, so nothing is saved. Every player needs the
+  same line and data.
+- Cost: a compare of a global per attack update and, for a target out of range or another attack only, a map lookup and
+  one range question.
+
 ### turretArc
 
 **What the engine has (2026-11-24, REA on the stock exe, capstone sweeps, read breakpoints and the key's own log in
@@ -5344,11 +5530,15 @@ keymap and reset with it. Each of the three panels that lay out train and build 
 FUN_0046188E, the native panel FUN_009ACAF4, the trade route panel FUN_009B687E) sets a button's click command and then
 its shift-click; a `jmp` over the shift-click's `lea` (0x4625D3, 0x9AE07D, 0x9B7EBF) reads the click
 (`trainInSelectedByID(<proto>, 1)` or `uiBuildMode(<proto>)`) with EDI the button, and records the proto's key for that
-gadget. Those three hooks and the draw slot are the shared button corner text (`buttoncorners.*`,
+gadget. The modes of the selected units (limber, bombard) are laid out by another function, 0x996B04..0x996FB5, on buttons
+of the command panel's own grid, so it has a fourth `jmp`, at 0x996EF5, which reads the mode's ID at `[esp+20h]` (the
+click command, `squadMode(<mode>, ...)`, is empty for the mode in use). A mode's key comes from the cache its tooltip
+reads, `[db+5D40h]`, by 0x7F0277. Without that hook a mode's button kept the letter of the train or build button shown
+there before. Those four hooks and the draw slot are the shared button corner text (`buttoncorners.*`,
 `hooks/buttoncorners_hooks.asm`, `AddButtonCornerText`), which researchLimit also writes on research buttons. The
 button class's vtable 0xB90A30, slot `+10h`, points at a function that runs the stock gadget draw 0x443036 and then,
 for a recorded button, a text drawable of its own (made by the UI manager `[[0C66244h]+44h]` vtable `+14h(1)`,
-font `Arial Outlined 12` from the font manager 0x58EBA5, colour 0x5BF372, text 0x593DA0), sized to the letter's box
+a smaller copy of the font `Arial Outlined 12`, below, colour 0x5BF372, text 0x593DA0), sized to the letter's box
 (vtable `+10h`) and placed at the button's corner `[g+30h]`, `[g+34h]` (vtable `+18h`, the call the gadget draw uses
 for its own text). The tooltip lookup FUN_008F8F5E also searches the context `game` (the hook of customHotkeyContexts
 at 0x8F9696, written by either key). The key lookup FUN_00AB481D finds the proto's `tis("X")` in each keymap command
@@ -5358,6 +5548,12 @@ The lookup's one call of that test, 0xAB490B, calls a case-blind search with the
 test's other callers keep the exact compare. **Why it is safe:** UI text on the UI thread; a record holds the gadget's handle
 `[g+0Ch]`, whose generation changes when a panel is rebuilt, so a new gadget at an old address shows nothing until
 the panel lays it out.
+
+**The letters' font.** The font files have no outlined font smaller than `Arial Outlined 12`, and for a name they lack the
+lookup 0x58EBA5 gives `Arial 10` (0x5C4537), with no outline. So the first letter drawn adds a font to the manager
+(`[0C66044h]+8DECh`): the 24h bytes of values of `Arial Outlined 12` (`[font+10h]`, after the resolution's override), with
+4/5 of its height (14 becomes 11 at 1920 x 1080), through 0x544811, which the credits screen calls at 0x8A3233 for fonts
+of its own. A font is its number in the manager's list, so it is looked up by name (0x58EB1F) for each new drawable.
 
 ### civSpecificTechText
 
@@ -5369,6 +5565,145 @@ tech tree `[db+5D9Ch]`, NodeData `+8`, `+0Ch`, `+10h`, rebuilt when the tree cha
 copy resolved by 0x470446 with a stand-in proto that has the flag. The civ is, in a card's rollover, the civ of the
 home city it is built for; else the local player's (0x407E8A, 0x4539D3); else, outside a game, the first civ keyed `E`.
 The copy is cached per (ID, civ).
+
+### cardCountBadges
+
+**Stock** (capstone, checked in game). The object `[[0xC66234]+920h]` holds the handles of the home city's small pictures,
+loaded by name at 0x5C1F1B..0x5C1F69: `+194h` `2ships_hc_icon`, `+198h` `2x_hc_icon`, `+19Ch` `infinity_hc_icon`. Three
+panels copy them when they are built, and no other code reads `+198h`:
+
+| Panel | Copy of x2 | Where it is chosen | Stock rule |
+|---|---|---|---|
+| In a match (FUN_009A5205) | `[panel+404h]` | 0x9A5309..0x9A532E | x2 when the sends left, `[card+20h]`, are more than 1 |
+| The card tree: "View All Cards", and the cards to choose from in "Build a Deck" (FUN_009A1DC9) | `[panel+1E8h]` | 0x9A1E54..0x9A1E9A | x2 when `<maxcount>`, `[card+4]`, is exactly 2 |
+| The deck's rows in "Build a Deck" | `[panel+43Ch]` | 0x99FC38..0x99FC81 | the same as the card tree |
+
+A negative `<maxcount>` takes the infinity picture in all three. The picture goes to the badge's gadget by its handle
+(0x593D42).
+
+**The change.** Each hook stands on the load of the x2 handle (with the compare before it in the two lists) and asks
+`UhcCardBadge(number, x2)`: 2 gives the stock handle; 3 to 9 the handle of `ui\uhc\badges\<n>x_hc_icon`, asked once with
+the game's own lookup 0x58E3EB; 10 or more the one of 9. The lookup answers a handle for a file that does not exist too,
+so the file is looked for first, and a missing one leaves x2.
+
+| Site | Stolen | Continues at |
+|---|---|---|
+| 0x9A5328 | `mov ecx,[ebx+404h]` (6 B) | 0x9A532E, `push ecx` |
+| 0x9A1E8B | `cmp eax,2` / `jne 9A1F16h` (9 B) | 0x9A1E9A, `push ecx`; below 2, 0x9A1F16 |
+| 0x99FC72 | `cmp eax,2` / `jne 99FCFDh` (9 B) | 0x99FC81, `push ecx`; below 2, 0x99FCFD |
+
+### sliderArt
+
+**Stock** (capstone). Every slider has the same pictures, whatever the interface file says. The constructor loads the two
+track pictures by name, `slider_background_vertical_18` into `[slider+1BCh]` (0x5BE44C) and `slider_background_horizontal_18`
+into `[slider+1C0h]` (0x5BE46C). The thumb's handle `[slider+1B8h]` starts at -1, and the first drawing loads
+`slider_pip_vertical` or `slider_pip_horizontal` when it is negative (test 0x46B72B, load 0x5BE5DC). The exe has no string for
+`sliderPipArt`, `sliderAreaArt` or `sliderPipTextureCoords`, which the stock interface files write: they are ignored.
+
+**The change.** The head of the family's attribute reader 0x5CDFCD, `thiscall(slider, XML node)`, the slot +A8h of its three
+classes (0xB8AC80, 0xB91170, 0xB920D8). It runs once per gadget, after the constructor and before the first drawing. The hook
+reads `barTrackArt` and `barThumbArt` with the game's own reader 0x6288D7 and writes the handle of each picture (0x58E3EB)
+into the fields above, so the thumb's lazy load finds it set. A slider without the attributes is left as it is. The lookup
+gives a handle for a file that does not exist too, so the file is looked for first. The names are new ones on purpose:
+honouring `sliderPipArt` would change the bars of the files that already write it.
+
+| Site | Stolen | Continues at |
+|---|---|---|
+| 0x5CDFCD | `push esi` / `push edi` / `mov edi,[esp+0Ch]` (6 B) | 0x5CDFD3, `push edi` |
+
+**Why it is safe.** Nothing runs per frame. ECX is kept; EAX and EDX are written by the stock code before it reads them.
+
+**The pictures.** A vertical bar draws the left 0.5625 of the track's picture over its whole width (texture coordinates 0, 0,
+0.5625, 1 at 0x5BE873), and all of the thumb's.
+
+### wheelScrollsText
+
+**Stock** (capstone). A wheel step is an event of type 1, with 120 per step in `[event+20h]`, up positive. The UI turns it into
+the gadget event 12h (up) or 13h (down) at 0x6D0C3E and looks for a reader (0x436198). The `formatText` gadgets have none, so
+the bar of a text (textScrollBar, its handle in `[text+158h]`) answers clicks and drags only.
+
+**The change.** The hook stands at 0x6D0C3E, before the search. From the gadget under the cursor (`[manager+84h]`) it goes up
+through the parents to a `formatText` (vtables 0xB889A0 and 0xB90ED0). If that text has a bar that is shown and has a range
+(`[bar+140h]` - `[bar+144h]`, in rows), it moves the position `[bar+13Ch]` (0 to 1) by the rows asked for and calls the bar's
+"value changed" (vtable +1Ch, 0x4353BA), as a drag does. The step ends there, through the stock exit 0x6D0C61 of a step that
+had a reader. Any other step goes on as in the stock game.
+
+| Site | Stolen | Continues at |
+|---|---|---|
+| 0x6D0C3E | `mov ecx,[0C66244h]` (6 B) | 0x6D0C44, or 0x6D0C61 when a text moved |
+
+**Why it is safe.** The only way in is the `je` at 0x43AAED. EBX, ESI, EDI and EBP are kept; EAX, ECX and EDX are written before
+they are read. It runs once per wheel step.
+
+### levyMessages
+
+Calling a levy is the action CommandResearch (type 38h, start 0x9D543F, the order `commandResearch(command, unit)`): it
+takes the cost and research points of the command's `<associatedtech>` (`[record+20h]`, records of 4Ch bytes in
+`[db+2968h]`) and, at its end (0x9D571C in the state function 0x9D5586), runs the command's text through 0x8D281F. It never
+activates the tech. A tech's `TextOutput` effect (vtable 0xB96A40, apply 0x7FBC8D) runs only when the tech becomes active
+(0x94CF27), which is what makes the command available: while the match loads for a starting tech, in the middle of it for
+a levy that an age turns on. So the text came at the wrong moment, or where nobody could see it.
+
+- **0x7FBC8D** (the effect's apply, 5 bytes): for a tech linked to a command whose text starts with `spawnUnits`, it
+  returns at once. Triggers already activate techs without these texts (the effect's byte `+8` is 2, a bit of the
+  activation's last argument).
+- **0x94D120** (the activation's test of the flag `YPNoTextMessage`, the call of 0x44D863): true for such a tech, so
+  "... has been researched" is left out too.
+- **0x9D5743** (the call of 0x8D281F): runs the command, then each `TextOutput` effect of the tech's definition
+  (`[def+24h]`, count `[def+28h]`) through the stock apply with the caller as its player.
+
+The commands are read from the records each time (a few hundred, only when a text or the line would print), so a data
+reload needs nothing. Nothing is saved, and the simulation does not change.
+
+### researchInAllSelected
+
+The panel's button of a tech runs `researchByID(tech, unit, player)` (0x7DF3F9) and that of a command with an
+`<associatedtech>` runs `commandResearch(command, unit)` (0x7DB932), both with the one building the panel shows, from the
+command panel, the native panel and the trade route panel. Each sends one order, checked and paid when it runs. The
+hotkey command `researchTechInSelected("X")` (0x7DF54D) already goes through the selection.
+
+- **0x7DF3F9 and 0x7DB932** (the heads, 5 and 6 bytes): the stock handler runs first, for the building clicked. Then, if
+  the tech has the flag and that building is in the local player's selection, the same stock order goes out for every
+  other selected building of the player that is finished, has the tech or the command in its proto (`[proto+E8h]`, kinds
+  1 and 2) and passes the panel's own tests: 0x4C5725 and 0x4C6968 for a tech; for a command, the linked tech active
+  (0x480476), not in progress there (0x4C60AA), not used there (0x447F3C), and its prerequisite command used. The call
+  from `researchTechInSelected` (return address 0x7DF685) is left alone: it loops already.
+- **0x94C4A5 and 0x94C285** (the heads, 5 and 8 bytes): the first marks a tech as being researched, the second writes its
+  progress, and the can-research test refuses a tech with either. Stock leaves both alone only for
+  `UniqueProtoUnitInstance`. A flagged tech with `YPInfiniteTech` gets the same: the mark is not set and the progress is
+  written as 0, so it can run in several buildings and be queued again in one. Clearing the mark is stock's, at the
+  research's first update. The 0 matters for a game saved without the key while the tech ran: its progress byte
+  (`[status+20h]`) is in the save, and left alone it would keep the tech "not ready" for the rest of the match.
+
+**Why it is safe.** Only stock orders are sent, from the PC that clicked, so every PC runs the same ones. The second pair of
+hooks is a rule of the match and depends only on the data, so every player needs the key and the same techtree. Nothing is
+saved.
+
+### timedTechs
+
+Stock has no time limit for a tech, and a building's population room is always its proto's: a unit that starts to count
+(FUN_0049865D) adds `[proto+D4h]` to the player's raw room `[player+74h]` and sets bit 11h of its flags, one that stops
+(FUN_004717F4) takes it back. Both go through 0x506A5F, `thiscall(player, delta)`, which also has the player's techs
+looked at again. A `PopulationCapAddition` effect changes the proto, so every unit of it.
+
+- **0x9E637B** (the call of the activation 0x94CF27 at the end of a Research action, 5 bytes): the only place that has both
+  the tech and the building, `[action+10h]`. The wrapper runs the stock activation, then, for a tech with
+  `<BuildingPopulation>`, adds that room through 0x506A5F and writes a marker on the unit (stat 73h: the tech, the end in
+  game time, the room).
+- **After each world update**, for each marker: the room is taken back when the time is over, when the unit is gone or
+  when a transform in place ended its markers; a unit with a new owner takes its room to them. The raw room is saved by
+  the game and so are the markers, so a load only reads the markers again and adds nothing.
+- **The can-research test** refuses a tech in a building that has its marker. A tech with `YPInfiniteTech` stays
+  available in the others.
+- **A tech researched once** needs no marker for its other effects: stock saves the time of the activation in the
+  player's status entry, `[entry+1Ch]`. At the end the key calls removeEffects 0x94DCB2 (unless the tech has
+  `YPForceUnapply`, with which the next call does it), set unobtainable 0x94CDB3 and set obtainable 0x94C33A. Set
+  obtainable alone does nothing on an active tech, since its "obtainable" bit is still set.
+
+A save loaded from inside a match reads the protos again but not the techtree, so the tags read from it are kept.
+
+**Why it is safe.** Everything runs in the simulation, on game time and in ID order, so every PC does the same; the
+rollover and the panel row only read. Every player needs the key and the same techtree.
 
 **The card rollovers.** FUN_007103CE ("Build a Deck" 0x9A0714, the shipment panel 0x9A61B7, the deck dialog 0x9A7A1E),
 FUN_00710991 (the card tree, "View All Cards", 0x9A23EF) and the home city tech rollover FUN_00710239 (the purchase
@@ -6819,6 +7154,28 @@ A fourth argument can name an arrival clip. The world tick watches the units fro
 command and sends the clip once a unit that actually travelled returns to Idle in the configured
 tactic. An action other than Move, MoveByGroup or Idle ends the watch.
 
+The optional directional start pair uses the cross and dot products of the horizontal
+forward vector and the first waypoint. A 30 degree cone keeps the straight start.
+With this pair the arrival watcher tolerates a 100 ms idle gap between waypoints.
+
+The optional seventh argument `pmSteps` registers a shared Granny sample observer for
+a flat 24-bone character rig. The world tick discovers matching units twice a second.
+For each stationary unit in the configured tactic it tracks heading changes across
+the wrap at 180 degrees. A change under 3 degrees at rest is followed with no gesture:
+the game corrects the heading by about 1 degree when a unit arrives. In Idle the observer holds the displayed heading through
+the reach and lift. It eases the root through the arc and offsets the wheels against
+the parent rotation. A two-segment solver follows the two hand contacts of the
+flat rig and alternates the planted foot. A new turn during the pivot can reuse
+the raised pose. During another stationary action a short turn uses the last hip
+position to choose between the rear stance and a side step with weight transfer.
+The observer saves the 24 displayed character transforms per unit. A hip discontinuity
+or a move from the side starts a 450 or 550 ms blend with staggered feet. An interrupted
+blend starts from the last rendered pose. The overlay drops stale snapshots and
+resets on a tactic change. It sends no commands. The selection ellipse is drawn from
+the unit's heading and so leads the figure during a turn; the code that draws it is
+not located (the decal effects are loaded at `0x7F0CE3`). The transport rig uses authored
+transition clips from the tactic file. See `grannyhooks.cpp` for the shared callback.
+
 ### autoScout
 
 **Who scouts.** The data decides: a unit scouts while its current tactic is the key's (`AutoScout` by default). The
@@ -7005,7 +7362,11 @@ then the hook re-executes the three instructions and goes on at 0x4ECEA6 or 0x6A
 whole tick and the hook leaves through the epilogue 0x4ED224:
 - **Active resources:** every resource the target holds above 1e-6 for which the gatherer has a rate. If the gather
   action has `<Rate resource=...>` entries for the target, a resource's rate is its own entry (0x8EF4E9, for the
-  current and the base proto); else every resource takes the plain rate (0x487C45). A herdable (proto action flag 4)
+  current and the base proto); else every resource takes the plain rate (0x487C45). A `WorkRate` effect reads and writes
+  the first entry of the building's type, whatever its resource (0x49EBB3, 0x5FA2FC). When that entry is a plain one (a
+  tactics file's line counts), the resource entries never see the effect, so the key multiplies their current rate by the
+  plain entry's rate now over its rate in the base proto. When it is a resource entry, the effect already changed it and
+  nothing is multiplied. A herdable (proto action flag 4)
   skips a resource it has no `CarryCapacity` for or is full of.
 - **The split:** each active resource gets its rate divided by the number of active resources, then the stock formula,
   ((cur - base) + k x base) x `[world+318h]` x the Gathering dance (0x4ECD39) x the `resourceGatherAuras` factor for
@@ -7043,7 +7404,7 @@ nine herdables fattening): 587.7 and 643.2 fps on, 600.3 and 584.6 off (within t
 ### herdWalkAwayFix
 
 **The walk-away.** In the gather tick's cold path, a herdable gathering into its own inventory that is full and whose
-target is the LivestockPen proto (`[db+6030h]`), the paddy (`[db+607Ch]`) or of the abstract type 5Bh
+target is the LivestockPen proto (`[db+6030h]`), the `Farm` (`[db+607Ch]`) or of the abstract type 5Bh
 (`AbstractTypeHerdableMagnet`, 0x44CAC4) is sent away: 0x6A8C8B..0x6A8C9C `push 0 / push 6.0f / push targetId / call
 4E3A37h`, the flee move (`thiscall(mgr, targetId, distance, flag)`, `ret 0Ch`, a point away from the unit with the
 synced RNG), then the tick returns; any other full herdable ends its action (state 0Ah, 0x6A8CAB).
@@ -8468,6 +8829,28 @@ REA and tried in game (docs/engine-symbols.md, "Culture UI: the style switch dur
 - Cost: one compare per textured draw with no style; with one, a world check and a table load. `perfprobe.py` with a
   style active against the key off, the same skirmish: no change beyond the run-to-run spread (795 / 748 fps; UHC.dll
   0.2 % / 0.1 % of the main thread's samples).
+
+### lowHitpointHeal
+
+**Seeing the loss.** Every loss of a hit passes through the add-HP function 0x4823A3 with a negative amount: TakeDamage's
+subtraction (0x49B822), so melee, shots, area damage, the ticks of `damageOverTime` and the trigger damage effects. The
+hook there is shared with the overheal keys; `AddHpLossObserver` (`hploss.h`) lists the keys that want each loss. It can
+run inside an update over the unit's own actions, and the loss is not applied yet, so the key only notes the unit's ID.
+
+**The heal** is done after the world update of that step (`worldtick.h`, after the ticks of `damageOverTime` and
+`detonationDeath`). A noted unit heals when it has hit points left, its dead bit (11) is clear, vtable slot A4h says it is
+alive, it is built (0x44DDB4), its current action `[[unit+58h]+24h]` is not the knocked-out one (type byte 2Bh at `+60h`)
+and it is under its threshold. A unit the step killed has 0 hit points, so it is never brought back. The heal is the
+stock setter 0x4820A1 with flag 0. A unit still under its threshold while its cooldown runs stays noted and is looked at
+after each step, so it heals when the cooldown ends; any other is forgotten until its next loss. The noted IDs are in an
+ordered set, so every machine walks them in the same order.
+
+**The cooldown** is the game time of the last heal, in a marker of stat 72h on the unit (`savedmarkers.h`), which the
+game saves and loads. It is the only copy. When another game is running (another world, the time going back, the step
+count jumping) or a tech turned the ability on, one walk over the units notes those that have it, so a unit that was
+already under its threshold is seen without a new loss.
+
+**The tech switch** is `desperateFight`'s (`protoswitch.h`).
 
 ### impactBoneFix
 

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "Edit(//c/Program Files (x86)/Steam/**)",
+      "Edit(/docs/porting-code/**)",
+      "Edit(/src/generated/**)",
+      "Edit(/tools/modder-tool/modder_tool/catalog.json)",
+      "Edit(/tools/modder-tool/packs-index.json)"
+    ],
+    "ask": [
+      "Bash(git push)",
+      "Bash(git push *)",
+      "PowerShell(git push)",
+      "PowerShell(git push *)"
+    ]
+  }
+}
