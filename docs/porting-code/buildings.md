@@ -5038,7 +5038,7 @@ Contract: [trainTimeIncrease](../porting-to-another-dll.md#traintimeincrease).
 
 Besides the core helpers, it needs: [`prototags.h`](helpers.md#proto-tags).
 
-Sites: `XmlText` `0x402733` (9 B), `XmlAttribute` `0x598F37` (16 B), `TrainEnqueueTail` `0x9EB2F6` (12 B), `TrainEntryCancelHead` `0x9EB363` (8 B), `TrainCancelRefundLoop` `0x9EB56B` (13 B).
+Sites: `XmlText` `0x402733` (9 B), `XmlAttribute` `0x598F37` (16 B), `MaintainCycleStartTail` `0x9E2A42` (8 B), `TrainEnqueueTail` `0x9EB2F6` (12 B), `TrainEntryCancelHead` `0x9EB363` (8 B), `TrainCancelRefundLoop` `0x9EB56B` (13 B).
 
 ### src/features/traintimeincrease.cpp
 

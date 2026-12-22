@@ -31,7 +31,7 @@ A new test video counts as a change: a feature filmed again in WoL moves back to
 
 | Date and time | Key | What changed | Status |
 |---|---|---|---|
-| Saturday 2026-12-19 15:54 | [`trainTimeIncrease`](#traintimeincrease) | Added. `<TrainTimeIncrease>N</TrainTimeIncrease>` in a proto makes the unit take N % longer to train, or to spawn from a citadel's Maintain, for each one of it the player already has. | The tag on the protos that want it. |
+| Saturday 2026-12-19 18:31 | [`trainTimeIncrease`](#traintimeincrease) | Added. `<TrainTimeIncrease>N</TrainTimeIncrease>` in a proto makes the unit take N % longer to train, or to spawn from a citadel's Maintain, for each one of it the player already has. | The tag on the protos that want it. |
 | Friday 2026-12-18 22:50 | [`moveStartAnimation`](#movestartanimation) | Filmed in WoL, with a control. Plays a one-shot animation before the selected idle units begin marching. | The named clip in the unit's anim file. The Cuban Leather Cannon pack supplies the example below. |
 | Friday 2026-12-18 19:55 | [`trimDecks`](#trimdecks) | Added. A deck saved with more cards than its home city's limit loses the cards past it, from its end or its start: `trimDecks end` cuts a 25-card deck of a 22-card civ to its first 22 cards. | Nothing. |
 | Friday 2026-12-18 19:21 | [`attackTargetLock`](#attacktargetlock) | Added. An attack with `<TargetLock>M</TargetLock>` holds its target up to M metres past its range while it waits for its next shot and prepares it, so a grenadier throws at a target that walks off instead of starting again. | The tag on the attacks that want it (the Grenadier's three `Grenade...RangedAttack` in `wolInfantryRangedGrenadier.tactics`). |
@@ -3253,6 +3253,11 @@ room above 100 % grows. [Full video (MP4)](media/overhealHitpointBars-maxonly-wo
 *In WoL, the same tech with the stock subtype `Hitpoints`:* HP and InitialHitpoints go to 151.5, so the unit stays at 100 %.
 [Full video (MP4)](media/overhealHitpointBars-maxonly-wol-control.mp4).
 
+- **Hitpoints techs (2026-12-22):** the stock subtype `Hitpoints` on a marked unit applies to `InitialHitpoints`, the 100 %, and the
+  units that stand gain what it gains; `MaxHitpoints` keeps its proportion. Stock added the gain of the max to both: +50 % on
+  150/165 gave 232.5/247.5, now 225/247.5. `Absolute` and `Assign` amounts are HP at 100 %: +200 on 200/220 gives 400/440.
+  Unmarked units are as in stock. Tested in WoL with `BasePercent` and `Absolute`, on standing, damaged and overhealed units and
+  through a saved game; not tested: a removed tech, multiplayer.
 - **`MaxHPOnly`:** the tech Data subtype that writes only MaxHitpoints. Units keep their HP and new ones keep InitialHitpoints.
 - **Tested in WoL (2026-11-06):** 135.85 -> 164.45 with HP 122.9, kept by a saved game; a marked House showed 1290/1200 and a Caravel
   850/800, both with the Overheal row, HP written in memory. Not tested: auto-repair above 100 %, multiplayer.
@@ -10030,7 +10035,7 @@ increasingTrainBlocks [log]
 
 *Makes a unit take longer to train, or to spawn from a Maintain action, the more of it the player already has.*
 
-**Added:** Saturday 2026-12-19 15:54
+**Added:** Saturday 2026-12-19 18:31
 
 ```
 trainTimeIncrease [log]

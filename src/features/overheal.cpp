@@ -19,7 +19,7 @@
 // unit then shows a full bar and '150/150', an overhealed one a full bar and '165/150'. The base
 // of the '(%d+%d)' split becomes the database proto's InitialHitpoints.
 //
-// Display only: 0x45F295 and 0x480408 themselves stay stock, so the heal search, transforms,
+// Display only, but for the last paragraph here: 0x45F295 and 0x480408 themselves stay stock, so the heal search, transforms,
 // modifiers, AI queries and triggers still use the max, and nothing depends on the local player.
 // The floating bar is not drawn past 100 %, and the group average stays clamped at 1.
 //
@@ -48,6 +48,9 @@
 // written with the calls of the stock "Group Health" row (0x69A9D3), whose label is a literal too.
 // The label is the text after '=' ('_' for a space; UTF-8 or ANSI), or a string table entry when it
 // is a number.
+//
+// The Data subtype Hitpoints of a marked proto applies to its InitialHitpoints, not to MaxHitpoints
+// (UhcOverhealHitpointsTech): an upgrade of 50 % takes 150 / 165 to 225 / 247.5, not to 232.5 / 247.5.
 #include <windows.h>
 
 #include <cstdint>
@@ -241,6 +244,8 @@ void UhcOverhealInfoMaxHook();
 void UhcOverhealTextStatHook();
 void UhcOverhealTextStatSplitHook();
 void UhcOverhealPortraitHook();
+void UhcOverhealHitpointsApplyHook();
+void UhcOverhealHitpointsUnapplyHook();
 float UhcOverhealReferenceOf(const char* unit);  // overheal_hooks.asm, cdecl; the max for an unmarked unit
 std::int32_t UhcOverhealMarked(const char* proto);
 
@@ -490,7 +495,59 @@ void ChangeMaxHpOnly(char* proto, const char* base, float amount, std::uint8_t r
   }
 }
 
+// The stock Data subtype Hitpoints on a marked proto. Stock computes the new MaxHitpoints and adds its gain to
+// InitialHitpoints and to the HP of the units that stand, so with MaxHitpoints = 1.1 x InitialHitpoints a 1.5
+// BasePercent gives 150 + 82.5 = 232.5 HP at 100 %, not 225. For a marked proto the effect applies to
+// InitialHitpoints, the 100 %, against the base proto's own, and the units gain what it gains. MaxHitpoints keeps its
+// proportion: BasePercent and Percent already do (stock's own value); Assign and Absolute, which are amounts of HP,
+// set it to the new InitialHitpoints by the ratio the two had before.
+constexpr std::uint32_t kProtoInitialHp = 0x9C;
+constexpr std::uint8_t kRelativityPercent = 0;
+constexpr std::uint8_t kRelativityBasePercent = 2;
+using RescaleHpFn = void(__thiscall*)(void* world, std::int32_t player, std::int32_t proto, float before, float after);
+const auto kRescaleHp = reinterpret_cast<RescaleHpFn>(0x00A0036E);
+int g_hpTechLogLines = 0;
+
 }  // namespace
+
+extern "C" {
+// From the two Hitpoints hooks, with the new max already in [proto+98h]: 1 when the effect was applied here (a marked
+// proto), 0 for the stock code.
+std::int32_t __stdcall UhcOverhealHitpointsTech(char* proto, const char* base, float oldMax, float amount,
+                                               std::uint32_t relativity, std::int32_t player, std::int32_t unapply) {
+  auto* max = reinterpret_cast<float*>(proto + kProtoMaxHp);
+  auto* initial = reinterpret_cast<float*>(proto + kProtoInitialHp);
+  const float newMax = *max;
+  *max = oldMax;  // marked as it was before the effect
+  const bool marked = UhcOverhealMarked(proto) != 0;
+  *max = newMax;
+  if (!marked) {
+    return 0;
+  }
+  const float before = *initial;
+  const auto kind = static_cast<std::uint8_t>(relativity);
+  kEffectValue(kind, initial, *reinterpret_cast<const float*>(base + kProtoInitialHp), amount, unapply != 0);
+  const float after = *initial;
+  if (kind != kRelativityPercent && kind != kRelativityBasePercent) {
+    *max = after * (oldMax / before);  // before > 1e-6: the proto was marked
+  }
+  if (g_uhcOverhealLog != 0 && g_hpTechLogLines < 200) {
+    ++g_hpTechLogLines;
+    const char* name = *reinterpret_cast<const char* const*>(proto + 0x10);
+    uhc::Log(L"overhealHitpointBars: Hitpoints on %hs, player %d, relativity %u, amount %g%ls: 100 %% %g -> %g, max "
+             L"%g -> %g",
+             name == nullptr ? "?" : name, player, relativity, static_cast<double>(amount),
+             unapply != 0 ? L" (removed)" : L"", static_cast<double>(before), static_cast<double>(after),
+             static_cast<double>(oldMax), static_cast<double>(*max));
+  }
+  const char* game = *reinterpret_cast<const char* const*>(0x00C66234);
+  void* world = game == nullptr ? nullptr : *reinterpret_cast<void* const*>(game + 0x13C);
+  if (world != nullptr) {
+    kRescaleHp(world, player, *reinterpret_cast<const std::int32_t*>(proto + 4), before, after);
+  }
+  return 1;
+}
+}
 
 namespace {
 bool g_unitInfoOn = false;  // the key applied: unitinfo.h answers
@@ -551,7 +608,8 @@ Outcome ApplyOverhealHitpointBars(const Config& config) {
                   &sites::kOverhealStatMax, &sites::kOverhealStatBase, &sites::kOverhealInfoProto,
                   &sites::kOverhealInfoBase, &sites::kOverhealInfoMax, &sites::kMaxHitpointsGetter,
                   &sites::kHealthRatio, &sites::kInitialHitpointsTag, &sites::kMaxHitpointsTag, &sites::kIsA,
-                  &sites::kIsATrue})) {
+                  &sites::kIsATrue, &sites::kHitpointsApplyCase, &sites::kHitpointsUnapplyCase,
+                  &sites::kHitpointsRescale, &sites::kHitpointsRescaleBuilt, &sites::kEffectValueApply})) {
     return Outcome::kFailed;
   }
   if (segment && !VerifyAll("overhealHitpointBars segment",
@@ -577,7 +635,7 @@ Outcome ApplyOverhealHitpointBars(const Config& config) {
   g_uhcOverhealLog = log ? 1 : 0;
 
   // Each hook re-does the stolen instruction with the reference in place of the max, then jumps
-  // to the instruction after it.
+  // to the instruction after it. The last two are the simulation's: the Hitpoints techs of marked protos.
   const Hook hooks[] = {
       {0x0045FAAF, 5, &UhcOverhealBarHook},       // call 45F295h: the floating bar's fill
       {0x004C5014, 5, &UhcOverhealGroupHook},     // call 45F295h: the selection group's average
@@ -586,6 +644,8 @@ Outcome ApplyOverhealHitpointBars(const Config& config) {
       {0x004D7615, 6, &UhcOverhealStatBaseHook},  // fld [eax+98h]: the stat row's base
       {0x009AFA2A, 6, &UhcOverhealInfoBaseHook},  // fld [ecx+98h]: ObjectInfo's base
       {0x009AFA4E, 5, &UhcOverhealInfoMaxHook},   // call 480408h: ObjectInfo's max
+      {0x008F97CD, 7, &UhcOverhealHitpointsApplyHook},    // fld [ebp] / fsub [esp+48h]: applyData, Hitpoints
+      {0x008FB091, 6, &UhcOverhealHitpointsUnapplyHook},  // fld [ebx] / fsub [esp+44h]: unapplyData, Hitpoints
   };
   for (const Hook& hook : hooks) {
     if (!WriteJmp(hook.va, reinterpret_cast<const void*>(hook.target), hook.length)) {
@@ -654,7 +714,7 @@ Outcome ApplyOverhealHitpointBars(const Config& config) {
     Log(L"overhealHitpointBars: no Data subtype MaxHPOnly; the bars work as before");
   }
   Log(L"overhealHitpointBars: HP bars and HP texts of units of unittype %hs take InitialHitpoints as 100 %%%ls%ls%ls "
-      L"(display only)",
+      L"(display only); their Hitpoints techs apply to InitialHitpoints (multiplayer unverified)",
       names.c_str(), segmentText, statText, log ? L", the first unit of each proto logged" : L"");
   g_unitInfoOn = true;
   return Outcome::kApplied;

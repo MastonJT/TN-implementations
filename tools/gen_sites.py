@@ -953,6 +953,14 @@ SITES = [
     # fstp [ecx+98h], the proto fields the hooks read
     ("MaxHitpointsGetter", 0x480408, 0x26),
     ("HealthRatio", 0x45F295, 0x48),
+    # overhealHitpointBars, the Hitpoints case (Data subtype 0) of applyData and unapplyData: the new max through
+    # 0x7F892A, then (replaced, 7 bytes at 0x8F97CD and 0x8FB091) fld [max] / fsub [esp+48h or 44h] (the old max),
+    # its gain added to [proto+9Ch], and the rescale 0xA0036E of the standing units, up to the end of the case;
+    # verify only: the rescale's head and its built units' HP += arg 4 - arg 3
+    ("HitpointsApplyCase", 0x8F97A4, 0x6B),
+    ("HitpointsUnapplyCase", 0x8FB068, 0x6B),
+    ("HitpointsRescale", 0xA0036E, 0x20),
+    ("HitpointsRescaleBuilt", 0xA00416, 0x0D),
     ("InitialHitpointsTag", 0x5F5CE3, 6),
     ("MaxHitpointsTag", 0x5F5D39, 6),
     # showGatherRate (FUN_004ECD87, the gather tick BUnitGatherAction::collectStuff_2, thiscall

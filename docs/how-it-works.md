@@ -4127,6 +4127,10 @@ reference is coloured the same.
 - *Observed in game:* `Overheal 15/15` (orange) at 165/150, `0/15` when damaged, `16/16` under a
   MaxHP aura, `0/40` for a marked Explorer at its 100 % in a skirmish.
 
+`Hitpoints` techs of marked protos: hooks at 0x8F97CD (applyData) and 0x8FB091 (unapplyData), after the new max is written, apply
+the effect to `[proto+9Ch]` through 0x7F892A and call the rescale 0xA0036E with the old and new `[proto+9Ch]`; an unmarked proto runs
+the stolen instructions.
+
 `MaxHPOnly`: an `AddTechSubtype` handler writes `[proto+98h]` through 0x7F892A and skips the rescale 0xA0036E.
 
 ### overhealSources

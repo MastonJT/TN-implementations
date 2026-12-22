@@ -19,6 +19,7 @@ EXTERNDEF g_uhcOverhealFmtSplit:WORD     ; '<color=r, g, b>%d/%d (%d+%d)</color>
 
 UhcOverhealLogReference PROTO STDCALL unit:DWORD, reference:DWORD, maxHp:DWORD
 UhcOverhealPortrait PROTO STDCALL panel:DWORD, selGroup:DWORD
+UhcOverhealHitpointsTech PROTO STDCALL unitProto:DWORD, baseProto:DWORD, oldMax:DWORD, amount:DWORD, relativity:DWORD, player:DWORD, unapply:DWORD
 
 
 .data
@@ -35,6 +36,10 @@ minHitpoints    real4 1.0E-6    ; the stock threshold of 0x45F295 (0xB9FB64)
 textStatNext    dd 004D7656h    ; push eax / call 444EFBh: the stat row's '%d/%d'
 textStatSplitNext dd 0069A9C5h  ; push ecx / call 444EFBh: the stat row's '%d/%d (%d+%d)'
 bstringFree     dd 004010CAh    ; void thiscall(BString*): the free 0x4C83E3 calls
+hpApplyNext     dd 008F97D4h    ; add esp,14h / fadd [edi+9Ch] / fstp [edi+9Ch]: the stock Hitpoints case goes on
+hpApplyDone     dd 008F9805h    ; pop edi / pop esi / pop ebp / mov al,1 / ...: the end of the case
+hpUnapplyNext   dd 008FB097h    ; the same in unapplyData, on [esi+9Ch]
+hpUnapplyDone   dd 008FB0CCh    ; pop edi / pop esi / pop ebp / mov al,1 / ...: its end
 portraitNext    dd 004C83E8h    ; mov ecx,[esp+1C4h] / call 4C83F6h: after the portrait bar
 
 .code
@@ -281,6 +286,61 @@ UhcOverhealPortraitHook PROC
     jmp portraitNext
 UhcOverhealPortraitHook ENDP
 
+
+; Replaces fld [ebp] / fsub [esp+48h] (7 bytes) at 0x8F97CD, in the Hitpoints case of applyData FUN_008F973F, right
+; after 0x7F892A wrote the new MaxHitpoints (EBP = its address; its five arguments still pushed, so the old max is at
+; [esp+48h]). EDI = the player's proto, ESI = its base proto, EBX = the player ID; the case's amount is [esp+3Ch] and
+; its relativity [esp+40h]. UhcOverhealHitpointsTech does the whole rest of the case for a marked proto (EAX = 1: the
+; hook drops the five arguments and goes to the case's end); for any other the stolen instructions run. EAX, ECX and
+; EDX are dead at both continuations, and the FPU stack is empty.
+UhcOverhealHitpointsApplyHook PROC
+    TRACE_ONCE "overhealHitpointBars Hitpoints tech (0x8F97CD)"
+    mov eax, dword ptr [esp+48h]    ; the old max
+    mov ecx, dword ptr [esp+3Ch]    ; amount
+    movzx edx, byte ptr [esp+40h]   ; relativity
+    push 0
+    push ebx
+    push edx
+    push ecx
+    push eax
+    push esi
+    push edi
+    call UhcOverhealHitpointsTech
+    test eax, eax
+    jne applied
+    fld dword ptr [ebp]             ; stolen 0x8F97CD
+    fsub dword ptr [esp+48h]        ; stolen 0x8F97D0
+    jmp hpApplyNext
+applied:
+    add esp, 14h                    ; 0x8F97D4's, skipped
+    jmp hpApplyDone
+UhcOverhealHitpointsApplyHook ENDP
+
+; The same at 0x8FB091 (fld [ebx] / fsub [esp+44h], 6 bytes) in unapplyData FUN_008FB01C: EBX = the max's address,
+; ESI = the player's proto, EDI = its base proto, the old max at [esp+44h], the amount at [esp+38h], the relativity at
+; [esp+3Ch] and the player ID at [esp+40h].
+UhcOverhealHitpointsUnapplyHook PROC
+    TRACE_ONCE "overhealHitpointBars Hitpoints tech removed (0x8FB091)"
+    mov eax, dword ptr [esp+44h]    ; the old max
+    mov ecx, dword ptr [esp+38h]    ; amount
+    movzx edx, byte ptr [esp+3Ch]   ; relativity
+    push 1
+    push dword ptr [esp+44h]        ; the player ID, [esp+40h] before the push above
+    push edx
+    push ecx
+    push eax
+    push edi
+    push esi
+    call UhcOverhealHitpointsTech
+    test eax, eax
+    jne removed
+    fld dword ptr [ebx]             ; stolen 0x8FB091
+    fsub dword ptr [esp+44h]        ; stolen 0x8FB093
+    jmp hpUnapplyNext
+removed:
+    add esp, 14h                    ; 0x8FB097's, skipped
+    jmp hpUnapplyDone
+UhcOverhealHitpointsUnapplyHook ENDP
 
 ; Public forms of the reference helpers for the other overheal keys (overhealSources,
 ; overhealDecay), cdecl so the C++ side can call them: the same definition, not a copy.
