@@ -234,6 +234,12 @@ SITES = [
     # overhealSources: the tick's heal, call 487C45h (rate) / fmul / push 1 / ... / push ecx /
     # mov ecx,edi / call 4823A3h (replaced, 5 bytes at 0x9E0CE9) / fld [esp+10h] / fadd [esi+68h]
     ("HealTickAdd", 0x9E0CCF, 0x26),
+    # healHitpointBars: the heal tick after that add, fld [esp+10h] / fadd [esi+68h] (replaced, 7 bytes at
+    # 0x9E0CEE) / pop edi / fstp [esi+68h] / pop esi / pop ecx / ret 4; the end of HealTickAdd overlaps it
+    ("HealTickTotal", 0x9E0CEE, 0x10),
+    # healHitpointBars, called: FUN_0049AEBF, thiscall(unit, float seconds), ret 4: the floating HP bar's flash
+    # [[unit+0B4h]+80h] = seconds, unless the byte [game+0B39h] is set
+    ("FlashHitpointBar", 0x49AEBF, 0x21),
     # overhealSources (the automatic heal search, ESI = candidate, healer at [ebp+4]): mov ecx,esi /
     # call 45F295h (replaced, 5 bytes at 0x9CD984) / fcomp 1.0 / fnstsw / test ah,1 / je 9CDA3Fh
     ("HealSearchRatio", 0x9CD982, 0x18),

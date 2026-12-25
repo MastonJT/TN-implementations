@@ -391,6 +391,8 @@ overhealDecay [R[%] [D]] [UnitType ...] [holdNear Type M] [log]   overheal above
                               InitialHitpoints decays at <OverhealDecay> % per s (default 2), D s after the last
                               heal (Overwatch style); not while an own unit of Type is
                               within M metres
+healHitpointBars [log]        a unit shows its floating HP bar while a healer or a healing building
+                              heals it, as when it is hit
 showGatherRate [UnitType] [log]   stat panel shows a gathering unit's rate (Food 0.84/s)
 minUIStats [file]             the minimized interface shows what the normal one shows, and
                               more (rows in minuirows.xml: ROF, range, cost, pop, ...; building

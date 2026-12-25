@@ -4293,6 +4293,40 @@ Musketeer` decayed 3 HP/s (2 % of 150); `2% 1 Pikeman` left the Musketeer at 165
 against the AI (home city world present), a marked Explorer stayed at its 100 % (180) while
 regenerating; without the key it reached 220.
 
+### healHitpointBars
+
+**The stock flash.** An unselected unit shows its floating HP bar while the float `[[unit+0B4h]+80h]` is above 0: the unit
+visual update tests it at 0x45160F and 0x452F29, and FUN_00482C25 (0x48C412) counts it down. TakeDamage sets it to 2.0
+(0x49B8E1, when the config `flashHitpointBarsOnDamage` is on); the two build and repair progress ticks set 1.0 through
+FUN_0049AEBF, `thiscall(unit, float seconds)`, right after their add-HP call (0x9E03CC, 0x8EDCD1). The heal tick sets
+nothing, so a healed unit shows no bar.
+
+**The hook** (`hooks/healbar_hooks.asm`):
+
+| Site | Stolen | Hook does | Continues at |
+|---|---|---|---|
+| 0x9E0CEE | `fld [esp+10h] / fadd [esi+68h]` (7 B; EDI = target, ESI = the heal action, `[esp+10h]` = this tick's HP) | `UhcHealBar(target, action, amount)`: for an amount above 0, `FUN_0049AEBF(target, 2.0)`; then the stolen instructions | 0x9E0CF5 |
+
+**Which heals.** FUN_009E0B53 is the tick of every action of type `Heal`: healers and healing buildings (the Field
+Hospital, for one, has such an action in its tactics), one target at a time, automatic or ordered.
+The other callers of the add-HP function ("How HP is gained", above) are left alone: regeneration (0x490881), the
+Regeneration dance (0x67A03B), powers (0x7C378C, 0x8CCA6F), repairs and construction. The tick tests HP < max (or
+`overhealSources`' limit) before the add and ends the action otherwise, so a unit at its healing limit is not flashed
+and its bar goes 2 s after the last heal.
+
+**With the other keys.** `overhealSources` hooks the call just before (0x9E0CE9) and continues at 0x9E0CEE, so both run;
+its `HealTickAdd` check covers 0x9E0CCF..0x9E0CF4, so this key is applied after it in the same DLL. In
+`engine-ext.cfg` beside a `UHC.dll` that holds `overhealSources`, the order is right by itself, as `dinput8.dll` patches
+last. `healNonIdle` and `smartHealTargets` hook earlier in the tick; the bar itself is drawn by the stock code, so
+`steadyHitpointBars` and `overhealHitpointBars segment` act on it as on any other bar.
+
+**Why it is safe.**
+- 0x9E0CEE is where a call returns, so EAX, ECX, EDX and the flags are free; the x87 stack is empty; no branch of the
+  function lands inside the 7 bytes. The helper keeps EBX, ESI, EDI and EBP.
+- Display only: the only readers found of the flash are the bar tests and its countdown, and stock sets it from a local config
+  (`flashHitpointBarsOnDamage`), so it can already differ between the machines of a game.
+- Two calls and a store per heal tick; the proto name set is touched only with `log`.
+
 ### steadyHitpointBars
 
 **The stock position.** The bar chunk of the unit visual update (0x45FAA2..0x45FB6C; ESI = unit) places the floating

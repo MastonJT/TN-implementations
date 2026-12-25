@@ -1431,6 +1431,21 @@
    "aliases": []
   },
   {
+   "key": "healHitpointBars",
+   "group": "Healing and hit points",
+   "summary": "A unit shows its floating HP bar while a healer or a healing building heals it, without being selected, and for 2 s after the last heal, as when it is hit.",
+   "description": "A unit shows its floating HP bar while a healer or a healing building heals it, without being selected, and for 2 s after the last heal, as when it is hit. Any action of type Heal counts; a unit's own regeneration, dances, powers and repairs do not. Display only. Add \"log\" to log the first heal of each proto.",
+   "example": [],
+   "recommended": false,
+   "recommended_args": null,
+   "dinput8_only": false,
+   "simulation": false,
+   "guide": "modding-guide.md#healhitpointbars",
+   "perf": "",
+   "needs": [],
+   "aliases": []
+  },
+  {
    "key": "removeConversionRestriction",
    "group": "Combat",
    "summary": "The ConvertGuardian action may target any unit, not only treasure guardians.",
@@ -3425,8 +3440,8 @@
   }
  ],
  "stats": {
-  "handled_keys": 210,
-  "in_catalog": 204,
+  "handled_keys": 211,
+  "in_catalog": 205,
   "excluded": [
    "perfautoexec",
    "perfexecfile",

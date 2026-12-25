@@ -14,7 +14,7 @@ This page covers every key the modding guide marks **new**, 110 keys in all:
 | Population | `decimalPopulation` | [population](porting-code/population.md) |
 | Data and scripting | `dataLint`, `customHotkeyContexts`, `techRenameEffect` | [data](porting-code/data.md) |
 | Civs | `danceBonusCivs`, `startingTC`, `civFirstTC`, `scenarioCivs`, `ageUpBuildings`, `politicianPlacesFix`, `politicianEnablesTech` | [civs](porting-code/civs.md) |
-| Healing and hit points | `healNonIdle`, `smartHealTargets`, `overhealHitpointBars`, `overhealSources`, `overhealDecay` | [healing](porting-code/healing.md) |
+| Healing and hit points | `healNonIdle`, `smartHealTargets`, `overhealHitpointBars`, `overhealSources`, `overhealDecay`, `healHitpointBars` | [healing](porting-code/healing.md) |
 | Combat | `dodgeAnyUnit`, `dodgeChance`, `dodgeSoundSet`, `criticalSoundSet`, `damageOverTime`, `shieldAuras`, `spreadAnyAccuracy`, `containedUnitsROF`, `accuracyTechs`, `veterancyBonus`, `pillageGold`, `broadsideMuzzleLimit`, `snareOnlyHitUnit`, `cantBeSlowed`, `snareValues`, `stealthTargeting`, `directionalAttack`, `killBountyTechs`, `resourceBounty`, `teamKillBounty`, `auraStacking`, `detonationDeath`, `impactBoneFix`, `customImpactTypes`, `numberOfShots`, `retargetInAction`, `handReachCharge`, `handChargeRetarget`, `attackOrderApproach`, `powerShots`, `turretArc`, `desperateFight`, `lowHitpointHeal`, `attackTargetLock` | [combat](porting-code/combat.md) |
 | Gathering | `showGatherRate`, `displayedRange`, `workRateByAbstractType`, `autoGatherScaleByContained`, `cratePriority`, `unitResourceAuras`, `linkedResource`, `resourceGatherAuras`, `resourceDebt`, `autoGatherFrom`, `buildingGather`, `gatherBoth`, `herdWalkAwayFix`, `faithResource` | [gathering](porting-code/gathering.md) |
 | Buildings and training | `liveBuildingWorkRate`, `buildingWorkRateAuras`, `costEscalationTechs`, `randomCost`, `unitTypeTechs`, `trainBatchSize`, `maintainWaitForPop`, `noTrainNearEnemyTC`, `lifespanAfterConstruction`, `gaiaSocketsOnly`, `hcShipmentPointFallback`, `sharedBuildLimit`, `ifTechObtainableOverLimit`, `doNotQueue`, `researchOnTheMove`, `nextResearchFree`, `researchGrants`, `shipTechLimit`, `homeCityTechsInUnits`, `annexFacing`, `customWalls` | [buildings](porting-code/buildings.md) |
@@ -212,6 +212,8 @@ says so:
 | `OverhealAddEntry` | `0x4823A3` | `0x0A` B | 8 B at `0x4823A3` | `51 56 8B F1 83 7E 08 08` | entry of the add-HP function FUN_004823A3; overhealSources |
 | `HealTickMax` | `0x9E0BA5` | `0x29` B | 5 B at `0x9E0BBB` | `E8 48 F8 A9 FF` (`call 480408h`) | the heal tick's HP < max test; overhealSources |
 | `HealTickAdd` | `0x9E0CCF` | `0x26` B | 5 B at `0x9E0CE9` | `E8 B5 16 AA FF` (`call 4823A3h`) | the heal tick's heal; overhealSources |
+| `HealTickTotal` | `0x9E0CEE` | `0x10` B | 7 B at `0x9E0CEE` (`jmp` + 2 NOP) | `D9 44 24 10 D8 46 68` (`fld [esp+10h]; fadd [esi+68h]`) | the heal tick after its add; healHitpointBars |
+| `FlashHitpointBar` | `0x49AEBF` | `0x21` B | — | — | the HP bar flash healHitpointBars calls (verified only) |
 | `HealSearchRatio` | `0x9CD982` | `0x18` B | 5 B at `0x9CD984` | `E8 0C 19 A9 FF` (`call 45F295h`) | the heal search's first ratio; overhealSources |
 | `HpBarQueue`, `DynamicVbLock`, `DynamicVbFull` | `0x45FB71`, `0x40A6A2`, `0x40A689` | `0x6F`, `0x45`, `0x19` B | — | — | the queue the segment hook calls, and the vertex buffer's size check; `segment` |
 | `SteadyBarBone` | `0x45FAE2` | `0x5D` B | 8 B at `0x45FB24` (`jmp` + 3 NOP) | `84 C0 0F 84 07 0B 00 00` (`test al,al; jz 460633h`) | the floating bar chunk, after the HITPOINTBAR tag lookup `call 45F22Dh`; steadyHitpointBars |
@@ -2574,6 +2576,19 @@ Code: [healing](porting-code/healing.md#overhealdecay).
   `OverhealDecayDelay` through `AddTechSubtype`, kept by the address of the player's copy of the proto. A unit takes its
   proto copy's tech value, else its tag, else the cfg's, else 2 % and 0 s; a rate of 0 is not noted.
 - **Never** below the reference, never the real clock, never pointer order.
+
+### healHitpointBars
+
+Code: [healing](porting-code/healing.md#healhitpointbars).
+
+- **Hook** at `0x9E0CEE` in the heal tick, 7 bytes (`jmp` + 2 NOP) over `fld [esp+10h] / fadd [esi+68h]`, right after
+  the add-HP call `0x9E0CE9` (overhealSources' tick add hook continues here):
+  - entry state: EDI = target, ESI = the heal action (healer `[esi+10h]`), `[esp+10h]` = this tick's HP; EAX, ECX, EDX
+    and the flags are free; the x87 stack is empty;
+  - with an amount above 0: `FUN_0049AEBF(target, 2.0f)` (thiscall, `ret 4`); then the two stolen instructions →
+    `0x9E0CF5`.
+- **Order:** after overhealSources in the same DLL, whose `HealTickAdd` check covers these bytes.
+- **Display only:** it sets the flash `[[unit+0B4h]+80h]`, which only the floating HP bar reads.
 
 ### Unit panel row (the minimized interface)
 

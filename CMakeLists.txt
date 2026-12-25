@@ -143,6 +143,7 @@ set(UHC_SOURCES
   src/features/overheal.cpp
   src/features/overhealdecay.cpp
   src/features/overhealsources.cpp
+  src/features/healbars.cpp
   src/features/steadybars.cpp
   src/features/plugins.cpp
   src/features/perf.cpp
@@ -292,6 +293,7 @@ set(UHC_SOURCES
   src/hooks/notrainneartc_hooks.asm
   src/hooks/overheal_hooks.asm
   src/hooks/overhealsources_hooks.asm
+  src/hooks/healbar_hooks.asm
   src/hooks/steadybar_hooks.asm
   src/hooks/shipment_hooks.asm
   src/hooks/smartheal_hooks.asm

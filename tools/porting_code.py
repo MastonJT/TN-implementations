@@ -101,6 +101,7 @@ PAGES = {
         "smartHealTargets": ["src/features/smartheal.cpp", "src/hooks/smartheal_hooks.asm"],
         "overhealHitpointBars": ["src/features/overheal.cpp", "src/hooks/overheal_hooks.asm"],
         "overhealSources": ["src/features/overhealsources.cpp", "src/hooks/overhealsources_hooks.asm"],
+        "healHitpointBars": ["src/features/healbars.cpp", "src/hooks/healbar_hooks.asm"],
         "overhealDecay": ["src/features/overhealdecay.cpp"],
     }),
     "combat": ("Combat", {

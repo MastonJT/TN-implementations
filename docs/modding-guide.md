@@ -31,6 +31,7 @@ A new test video counts as a change: a feature filmed again in WoL moves back to
 
 | Date and time | Key | What changed | Status |
 |---|---|---|---|
+| Friday 2026-12-25 19:54 | [`healHitpointBars`](#healhitpointbars) | Added. A unit shows its floating HP bar while a healer or a healing building heals it, as it does for a moment when it is hit. | Nothing. |
 | Saturday 2026-12-19 18:31 | [`trainTimeIncrease`](#traintimeincrease) | Added. `<TrainTimeIncrease>N</TrainTimeIncrease>` in a proto makes the unit take N % longer to train, or to spawn from a citadel's Maintain, for each one of it the player already has. | The tag on the protos that want it. |
 | Friday 2026-12-18 22:50 | [`moveStartAnimation`](#movestartanimation) | Filmed in WoL, with a control. Plays a one-shot animation before the selected idle units begin marching. | The named clip in the unit's anim file. The Cuban Leather Cannon pack supplies the example below. |
 | Friday 2026-12-18 19:55 | [`trimDecks`](#trimdecks) | Added. A deck saved with more cards than its home city's limit loses the cards past it, from its end or its start: `trimDecks end` cuts a 25-card deck of a 22-card civ to its first 22 cards. | Nothing. |
@@ -3024,6 +3025,7 @@ Who heals, whom, and how far.
 | [`overhealHitpointBars`](#overhealhitpointbars) | The HP bars and HP texts of marked units take `InitialHitpoints` as 100 %, not `MaxHitpoints`. | **new** | `MaxHitpoints` above `InitialHitpoints` on those units (no unit has it today), and the unit type on them, or an existing type such as `AbstractCavalryInfantry`. With `segment`, `art\ui\uhc\health_overheal.ddt` for the orange portrait end. | confirmed (single player, UI) |
 | [`overhealSources`](#overhealsources) | Only heal actions with `<CanOverheal>1</CanOverheal>` heal those units above `InitialHitpoints`, up to their `<OverhealCap>`, and techs can turn it on or off; every other heal stops there. | **new** | `overhealHitpointBars`, and the tags on the `Heal` actions that may overheal. | confirmed (single player) |
 | [`overhealDecay`](#overhealdecay) | The HP of those units above `InitialHitpoints` goes back down to it over time, at each proto's `<OverhealDecay>` rate (2 % a second by default), except while an own unit of a chosen type is near. | **new** | `overhealHitpointBars`; `<OverhealDecay>` where the default does not fit. | confirmed (single player) |
+| [`healHitpointBars`](#healhitpointbars) | A unit shows its floating HP bar while a healer or a healing building heals it, as it does for a moment when it is hit. | **new** | Nothing. | confirmed (single player, display only) |
 
 #### healNonIdle
 
@@ -3660,6 +3662,48 @@ overhealDecay [<rate>[%] [<delay>]] [<UnitType> ...] [holdNear <UnitType> <metre
     overheal key on and no XS error.
   - **Not tested:** multiplayer; `holdNear` with a unit of another player beside the unit (the Gaia unit tried for it
     attacked the Tomahawk).
+
+#### healHitpointBars
+
+*A unit shows its health bar while it is being healed.*
+
+**Added:** Friday 2026-12-25 19:54
+
+![healHitpointBars in WoL, key on and off](media/healHitpointBars-on-off.jpg)
+
+*In WoL, a scenario, no unit selected (the key in `wol.cfg`; top: key on, bottom: key off):* the two Musketeers and the
+Hussar show their bar while the Surgeon, the Priest and the Field Hospital heal them; the Explorer, who regenerates on
+his own, does not.
+
+```
+healHitpointBars [log]
+```
+
+- **What it does:** a unit that a healer or a healing building heals shows its floating HP bar without being selected, the
+  same bar in the same way as when it is hit. Each heal keeps it for 2 seconds, so it stays through the healing and goes 2
+  seconds after the last heal, also when the unit reached its limit (100 %, or the overheal limit).
+- **What counts as a heal:** every action of type `Heal`: priests, surgeons, and buildings such as the Field Hospital, the
+  Hospital and the Irish house. Such an action heals one unit at a time, so one bar shows per healer.
+- **What does not:** a unit's own regeneration, the Regeneration dance, powers that heal, repairs and construction.
+- **Who sees it:** every player who sees the unit, as with the bar of a hit; enemy units being healed show it too.
+- **Which cfg:** `engine-ext\engine-ext.cfg` (`dinput8.dll`). It needs no site that WoL's `Startup\wol.cfg` keys hold,
+  and works there beside `overhealHitpointBars`, `overhealSources`, `healNonIdle` and `smartHealTargets` in `wol.cfg`. It
+  works in `wol.cfg` too, with a `uhc.dll` that has the key; put it in one of the two, not both.
+- **With `overhealSources` in `engine-ext.cfg`,** do not put this key in `wol.cfg`: `overhealSources` would then find its
+  site changed and log FAILED.
+- **A bad option** stops the key: `healHitpointBars: 5: expected [log]; feature not applied`.
+- **Log:** `healHitpointBars: a unit shows its floating HP bar while a healer or a healing building heals it (display
+  only)`, `hook reached: healHitpointBars (0x9E0CEE)` at the first heal and, with `log`, the first heal of each proto.
+- **Multiplayer:** display only; the players' lines may differ. Not tested in multiplayer.
+- **Tested in WoL (2026-12-25, a scenario; units damaged at 6 s, none selected):** a Surgeon and a Priest each healed a
+  Musketeer and a Field Hospital a Hussar. The bar's timer stood at 1.98 s all through each heal and was 0 after it,
+  with the Musketeers at 150 and at the overheal limit 165 and the Hussar at 352; an Explorer that regenerated from 208
+  to 224 HP stayed at 0. The same with the key in `engine-ext.cfg` and in `wol.cfg`, beside `overhealHitpointBars
+  segment stat`, `overhealSources`, `healNonIdle`, `smartHealTargets` and `steadyHitpointBars`. With the key off no
+  healed unit showed a bar once the 2 s of the damage were over.
+- **Not tested:** the Hospital's `HealGlobal` and the Irish house, whose `Heal` is `<active>0</active>` in `church.tactics`
+  until a tech turns it on (both are of type `Heal`, so they go through the same tick); a saved game; a performance A/B;
+  no video (stills only).
 
 ### Combat
 
@@ -15254,7 +15298,7 @@ the code. Saved games were tested only where a section says so.
   which keys work, or only what the log says: `ignoreRegistryPath`, `bufferedFileReads`, `fastVertexFill`, `rendererOption`, `multipleInstances`, `compatMode`,
   `selectionLimit`, `customHotkeyContexts`, `twoScoutCivs`, `bigButtonCivs`, `noBigButtonBlds`,
   `customRevolutionBanners`, `overhealHitpointBars`, `showGatherRate`, `abilitySlots`,
-  `wonderPanelSkipAuras`, `explorerUnits`, `nativePreview`, `displayedRange`, `steadyHitpointBars`, `politicianPlacesFix`, `xsErrorLog`, `dataLint`,
+  `wonderPanelSkipAuras`, `explorerUnits`, `nativePreview`, `displayedRange`, `steadyHitpointBars`, `healHitpointBars`, `politicianPlacesFix`, `xsErrorLog`, `dataLint`,
   `dodgeSoundSet`, `criticalSoundSet`, `broadsideSoundSet`, `quickArrivalCards`, `inventoryBars`, `attackTypeIcons`,
   `minUIStats`, `editorSearch`, `techGadgets`, `cultureUI`, `incomeRates`, and from the bug fixes `multiplierDecimals`,
   `modelCacheLimit`, `dmgPartBoneFix` and `fastLastInLine`.
