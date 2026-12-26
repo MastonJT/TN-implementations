@@ -89,6 +89,7 @@ constexpr KnownTag kKnownTags[] = {
     {L"SnareFactor", "snareValues"},
     {L"SnareDuration", "snareValues"},
     {L"ForbidAbstractType", "auraStacking"},
+    {L"OnePerTarget", "auraStacking"},
     {L"AttachProtoUnit", "damageOverTime"},
     {L"AttachMaxStacks", "damageOverTime"},
     {L"AttachSnare", "damageOverTime"},

@@ -456,7 +456,7 @@ turretArc <Proto> <aim> ... [log]   an attack with <Turret> turns its gun on the
                               unit, toward a target inside the turret's arc
 unitResourceAuras [log]       auras with ModifyType UnitResource gather from units in range
 linkedResource [log]          a resource building takes the stock of the mine beside it
-auraStacking [log]            <ForbidUnitType> on any aura
+auraStacking [log]            <ForbidUnitType> and <OnePerTarget> on any aura
 dataLint [log] [file]         while the data loads, says what it asks for and the game drops
 resourceGatherAuras [log]     ModifyType names for one kind of target or one resource
 resourceDebt [Food] [Wood] [Gold] [log]   trickles and unit rates may go below 0

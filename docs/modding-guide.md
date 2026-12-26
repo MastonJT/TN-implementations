@@ -2141,6 +2141,13 @@ auraStacking [log]
 
 - **`<ForbidUnitType>`** (or `<ForbidAbstractType>`, more than once, a unit type or a proto): the aura leaves those units alone,
   on any aura. A name the game does not know is logged once and ignored.
+- **`<OnePerTarget>1</OnePerTarget>`:** a unit gets the aura from one carrier only, and modifiers that come later still count.
+  For two rings on one building, a weak one outside and a strong one inside: a unit meets the outer ring first, so with
+  `<ModifyExclusive>` on it the inner one never counts. Give the outer ring `<OnePerTarget>`, the inner one
+  `<ModifyExclusive>`; the two multiply (×0.5 and ×0.2 give ×0.1) and more carriers change nothing. Two auras with the
+  same stat and the same multiplier count as one.
+- **Tested in WoL (2026-12-26, `<OnePerTarget>`):** two Danish Anchorages 12 m apart: a Frigate in both outer rings at 3.8
+  from 7.5, Fishing Boats in the inner ring of one or both at 0.4 from 4. Not tested: multiplayer, a saved game.
 - **Stacking is stock:** `<ModifyExclusive>1</ModifyExclusive>` on the aura. Every carrier still gives each unit its
   modifier, but the game's stat sum stops at the first exclusive one, so five carriers of a ×1.5 aura give ×1.5, not
   ×1.5⁵, and when a carrier dies the others' modifiers are already there. It also stops the auras of the same stat that
@@ -11882,13 +11889,15 @@ popCapBuildMessage <string ID>
   both failures show the same message, string 17986.
 - **Effect:** the second failure shows the string of the key instead. Its text takes the building's name as `%s`. The
   build limit keeps string 17986, and trained units keep theirs (17996).
+- **Where:** the box over the command panel, for 2 s, like "not enough resources". The build limit's message stays a chat
+  line.
 - **Which cfg:** either `engine-ext\engine-ext.cfg` or `wol.cfg`, not both.
 - **A bad value** stops the key: `popCapBuildMessage: expected <string ID>, ...; feature not applied`.
 - **Log:** `popCapBuildMessage: a building with no population room is refused with string N (message only)`, and
   `hook reached: popCapBuildMessage no room (0x7D7E89)` at the first refusal.
 - **Simulation:** none. The check is the game's own; only the text changes.
 - **Status:** confirmed in WoL (2026-12-26, a scenario, single player): with 32 population and a cap of 0, a Food Works
-  Wagon ordered to build answered with the key's string. **Not tested:** the build limit's own refusal after it (the
+  Wagon ordered to build answered with the key's string, in the box. **Not tested:** the build limit's own refusal after it (the
   interface does not start a placement at the limit), multiplayer. Not filmed.
 
 #### levyMessages

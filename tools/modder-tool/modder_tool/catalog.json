@@ -1013,7 +1013,7 @@
    "key": "auraStacking",
    "group": "New data and scripting",
    "summary": "<ForbidUnitType>Type</ForbidUnitType> on an AutoRangedModify action (or ForbidAbstractType, more than once): the aura leaves units of that unit type or proto alone, on...",
-   "description": "<ForbidUnitType>Type</ForbidUnitType> on an AutoRangedModify action (or ForbidAbstractType, more than once): the aura leaves units of that unit type or proto alone, on any aura. That an aura does not stack with itself is the game's own <ModifyExclusive>1</ModifyExclusive>; the older <NoStack> is retired, logged and ignored. Changes the simulation: every player needs the same setting and data. Add \"log\" to log the tags and each refusal.",
+   "description": "<ForbidUnitType>Type</ForbidUnitType> on an AutoRangedModify action (or ForbidAbstractType, more than once): the aura leaves units of that unit type or proto alone, on any aura. That an aura does not stack with itself is the game's own <ModifyExclusive>1</ModifyExclusive>. <OnePerTarget>1</OnePerTarget>: a unit gets the aura from one carrier only, but later modifiers still count (a weak outer ring around a strong one). The older <NoStack> is retired, logged and ignored. Changes the simulation: every player needs the same setting and data. Add \"log\" to log the tags and each refusal.",
    "example": [],
    "recommended": false,
    "recommended_args": null,
@@ -3442,7 +3442,7 @@
    "key": "popCapBuildMessage",
    "group": "Interface",
    "summary": "A building that takes population (PopulationCount) and does not fit under the cap is refused with \"You cannot build another <name>.\", the build limit's message.",
-   "description": "A building that takes population (PopulationCount) and does not fit under the cap is refused with \"You cannot build another <name>.\", the build limit's message. This key gives that case its own text: the ID of a string of your string table, with one %s for the building's name. Interface only.",
+   "description": "A building that takes population (PopulationCount) and does not fit under the cap is refused with \"You cannot build another <name>.\", the build limit's message. This key gives that case its own text: the ID of a string of your string table, with one %s for the building's name, in the box that says \"not enough resources\". Interface only.",
    "example": [
     "6057443"
    ],

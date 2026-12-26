@@ -1901,6 +1901,8 @@ Code: [combat](porting-code/combat.md#aurastacking). It needs `AddActionTagHandl
 - **Filter:** the `call` at `0x9D0633` (`E8 00 FC FF FF`, of the filter `0x9D0238`, `bool thiscall(action, target)`,
   `ret 4`), its only call in the aura update FUN_009D033E, goes to `UhcAuraFilterHook`. It calls the stock filter, then
   refuses a target of a `<ForbidUnitType>` (or `<ForbidAbstractType>`) type. Verify only the filter's head (6 B).
+- **`<OnePerTarget>1`:** the same hook refuses a target that already holds a modifier (type 2Ch) with the aura's stat
+  `[tactics+0B8h]`, value `[tactics+0ACh]` and operation 2, by the walk in `modifiers.h`.
 - **Not stacking is stock:** `<ModifyExclusive>1</ModifyExclusive>` sets action flag 21h; the aura passes it to the
   creator `0x4DD22D`, the modifier keeps it as state bit 16h, and the stat sum `0x4B3C7D` stops after it, so five carriers
   of a ×N aura give ×N. A `<NoStack>` tag (the key's first version) is only logged as retired.
@@ -2585,6 +2587,9 @@ Code: [buildings](porting-code/buildings.md#popcapbuildmessage).
   ID and goes to `0x7D7D50`; else `0x7D7E8F`. No register changes.
 - **Hook 2** at `0x7D7D72`, 5 bytes over `push 4642h`: pushes the stored ID, puts 17986 back, and goes to `0x7D7D77`. ECX
   is live.
+- **Hook 3** at `0x7D7DB4`, 6 bytes over `mov ecx,[0C66234h]`: EAX = the text, ESI = the player, EBX = the game's vtable.
+  After hook 1, for the local player, `cdecl [ebx+68h](game, 2000, 0xC6657C, L"%s", text)`, then `sub esp,10h` and
+  `0x7D7DC2`; else the stock `mov` and `0x7D7DBA`.
 - **Message only:** the refusal itself is stock.
 
 ### healHitpointBars

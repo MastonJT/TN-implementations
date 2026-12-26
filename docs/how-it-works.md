@@ -5517,6 +5517,12 @@ The aura update FUN_009D033E sends each unit it does not hold through the filter
 `<ForbidUnitType>` (or `<ForbidAbstractType>`) refuses a target of that type. A refused target stays out of the action's list, so every
 update asks again.
 
+`<OnePerTarget>` refuses, in the same filter, a target whose modifiers (type 2Ch, the walk of `modifiers.h`) already hold one
+with this aura's stat `[tactics+0B8h]` and value `[tactics+0ACh]`, operation 2, whichever carrier gave it. It is for a weak
+outer ring around a strong exclusive one: a unit gets the outer modifier first, so an exclusive outer one stops the sum
+before the inner, and a plain one multiplies per carrier. No state is kept, so saves need nothing; when the giver releases
+the target, the next update of another carrier takes it.
+
 That several carriers of one aura do not multiply is stock: `<ModifyExclusive>` is action flag 21h, passed to the creator 0x4DD22D and
 kept as the modifier's state bit 16h, and the stat sum 0x4B3C7D stops after an exclusive modifier. Each carrier still gives each target
 its modifier, so when one carrier dies the others' modifiers are already there. Measured in game (2026-11-21): five carriers of a ×1.5
@@ -5680,6 +5686,9 @@ The build command's executor FUN_007D79D6 tests the build limit at 0x7D7D48 and 
 (17986) at 0x7D7D72. The hook at 0x7D7E89 replaces the `jg`: with no room it stores the key's string ID and jumps to the
 refusal; the hook at 0x7D7D72 pushes the stored ID and puts 17986 back, so the build limit's refusal, which falls into
 0x7D7D50 without passing the first hook, keeps its text. Nothing between the two can run another build command.
+A third hook at 0x7D7DB4, before the stock message (`[game vtable+64h]`, a chat line), shows the population's text with
+`[game vtable+68h]` instead, the call of "not enough resources" and of the train's own population message: 2 s, for the
+local player only. It then puts the four arguments of the stock call back as stack space and goes on at 0x7D7DC2.
 
 ### levyMessages
 

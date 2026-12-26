@@ -1,4 +1,4 @@
-// auraStacking: <ForbidUnitType> on an AutoRangedModify action, for any aura.
+// auraStacking: <ForbidUnitType> and <OnePerTarget> on an AutoRangedModify action, for any aura.
 //
 // In the aura update FUN_009D033E, a unit in range that the action does not hold yet goes through the
 // filter 0x9D0238, once (call 0x9D0633), and gets its modifier from 0x4DD22D. The key wraps that call:
@@ -9,6 +9,12 @@
 // passed to 0x4DD22D and kept as the modifier's state bit 16h, after which the stat sum 0x4B3C7D stops. The
 // key's old <NoStack> did the same and is retired: it is logged and ignored.
 //
+// <OnePerTarget>1 is for an aura that must not multiply with itself but must leave room for a later modifier, which
+// an exclusive one shuts out: a weak outer ring (OnePerTarget) and a strong inner one (ModifyExclusive), since a
+// unit always gets the outer one first. The filter refuses a target that already carries a modifier with this
+// aura's stat and value, whichever carrier gave it. Nothing is kept: the target's own modifiers are read. When the
+// carrier that gave it lets go, the next update of another one takes the target.
+//
 // unitResourceAuras makes no modifier and its take does not go through the filter: AuraClaim gives each
 // target one payer per aura when the aura has <ModifyExclusive>, with this key on or off. That state is not
 // saved, and a load only makes a carrier take the claim again.
@@ -18,6 +24,7 @@
 
 #include <compare>
 #include <cstdint>
+#include <cstdlib>
 #include <cwchar>
 #include <map>
 #include <string>
@@ -28,6 +35,7 @@
 #include "../features.h"
 #include "../generated/sites.h"
 #include "../log.h"
+#include "../modifiers.h"
 #include "../patch.h"
 #include "../unittypes.h"
 
@@ -39,6 +47,9 @@ namespace {
 
 constexpr std::uint32_t kGameGlobal = 0x00C66234;  // game; +13Ch world, +140h database
 constexpr std::uint32_t kActionModifyExclusive = 0x21;  // <ModifyExclusive>: bit of the flag set [action+64h]
+constexpr std::uint32_t kActionValue = 0xAC;             // tactics action: <ModifyMultiplier>, float
+constexpr std::uint32_t kActionStat = 0xB8;              // <ModifyType>, the byte the update passes (0x9D064C)
+constexpr std::int32_t kMultiply = 2;                    // the operation of every aura's modifier
 constexpr std::uint32_t kClaimExpiryMs = 7000;     // the take comes back at most every few seconds
 constexpr std::size_t kMaxClaims = 4096;           // beyond it, the old ones are swept
 constexpr int kMaxRefusalLines = 20;               // they repeat at every update
@@ -69,6 +80,7 @@ struct Forbidden {
 
 struct Aura {
   std::vector<Forbidden> forbidden;
+  bool onePerTarget = false;
 };
 
 struct Claim {
@@ -113,7 +125,8 @@ void ActionTagRead(const uhc::ActionTag& tag) {
     }
     return;
   }
-  if (_wcsicmp(tag.name, L"ForbidUnitType") != 0 && _wcsicmp(tag.name, L"ForbidAbstractType") != 0) {
+  const bool onePerTarget = _wcsicmp(tag.name, L"OnePerTarget") == 0;
+  if (!onePerTarget && _wcsicmp(tag.name, L"ForbidUnitType") != 0 && _wcsicmp(tag.name, L"ForbidAbstractType") != 0) {
     return;
   }
   const std::int32_t name = Field<std::int32_t>(tag.action, 0x04);
@@ -123,6 +136,13 @@ void ActionTagRead(const uhc::ActionTag& tag) {
     return;
   }
   const wchar_t* text = tag.text == nullptr ? L"" : tag.text;
+  if (onePerTarget) {
+    g_auras[{Field<std::int32_t>(tag.proto, 0x04), name}].onePerTarget = _wtoi(text) != 0;
+    if (g_log) {
+      uhc::Log(L"auraStacking: proto %hs, action %d: %ls %ls", Field<const char*>(tag.proto, 0x10), name, tag.name, text);
+    }
+    return;
+  }
   Forbidden entry;
   for (const wchar_t* c = text; *c != L'\0'; ++c) {
     entry.name.push_back(static_cast<char>(*c));
@@ -170,6 +190,22 @@ Aura* AuraOf(const char* action) {
   return found == g_auras.end() ? nullptr : &found->second;
 }
 
+// Whether the target carries a modifier like the one this aura would give it.
+bool AlreadyUnder(const char* action, const char* target) {
+  const char* list = uhc::modifiers::ModifierList(target);
+  if (list == nullptr) {
+    return false;
+  }
+  const char* tactics = Field<const char*>(action, 0x04);
+  const std::int32_t stat = Field<std::int8_t>(tactics, kActionStat);
+  const float value = Field<float>(tactics, kActionValue);
+  const auto visit = [stat, value](const char* modifier) {
+    return Field<std::int32_t>(modifier, 0x64) != stat || Field<std::int32_t>(modifier, 0x78) != kMultiply ||
+           Field<float>(modifier, 0x68) != value;
+  };
+  return uhc::modifiers::WalkModifiers(list, visit, 0) == uhc::modifiers::Walk::kStopped;
+}
+
 }  // namespace
 
 extern "C" {
@@ -182,6 +218,14 @@ bool __stdcall UhcAuraFilter(const char* action, const char* target) {
   Aura* aura = AuraOf(action);
   if (aura == nullptr) {
     return true;
+  }
+  if (aura->onePerTarget && AlreadyUnder(action, target)) {
+    if (g_log && g_refusalLines < kMaxRefusalLines) {
+      ++g_refusalLines;
+      uhc::Log(L"auraStacking: unit %d leaves unit %d alone: <OnePerTarget>, it is under this aura already",
+               Field<std::int32_t>(Field<const char*>(action, 0x10), 0x10), Field<std::int32_t>(target, 0x10));
+    }
+    return false;
   }
   const char* proto = Field<const char*>(target, 0x5C);
   for (Forbidden& entry : aura->forbidden) {
@@ -252,7 +296,7 @@ Outcome ApplyAuraStacking(const Config& config) {
       !WriteCall(sites::kAuraFilterCall.va, reinterpret_cast<const void*>(&UhcAuraFilterHook))) {
     return Outcome::kFailed;
   }
-  Log(L"auraStacking: auras read <ForbidUnitType> and <ForbidAbstractType> (changes the simulation); <NoStack> is "
+  Log(L"auraStacking: auras read <ForbidUnitType>, <ForbidAbstractType> and <OnePerTarget> (changes the simulation); <NoStack> is "
       L"retired, <ModifyExclusive> does it");
   return Outcome::kApplied;
 }
