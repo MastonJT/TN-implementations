@@ -1804,7 +1804,8 @@ SITES = [
     ("AnnexForwardSite", 0x7D7CF1, 7),
     # popCapBuildMessage, the same executor: the refusal "You cannot build another %s." of the build limit and of the
     # population test: the building's name / push 4642h (replaced, 5 bytes at 0x7D7D72) / call 447719h
-    ("BuildRefusalText", 0x7D7D50, 0x2C),
+    # ... / mov ecx,[0C66234h] (replaced, 6 bytes at 0x7D7DB4) / the message, game vtable +64h
+    ("BuildRefusalText", 0x7D7D50, 0x72),
     # popCapBuildMessage: the population test, mov eax,[ebx+0D8h] ... cmp esi,eax / jg 7D7D50h (replaced, 6 bytes at
     # 0x7D7E89) / mov eax,[ebp]
     ("BuildPopTest", 0x7D7E65, 0x2D),

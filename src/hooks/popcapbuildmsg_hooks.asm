@@ -13,6 +13,12 @@ buildRefused    dd 007D7D50h    ; the refusal "You cannot build another %s."
 buildPopFits    dd 007D7E8Fh    ; the placement check
 buildTextPushed dd 007D7D77h    ; call 447719h: loads the string
 refusalString   dd 4642h        ; 17986 cStringCannotBuildMore, the build limit's
+noRoomToast     dd 0            ; this refusal is the population's: shown as a toast
+buildSendChat   dd 007D7DBAh    ; push eax: the stock message, a chat line to the player
+buildTextShown  dd 007D7DC2h    ; the sound, after the stock message's call (its 4 arguments still on the stack)
+gameObject      dd 00C66234h
+toastStyle      equ 00C6657Ch   ; what the train's "no population room" passes (0x9EB0FB)
+toastFormat     dw '%', 's', 0
 
 .code
 
@@ -26,6 +32,7 @@ noRoom:
     push eax
     mov eax, g_uhcPopCapBuildString
     mov refusalString, eax
+    mov noRoomToast, 1
     pop eax
     jmp buildRefused
 UhcPopCapBuildTestHook ENDP
@@ -37,5 +44,31 @@ UhcPopCapBuildStringHook PROC
     mov refusalString, 4642h
     jmp buildTextPushed
 UhcPopCapBuildStringHook ENDP
+
+; Replaces mov ecx,[0C66234h] (6 bytes at 0x7D7DB4) before the refusal's message. EAX = the text, ESI = the player's
+; ID, EBX = the game's vtable. The population's refusal shows the text for 2 s on the player's own screen, with
+; the call of the "not enough resources" message, vtable +68h: cdecl(game, ms, style, format, ...).
+UhcPopCapBuildToastHook PROC
+    mov ecx, gameObject
+    mov ecx, [ecx]
+    cmp noRoomToast, 0
+    jne toast
+    jmp buildSendChat
+toast:
+    mov noRoomToast, 0
+    cmp esi, [ecx+3C0h]             ; the local player
+    jne shown
+    TRACE_ONCE "popCapBuildMessage toast (0x7D7DB4)"
+    push eax
+    push OFFSET toastFormat
+    push toastStyle
+    push 2000
+    push ecx
+    call dword ptr [ebx+68h]
+    add esp, 14h
+shown:
+    sub esp, 10h                    ; 0x7D7DCE takes the stock call's arguments off
+    jmp buildTextShown
+UhcPopCapBuildToastHook ENDP
 
 END

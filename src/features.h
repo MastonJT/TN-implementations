@@ -330,7 +330,7 @@ inline constexpr Feature kFeatures[] = {
     {"civNotDeleteable", ApplyCivNotDeleteable},
     // No order constraint: the only key that writes 0x7FBC8D, 0x94D120 and 0x9D5743.
     {"levyMessages", ApplyLevyMessages},
-    // No order constraint: the only key that writes 0x7D7D72 and 0x7D7E89 (annexFacing hooks 0x7D7CF1, before them).
+    // No order constraint: the only key that writes 0x7D7D72, 0x7D7DB4 and 0x7D7E89 (annexFacing hooks 0x7D7CF1, before them).
     {"popCapBuildMessage", ApplyPopCapBuildMessage},
     // No order constraint: the only key that writes 0x7DF3F9, 0x7DB932, 0x94C4A5 and 0x94C285; it reads its flag
     // through the shared flag hook.

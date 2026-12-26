@@ -5857,7 +5857,7 @@ END
 
 Contract: [popCapBuildMessage](../porting-to-another-dll.md#popcapbuildmessage).
 
-Sites: `BuildRefusalText` `0x7D7D50` (44 B), `BuildPopTest` `0x7D7E65` (45 B).
+Sites: `BuildRefusalText` `0x7D7D50` (114 B), `BuildPopTest` `0x7D7E65` (45 B).
 
 ### src/features/popcapbuildmsg.cpp
 
@@ -5868,8 +5868,9 @@ Sites: `BuildRefusalText` `0x7D7D50` (44 B), `BuildPopTest` `0x7D7E65` (45 B).
 // Stock: the build command's executor FUN_007D79D6 tests the build limit (0x7D7D48), then the population
 // (0x7D7E65..0x7D7E89: used 0x45805C plus [proto+D8h] against the cap 0x4581A1). Both failures go to the same
 // refusal at 0x7D7D50: string 17986 (cStringCannotBuildMore, "You cannot build another %s.") with the building's
-// name. The key sends the second one there with the given string instead; its text takes the name as %s. The check
-// itself, the sound and what follows are stock: only the text of the owner's message changes.
+// name. The key sends the second one there with the given string instead; its text takes the name as %s. It shows
+// as the 2 s message in the middle of the screen, like "not enough resources", not as a chat line. The check itself,
+// the sound and what follows are stock: only the owner's message changes.
 // The hooks are in hooks/popcapbuildmsg_hooks.asm.
 #include <cstdint>
 #include <cstdlib>
@@ -5884,6 +5885,7 @@ std::int32_t g_uhcPopCapBuildString = 17986;
 
 void UhcPopCapBuildTestHook();
 void UhcPopCapBuildStringHook();
+void UhcPopCapBuildToastHook();
 }
 
 namespace uhc {
@@ -5903,9 +5905,11 @@ Outcome ApplyPopCapBuildMessage(const Config& config) {
     return Outcome::kFailed;
   }
   g_uhcPopCapBuildString = static_cast<std::int32_t>(id);
-  // push 4642h at 0x7D7D72 (5 bytes); jg 7D7D50h at 0x7D7E89 (6 bytes)
+  // push 4642h at 0x7D7D72 (5 bytes); jg 7D7D50h at 0x7D7E89 (6 bytes);
+  // mov ecx,[0C66234h] at 0x7D7DB4 (6 bytes)
   if (!WriteJmp(0x007D7D72, reinterpret_cast<const void*>(&UhcPopCapBuildStringHook), 5) ||
-      !WriteJmp(0x007D7E89, reinterpret_cast<const void*>(&UhcPopCapBuildTestHook), 6)) {
+      !WriteJmp(0x007D7E89, reinterpret_cast<const void*>(&UhcPopCapBuildTestHook), 6) ||
+      !WriteJmp(0x007D7DB4, reinterpret_cast<const void*>(&UhcPopCapBuildToastHook), 6)) {
     return Outcome::kFailed;
   }
   Log(L"popCapBuildMessage: a building with no population room is refused with string %d (message only)",
@@ -5934,6 +5938,12 @@ buildRefused    dd 007D7D50h    ; the refusal "You cannot build another %s."
 buildPopFits    dd 007D7E8Fh    ; the placement check
 buildTextPushed dd 007D7D77h    ; call 447719h: loads the string
 refusalString   dd 4642h        ; 17986 cStringCannotBuildMore, the build limit's
+noRoomToast     dd 0            ; this refusal is the population's: shown as a toast
+buildSendChat   dd 007D7DBAh    ; push eax: the stock message, a chat line to the player
+buildTextShown  dd 007D7DC2h    ; the sound, after the stock message's call (its 4 arguments still on the stack)
+gameObject      dd 00C66234h
+toastStyle      equ 00C6657Ch   ; what the train's "no population room" passes (0x9EB0FB)
+toastFormat     dw '%', 's', 0
 
 .code
 
@@ -5947,6 +5957,7 @@ noRoom:
     push eax
     mov eax, g_uhcPopCapBuildString
     mov refusalString, eax
+    mov noRoomToast, 1
     pop eax
     jmp buildRefused
 UhcPopCapBuildTestHook ENDP
@@ -5958,6 +5969,32 @@ UhcPopCapBuildStringHook PROC
     mov refusalString, 4642h
     jmp buildTextPushed
 UhcPopCapBuildStringHook ENDP
+
+; Replaces mov ecx,[0C66234h] (6 bytes at 0x7D7DB4) before the refusal's message. EAX = the text, ESI = the player's
+; ID, EBX = the game's vtable. The population's refusal shows the text for 2 s on the player's own screen, with
+; the call of the "not enough resources" message, vtable +68h: cdecl(game, ms, style, format, ...).
+UhcPopCapBuildToastHook PROC
+    mov ecx, gameObject
+    mov ecx, [ecx]
+    cmp noRoomToast, 0
+    jne toast
+    jmp buildSendChat
+toast:
+    mov noRoomToast, 0
+    cmp esi, [ecx+3C0h]             ; the local player
+    jne shown
+    TRACE_ONCE "popCapBuildMessage toast (0x7D7DB4)"
+    push eax
+    push OFFSET toastFormat
+    push toastStyle
+    push 2000
+    push ecx
+    call dword ptr [ebx+68h]
+    add esp, 14h
+shown:
+    sub esp, 10h                    ; 0x7D7DCE takes the stock call's arguments off
+    jmp buildTextShown
+UhcPopCapBuildToastHook ENDP
 
 END
 ```
