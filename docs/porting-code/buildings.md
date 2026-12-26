@@ -17,6 +17,7 @@ Contents:
 - [increasingTrainBlocks](#increasingtrainblocks)
 - [trainTimeIncrease](#traintimeincrease)
 - [levyMessages](#levymessages)
+- [popCapBuildMessage](#popcapbuildmessage)
 - [researchInAllSelected](#researchinallselected)
 - [timedTechs](#timedtechs)
 - [civNotDeleteable](#civnotdeleteable)
@@ -5848,6 +5849,115 @@ UhcLevyDoneHook PROC
     invoke UhcLevyDone, ecx, eax, edx
     ret 8
 UhcLevyDoneHook ENDP
+
+END
+```
+
+## popCapBuildMessage
+
+Contract: [popCapBuildMessage](../porting-to-another-dll.md#popcapbuildmessage).
+
+Sites: `BuildRefusalText` `0x7D7D50` (44 B), `BuildPopTest` `0x7D7E65` (45 B).
+
+### src/features/popcapbuildmsg.cpp
+
+```cpp
+// popCapBuildMessage <string ID>: a building that takes population and does not fit under the cap is refused with
+// its own message, not with the build limit's.
+//
+// Stock: the build command's executor FUN_007D79D6 tests the build limit (0x7D7D48), then the population
+// (0x7D7E65..0x7D7E89: used 0x45805C plus [proto+D8h] against the cap 0x4581A1). Both failures go to the same
+// refusal at 0x7D7D50: string 17986 (cStringCannotBuildMore, "You cannot build another %s.") with the building's
+// name. The key sends the second one there with the given string instead; its text takes the name as %s. The check
+// itself, the sound and what follows are stock: only the text of the owner's message changes.
+// The hooks are in hooks/popcapbuildmsg_hooks.asm.
+#include <cstdint>
+#include <cstdlib>
+
+#include "../features.h"
+#include "../generated/sites.h"
+#include "../log.h"
+#include "../patch.h"
+
+extern "C" {
+std::int32_t g_uhcPopCapBuildString = 17986;
+
+void UhcPopCapBuildTestHook();
+void UhcPopCapBuildStringHook();
+}
+
+namespace uhc {
+
+Outcome ApplyPopCapBuildMessage(const Config& config) {
+  const Config::Args* args = config.First("popCapBuildMessage");
+  if (args == nullptr) {
+    return Outcome::kNotConfigured;
+  }
+  char* end = nullptr;
+  const long id = args->size() == 1 ? std::strtol((*args)[0].c_str(), &end, 10) : 0;
+  if (id <= 0 || end == nullptr || *end != '\0') {
+    Log(L"popCapBuildMessage: expected <string ID>, a text with one %%s for the building's name; feature not applied");
+    return Outcome::kFailed;
+  }
+  if (!VerifyAll("popCapBuildMessage", {&sites::kBuildRefusalText, &sites::kBuildPopTest})) {
+    return Outcome::kFailed;
+  }
+  g_uhcPopCapBuildString = static_cast<std::int32_t>(id);
+  // push 4642h at 0x7D7D72 (5 bytes); jg 7D7D50h at 0x7D7E89 (6 bytes)
+  if (!WriteJmp(0x007D7D72, reinterpret_cast<const void*>(&UhcPopCapBuildStringHook), 5) ||
+      !WriteJmp(0x007D7E89, reinterpret_cast<const void*>(&UhcPopCapBuildTestHook), 6)) {
+    return Outcome::kFailed;
+  }
+  Log(L"popCapBuildMessage: a building with no population room is refused with string %d (message only)",
+      static_cast<int>(id));
+  return Outcome::kApplied;
+}
+
+}  // namespace uhc
+```
+
+### src/hooks/popcapbuildmsg_hooks.asm
+
+```asm
+; Hooks for popCapBuildMessage. Entered through jmps written over the stock code; leave through explicit
+; jmps to verified continuations (docs/engine-symbols.md, "Build executor, the refusals").
+.686
+.model flat, c
+option casemap :none
+
+include common.inc
+
+EXTERN g_uhcPopCapBuildString:DWORD     ; the string ID the key gives
+
+.data
+buildRefused    dd 007D7D50h    ; the refusal "You cannot build another %s."
+buildPopFits    dd 007D7E8Fh    ; the placement check
+buildTextPushed dd 007D7D77h    ; call 447719h: loads the string
+refusalString   dd 4642h        ; 17986 cStringCannotBuildMore, the build limit's
+
+.code
+
+; Replaces jg 7D7D50h (6 bytes at 0x7D7E89) in the build command's executor FUN_007D79D6, after
+; cmp esi,eax: ESI = population used plus the building's, EAX = the cap. No register changes.
+UhcPopCapBuildTestHook PROC
+    jg noRoom
+    jmp buildPopFits
+noRoom:
+    TRACE_ONCE "popCapBuildMessage no room (0x7D7E89)"
+    push eax
+    mov eax, g_uhcPopCapBuildString
+    mov refusalString, eax
+    pop eax
+    jmp buildRefused
+UhcPopCapBuildTestHook ENDP
+
+; Replaces push 4642h (5 bytes at 0x7D7D72) in that refusal, which the build limit reaches too: pushes the
+; string of this refusal and goes back to the build limit's for the next one. ECX is live.
+UhcPopCapBuildStringHook PROC
+    push refusalString
+    mov refusalString, 4642h
+    jmp buildTextPushed
+UhcPopCapBuildStringHook ENDP
 
 END
 ```

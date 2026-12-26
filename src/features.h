@@ -59,6 +59,7 @@ Outcome ApplyIncreasingTrainBlocks(const Config& config);
 Outcome ApplyTrainTimeIncrease(const Config& config);
 Outcome ApplyCivNotDeleteable(const Config& config);
 Outcome ApplyLevyMessages(const Config& config);
+Outcome ApplyPopCapBuildMessage(const Config& config);
 Outcome ApplyResearchInAllSelected(const Config& config);
 Outcome ApplyPillageGold(const Config& config);
 Outcome ApplyTimedTechs(const Config& config);
@@ -329,6 +330,8 @@ inline constexpr Feature kFeatures[] = {
     {"civNotDeleteable", ApplyCivNotDeleteable},
     // No order constraint: the only key that writes 0x7FBC8D, 0x94D120 and 0x9D5743.
     {"levyMessages", ApplyLevyMessages},
+    // No order constraint: the only key that writes 0x7D7D72 and 0x7D7E89 (annexFacing hooks 0x7D7CF1, before them).
+    {"popCapBuildMessage", ApplyPopCapBuildMessage},
     // No order constraint: the only key that writes 0x7DF3F9, 0x7DB932, 0x94C4A5 and 0x94C285; it reads its flag
     // through the shared flag hook.
     {"researchInAllSelected", ApplyResearchInAllSelected},
@@ -590,7 +593,7 @@ inline constexpr const char* kHandledKeys[] = {
     "perffilelog", "multipleinstances", "lanautostart", "playericon", "matchportraitfix", "randommappick", "cardcountbadges", "sliderart", "wheelscrollstext", "randomcivlobby", "civlessplayerguard", "editorsearch", "preloaddll", "customsyscalls", "customcheats", "asiancivs", "twoscoutcivs", "marketunits", "explorerunits", "nativecivs", "bigbuttoncivs", "nobigbuttonblds", "ageupbuildings", "politicianplacesfix", "politicianenablestech", "enablefarmanim", "enablerectfarmanim", "farmingradius", "wondercivunittype", "trainsingleabstracttype", "selectionlimit", "loadingscreencount", "enableallteams", "kbunitsyscalls", "customprotounitcommands", "multiarmor", "betterfreedynamicunit", "iftechobtainableoverlimit", "nowalkfarm", "repairwallglobal", "compatmode", "gatherfix", "roffix", "stunmovingtargetfix", "nodamageonunbuiltfoundations", "truckattackresourcefix", "fallenherotacticsfix", "impactbonefix", "customimpacttypes", "deadreplacementatzeroinventory", "modelcachelimit", "dmgpartbonefix", "faithresource",
     "techgadgets", "incomerates", "gatherboth", "editorautosave", "selectfattened", "nurseryfactor", "movestartanimation", "progresspiedemo",
     "garrisonconvert", "cultureui", "showbuttonhotkeys", "civspecifictechtext", "roundrobintrain",
-    "increasingtrainblocks", "traintimeincrease", "civnotdeleteable", "levymessages", "researchinallselected", "timedtechs", "nextbuildfree", "ageupbartechs", "researchlimit",
+    "increasingtrainblocks", "traintimeincrease", "civnotdeleteable", "levymessages", "popcapbuildmessage", "researchinallselected", "timedtechs", "nextbuildfree", "ageupbartechs", "researchlimit",
 };
 
 }  // namespace uhc

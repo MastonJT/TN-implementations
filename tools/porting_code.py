@@ -177,6 +177,7 @@ PAGES = {
         "trainTimeIncrease": ["src/features/traintimeincrease.cpp", "src/hooks/traintimeincrease_hooks.asm",
                               "src/trainqueue.cpp", "src/hooks/trainqueue_hooks.asm"],
         "levyMessages": ["src/features/levymessages.cpp", "src/hooks/levymessages_hooks.asm"],
+        "popCapBuildMessage": ["src/features/popcapbuildmsg.cpp", "src/hooks/popcapbuildmsg_hooks.asm"],
         "researchInAllSelected": ["src/features/researchinallselected.cpp", "src/hooks/researchall_hooks.asm"],
         "timedTechs": ["src/features/timedtechs.cpp"],
         "civNotDeleteable": ["src/features/civnotdeleteable.cpp", "src/hooks/civnotdeleteable_hooks.asm"],

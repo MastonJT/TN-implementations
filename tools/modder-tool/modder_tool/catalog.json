@@ -3437,11 +3437,28 @@
    "perf": "",
    "needs": [],
    "aliases": []
+  },
+  {
+   "key": "popCapBuildMessage",
+   "group": "Interface",
+   "summary": "A building that takes population (PopulationCount) and does not fit under the cap is refused with \"You cannot build another <name>.\", the build limit's message.",
+   "description": "A building that takes population (PopulationCount) and does not fit under the cap is refused with \"You cannot build another <name>.\", the build limit's message. This key gives that case its own text: the ID of a string of your string table, with one %s for the building's name. Interface only.",
+   "example": [
+    "6057443"
+   ],
+   "recommended": false,
+   "recommended_args": null,
+   "dinput8_only": false,
+   "simulation": null,
+   "guide": "modding-guide.md#popcapbuildmessage",
+   "perf": "",
+   "needs": [],
+   "aliases": []
   }
  ],
  "stats": {
-  "handled_keys": 211,
-  "in_catalog": 205,
+  "handled_keys": 212,
+  "in_catalog": 206,
   "excluded": [
    "perfautoexec",
    "perfexecfile",

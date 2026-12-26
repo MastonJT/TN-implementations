@@ -435,6 +435,12 @@ inline constexpr Site kHealTickMax{"HealTickMax", 0x009E0BA5, kHealTickMaxBytes,
 inline constexpr std::uint8_t kHealTickAddBytes[] = {0xE8, 0x71, 0x6F, 0xAA, 0xFF, 0xD8, 0x4C, 0x24, 0x10, 0x6A, 0x01, 0xD8, 0x4C, 0x24, 0x0C, 0xD9, 0x5C, 0x24, 0x14, 0x8B, 0x4C, 0x24, 0x14, 0x51, 0x8B, 0xCF, 0xE8, 0xB5, 0x16, 0xAA, 0xFF, 0xD9, 0x44, 0x24, 0x10, 0xD8, 0x46, 0x68};
 inline constexpr Site kHealTickAdd{"HealTickAdd", 0x009E0CCF, kHealTickAddBytes, sizeof(kHealTickAddBytes)};
 
+inline constexpr std::uint8_t kHealTickTotalBytes[] = {0xD9, 0x44, 0x24, 0x10, 0xD8, 0x46, 0x68, 0x5F, 0xD9, 0x5E, 0x68, 0x5E, 0x59, 0xC2, 0x04, 0x00};
+inline constexpr Site kHealTickTotal{"HealTickTotal", 0x009E0CEE, kHealTickTotalBytes, sizeof(kHealTickTotalBytes)};
+
+inline constexpr std::uint8_t kFlashHitpointBarBytes[] = {0xA1, 0x34, 0x62, 0xC6, 0x00, 0x80, 0xB8, 0x39, 0x0B, 0x00, 0x00, 0x00, 0x75, 0x10, 0x8B, 0x89, 0xB4, 0x00, 0x00, 0x00, 0x8B, 0x54, 0x24, 0x04, 0x89, 0x91, 0x80, 0x00, 0x00, 0x00, 0xC2, 0x04, 0x00};
+inline constexpr Site kFlashHitpointBar{"FlashHitpointBar", 0x0049AEBF, kFlashHitpointBarBytes, sizeof(kFlashHitpointBarBytes)};
+
 inline constexpr std::uint8_t kHealSearchRatioBytes[] = {0x8B, 0xCE, 0xE8, 0x0C, 0x19, 0xA9, 0xFF, 0xD8, 0x1D, 0xBC, 0x56, 0xB8, 0x00, 0xDF, 0xE0, 0xF6, 0xC4, 0x01, 0x0F, 0x84, 0xA5, 0x00, 0x00, 0x00};
 inline constexpr Site kHealSearchRatio{"HealSearchRatio", 0x009CD982, kHealSearchRatioBytes, sizeof(kHealSearchRatioBytes)};
 
@@ -2345,6 +2351,12 @@ inline constexpr Site kImpactSpawn{"ImpactSpawn", 0x0049C1E5, kImpactSpawnBytes,
 
 inline constexpr std::uint8_t kAnnexForwardSiteBytes[] = {0x8D, 0x87, 0xA8, 0x00, 0x00, 0x00, 0x50};
 inline constexpr Site kAnnexForwardSite{"AnnexForwardSite", 0x007D7CF1, kAnnexForwardSiteBytes, sizeof(kAnnexForwardSiteBytes)};
+
+inline constexpr std::uint8_t kBuildRefusalTextBytes[] = {0x8D, 0x4C, 0x24, 0x14, 0xE8, 0xE6, 0x95, 0xC2, 0xFF, 0x8D, 0x54, 0x24, 0x14, 0x8B, 0xCB, 0x52, 0xE8, 0xC6, 0x84, 0xC9, 0xFF, 0x8D, 0x4C, 0x24, 0x18, 0xE8, 0xD1, 0x95, 0xC2, 0xFF, 0x8D, 0x4C, 0x24, 0x18, 0x68, 0x42, 0x46, 0x00, 0x00, 0xE8, 0x9D, 0xF9, 0xC6, 0xFF};
+inline constexpr Site kBuildRefusalText{"BuildRefusalText", 0x007D7D50, kBuildRefusalTextBytes, sizeof(kBuildRefusalTextBytes)};
+
+inline constexpr std::uint8_t kBuildPopTestBytes[] = {0x8B, 0x83, 0xD8, 0x00, 0x00, 0x00, 0x85, 0xC0, 0x89, 0x44, 0x24, 0x40, 0x7E, 0x1C, 0x8B, 0xCD, 0xE8, 0xE2, 0x01, 0xC8, 0xFF, 0x8B, 0xF0, 0x03, 0x74, 0x24, 0x40, 0x8B, 0xCD, 0xE8, 0x1A, 0x03, 0xC8, 0xFF, 0x3B, 0xF0, 0x0F, 0x8F, 0xC1, 0xFE, 0xFF, 0xFF, 0x8B, 0x45, 0x00};
+inline constexpr Site kBuildPopTest{"BuildPopTest", 0x007D7E65, kBuildPopTestBytes, sizeof(kBuildPopTestBytes)};
 
 inline constexpr std::uint8_t kAnnexCreateCallBytes[] = {0xE8, 0xF8, 0x09, 0xCC, 0xFF};
 inline constexpr Site kAnnexCreateCall{"AnnexCreateCall", 0x007D80CF, kAnnexCreateCallBytes, sizeof(kAnnexCreateCallBytes)};
@@ -4266,6 +4278,7 @@ Outcome ApplyIncreasingTrainBlocks(const Config& config);
 Outcome ApplyTrainTimeIncrease(const Config& config);
 Outcome ApplyCivNotDeleteable(const Config& config);
 Outcome ApplyLevyMessages(const Config& config);
+Outcome ApplyPopCapBuildMessage(const Config& config);
 Outcome ApplyResearchInAllSelected(const Config& config);
 Outcome ApplyPillageGold(const Config& config);
 Outcome ApplyTimedTechs(const Config& config);
@@ -4536,6 +4549,8 @@ inline constexpr Feature kFeatures[] = {
     {"civNotDeleteable", ApplyCivNotDeleteable},
     // No order constraint: the only key that writes 0x7FBC8D, 0x94D120 and 0x9D5743.
     {"levyMessages", ApplyLevyMessages},
+    // No order constraint: the only key that writes 0x7D7D72 and 0x7D7E89 (annexFacing hooks 0x7D7CF1, before them).
+    {"popCapBuildMessage", ApplyPopCapBuildMessage},
     // No order constraint: the only key that writes 0x7DF3F9, 0x7DB932, 0x94C4A5 and 0x94C285; it reads its flag
     // through the shared flag hook.
     {"researchInAllSelected", ApplyResearchInAllSelected},
@@ -4797,7 +4812,7 @@ inline constexpr const char* kHandledKeys[] = {
     "perffilelog", "multipleinstances", "lanautostart", "playericon", "matchportraitfix", "randommappick", "cardcountbadges", "sliderart", "wheelscrollstext", "randomcivlobby", "civlessplayerguard", "editorsearch", "preloaddll", "customsyscalls", "customcheats", "asiancivs", "twoscoutcivs", "marketunits", "explorerunits", "nativecivs", "bigbuttoncivs", "nobigbuttonblds", "ageupbuildings", "politicianplacesfix", "politicianenablestech", "enablefarmanim", "enablerectfarmanim", "farmingradius", "wondercivunittype", "trainsingleabstracttype", "selectionlimit", "loadingscreencount", "enableallteams", "kbunitsyscalls", "customprotounitcommands", "multiarmor", "betterfreedynamicunit", "iftechobtainableoverlimit", "nowalkfarm", "repairwallglobal", "compatmode", "gatherfix", "roffix", "stunmovingtargetfix", "nodamageonunbuiltfoundations", "truckattackresourcefix", "fallenherotacticsfix", "impactbonefix", "customimpacttypes", "deadreplacementatzeroinventory", "modelcachelimit", "dmgpartbonefix", "faithresource",
     "techgadgets", "incomerates", "gatherboth", "editorautosave", "selectfattened", "nurseryfactor", "movestartanimation", "progresspiedemo",
     "garrisonconvert", "cultureui", "showbuttonhotkeys", "civspecifictechtext", "roundrobintrain",
-    "increasingtrainblocks", "traintimeincrease", "civnotdeleteable", "levymessages", "researchinallselected", "timedtechs", "nextbuildfree", "ageupbartechs", "researchlimit",
+    "increasingtrainblocks", "traintimeincrease", "civnotdeleteable", "levymessages", "popcapbuildmessage", "researchinallselected", "timedtechs", "nextbuildfree", "ageupbartechs", "researchlimit",
 };
 
 }  // namespace uhc

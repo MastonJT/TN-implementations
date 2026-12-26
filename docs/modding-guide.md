@@ -31,6 +31,7 @@ A new test video counts as a change: a feature filmed again in WoL moves back to
 
 | Date and time | Key | What changed | Status |
 |---|---|---|---|
+| Saturday 2026-12-26 11:00 | [`popCapBuildMessage`](#popcapbuildmessage) | Added. A building that takes population and has no room under the cap is refused with its own text, not with the build limit's "You cannot build another ...". | A string with one `%s`, the building's name. |
 | Friday 2026-12-25 19:54 | [`healHitpointBars`](#healhitpointbars) | Added. A unit shows its floating HP bar while a healer or a healing building heals it, as it does for a moment when it is hit. | Nothing. |
 | Saturday 2026-12-19 18:31 | [`trainTimeIncrease`](#traintimeincrease) | Added. `<TrainTimeIncrease>N</TrainTimeIncrease>` in a proto makes the unit take N % longer to train, or to spawn from a citadel's Maintain, for each one of it the player already has. | The tag on the protos that want it. |
 | Friday 2026-12-18 22:50 | [`moveStartAnimation`](#movestartanimation) | Filmed in WoL, with a control. Plays a one-shot animation before the selected idle units begin marching. | The named clip in the unit's anim file. The Cuban Leather Cannon pack supplies the example below. |
@@ -11729,6 +11730,7 @@ What the panels and the fog of war show.
 | [`cultureUI`](#cultureui) | The minimised in-game interface takes its own textures per family of civs, and others again from the Great War: `X_as.ddt` beside `X.ddt` restyles texture X for the Asian family. | **new** | The art, one `.ddt` per texture and family (`<texture>_<family>[_gw].ddt`, from aoe3-blender-tools' templates), and `data\uhc\cultureui.xml` with the nine families: `wol-fixes/culture-ui/`. | confirmed (single player, UI, test colours) |
 | [`showButtonHotkeys`](#showbuttonhotkeys) | Each train, build and unit mode button (Limber, Bombard) shows its hotkey in its top-left corner, as DE does: the key the button's tooltip names, WoL's keymap and the player's own changes included. | **new** | Nothing. | confirmed (single player, UI) |
 | [`civSpecificTechText`](#civspecifictechtext) | The culture blocks of a text, `{E^...^}{J^...^}`, work in tech names, rollovers and long rollovers as they do for huntables and the Trading Post: each civ sees the block of its `<key>` in `civs.xml`. | **new** | The blocks in the tech strings of `stringtabley.xml`. | confirmed (single player, UI) |
+| [`popCapBuildMessage`](#popcapbuildmessage) | A building that takes population and has no room under the cap is refused with its own text, not with the build limit's "You cannot build another ...". | **new** | A string with one `%s`, the building's name. | confirmed (single player, UI) |
 | [`levyMessages`](#levymessages) | The chat text of a levy shows when the levy is called, not when it becomes available. | **new** | Nothing: the levies' own `TextOutput` effects. | confirmed (single player, UI) |
 | [`cardCountBadges`](#cardcountbadges) | A home city card shows how many times it can be sent, x3 to x9, in the match and on the card and deck screens; the game has only x2. | **new** | The seven pictures `art\ui\uhc\badges\3x_hc_icon.ddt` to `9x_hc_icon.ddt` (in the release zip). | confirmed (single player, UI) |
 | [`sliderArt`](#sliderart) | A slider or scroll bar of an interface file with pictures of its own. | **new** | `barTrackArt` and `barThumbArt` on the gadget in a `data\ui*.xml`, and the two `.ddt`. The pack `wol-fixes/changelog-box` uses it. | confirmed (single player, UI) |
@@ -11863,6 +11865,31 @@ wheelScrollsText [rows] [log]
   and 1024 × 768, and with `dinput8.dll` beside WoL's own DLL. In a match the wheel still zooms. **Not tested:** a real
   mouse, whose steps reach the game through DirectInput, and not as the window messages of the test; another number of
   rows than 3; multiplayer; performance.
+
+#### popCapBuildMessage
+
+*A building refused for lack of population says so.*
+
+**Added:** Saturday 2026-12-26 11:00
+
+```
+popCapBuildMessage <string ID>
+```
+
+- **The request:** WoL's players: the buildings that take population, such as the Paraguayan works, answered "You cannot
+  build another Food Works." at the population cap, as if their build limit were reached.
+- **Why it happened:** the build order checks the building's limit and then its `<PopulationCount>` against the cap, and
+  both failures show the same message, string 17986.
+- **Effect:** the second failure shows the string of the key instead. Its text takes the building's name as `%s`. The
+  build limit keeps string 17986, and trained units keep theirs (17996).
+- **Which cfg:** either `engine-ext\engine-ext.cfg` or `wol.cfg`, not both.
+- **A bad value** stops the key: `popCapBuildMessage: expected <string ID>, ...; feature not applied`.
+- **Log:** `popCapBuildMessage: a building with no population room is refused with string N (message only)`, and
+  `hook reached: popCapBuildMessage no room (0x7D7E89)` at the first refusal.
+- **Simulation:** none. The check is the game's own; only the text changes.
+- **Status:** confirmed in WoL (2026-12-26, a scenario, single player): with 32 population and a cap of 0, a Food Works
+  Wagon ordered to build answered with the key's string. **Not tested:** the build limit's own refusal after it (the
+  interface does not start a placement at the limit), multiplayer. Not filmed.
 
 #### levyMessages
 

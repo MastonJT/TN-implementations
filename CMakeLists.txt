@@ -195,6 +195,7 @@ set(UHC_SOURCES
   src/features/traintimeincrease.cpp
   src/features/civnotdeleteable.cpp
   src/features/levymessages.cpp
+  src/features/popcapbuildmsg.cpp
   src/features/researchinallselected.cpp
   src/features/timedtechs.cpp
   src/features/nextbuildfree.cpp
@@ -371,6 +372,7 @@ set(UHC_SOURCES
   src/hooks/increasingblocks_hooks.asm
   src/hooks/civnotdeleteable_hooks.asm
   src/hooks/levymessages_hooks.asm
+  src/hooks/popcapbuildmsg_hooks.asm
   src/hooks/researchall_hooks.asm
   src/hooks/nextbuildfree_hooks.asm
   src/hooks/trainqueue_hooks.asm

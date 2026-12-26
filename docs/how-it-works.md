@@ -5673,6 +5673,14 @@ had a reader. Any other step goes on as in the stock game.
 **Why it is safe.** The only way in is the `je` at 0x43AAED. EBX, ESI, EDI and EBP are kept; EAX, ECX and EDX are written before
 they are read. It runs once per wheel step.
 
+### popCapBuildMessage
+
+The build command's executor FUN_007D79D6 tests the build limit at 0x7D7D48 and the population at 0x7D7E65..0x7D7E89
+(`[proto+D8h]` plus 0x45805C against 0x4581A1). Both failures end in the refusal at 0x7D7D50, which pushes 4642h
+(17986) at 0x7D7D72. The hook at 0x7D7E89 replaces the `jg`: with no room it stores the key's string ID and jumps to the
+refusal; the hook at 0x7D7D72 pushes the stored ID and puts 17986 back, so the build limit's refusal, which falls into
+0x7D7D50 without passing the first hook, keeps its text. Nothing between the two can run another build command.
+
 ### levyMessages
 
 Calling a levy is the action CommandResearch (type 38h, start 0x9D543F, the order `commandResearch(command, unit)`): it

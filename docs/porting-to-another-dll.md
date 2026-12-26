@@ -2577,6 +2577,16 @@ Code: [healing](porting-code/healing.md#overhealdecay).
   proto copy's tech value, else its tag, else the cfg's, else 2 % and 0 s; a rate of 0 is not noted.
 - **Never** below the reference, never the real clock, never pointer order.
 
+### popCapBuildMessage
+
+Code: [buildings](porting-code/buildings.md#popcapbuildmessage).
+
+- **Hook 1** at `0x7D7E89` in the build executor FUN_007D79D6, 6 bytes over `jg 7D7D50h`: no room stores the key's string
+  ID and goes to `0x7D7D50`; else `0x7D7E8F`. No register changes.
+- **Hook 2** at `0x7D7D72`, 5 bytes over `push 4642h`: pushes the stored ID, puts 17986 back, and goes to `0x7D7D77`. ECX
+  is live.
+- **Message only:** the refusal itself is stock.
+
 ### healHitpointBars
 
 Code: [healing](porting-code/healing.md#healhitpointbars).

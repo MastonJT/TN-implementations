@@ -1802,6 +1802,12 @@ SITES = [
     # EBP = the player), lea eax,[edi+0A8h] / push eax before the right vector 0x423792 is computed from the
     # forward at [edi+0A8h]; the continuation is the push
     ("AnnexForwardSite", 0x7D7CF1, 7),
+    # popCapBuildMessage, the same executor: the refusal "You cannot build another %s." of the build limit and of the
+    # population test: the building's name / push 4642h (replaced, 5 bytes at 0x7D7D72) / call 447719h
+    ("BuildRefusalText", 0x7D7D50, 0x2C),
+    # popCapBuildMessage: the population test, mov eax,[ebx+0D8h] ... cmp esi,eax / jg 7D7D50h (replaced, 6 bytes at
+    # 0x7D7E89) / mov eax,[ebp]
+    ("BuildPopTest", 0x7D7E65, 0x2D),
     # annexFacing: the executor's call of the unit creation 0x498ACC(world, proto, player, position, forward,
     # 0, -1, 0, -1), thiscall, ret 20h; and the head of the creation, verify only
     ("AnnexCreateCall", 0x7D80CF, 5),

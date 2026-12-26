@@ -409,6 +409,7 @@ cultureUI [file.xml]          the minimised in-game interface takes textures by 
 showButtonHotkeys [log]       train, build and unit mode buttons show their hotkey in the top-left corner
 civSpecificTechText [log]     {{E^...^}}{{J^...^}} culture blocks in tech names and rollovers
 levyMessages [log]            a levy's TextOutput shows when it is called, not when its tech becomes active
+popCapBuildMessage <string>   a building with no population room is refused with this string, not the build limit's
 cardCountBadges [log]         a home city card shows x3 to x9, the times it can be sent, not only x2
 sliderArt [log]               barTrackArt="<path>" and barThumbArt="<path>" on a slider or scroll bar of an interface
                               file: its own pictures
