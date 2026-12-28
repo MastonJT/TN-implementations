@@ -4730,6 +4730,68 @@ and `random-civ-a1-20261201.json` in `rea/evidence/age3y-b1a1dab7/`), then in ga
 - The verified bytes: the sites above and every function the helper calls (sites `LobbyDecks*`, and the shared
   setting, string and gadget helpers).
 
+### homeCityRename
+
+**Stock.** Read with capstone on the stock exe (2026-12-27).
+- The names are asked once, by the create dialog (`AMPManageHCDlg`). No screen, dialog or handler changes them after.
+- A home city object holds its name at `[hc+14h]`, its hero's at `[hc+18h]`, its dog's at `[hc+1Ch]`, and an array of
+  further hero names at `[hc+20h]` (count `[hc+24h]`); its civ is `[hc+30h]`, its file `[hc+38h]`, its screen `[hc+514h]`.
+  In the file: `<name>`, `<heroname>`, and one `<monkname>` per further hero in `<monknames>`.
+- **Two heroes:** FUN_004702DC gives a unit its name. The three second monks (`[db+5E80h]`, `[db+5E8Ch]`, `[db+5E98h]`) take
+  the first of the further names (0x853954), and so does a proto of Type 2 of `explorerUnits`. The disciple of the Chinese
+  takes none.
+- **The random names:** `data\randomnamesy.xml`, read into a table at `[[0xC66234]+0BBCh]`: per proto, per civ, up to four
+  lists of parts; a name is one part of each. The generator 0x90F462 draws from the game's synced random numbers and can
+  repeat a name. The create dialog asks it for `Explorer` and the civ, for the second hero too: the file has no list of its
+  own for one. A civ with no entry gets the `Default` one.
+- **The save** 0x859B8E writes the home city to the file it was read from, `[hc+38h]`; its writer escapes the text. The deck
+  builder's OK runs the same.
+- **The screen:** `UISkirmHCOptionsDlg` (vtable 0xB8FA40) is the options panel of the single player home city screen
+  (`[dlg+170h]` = 0; 1 is the campaign's). Its enable 0x9B5507 runs after its init and at each change of home city.
+
+**What the key does.**
+- **The gadgets:** at the first enable of a dialog the helper loads the two layouts with the game's loader 0x5BE14F: the
+  button into the panel `SkirmHCOptions_Background`, the rename dialog, hidden, into the options dialog. The loader gives no
+  gadget for a missing file, and then the key adds nothing.
+- **Opening:** the head of the dialog's message handler 0x9B50D1 sees the click (type 2) on the button. The helper fills the
+  fields from the current home city (0x40319F), raises the dialog's z to 60 and shows the rename dialog, whose backdrop
+  covers the screen. Its other messages come the same way: clicks, Enter in a field (0), Tab (15h with 0C9h) and
+  Escape (15h with 1Bh). With no field focused the keys go to the key handler 0x9B5B98.
+- **The second field** shows when a starting unit of the civ (`[civ+0E4h]`) is one of the second monks or a Type 2 proto.
+  When this DLL does not hold `explorerUnits`, a further name in the home city is enough.
+- **The column of buttons:** stock hides Customize inside the enable, so the hook runs the stock enable first. Then the helper
+  moves the buttons that show (gadget move, vtable +3Ch) so that they are centred in the rows of the layout's gadget
+  `HomeCityRename-Column`, at the stock distance or closer when they would not fit. The submenu of Manage Home Cities moves
+  with its button.
+- **Characters:** a typed character comes as message 13h before the field adds it; a helper result of 1 leaves it out. Only
+  letters and digits (`GetStringTypeW`), spaces and `- ' .` pass, and OK checks changed names again. The reason is stock: the
+  profile's writer does not escape the setting `gameplayer1homecityname`, so an `&` makes the profile unreadable (seen in
+  game: a new default profile at the next start).
+- **A space after an apostrophe** is saved as a no-break space: the game's XML reader drops a plain one after an escaped
+  character.
+- **OK** trims the names and refuses an empty one. When one changed, it assigns them, saves with 0x859B8E and refreshes the
+  screen's panels (0x867D3F). If the save fails the old names go back.
+- **Use Random** reads the same table and draws with a generator of its own. It leaves out the name in the field and the
+  other hero's, and prefers names of at most 20 characters. The civ's list is its entry under `Explorer`; if it has none,
+  the one of a hero it starts with, then one of a listed hero that names the civ, then `Explorer`'s `Default`. With no name
+  at all the button is off.
+
+| Site | Stolen | Hook does | Continues at |
+|---|---|---|---|
+| 0x9B50D1 | `sub esp,14h / push esi / mov esi,ecx` | `jmp UhcHcRenameMessageHook`: the helper; when the message was its own, `ret 0Ch` with its result, else the stolen bytes | 0x9B50D7 |
+| 0x9B5B98 | `mov eax,[0C66244h]` | `jmp UhcHcRenameKeyHook`: the helper; when the key was its own, `ret 8` with its result, else the stolen bytes | 0x9B5B9D |
+| 0x9B5507 | `push ecx / push ebx / push ebp / push esi / mov ebp,ecx` | `jmp UhcHcRenameEnableHook`: calls the stock function (the stolen bytes, then the jmp), then the helper, `ret 4` | 0x9B550D |
+
+**Why it is safe.**
+- Menu only: no hook runs in a match. The names are text for the screen; [inferred] nothing in the simulation reads them.
+- What other players get is what they always get: the settings `HomeCityName` and `ExplorerName` and the home city file, in
+  the stock format and through the stock code. A player without the key reads them as any other home city.
+- Use Random never calls the game's generator, so the synced random numbers do not move.
+- The file keeps its name, so the profile, which stores the file's name, still finds the home city.
+- Each hook re-runs the bytes it took and leaves by an explicit jump.
+- The verified bytes: the three sites and every function and field the helper uses (sites `HcRename*`, and the shared string,
+  gadget and lookup helpers).
+
 ### randomMapPick
 
 **Stock.** Read with capstone, then traced in game (2026-12-18).
@@ -5668,6 +5730,20 @@ game; `docs/engine-symbols.md`, "Turrets, facing and the Granny pose", REA evide
   The body's root is turned back by the shown heading less the simulation's, which follows the unit's course at the
   rate. A unit of a walking type keeps its display state while it lives, so its parts are mapped and sampled. All of
   it is display: the simulation moves the unit at its tactic's speed. A reader without the section stops before it.
+- **Settling from any point of the step (`DOWN`, 2026-12-27; may come once for the turn and once for the walk, last in
+  the file).** A settling by the rise's poses plus a share of the step's offset moves every bone by itself, so a hoof on
+  the ground leaves it and one in the air stays there on the way down. `DOWN` holds real poses instead: a version, 1; which
+  motion (0 the turn, 1 the walk); the points P of the step it starts from; K; then per part, in that motion's bones,
+  `[way, the turn only][P][K - 1][bone]`, the pose at lift (k + 1)/K. Over them the step's own pose (lift 1), under them
+  the clip's (lift 0). `PoseDown` blends the two nearest points and lifts.
+  - With the walk's `DOWN`, the unit settles from the phase it stopped at, and the way it goes counts only once it has
+    risen (without it, from the threshold).
+  - The walk goes on showing over whatever plays next (the limbering, a death) until the unit is down. A unit killed in a
+    turn goes down in the settling's time as its death begins.
+  - A turn begun while the unit still settles from a walk or a turn, or a walk begun in the middle of a turn, starts from
+    the pose shown then (`Carry`), at its height; before, one frame showed the unit lying. A unit that goes more than
+    0.25 m during a shown turn is walking off: the walk takes over.
+  - A file without `DOWN` shows as before. A DLL without it stops reading there and settles as before.
 <!-- private:begin -->
 - **The launch bone aimed (2026-11-28).** A particle system attached on a bone (`<attach>` in an anim) takes the
   bone's direction when its anim starts, not when it emits; the game reads the bone through its frame getter
@@ -6296,6 +6372,13 @@ the data file skips. A row's kind comes from its label: the localized `Hitpoints
 in `/s` (a rate) and a `(32)` icon in the label (a resource held); the first row is the name, and the rows after the
 last attack are special attacks. `auto` skips what the minimized block wrote itself: the owner, hit points, resists,
 the resource, the rate, the special attacks and its first attack rows (three, two with a resource row).
+
+**The economy columns** (`<economyColumns>`). After the attacks, the columns they leave free take, in order, what the unit
+holds, a nursery's count and what it gathers by itself. The key shows only what the game's own fill has just shown of
+the unit (it reads the labels of `unitResource…` and `unitResourceRate…`), so an enemy's building tells no more than before.
+The amounts are those of the fill; the rate comes per resource from `0x49EBE4` on the unit's AutoGather action
+(`0x485CAC([unit+58h], 1Dh)`), and the title from that action's tactics name (`[[action+4]+4]`, its string at
+`[[db+1FE4h]+4*index]`), left out when it only says "Autogather ...". What went to a column is left out of `<amountLine>`.
 
 **The names in their strip** (`<unitName strip under>`). After the rows, the unit's name and its owner go to the middle of
 the gadget `strip`, or right above the line under them while there is one: the row `under` for the name; the name aside or
@@ -7371,8 +7454,9 @@ FUN_004FAA5D, FUN_004FA03B for each member). Five things slow it:
 A slot is as wide as the largest member's radius (`[formation+14h]`, FUN_004FC30F), so wide units have far slots and need
 more time to reach them. Orders that come closer together than that never let them settle.
 
-**The hooks**, each only when every live member of the group is of a listed proto (`UhcGroupKeepsPace`: the IDs at
-`[group+98h]`, count `[group+9Ch]`, looked up in the world's table):
+**The hooks**, each only when every live member of the group is of a listed proto and none is deployed (`UhcGroupKeepsPace`: the IDs at
+`[group+98h]`, count `[group+9Ch]`, looked up in the world's table; `towbend::InTow`: its tactic is `Limber`, or it has none of that
+name). So a group with a deployed member goes through the stock code at every one of them:
 1. **Pace, `0x4FAAA5`** (10h bytes): the full pace, already in `[group+80h]`, is left as it is. Otherwise the stock multiply.
 2. **A member ahead, `0x6A9DAF`** (6 bytes): × 0.7 instead of × 0.6, so it does not nearly stop.
 3. **The slots** (`UhcGroupNearSlots`), after they were handed out (`0x4FB50F`, the only call of FUN_004FB634) and after each
@@ -7380,22 +7464,29 @@ more time to reach them. Orders that come closer together than that never let th
    placed and for the same one a quarter turn round, the members change slots two by two while that shortens their ways (the
    sum of the squares, so nobody is left with a long one; only between slots for the same kind of unit). The quarter turn is
    taken when its sum is under 0.7 of the other's. Nothing is kept between updates: the members' own places decide, and since
-   they walk toward the choice it does not flip back. A group whose members all go at 2 m/s or less never takes the quarter
-   turn: four camels led on foot side by side became a file. With a team in the group that stands more than 1 m ahead of its
+   they walk toward the choice it does not flip back. With a team in the group that stands more than 1 m ahead of its
    unit (`towturn::Reach`, the third value of [`towTurn`](#towturn)) there is no quarter turn either, and the rows are moved
    apart first (`SpreadRows`): places within 0.8 m of each other along the group's way are one row, and the row behind a team
    starts its reach + 1.5 m (the horse) + 0.4 m + 2.6 m (the piece behind its unit) back, 6.8 m for the `Fahrpanzer` where stock
    has 3.2. A listed unit whose team is one model with its piece gives those lengths itself: `inTow` and the metres ahead of the unit
-   and behind it, used while its tactic is `Limber` (`towbend::InTow`). Side by side nothing moves. This part also runs for a group with unlisted units in it, which otherwise keeps the
+   and behind it; the reach of `towTurn` goes first when the unit has both. A deployed unit has no team here. Side by side nothing moves. This part also runs for a group with unlisted units in it, which otherwise keeps the
    game's own hand-out.
 4. **The hold, `0x9DF2FD`** (8 bytes, the head): 0.1 s instead of what the caller asks. The game asks again while the way is
    not free, so the unit goes on as soon as it is.
 
+One more hook asks about a single unit, not about its group:
+
+5. **The start of an attack, `0x943E3A`** (0Eh bytes), in the update of an order on a target (FUN_00943ACD). A member that still walks with
+   the group (state 0) starts its attack (state 0Bh) once its distance is under a limit: its range + 2.0, and for the abstract
+   type 47h, `AbstractArtillery`, its range − 0.1 is written over that. The group's walk often ends between the two. A cannon with two
+   modes is started again by its change of mode. A unit with one tactic stands idle in state 0 for good: seen in game with its
+   actions read every 4 ms, the group move (type 9) ends at 36.86 m, range 36.7, and an idle one (7) follows, never an attack (0Fh).
+   For a listed unit whose proto has one tactic (`[[proto+44h]+14h]` = 1) the hook leaves the range + 2.0. The attack's own child
+   move then takes it to its exact range.
+
 A member behind its place runs at up to 1.5 times its pace in stock (0x4FA2F8 to 0x4FA32F: 1 + 0.5 × the lesser of 1 and 0.5 +
-0.05 for each metre). In a group that goes at 1.25 m/s that is 0.6 m/s more, and four camels took 10 s to stand side by side
-again. So a listed member whose own pace is 2 m/s or less goes up to twice as fast (its pace × 1 more for each metre), and one
-ahead of its place by more than 0.3 m at 0.4 of it (`Hurry`, through the shared step of a member, [`AddMemberStep`](#towturn)). The listed units also go through the shared `AddEvenPace` ([the pace of a
-walk](#turretarc)), in any group. A unit whose speed is near a limit between the walk and the jog changed clip 1.8 times a second
+0.05 for each metre), and the key leaves that as it is. The listed units also go through the shared `AddEvenPace` ([the pace of a
+walk](#turretarc)), in any group and any tactic: display only. A unit whose speed is near a limit between the walk and the jog changed clip 1.8 times a second
 (12 `Cohete`), and 0.3 times with it.
 
 Measured in game, 12 units ordered round three corners, the seconds until all walk in step again (three runs with the first three hooks only):
@@ -7421,6 +7512,9 @@ That is 93 to 95 % of their own 5.0; `Jamal`, not listed, keeps 90 % of its 6.75
 10 % down to 2 to 3 %. The distance to the nearest neighbour did not change (5 % of the time under 1.8 m for the gatling
 camels, 0.9 m for `MEZamburak`), so nobody walks through anybody. A member ahead at 0.85 instead of 0.7 changed nothing
 measurable.
+
+Dropped on 2026-12-27: the key also acted on deployed units, and one behind its place in a group of 2 m/s or less went up to twice as
+fast: the hindmost camel in `Bombard` at 2.5 m/s, 1.8 in stock. No cannon of the game does that, so a deployed group is stock now.
 
 Tried and dropped: a slot at most 0.75 wide. The camels walked closer together, settled no sooner than with the slots above,
 and stood in each other's way more often when they stopped to attack.
@@ -9351,11 +9445,13 @@ fixed too, and the chat's text stands where a column of the queue goes.
   view: screen height minus the panel root's top, stored at `0x44FC12`. The hook leaves the 0 already there.
 - **Nothing selected.** From Direct3D's Present, as `techGadgets`: with no unit in the selection (`[0x4051B6(game)+8]`)
   the named gadgets that show are hidden, and shown again with the next selection. The command panel needs a selected
-  unit of the shown player (`[unit+44h]` = its player, `[game+3C0h]`): for the others the game gives it no button. The
+  unit of the shown player (`[unit+44h]` = its player, `[game+3C0h]`): for the others the game gives it no button. An
+  empty native socket with `nativePreview` counts too: the key asks `UhcNpChooserPreview`, as the panel's chooser does. The
   screen's update shows the command panel on every pass (the call `0x4543A1` of `0x447F7B`): the call is redirected and
-  skips a gadget the key hides.
+  skips a gadget the key hides. When the key shows it again it also asks for the panel's own update (`0x460D60`): the
+  screen does that once a second and only while the panel shows, so the buttons used to come up to a second late.
 - **The next shipment's bar.** Every 100 ms the share of the next shipment comes from the stock bar's own function `0x465A33`
-  (`float thiscall(player)`, 0 to 1). The gadget `uhcShipsRing` is the dark edge of the flag; five gadgets, `uhcShipsBar0` to
+  (`float thiscall(player)`, 0 to 1). The gadget `uhcShipsRing` is the groove round the flag, with a brass line outside and a dark one inside; five gadgets, `uhcShipsBar0` to
   `4`, are laid on it as strips (vtable `+40h`, `0x4481BC`, sets a gadget's rectangle), clockwise from the middle of the
   top: half the top, the right, the bottom, the left, the other half. A strip with nothing to show stands off the screen. In
   the layout the six are inside `shipsTimerBG`, the background of the stock bar: the game shows it with a home city, also with
@@ -9392,6 +9488,21 @@ fixed too, and the chat's text stands where a column of the queue goes.
 **Why it is safe.** Interface only: it reads the selection, the unit list and the player, and calls the game's own show,
 hide and drawing functions. Nothing reaches the simulation. Without the marker gadget each hook does what the stock code
 does.
+
+### legacyMinUI
+
+**Why it exists.** A player who changes to the new minimized interface may miss the resources beside the minimap. The
+engine loads one minimized layout and has no setting for a second one.
+
+**What it does.** Nothing is loaded again: a layout of `minUILayout` has both arrangements, the second one hidden, and
+Direct3D's Present, on every frame, shows one of each pair and hides the other (`0x447F7B`, `0x448F13`). The game's own gadgets
+move with their children (vtable `+3Ch`, `0x44B7D0`) to the top left corner of the hidden gadget `uhcLegacy-<name>`; their
+own place is kept, per handle, the first time, and they go back to it when the option is off or the normal interface comes back: some
+of them are in the main interface file, which both share. A resource panel gets the rectangle of the arrangement that shows
+(vtable `+40h`, `0x4481BC`), so that a click beside it reaches the map. A gadget made again (another match, a change of the
+interface) has another handle and is in its own place.
+
+**Why it is safe.** It shows, hides and moves gadgets, and nothing else. Without the pairs, or without `minUILayout`, it does nothing.
 
 ### techGadgets
 
@@ -9657,6 +9768,34 @@ REA and tried in game (docs/engine-symbols.md, "Culture UI: the style switch dur
   style active against the key off, the same skirmish: no change beyond the run-to-run spread (795 / 748 fps; UHC.dll
   0.2 % / 0.1 % of the main thread's samples).
 
+### ageUpTitles
+
+**Why it exists.** The window where a player chooses how to age up has one title per age for every civ. The strings are
+fixed in the exe, so a mod can reword them, but not for one civ or one culture.
+Asked for by JTMaston (2026-12-28): "based on civ or culture. Civ > culture". <!-- private -->
+
+**Where the titles are made.** Three classes share the window's base: European, Asian and native. Each has its own list
+builder at vtable slot `+ECh`, which runs every time the window opens, and sets the title gadget `[dlg+180h]` from a
+string ID through the text-by-ID function 0x58EA52. The Asian and the native ones also set a second line, `[dlg+184h]`.
+That is five calls in all, and the key redirects each one: 0x81A3B6 (European), 0x818171 and 0x8181BE (Asian), 0x81ACE6
+and 0x81AD33 (native). The base class has a builder too, FUN_00818EE5, with the same strings; its three heirs replace it,
+so no window runs it and it is left alone.
+
+**What a hook does.** It has the stock call's arguments and the dialog, and does this:
+1. The player is `[dlg+13Ch]`, the one the window is for. The age is the player's plus one, as the builder computes it.
+   In the European window `[dlg+144h]` says it is a revolution; the other two never read that flag, so neither does the key.
+2. It looks for a line of the data file for that age: the first that names the player's civ, else the first that names
+   its culture. The culture is the ID at `[civ+0Ch]`, compared with the one the game's own lookup 0x602BAA gives for the
+   name in the file.
+3. It makes the text from the line's string ID, or from its words. With no line, or a string ID with no text, it makes
+   the game's own string, as the stock call does.
+
+The names are looked up at the first window, not at startup: the game has not read `civs.xml` yet when the cfg is read.
+A name that is in no data is logged once.
+
+**Why it is safe.** Only the text of two gadgets changes, and nothing of the simulation reads it. The calls run when a
+window opens, never per frame. A bad line of the file is left out at startup, with its line number in the log.
+
 ### lowHitpointHeal
 
 **Seeing the loss.** Every loss of a hit passes through the add-HP function 0x4823A3 with a negative amount: TakeDamage's
@@ -9746,7 +9885,27 @@ the shared ROF filters (`rofreads.h`), so `containedUnitsROF`, `numberOfShots` a
 whose wait is over looks for a target.
 
 **Smoke and sound** are tags of the attack's animation, which does not play. The tag names them instead, and only a player who
-sees the unit gets them, so they stay out of the simulation.
+sees the unit gets them, so they stay out of the simulation. They come at the shot's own height, 1 m toward the target, or,
+when its rider shows the attack, at the end of the weapon: 3.1 m up and 1.9 m along the unit's forward (`[unit+20h]`).
+
+**The rider's gesture.** A rider is a model attached to the horse's and follows its animation (`syncanims`). For a shot the
+key shows the attack's animation (`[action+58h]`) on that model alone, with 0x4264C3, and the walk again near its end, at the
+horse's place in the stride. A unit on foot is one model, whose legs would stop, so it keeps its walk.
+- The game begins every clip at its start and blends for 0.25 s; `[visual+8]`, its count for the tags, does not move the
+  pose. The control that Granny made for the clip does (`GrannySetControlRawLocalClock`).
+- So the rider begins before the shot, as long before it as the first `Attack` tag of the horse's own attack clip is from the
+  clip's start: the tag's share of the clip (`[clip+34h]`) times its length (0x422CAD). A gun has it at some 0.4 to 0.6 s, most
+  bows at 0.9 s. It begins when the wait is about to end with a target in range, or when the unit, riding straight on, is
+  about to have one. The attack is the one 0x489ECC would choose, not the first ranged one: that can be a torch for buildings.
+- A unit is looked at every 0.2 s, so the start is counted back from the look at which the shot will leave.
+- 0.3 s after a shot the next gesture may begin over the last one, because a clip can be longer than the wait. A gesture whose
+  shot never comes (the unit turned away) ends where the shot belonged.
+- An animal hung on the unit keeps its walk: a piece that walks with the unit's own clip (a donkey on a bare frame), or whose
+  attack is its rest (the dogs of a sled). It would stop walking and slide.
+- That look ahead depends on what this PC's player sees. It never takes part in the choice of a target or in the shot: the
+  search always reaches 10 m past the range, so the targets in range are the same with and without a gesture. What it calls
+  only for the drawing (0x489ECC, 0x4A1C55, 0x48A9EF, the distance and the speed of the unit) changes nothing in the match and
+  takes no random number.
 
 ### impactBoneFix
 

@@ -116,16 +116,6 @@
       <component>spanish_colony_house_01</component>
     </anim>
   </attachment>
-  <attachment>spanish_colony_house_02
-    <component>spanish_colony_house_02
-      <assetreference type="GrannyModel">
-        <file>homecity\spanish\spanish_colony_house_02</file>
-      </assetreference>
-    </component>
-    <anim>Idle
-      <component>spanish_colony_house_02</component>
-    </anim>
-  </attachment>
   <attachment>rail_back
     <component>rail_back
       <assetreference type="GrannyModel">
@@ -256,6 +246,16 @@
       <component>madrid_houses_11</component>
     </anim>
   </attachment>
+  <attachment>madrid_houses_12
+    <component>madrid_houses_12
+      <assetreference type="GrannyModel">
+        <file>homecity\WoL\Spanish\madrid_houses_12</file>
+      </assetreference>
+    </component>
+    <anim>Idle
+      <component>madrid_houses_12</component>
+    </anim>
+  </attachment>
   <attachment>madrid_props_1
     <component>madrid_props_1
       <assetreference type="GrannyModel">
@@ -294,26 +294,6 @@
     </component>
     <anim>Idle
       <component>madrid_props_4</component>
-    </anim>
-  </attachment>
-  <attachment>madrid_props_5
-    <component>madrid_props_5
-      <assetreference type="GrannyModel">
-        <file>homecity\WoL\Spanish\madrid_props_5</file>
-      </assetreference>
-    </component>
-    <anim>Idle
-      <component>madrid_props_5</component>
-    </anim>
-  </attachment>
-  <attachment>madrid_props_6
-    <component>madrid_props_6
-      <assetreference type="GrannyModel">
-        <file>homecity\WoL\Spanish\madrid_props_6</file>
-      </assetreference>
-    </component>
-    <anim>Idle
-      <component>madrid_props_6</component>
     </anim>
   </attachment>
   <attachment>madrid_aviso
@@ -385,7 +365,6 @@
     </assetreference>
     <attach a="spanish_churches" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
     <attach a="spanish_colony_house_01" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
-    <attach a="spanish_colony_house_02" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
     <attach a="rail_back" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
     <attach a="madrid_plants" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
     <attach a="madrid_houses_1" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
@@ -399,12 +378,11 @@
     <attach a="madrid_houses_9" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
     <attach a="madrid_houses_10" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
     <attach a="madrid_houses_11" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
+    <attach a="madrid_houses_12" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
     <attach a="madrid_props_1" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
     <attach a="madrid_props_2" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
     <attach a="madrid_props_3" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
     <attach a="madrid_props_4" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
-    <attach a="madrid_props_5" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
-    <attach a="madrid_props_6" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
     <attach a="madrid_aviso" frombone="ATTACHPOINT" tobone="bone_boat" syncanims="0"/>
     <attach a="chimney_02" frombone="ATTACHPOINT" tobone="bone_FX02" syncanims="0"/>
     <attach a="chimney_03" frombone="ATTACHPOINT" tobone="bone_FX03" syncanims="0"/>

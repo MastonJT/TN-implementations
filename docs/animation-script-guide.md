@@ -211,6 +211,8 @@ The only change is that the head is kept clear of the barrel beside its neck.
 
 ## Reload (3.0 s)
 
+The script as it was approved. On 2026-12-27 the reload was slowed to 4.0 s and now loads the ball alone, without the charge.
+
 | Time (s) | Camel | Meanwhile |
 |---|---|---|
 | 0.00–3.00 | One breath (fullest at 1.5 s); the tail sways twice | |

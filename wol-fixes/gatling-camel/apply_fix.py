@@ -38,7 +38,6 @@ ANIM_A = r"WoL\units\cavalry_ranged\gatling_camel\gatling_camel.xml"
 ANIM_B = r"WoL\units\cavalry_ranged\gatling_camel\gatling_camel_deployed.xml"
 TACTICS_A = "GatlingCamelSaddle.tactics"
 TACTICS_B = "GatlingCamelDeployed.tactics"
-SPEEDS = {"MaxVelocity": ("5.0", "7.5000"), "MaxRunVelocity": ("7.0", "9.5000")}    # WoL's, and the game's own Zamburak's
 STRINGS = {
     690950: "Deployed Gatling Camel",
     690951: "AR-M Deployed Gatling Camel",
@@ -89,10 +88,6 @@ def edit_protos(text):
     for tag in ("AnimFile", "Tactics", "DisplayNameID", "EditorNameID", "RolloverTextID"):
         if f"<{tag}>" not in old:
             sys.exit(f"apply_fix: unit {UNIT} has no <{tag}>")
-    for tag, (was, now) in SPEEDS.items():
-        old, times = re.subn(rf"<{tag}>{was}0*</{tag}>", f"<{tag}>{now}</{tag}>", old)
-        if times != 1:
-            sys.exit(f"apply_fix: unit {UNIT} has no <{tag}> of {was}")
     a = re.sub(r"<AnimFile>[^<]*</AnimFile>", lambda _m: f"<AnimFile>{ANIM_A}</AnimFile>", old, count=1)
     a = re.sub(r"<Tactics>[^<]*</Tactics>", f"<Tactics>{TACTICS_A}</Tactics>", a, count=1)
     ids = [int(x) for x in re.findall(r'<Unit\b[^>]*\bid="(\d+)"', text)]

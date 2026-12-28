@@ -636,6 +636,10 @@ SITES = [
     ("GroupWaitPace", 0x4FAAA5, 0x10),
     # fmul 0.6 on the pace of a member that waits ahead of its slot (after call 48B891h), and what follows it
     ("GroupAheadPace", 0x6A9DAA, 0x17),
+    # the update of an order on a target (FUN_00943ACD), a member that walks there with its group (state 0): its range + 2.0
+    # goes to [esp+20h], and for AbstractArtillery (47h) range - 0.1 over it: fld [esp+18h] / fsub [0B856C8h] / fstp
+    # [esp+20h] (0Eh B at 0x943E3A, replaced). Nearer than that it starts its attack. EDI = the unit
+    ("GroupStartsWork", 0x943E1A, 0x2E),
     # towTurn: a member's step (FUN_004FA03B), its pace [esp+14h] about to be multiplied by the update's time: mov
     # ebx,[0C66234h] (6 B, replaced) / fld [esp+14h]; and the same for a member ahead of its slot: mov edx,[ebx] / fld
     # [esp+14h] (6 B, replaced) / fmul [edx+104h]. EBP = the member, [esp+38h] = the unit vector it steps along.
@@ -1679,6 +1683,13 @@ SITES = [
     ("MovingAttackLaunchOffset", 0x484564, 0x11),
     ("MovingAttackPlayEffect", 0x4828E6, 0x0F),
     ("MovingAttackPlaySound", 0x4AA24C, 0x0E),
+    # The rider's gesture, called: an animation of a model's file, void* thiscall(file, animation), ret 4, 0 without it;
+    # a clip's length in seconds, float stdcall(animation, clip file), ret 8, and that of the one a model shows, float
+    # thiscall(visual); an animation's number by name, int cdecl(const char*), -1 without it.
+    ("MovingAttackAnimation", 0x4226D6, 0x0D),
+    ("MovingAttackClipLength", 0x422CAD, 0x0F),
+    ("MovingAttackShownLength", 0x4234B7, 0x0D),
+    ("MovingAttackNameToAnim", 0x421C0D, 0x0D),
     ("ShotsLaunchRet", 0x4999DA, 9),
     # numberOfShots, no reload between a burst's shots: the head of the reload animation's start FUN_004976CB,
     # sub esp,8 / push esi / mov esi,ecx (replaced, 6 B) / mov eax,[esi+10h], its continuation (no branch lands
@@ -2346,6 +2357,8 @@ SITES = [
     # minUILayout: the match screen's update shows the command panel [ebp+58h] on every pass (the call 0x447F7B at
     # 0x4543A1, redirected)
     ("CommandPanelShow", 0x454394, 0x12),
+    # minUILayout: a gadget's own update (vtable +20h) if it shows; the screen calls it for its panels once a second
+    ("GadgetUpdate", 0x460D60, 0x38),
     # minUIStats: a unit's action of a type, thiscall(action manager, int type), ret 4 (its trickle: 1Dh, AutoGather)
     ("UnitActionOfType", 0x485CAC, 0x10),
     # minUILayout: how near the next shipment is, float thiscall(player) 0..1, which fills the stock bar (its only
@@ -3115,6 +3128,49 @@ SITES = [
     ("ReturnProjectileLaunchFlight", 0x4999B9, 0x05),
     ("ProjectileSetup", 0x4999E5, 0x17),
     ("ProjectileFlight", 0x4A5725, 0x14),
+    # ageUpTitles: the calls that make the title lines of the age-up windows, call 58EA52h (replaced, 5 B; ECX = the
+    # text's address, the string ID on the stack), each up to the end of the gadget's set-text call, vtable +80h. The
+    # European builder FUN_0081A2B8 (EBX = the dialog), the Asian one FUN_0081807A and the native one FUN_0081ABFC (ESI),
+    # these two with a second line. Verify only: the culture's ID by name 0x602BAA (thiscall(database, name), ret 4) and
+    # the store of a civ's culture, mov [edx+0Ch],eax, in the civs.xml reader.
+    ("AgeUpTitleEuropean", 0x81A3B6, 0x0E),
+    ("AgeUpTitleAsian", 0x818171, 0x0E),
+    ("AgeUpTitleAsianSecond", 0x8181BE, 0x0E),
+    ("AgeUpTitleNative", 0x81ACE6, 0x0E),
+    ("AgeUpTitleNativeSecond", 0x81AD33, 0x0E),
+    ("CultureByName", 0x602BAA, 0x18),
+    ("CivCultureStore", 0x52B735, 3),
+    # homeCityRename: the skirmish home city screen's options dialog UISkirmHCOptionsDlg (vtable 0xB8FA40). Replaced: the
+    # head of its message handler 0x9B50D1 (vtable +60h, bool thiscall(dlg, type, gadget, arg), ret 0Ch: sub esp,14h /
+    # push esi / mov esi,ecx), of its key handler 0x9B5B98 (vtable +18h, bool thiscall(dlg, type, event), ret 8:
+    # mov eax,[0C66244h]) and of its enable 0x9B5507 (thiscall(dlg, bool), ret 4: push ecx / push ebx / push ebp /
+    # push esi / mov ebp,ecx), which the screen runs after the dialog's init (0x92D5E0) and at each change of home city
+    # (0x92D879)
+    ("HcRenameMessage", 0x9B50D1, 0x0D),
+    ("HcRenameKey", 0x9B5B98, 0x08),
+    ("HcRenameEnable", 0x9B5507, 0x0C),
+    # homeCityRename, verify only: what it calls and reads. The layout loader 0x5BE14F (int* thiscall([manager+0C4h],
+    # int* out, const char* file, parent handle, 1), ret 10h; out = [0C672C0h] when there is no such file); the focus
+    # of an editBox 0x510F81 (cdecl(handle, 1)); the current home city 0x40319F (thiscall([0C66234h])); its save
+    # 0x859B8E (bool thiscall(hc)), what the deck builder's OK runs, to the file it was read from [hc+38h];
+    # HomeCityUI's refresh of its panels 0x867D3F (thiscall(ui)); a BString array's append 0x467722; the init's read of
+    # the dialog's type [dlg+170h] (0x9B5951); a home city's further hero names 0x853954 ([hc+20h], count [hc+24h]);
+    # the second monks' proto IDs [db+5E80h], [db+5E8Ch], [db+5E98h] in the unit name FUN_004702DC (0x6A01A0); a civ's
+    # starting units 0x7B6221 ([civ+0E4h], count [civ+0E8h], 8 bytes each, +0 the proto ID); the name generator
+    # 0x90F462's reads of its table ([gen+8], count [gen+0Ch], 10h bytes: +0 the proto ID, +4 the entries, +8 their
+    # count; an entry is 34h bytes: +0 the civ ID, then four BString arrays)
+    ("HcRenameLoadLayout", 0x5BE14F, 0x0E),
+    ("HcRenameFocus", 0x510F81, 0x17),
+    ("HcRenameCurrentHc", 0x40319F, 0x0D),
+    ("HcRenameSave", 0x859B8E, 0x0D),
+    ("HcRenameUiRefresh", 0x867D3F, 0x15),
+    ("HcRenameArrayAppend", 0x467722, 0x31),
+    ("HcRenameDlgType", 0x9B5951, 0x0E),
+    ("HcRenameHeroName", 0x853954, 0x19),
+    ("HcRenameSecondHeroes", 0x6A01A0, 0x18),
+    ("HcRenameStartingUnit", 0x7B6221, 0x1C),
+    ("HcRenameNamePool", 0x90F4B0, 0x29),
+    ("HcRenameNamePoolEntry", 0x90F5D1, 0x21),
 ]
 
 def main():

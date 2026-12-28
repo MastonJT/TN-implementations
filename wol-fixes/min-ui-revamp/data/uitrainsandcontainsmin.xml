@@ -4,10 +4,10 @@
   <gadget name="trainsandcontains" type="trainsandcontains" size1024="822 590 1024 628" z="6">
 
     <gadget name="trainsandcontains-row0" type="gadget" size1024="822 552 1024 590" z="6">
-    	<gadget name="uhcFrame-Queue0UnderRight" type="gadget" transparent="" size1024="1014 590 1024 603" z="10" background="ui\ingame\uhc_corners" texturecoords="0.796875 0.328125 0.921875 0.453125"/>
-    	<gadget name="uhcFrame-Queue0UnderLeft" type="gadget" transparent="" size1024="822 590 832 603" z="10" background="ui\ingame\uhc_corners" texturecoords="0.640625 0.328125 0.765625 0.453125"/>
-    	<gadget name="uhcFrame-Queue0BendTopRight" type="gadget" transparent="" size1024="1014 552 1024 565" z="9" background="ui\ingame\uhc_corners" texturecoords="0.484375 0.328125 0.609375 0.453125"/>
-    	<gadget name="uhcFrame-Queue0BendTopLeft" type="gadget" transparent="" size1024="822 552 832 565" z="9" background="ui\ingame\uhc_corners" texturecoords="0.328125 0.328125 0.453125 0.453125"/>
+    	<gadget name="uhcFrame-Queue0UnderRight" type="gadget" transparent="" size1024="1014 590 1024 603" z="10" background="ui\ingame\uhc_corners" texturecoords="0.171875 0.640625 0.296875 0.765625"/>
+    	<gadget name="uhcFrame-Queue0UnderLeft" type="gadget" transparent="" size1024="822 590 832 603" z="10" background="ui\ingame\uhc_corners" texturecoords="0.015625 0.640625 0.140625 0.765625"/>
+    	<gadget name="uhcFrame-Queue0BendTopRight" type="gadget" transparent="" size1024="1014 552 1024 565" z="9" background="ui\ingame\uhc_corners" texturecoords="0.796875 0.484375 0.921875 0.609375"/>
+    	<gadget name="uhcFrame-Queue0BendTopLeft" type="gadget" transparent="" size1024="822 552 832 565" z="9" background="ui\ingame\uhc_corners" texturecoords="0.640625 0.484375 0.765625 0.609375"/>
     	<gadget name="uhcFrame-Queue0Right" type="gadget" transparent="" size1024="1019 565 1024 590" z="9" background="ui\ingame\uhc_panels" texturecoords="0.634766 0.241211 0.642578 0.298828"/>
     	<gadget name="uhcFrame-Queue0Left" type="gadget" transparent="" size1024="822 565 827 590" z="9" background="ui\ingame\uhc_panels" texturecoords="0 0.241211 0.00976562 0.298828"/>
     	<gadget name="uhcFrame-Queue0Top" type="gadget" transparent="" size1024="832 552 1014 557" z="9" background="ui\ingame\uhc_panels" texturecoords="0.015625 0.230469 0.625 0.239258"/>
@@ -38,10 +38,10 @@
     </gadget>
 
     <gadget name="trainsandcontains-row1" type="gadget" size1024="822 590 1024 628" z="6">
-    	<gadget name="uhcFrame-Queue1UnderRight" type="gadget" transparent="" size1024="1014 628 1024 641" z="10" background="ui\ingame\uhc_corners" texturecoords="0.796875 0.328125 0.921875 0.453125"/>
-    	<gadget name="uhcFrame-Queue1UnderLeft" type="gadget" transparent="" size1024="822 628 832 641" z="10" background="ui\ingame\uhc_corners" texturecoords="0.640625 0.328125 0.765625 0.453125"/>
-    	<gadget name="uhcFrame-Queue1BendTopRight" type="gadget" transparent="" size1024="1014 590 1024 603" z="9" background="ui\ingame\uhc_corners" texturecoords="0.484375 0.328125 0.609375 0.453125"/>
-    	<gadget name="uhcFrame-Queue1BendTopLeft" type="gadget" transparent="" size1024="822 590 832 603" z="9" background="ui\ingame\uhc_corners" texturecoords="0.328125 0.328125 0.453125 0.453125"/>
+    	<gadget name="uhcFrame-Queue1UnderRight" type="gadget" transparent="" size1024="1014 628 1024 641" z="10" background="ui\ingame\uhc_corners" texturecoords="0.171875 0.640625 0.296875 0.765625"/>
+    	<gadget name="uhcFrame-Queue1UnderLeft" type="gadget" transparent="" size1024="822 628 832 641" z="10" background="ui\ingame\uhc_corners" texturecoords="0.015625 0.640625 0.140625 0.765625"/>
+    	<gadget name="uhcFrame-Queue1BendTopRight" type="gadget" transparent="" size1024="1014 590 1024 603" z="9" background="ui\ingame\uhc_corners" texturecoords="0.796875 0.484375 0.921875 0.609375"/>
+    	<gadget name="uhcFrame-Queue1BendTopLeft" type="gadget" transparent="" size1024="822 590 832 603" z="9" background="ui\ingame\uhc_corners" texturecoords="0.640625 0.484375 0.765625 0.609375"/>
     	<gadget name="uhcFrame-Queue1Right" type="gadget" transparent="" size1024="1019 603 1024 628" z="9" background="ui\ingame\uhc_panels" texturecoords="0.634766 0.241211 0.642578 0.298828"/>
     	<gadget name="uhcFrame-Queue1Left" type="gadget" transparent="" size1024="822 603 827 628" z="9" background="ui\ingame\uhc_panels" texturecoords="0 0.241211 0.00976562 0.298828"/>
     	<gadget name="uhcFrame-Queue1Top" type="gadget" transparent="" size1024="832 590 1014 595" z="9" background="ui\ingame\uhc_panels" texturecoords="0.015625 0.230469 0.625 0.239258"/>
@@ -72,10 +72,10 @@
     </gadget>
 
     <gadget name="trainsandcontains-row2" type="gadget" size1024="822 590 1024 628" z="6">
-    	<gadget name="uhcFrame-Queue2UnderRight" type="gadget" transparent="" size1024="1014 628 1024 641" z="10" background="ui\ingame\uhc_corners" texturecoords="0.796875 0.328125 0.921875 0.453125"/>
-    	<gadget name="uhcFrame-Queue2UnderLeft" type="gadget" transparent="" size1024="822 628 832 641" z="10" background="ui\ingame\uhc_corners" texturecoords="0.640625 0.328125 0.765625 0.453125"/>
-    	<gadget name="uhcFrame-Queue2BendTopRight" type="gadget" transparent="" size1024="1014 590 1024 603" z="9" background="ui\ingame\uhc_corners" texturecoords="0.484375 0.328125 0.609375 0.453125"/>
-    	<gadget name="uhcFrame-Queue2BendTopLeft" type="gadget" transparent="" size1024="822 590 832 603" z="9" background="ui\ingame\uhc_corners" texturecoords="0.328125 0.328125 0.453125 0.453125"/>
+    	<gadget name="uhcFrame-Queue2UnderRight" type="gadget" transparent="" size1024="1014 628 1024 641" z="10" background="ui\ingame\uhc_corners" texturecoords="0.171875 0.640625 0.296875 0.765625"/>
+    	<gadget name="uhcFrame-Queue2UnderLeft" type="gadget" transparent="" size1024="822 628 832 641" z="10" background="ui\ingame\uhc_corners" texturecoords="0.015625 0.640625 0.140625 0.765625"/>
+    	<gadget name="uhcFrame-Queue2BendTopRight" type="gadget" transparent="" size1024="1014 590 1024 603" z="9" background="ui\ingame\uhc_corners" texturecoords="0.796875 0.484375 0.921875 0.609375"/>
+    	<gadget name="uhcFrame-Queue2BendTopLeft" type="gadget" transparent="" size1024="822 590 832 603" z="9" background="ui\ingame\uhc_corners" texturecoords="0.640625 0.484375 0.765625 0.609375"/>
     	<gadget name="uhcFrame-Queue2Right" type="gadget" transparent="" size1024="1019 603 1024 628" z="9" background="ui\ingame\uhc_panels" texturecoords="0.634766 0.241211 0.642578 0.298828"/>
     	<gadget name="uhcFrame-Queue2Left" type="gadget" transparent="" size1024="822 603 827 628" z="9" background="ui\ingame\uhc_panels" texturecoords="0 0.241211 0.00976562 0.298828"/>
     	<gadget name="uhcFrame-Queue2Top" type="gadget" transparent="" size1024="832 590 1014 595" z="9" background="ui\ingame\uhc_panels" texturecoords="0.015625 0.230469 0.625 0.239258"/>

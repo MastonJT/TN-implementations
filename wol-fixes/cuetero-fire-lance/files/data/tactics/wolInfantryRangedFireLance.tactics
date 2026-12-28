@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<tactics>
+	<action>
+		<name stringid="604754">GroundAttack</name>
+		<type>Attack</type>
+		<attackaction>1</attackaction>
+		<rangedlogic>1</rangedlogic>
+		<anim>Bombard_ranged_attack</anim>
+		<reloadanim>Bombard_reload</reloadanim>
+		<idleanim>Bombard_ranged_idle</idleanim>
+		<boredanim>Bombard_bored</boredanim>
+		<maxheight>1</maxheight>
+		<accuracy>1.0</accuracy>
+		<aimbonus>0</aimbonus>
+		<maxspread>5</maxspread>
+		<spreadfactor>0.25</spreadfactor>
+		<trackrating>2</trackrating>
+		<unintentionaldamagemultiplier>1.0</unintentionaldamagemultiplier>
+		<projectile>RocketShellMini</projectile>
+		<impacteffect>effects\impacts\cannon</impacteffect>
+		<rate type="Unit">1.0</rate>
+		<areasortmode>Radial</areasortmode>
+		<outerdamageareadistance>.25</outerdamageareadistance>
+		<outerdamageareafactor>.20</outerdamageareafactor>
+		<perfectaccuracy>1</perfectaccuracy>
+		<throw>1</throw>
+		<basedamagecap>1</basedamagecap>
+	</action>
+	<action>
+		<name stringid="604755">SiegeAttack</name>
+		<type>Attack</type>
+		<attackaction>1</attackaction>
+		<rangedlogic>1</rangedlogic>
+		<anim>Bombard_ranged_attack</anim>
+		<reloadanim>Bombard_reload</reloadanim>
+		<idleanim>Bombard_ranged_idle</idleanim>
+		<boredanim>Bombard_bored</boredanim>
+		<rate type="LogicalTypeShipsAndBuildings">1.0</rate>
+		<projectile>RocketShellMini</projectile>
+		<impacteffect>effects\impacts\cannon</impacteffect>
+	</action>
+	<tactic>
+		Limber
+		<active>0</active>
+		<speedmodifier>1.0</speedmodifier>
+		<action priority="75">GroundAttack</action>
+		<action priority="50">SiegeAttack</action>
+		<attacktype>LogicalTypeRangedUnitsAttack</attacktype>
+		<autoattacktype>LogicalTypeRangedUnitsAutoAttack</autoattacktype>
+		<attackresponsetype>LogicalTypeRangedUnitsAttack</attackresponsetype>
+		<runaway>0</runaway>
+		<autoretarget>1</autoretarget>
+		<idleanim>Idle</idleanim>
+		<boredanim>Bored</boredanim>
+		<deathanim>Death_by_melee</deathanim>
+		<walkanim>Walk</walkanim>
+		<joganim>Jog</joganim>
+		<runanim>Run</runanim>
+	</tactic>
+</tactics>

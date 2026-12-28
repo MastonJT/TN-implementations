@@ -69,7 +69,7 @@
  "hashes": {
   "apply_fix.py": "31b0bf0ce3900dce4563c320bf2cc8a7d8efafdb5fcb0719b5619ca8021c411a",
   "originals.json": "a01200d3207cba89457dcbdab4035e68aa53a76f8c44084035a49d554f23422e",
-  "README.txt": "ebc12028587aa9181ecf0c6161792f96f21afd8a9b6f44cf1d653bc51bedb0c7",
+  "README.txt": "4da4e4458c2cbe39a618a3b313ddc864e1db1ceb5d9d984ac927033a3fa5a496",
   "MANUAL.md": "9b6d9dd7d24cb5c2649d89440382903fd0fc916db210129f95a3e45d83daa83c",
   "files/art/units/artillery/Fahrpanzer/armoured_body.ddt": "bc7a79099cfb51be4bc1e781bdde48bebc040697c73987732104ae271d011800",
   "files/art/units/artillery/Fahrpanzer/armoured_body_b.ddt": "f68fc90ef1a0babdf361e72af59c11a5652c9678b9cbb3122a741c0078922e85",
@@ -118,6 +118,6 @@
   "files/art/units/artillery/Fahrpanzer/Fahrpanzer.xml": "7bf32d6ef3592cb0e710af55a1cdf0921a651da154b304a6faebfdea3a0c5afa",
   "files/data/tactics/fahrpanzer.tactics": "3b51f7e3908c2269d18e3b3366fea07aff49fe31cd19f2886c0b59f74781877e"
  },
- "size": 3237412,
+ "size": 3237401,
  "manual": "MANUAL.md"
 }

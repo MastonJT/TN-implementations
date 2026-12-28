@@ -1,11 +1,406 @@
 <?xml version="1.0" encoding="utf-8"?>
 
 <animfile>
+  <definebone>bone_madrid</definebone>
+  <definebone>bone_banner</definebone>
+  <definebone>bone_banner2</definebone>
   <definebone>bone_prop</definebone>
+  <definebone>bone_attach</definebone>
+  <definebone>bone_kingstatue</definebone>
+  <definebone>bone_falconet</definebone>
+  <definebone>bone_statue</definebone>
+  <attachment>madrid_farolas_amsterdam_1
+    <component>madrid_farolas_amsterdam_1
+      <assetreference type="GrannyModel">
+        <file>homecity\WoL\Spanish\madrid_farolas_amsterdam_1</file>
+      </assetreference>
+    </component>
+    <anim>Idle
+      <component>madrid_farolas_amsterdam_1</component>
+    </anim>
+  </attachment>
+  <attachment>madrid_farolas_amsterdam_2
+    <component>madrid_farolas_amsterdam_2
+      <assetreference type="GrannyModel">
+        <file>homecity\WoL\Spanish\madrid_farolas_amsterdam_2</file>
+      </assetreference>
+    </component>
+    <anim>Idle
+      <component>madrid_farolas_amsterdam_2</component>
+    </anim>
+  </attachment>
+  <attachment>madrid_farolas_amsterdam_3
+    <component>madrid_farolas_amsterdam_3
+      <assetreference type="GrannyModel">
+        <file>homecity\WoL\Spanish\madrid_farolas_amsterdam_3</file>
+      </assetreference>
+    </component>
+    <anim>Idle
+      <component>madrid_farolas_amsterdam_3</component>
+    </anim>
+  </attachment>
+  <attachment>madrid_farolas_amsterdam_4
+    <component>madrid_farolas_amsterdam_4
+      <assetreference type="GrannyModel">
+        <file>homecity\WoL\Spanish\madrid_farolas_amsterdam_4</file>
+      </assetreference>
+    </component>
+    <anim>Idle
+      <component>madrid_farolas_amsterdam_4</component>
+    </anim>
+  </attachment>
+  <attachment>madrid_farolas_amsterdam_5
+    <component>madrid_farolas_amsterdam_5
+      <assetreference type="GrannyModel">
+        <file>homecity\WoL\Spanish\madrid_farolas_amsterdam_5</file>
+      </assetreference>
+    </component>
+    <anim>Idle
+      <component>madrid_farolas_amsterdam_5</component>
+    </anim>
+  </attachment>
+  <attachment>madrid_farolas_amsterdam_6
+    <component>madrid_farolas_amsterdam_6
+      <assetreference type="GrannyModel">
+        <file>homecity\WoL\Spanish\madrid_farolas_amsterdam_6</file>
+      </assetreference>
+    </component>
+    <anim>Idle
+      <component>madrid_farolas_amsterdam_6</component>
+    </anim>
+  </attachment>
+  <attachment>madrid_farolas_berlin_1
+    <component>madrid_farolas_berlin_1
+      <assetreference type="GrannyModel">
+        <file>homecity\WoL\Spanish\madrid_farolas_berlin_1</file>
+      </assetreference>
+    </component>
+    <anim>Idle
+      <component>madrid_farolas_berlin_1</component>
+    </anim>
+  </attachment>
+  <attachment>madrid_farolas_berlin_2
+    <component>madrid_farolas_berlin_2
+      <assetreference type="GrannyModel">
+        <file>homecity\WoL\Spanish\madrid_farolas_berlin_2</file>
+      </assetreference>
+    </component>
+    <anim>Idle
+      <component>madrid_farolas_berlin_2</component>
+    </anim>
+  </attachment>
+  <attachment>madrid_farolas_berlin_3
+    <component>madrid_farolas_berlin_3
+      <assetreference type="GrannyModel">
+        <file>homecity\WoL\Spanish\madrid_farolas_berlin_3</file>
+      </assetreference>
+    </component>
+    <anim>Idle
+      <component>madrid_farolas_berlin_3</component>
+    </anim>
+  </attachment>
+  <attachment>madrid_farolas_berlin_4
+    <component>madrid_farolas_berlin_4
+      <assetreference type="GrannyModel">
+        <file>homecity\WoL\Spanish\madrid_farolas_berlin_4</file>
+      </assetreference>
+    </component>
+    <anim>Idle
+      <component>madrid_farolas_berlin_4</component>
+    </anim>
+  </attachment>
+  <attachment>madrid_farolas_berlin_5
+    <component>madrid_farolas_berlin_5
+      <assetreference type="GrannyModel">
+        <file>homecity\WoL\Spanish\madrid_farolas_berlin_5</file>
+      </assetreference>
+    </component>
+    <anim>Idle
+      <component>madrid_farolas_berlin_5</component>
+    </anim>
+  </attachment>
+  <attachment>madrid_farolas_berlin_6
+    <component>madrid_farolas_berlin_6
+      <assetreference type="GrannyModel">
+        <file>homecity\WoL\Spanish\madrid_farolas_berlin_6</file>
+      </assetreference>
+    </component>
+    <anim>Idle
+      <component>madrid_farolas_berlin_6</component>
+    </anim>
+  </attachment>
+  <attachment>madrid_farolas_fernandina_1
+    <component>madrid_farolas_fernandina_1
+      <assetreference type="GrannyModel">
+        <file>homecity\WoL\Spanish\madrid_farolas_fernandina_1</file>
+      </assetreference>
+    </component>
+    <anim>Idle
+      <component>madrid_farolas_fernandina_1</component>
+    </anim>
+  </attachment>
+  <attachment>madrid_farolas_fernandina_2
+    <component>madrid_farolas_fernandina_2
+      <assetreference type="GrannyModel">
+        <file>homecity\WoL\Spanish\madrid_farolas_fernandina_2</file>
+      </assetreference>
+    </component>
+    <anim>Idle
+      <component>madrid_farolas_fernandina_2</component>
+    </anim>
+  </attachment>
+  <attachment>madrid_farolas_fernandina_3
+    <component>madrid_farolas_fernandina_3
+      <assetreference type="GrannyModel">
+        <file>homecity\WoL\Spanish\madrid_farolas_fernandina_3</file>
+      </assetreference>
+    </component>
+    <anim>Idle
+      <component>madrid_farolas_fernandina_3</component>
+    </anim>
+  </attachment>
+  <attachment>madrid_farolas_fernandina_4
+    <component>madrid_farolas_fernandina_4
+      <assetreference type="GrannyModel">
+        <file>homecity\WoL\Spanish\madrid_farolas_fernandina_4</file>
+      </assetreference>
+    </component>
+    <anim>Idle
+      <component>madrid_farolas_fernandina_4</component>
+    </anim>
+  </attachment>
+  <attachment>madrid_farolas_fernandina_5
+    <component>madrid_farolas_fernandina_5
+      <assetreference type="GrannyModel">
+        <file>homecity\WoL\Spanish\madrid_farolas_fernandina_5</file>
+      </assetreference>
+    </component>
+    <anim>Idle
+      <component>madrid_farolas_fernandina_5</component>
+    </anim>
+  </attachment>
+  <attachment>madrid_farolas_fernandina_6
+    <component>madrid_farolas_fernandina_6
+      <assetreference type="GrannyModel">
+        <file>homecity\WoL\Spanish\madrid_farolas_fernandina_6</file>
+      </assetreference>
+    </component>
+    <anim>Idle
+      <component>madrid_farolas_fernandina_6</component>
+    </anim>
+  </attachment>
+  <attachment>madrid_farolas_fernandina_7
+    <component>madrid_farolas_fernandina_7
+      <assetreference type="GrannyModel">
+        <file>homecity\WoL\Spanish\madrid_farolas_fernandina_7</file>
+      </assetreference>
+    </component>
+    <anim>Idle
+      <component>madrid_farolas_fernandina_7</component>
+    </anim>
+  </attachment>
+  <attachment>madrid_farolas_hoy_1
+    <component>madrid_farolas_hoy_1
+      <assetreference type="GrannyModel">
+        <file>homecity\WoL\Spanish\madrid_farolas_hoy_1</file>
+      </assetreference>
+    </component>
+    <anim>Idle
+      <component>madrid_farolas_hoy_1</component>
+    </anim>
+  </attachment>
+  <attachment>madrid_farolas_hoy_2
+    <component>madrid_farolas_hoy_2
+      <assetreference type="GrannyModel">
+        <file>homecity\WoL\Spanish\madrid_farolas_hoy_2</file>
+      </assetreference>
+    </component>
+    <anim>Idle
+      <component>madrid_farolas_hoy_2</component>
+    </anim>
+  </attachment>
+  <attachment>madrid_farolas_hoy_3
+    <component>madrid_farolas_hoy_3
+      <assetreference type="GrannyModel">
+        <file>homecity\WoL\Spanish\madrid_farolas_hoy_3</file>
+      </assetreference>
+    </component>
+    <anim>Idle
+      <component>madrid_farolas_hoy_3</component>
+    </anim>
+  </attachment>
+  <attachment>madrid_farolas_petersburgo_1
+    <component>madrid_farolas_petersburgo_1
+      <assetreference type="GrannyModel">
+        <file>homecity\WoL\Spanish\madrid_farolas_petersburgo_1</file>
+      </assetreference>
+    </component>
+    <anim>Idle
+      <component>madrid_farolas_petersburgo_1</component>
+    </anim>
+  </attachment>
+  <attachment>madrid_farolas_petersburgo_2
+    <component>madrid_farolas_petersburgo_2
+      <assetreference type="GrannyModel">
+        <file>homecity\WoL\Spanish\madrid_farolas_petersburgo_2</file>
+      </assetreference>
+    </component>
+    <anim>Idle
+      <component>madrid_farolas_petersburgo_2</component>
+    </anim>
+  </attachment>
+  <attachment>madrid_farolas_petersburgo_3
+    <component>madrid_farolas_petersburgo_3
+      <assetreference type="GrannyModel">
+        <file>homecity\WoL\Spanish\madrid_farolas_petersburgo_3</file>
+      </assetreference>
+    </component>
+    <anim>Idle
+      <component>madrid_farolas_petersburgo_3</component>
+    </anim>
+  </attachment>
+  <attachment>madrid_farolas_petersburgo_4
+    <component>madrid_farolas_petersburgo_4
+      <assetreference type="GrannyModel">
+        <file>homecity\WoL\Spanish\madrid_farolas_petersburgo_4</file>
+      </assetreference>
+    </component>
+    <anim>Idle
+      <component>madrid_farolas_petersburgo_4</component>
+    </anim>
+  </attachment>
+  <attachment>madrid_farolas_petersburgo_5
+    <component>madrid_farolas_petersburgo_5
+      <assetreference type="GrannyModel">
+        <file>homecity\WoL\Spanish\madrid_farolas_petersburgo_5</file>
+      </assetreference>
+    </component>
+    <anim>Idle
+      <component>madrid_farolas_petersburgo_5</component>
+    </anim>
+  </attachment>
+  <attachment>madrid_farolas_petersburgo_6
+    <component>madrid_farolas_petersburgo_6
+      <assetreference type="GrannyModel">
+        <file>homecity\WoL\Spanish\madrid_farolas_petersburgo_6</file>
+      </assetreference>
+    </component>
+    <anim>Idle
+      <component>madrid_farolas_petersburgo_6</component>
+    </anim>
+  </attachment>
   <component>madrid_ermitas
-    <assetreference type="GrannyModel">
-      <file>homecity\WoL\Spanish\madrid_ermitas</file>
-    </assetreference>
+    <logic type="Variation">
+      <variationid0>
+        <assetreference type="GrannyModel">
+          <file>homecity\WoL\Spanish\madrid_ermitas</file>
+        </assetreference>
+        <attach a="madrid_farolas_hoy_1" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
+        <attach a="madrid_farolas_hoy_2" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
+        <attach a="madrid_farolas_hoy_3" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
+      </variationid0>
+      <variationid1>
+        <assetreference type="GrannyModel">
+          <file>homecity\WoL\Spanish\madrid_ermitas</file>
+        </assetreference>
+        <attach a="madrid_farolas_hoy_1" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
+        <attach a="madrid_farolas_hoy_2" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
+        <attach a="madrid_farolas_hoy_3" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
+      </variationid1>
+      <variationid2>
+        <assetreference type="GrannyModel">
+          <file>homecity\WoL\Spanish\madrid_ermitas</file>
+        </assetreference>
+        <attach a="madrid_farolas_hoy_1" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
+        <attach a="madrid_farolas_hoy_2" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
+        <attach a="madrid_farolas_hoy_3" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
+      </variationid2>
+      <variationid3>
+        <assetreference type="GrannyModel">
+          <file>homecity\WoL\Spanish\madrid_ermitas</file>
+        </assetreference>
+        <attach a="madrid_farolas_hoy_1" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
+        <attach a="madrid_farolas_hoy_2" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
+        <attach a="madrid_farolas_hoy_3" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
+      </variationid3>
+      <variationid4>
+        <assetreference type="GrannyModel">
+          <file>homecity\WoL\Spanish\madrid_ermitas</file>
+        </assetreference>
+        <attach a="madrid_farolas_hoy_1" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
+        <attach a="madrid_farolas_hoy_2" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
+        <attach a="madrid_farolas_hoy_3" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
+      </variationid4>
+      <variationid5>
+        <assetreference type="GrannyModel">
+          <file>homecity\WoL\Spanish\madrid_ermitas</file>
+        </assetreference>
+        <attach a="madrid_farolas_hoy_1" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
+        <attach a="madrid_farolas_hoy_2" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
+        <attach a="madrid_farolas_hoy_3" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
+      </variationid5>
+      <variationid6>
+        <assetreference type="GrannyModel">
+          <file>homecity\WoL\Spanish\madrid_ermitas</file>
+        </assetreference>
+        <attach a="madrid_farolas_hoy_1" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
+        <attach a="madrid_farolas_hoy_2" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
+        <attach a="madrid_farolas_hoy_3" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
+      </variationid6>
+      <variationid7>
+        <assetreference type="GrannyModel">
+          <file>homecity\WoL\Spanish\madrid_ermitas</file>
+        </assetreference>
+        <attach a="madrid_farolas_hoy_1" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
+        <attach a="madrid_farolas_hoy_2" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
+        <attach a="madrid_farolas_hoy_3" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
+      </variationid7>
+      <variationid8>
+        <assetreference type="GrannyModel">
+          <file>homecity\WoL\Spanish\madrid_ermitas</file>
+        </assetreference>
+        <attach a="madrid_farolas_fernandina_1" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
+        <attach a="madrid_farolas_fernandina_2" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
+        <attach a="madrid_farolas_fernandina_3" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
+        <attach a="madrid_farolas_fernandina_4" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
+        <attach a="madrid_farolas_fernandina_5" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
+        <attach a="madrid_farolas_fernandina_6" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
+        <attach a="madrid_farolas_fernandina_7" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
+      </variationid8>
+      <variationid9>
+        <assetreference type="GrannyModel">
+          <file>homecity\WoL\Spanish\madrid_ermitas</file>
+        </assetreference>
+        <attach a="madrid_farolas_berlin_1" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
+        <attach a="madrid_farolas_berlin_2" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
+        <attach a="madrid_farolas_berlin_3" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
+        <attach a="madrid_farolas_berlin_4" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
+        <attach a="madrid_farolas_berlin_5" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
+        <attach a="madrid_farolas_berlin_6" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
+      </variationid9>
+      <variationid10>
+        <assetreference type="GrannyModel">
+          <file>homecity\WoL\Spanish\madrid_ermitas</file>
+        </assetreference>
+        <attach a="madrid_farolas_petersburgo_1" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
+        <attach a="madrid_farolas_petersburgo_2" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
+        <attach a="madrid_farolas_petersburgo_3" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
+        <attach a="madrid_farolas_petersburgo_4" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
+        <attach a="madrid_farolas_petersburgo_5" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
+        <attach a="madrid_farolas_petersburgo_6" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
+      </variationid10>
+      <variationid11>
+        <assetreference type="GrannyModel">
+          <file>homecity\WoL\Spanish\madrid_ermitas</file>
+        </assetreference>
+        <attach a="madrid_farolas_amsterdam_1" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
+        <attach a="madrid_farolas_amsterdam_2" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
+        <attach a="madrid_farolas_amsterdam_3" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
+        <attach a="madrid_farolas_amsterdam_4" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
+        <attach a="madrid_farolas_amsterdam_5" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
+        <attach a="madrid_farolas_amsterdam_6" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0"/>
+      </variationid11>
+    </logic>
   </component>
   <anim>Idle
     <component>madrid_ermitas</component>

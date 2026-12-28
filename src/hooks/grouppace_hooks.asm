@@ -8,6 +8,7 @@ include common.inc
 
 UhcGroupKeepsPace PROTO STDCALL grp:DWORD
 UhcGroupNearSlots PROTO STDCALL grp:DWORD
+UhcGroupSoonAttacks PROTO STDCALL unit:DWORD
 EXTERN g_groupAheadFactor:REAL4
 EXTERN g_groupHold:REAL4
 
@@ -17,6 +18,7 @@ aheadNext   dd 006A9DB5h    ; mov ebx,[0C66234h]
 assignSlots dd 004FB634h    ; FUN_004FB634(ECX = group): hands every member a slot
 holdNext    dd 009DF305h    ; push edi / lea ecx,[ebx+0B0h]: FUN_009DF2FD after its first four instructions
 placedNext  dd 004F961Bh    ; the group's update goes on: are the slots to be handed out?
+workNext    dd 00943E48h    ; push 6 / mov ecx,esi / call 4F8493h: a flag of the order, then the distance against [esp+20h]
 
 .code
 
@@ -87,5 +89,21 @@ go: push ebx                        ; stolen 0x9DF2FD
     mov ebx, ecx                    ; stolen 0x9DF303
     jmp holdNext
 UhcGroupHoldHook ENDP
+
+; Replaces 0x943E3A..0x943E47 in the update of an order on a target (FUN_00943ACD): EDI = a member of AbstractArtillery that
+; walks there with its group; [esp+20h] holds its range + 2.0, and stock puts its range - 0.1 there. EAX, ECX, EDX and the
+; flags are dead at 0x943E48, and the FPU stack is empty.
+UhcGroupStartsWorkHook PROC
+    TRACE_ONCE "groupKeepsPace (0x943E3A)"
+    push edi
+    call UhcGroupSoonAttacks
+    test al, al
+    jne soon
+    fld dword ptr [esp+18h]         ; stolen 0x943E3A: its range
+    fsub dword ptr ds:[0B856C8h]    ; stolen 0x943E3E: 0.1
+    fstp dword ptr [esp+20h]        ; stolen 0x943E44
+soon:
+    jmp workNext
+UhcGroupStartsWorkHook ENDP
 
 END

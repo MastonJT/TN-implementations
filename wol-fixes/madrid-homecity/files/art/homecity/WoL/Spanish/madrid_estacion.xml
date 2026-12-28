@@ -1,11 +1,149 @@
 <?xml version="1.0" encoding="utf-8"?>
 
 <animfile>
+  <definebone>bone_madrid</definebone>
+  <definebone>bone_banner</definebone>
+  <definebone>bone_banner2</definebone>
   <definebone>bone_prop</definebone>
+  <definebone>bone_attach</definebone>
+  <definebone>bone_kingstatue</definebone>
+  <definebone>bone_falconet</definebone>
+  <definebone>bone_statue</definebone>
+  <attachment>flag_bone_banner
+    <component>flag_bone_banner
+      <assetreference type="ClothFlag">
+        <flag>
+          <blending>alphatest_nocolor</blending>
+          <specialtexture/>
+          <width>2.10</width>
+          <height>1.40</height>
+        </flag>
+      </assetreference>
+    </component>
+    <anim>Idle
+      <component>flag_bone_banner</component>
+    </anim>
+  </attachment>
+  <attachment>flag_bone_banner2
+    <component>flag_bone_banner2
+      <assetreference type="ClothFlag">
+        <flag>
+          <blending>alphatest_nocolor</blending>
+          <specialtexture/>
+          <width>2.10</width>
+          <height>1.40</height>
+        </flag>
+      </assetreference>
+    </component>
+    <anim>Idle
+      <component>flag_bone_banner2</component>
+    </anim>
+  </attachment>
   <component>madrid_estacion
-    <assetreference type="GrannyModel">
-      <file>homecity\WoL\Spanish\madrid_estacion</file>
-    </assetreference>
+    <logic type="Variation">
+      <variationid0>
+        <assetreference type="GrannyModel">
+          <file>homecity\WoL\Spanish\madrid_estacion</file>
+        </assetreference>
+        <attach a="flag_bone_banner" frombone="bone_banner" tobone="bone_banner" syncanims="0"/>
+        <attach a="flag_bone_banner2" frombone="bone_banner" tobone="bone_banner2" syncanims="0"/>
+      </variationid0>
+      <variationid1>
+        <assetreference type="GrannyModel">
+          <file>homecity\WoL\Spanish\madrid_estacion</file>
+        </assetreference>
+        <attach a="flag_bone_banner" frombone="bone_banner" tobone="bone_banner" syncanims="0"/>
+        <attach a="flag_bone_banner2" frombone="bone_banner" tobone="bone_banner2" syncanims="0"/>
+      </variationid1>
+      <variationid2>
+        <assetreference type="GrannyModel">
+          <file>homecity\WoL\Spanish\madrid_estacion</file>
+        </assetreference>
+        <attach a="flag_bone_banner" frombone="bone_banner" tobone="bone_banner" syncanims="0"/>
+        <attach a="flag_bone_banner2" frombone="bone_banner" tobone="bone_banner2" syncanims="0"/>
+      </variationid2>
+      <variationid3>
+        <assetreference type="GrannyModel">
+          <file>homecity\WoL\Spanish\madrid_estacion</file>
+        </assetreference>
+        <attach a="flag_bone_banner" frombone="bone_banner" tobone="bone_banner" syncanims="0"/>
+        <attach a="flag_bone_banner2" frombone="bone_banner" tobone="bone_banner2" syncanims="0"/>
+      </variationid3>
+      <variationid4>
+        <assetreference type="GrannyModel">
+          <file>homecity\WoL\Spanish\madrid_estacion</file>
+        </assetreference>
+        <attach a="flag_bone_banner" frombone="bone_banner" tobone="bone_banner" syncanims="0"/>
+        <attach a="flag_bone_banner2" frombone="bone_banner" tobone="bone_banner2" syncanims="0"/>
+      </variationid4>
+      <variationid5>
+        <assetreference type="GrannyModel">
+          <file>homecity\WoL\Spanish\madrid_estacion</file>
+        </assetreference>
+        <attach a="flag_bone_banner" frombone="bone_banner" tobone="bone_banner" syncanims="0"/>
+        <attach a="flag_bone_banner2" frombone="bone_banner" tobone="bone_banner2" syncanims="0"/>
+      </variationid5>
+      <variationid6>
+        <assetreference type="GrannyModel">
+          <file>homecity\WoL\Spanish\madrid_estacion</file>
+        </assetreference>
+        <attach a="flag_bone_banner" frombone="bone_banner" tobone="bone_banner" syncanims="0"/>
+        <attach a="flag_bone_banner2" frombone="bone_banner" tobone="bone_banner2" syncanims="0"/>
+      </variationid6>
+      <variationid7>
+        <assetreference type="GrannyModel">
+          <file>homecity\WoL\Spanish\madrid_estacion</file>
+        </assetreference>
+        <attach a="flag_bone_banner" frombone="bone_banner" tobone="bone_banner" syncanims="0"/>
+        <attach a="flag_bone_banner2" frombone="bone_banner" tobone="bone_banner2" syncanims="0"/>
+      </variationid7>
+      <variationid8>
+        <assetreference type="GrannyModel">
+          <file>homecity\WoL\Spanish\madrid_estacion</file>
+          <replacetexture>
+            <from>homecity\WoL\Spanish\madrid_estacion</from>
+            <to>homecity\WoL\Spanish\madrid_estacion_mediodia</to>
+          </replacetexture>
+          <replacetexture>
+            <from>homecity\WoL\Spanish\madrid_estacion_b</from>
+            <to>homecity\WoL\Spanish\madrid_estacion_mediodia_b</to>
+          </replacetexture>
+          <replacetexture>
+            <from>homecity\WoL\Spanish\madrid_estacion_lado</from>
+            <to>homecity\WoL\Spanish\madrid_estacion_lado_mediodia</to>
+          </replacetexture>
+          <replacetexture>
+            <from>homecity\WoL\Spanish\madrid_estacion_lado_b</from>
+            <to>homecity\WoL\Spanish\madrid_estacion_lado_mediodia_b</to>
+          </replacetexture>
+        </assetreference>
+        <attach a="flag_bone_banner" frombone="bone_banner" tobone="bone_banner" syncanims="0"/>
+        <attach a="flag_bone_banner2" frombone="bone_banner" tobone="bone_banner2" syncanims="0"/>
+      </variationid8>
+      <variationid9>
+        <assetreference type="GrannyModel">
+          <file>homecity\WoL\Spanish\madrid_estacion</file>
+          <replacetexture>
+            <from>homecity\WoL\Spanish\madrid_estacion</from>
+            <to>homecity\WoL\Spanish\madrid_estacion_delicias</to>
+          </replacetexture>
+          <replacetexture>
+            <from>homecity\WoL\Spanish\madrid_estacion_b</from>
+            <to>homecity\WoL\Spanish\madrid_estacion_delicias_b</to>
+          </replacetexture>
+          <replacetexture>
+            <from>homecity\WoL\Spanish\madrid_estacion_lado</from>
+            <to>homecity\WoL\Spanish\madrid_estacion_lado_delicias</to>
+          </replacetexture>
+          <replacetexture>
+            <from>homecity\WoL\Spanish\madrid_estacion_lado_b</from>
+            <to>homecity\WoL\Spanish\madrid_estacion_lado_delicias_b</to>
+          </replacetexture>
+        </assetreference>
+        <attach a="flag_bone_banner" frombone="bone_banner" tobone="bone_banner" syncanims="0"/>
+        <attach a="flag_bone_banner2" frombone="bone_banner" tobone="bone_banner2" syncanims="0"/>
+      </variationid9>
+    </logic>
   </component>
   <anim>Idle
     <component>madrid_estacion</component>

@@ -1,0 +1,9 @@
+{
+ "targets": {
+  "data/uipoliticianEuropeandlg.xml": "fd08dbf50342c05e1eddd576a8b82e1194008c7ecfe764a1ceba1c2315f14fb3",
+  "data/uipoliticianNativedlg.xml": "8fa08ebd4e74f980df554c1186a0c925910f9fc07d50ff674b505a62242f3cd3",
+  "data/uipoliticianAsiandlg.xml": "7ded9d031f6faa35ef5d622c8b98e84ddf0b68941c1c26cfc58f48b411880602",
+  "art/ui/ingame/uhc_ageup.ddt": null
+ },
+ "removes": {}
+}

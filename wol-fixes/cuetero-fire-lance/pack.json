@@ -1,0 +1,93 @@
+{
+ "contract": 1,
+ "name": "cuetero-fire-lance",
+ "title": "Cuetero and Fire Lance as light artillery",
+ "description": "The Mexican Cuetero and the Korean Fire Lance are light artillery with the launcher of the Cohete, carried and fired from the shoulder: 75 % armour against ranged attacks, speed 3, and the artillery upgrades in place of the infantry ones.",
+ "files": [
+  "apply_fix.py",
+  "pack.json",
+  "originals.json",
+  "README.txt",
+  "MANUAL.md",
+  "files/"
+ ],
+ "backup": "cuetero-fire-lance-backup",
+ "depends": [
+  "_common"
+ ],
+ "check_exit": true,
+ "no_cfg_flag": false,
+ "options": [],
+ "edits": [
+  "data/protoy.xml",
+  "data/protoy.xml.xmb",
+  "data/stringtabley.xml",
+  "data/stringtabley.xml.xmb",
+  "translations/_originals/stringtabley.xml"
+ ],
+ "replaces_whole_files": [
+  "data/tactics/wolCuetero.tactics",
+  "data/tactics/wolInfantryRangedFireLance.tactics"
+ ],
+ "keys": [
+  {
+   "line": "groupKeepsPace WOLCuetero WOLFireLance",
+   "mode": "multi"
+  },
+  {
+   "line": "hideInactiveMode WOLCuetero WOLFireLance",
+   "mode": "multi"
+  }
+ ],
+ "animations": [
+  {
+   "unit": "WOLCuetero",
+   "animfile": "art/WoL/units/artillery/cohetero/cohetero.xml",
+   "tactics": "data/tactics/wolCuetero.tactics"
+  },
+  {
+   "unit": "WOLFireLance",
+   "animfile": "art/WoL/units/infantry_ranged/fire_lance/fire_lance.xml",
+   "tactics": "data/tactics/wolInfantryRangedFireLance.tactics"
+  }
+ ],
+ "version": "0.14.0",
+ "readme": "README.txt",
+ "hashes": {
+  "apply_fix.py": "141e1646fc42fec0405ac299f7f18c64b6120df8c02965631ac2cab22d80753a",
+  "originals.json": "1de0eafb001acc881f8f3a5de83b9545f5826a7a0a0676d8bc8fd21034b663ea",
+  "README.txt": "0fbc48b3c798c5170ee93b0ea9fc4aaf7f5982c304cd0be94262e86eb60b567a",
+  "MANUAL.md": "86ac7960c54a8632901c9bfa758ee58248b35a168d02bba54794ffb1236a0ae5",
+  "files/art/WoL/units/artillery/cohetero/cohetero.xml": "e99d0d85142d517e5c33ee116e131d391b0ca3cb76557b55c57e11e5ca9f997d",
+  "files/art/WoL/units/artillery/cohetero/shoulder_bored.gr2": "cdce5f945d0c69cf867d8514f942c86cd228ba63b71e037397f480ed57085670",
+  "files/art/WoL/units/artillery/cohetero/shoulder_cheer.gr2": "09007d9834fa049e62c4f46382ab596ea2c95f060ad8cfe9f29ef92c4fbb97f0",
+  "files/art/WoL/units/artillery/cohetero/shoulder_death.gr2": "77ee42e8287451b3ca81f9f33c620ebcd20dfe8c4b4a01784ebcb7008e7442ff",
+  "files/art/WoL/units/artillery/cohetero/shoulder_idle.gr2": "92d88153eb0efa10327528dee0d57a1168e129378eb0b7e2a0bfc3ac6cb0b4ce",
+  "files/art/WoL/units/artillery/cohetero/shoulder_jog.gr2": "e30529095f2e5a42125b31bc4e319bf5ad9cb165039ccefe5d9322f99cecc7cc",
+  "files/art/WoL/units/artillery/cohetero/shoulder_launcher.ddt": "0ae8d12328c13b386fc5d9e2ec382b101a50ff7a8d3bc962a9a82ba95fa0f988",
+  "files/art/WoL/units/artillery/cohetero/shoulder_ready.gr2": "b59b1f89586593b367421a3401724e2c7ae0f57bfaaf60cff31d99f5602dff02",
+  "files/art/WoL/units/artillery/cohetero/shoulder_reload.gr2": "ef064b5554601a440044967c22201c4f7f32480ad325a4049b66910a6c08b717",
+  "files/art/WoL/units/artillery/cohetero/shoulder_run.gr2": "478a83b036d8823225edbc3c96c0dd3e70995d390e722df2f867cbe9de6ea956",
+  "files/art/WoL/units/artillery/cohetero/shoulder_shot.gr2": "46bf52851acf390ddf89afad4533112e6383ca81ea4cecf2e49b6138fb65bae9",
+  "files/art/WoL/units/artillery/cohetero/shoulder_unit.gr2": "e99c29cec6d3c46cd8b917bfd68d4bb99034cf745b7a4a631ddb9c04b2e823dc",
+  "files/art/WoL/units/artillery/cohetero/shoulder_walk.gr2": "57de7c3ad5a085adc187ba9376788c9dddaa01a6c43f36c31754802f90db9ed0",
+  "files/art/WoL/units/infantry_ranged/fire_lance/fire_lance.xml": "7b1a4ab98a278aee47538d134ac9a8d5863ef9d242aa5a78a616978f1c36207c",
+  "files/art/WoL/units/infantry_ranged/fire_lance/shoulder_bored.gr2": "b1d236f92a7f188bf2e1c166567444e098da20dc6adf4fc1d571cd7c35d52828",
+  "files/art/WoL/units/infantry_ranged/fire_lance/shoulder_cheer.gr2": "a9009d44df6c6ac8cf67edbea7150f83cbb234560c696300969d056ba8eb0303",
+  "files/art/WoL/units/infantry_ranged/fire_lance/shoulder_death.gr2": "bebd398e11c50c80c689b83c694e14dc21985f3d52b2139859b873deb4c91e0a",
+  "files/art/WoL/units/infantry_ranged/fire_lance/shoulder_idle.gr2": "70bb0cbdeb78bff343751c2214e0a31c4f8163ba485fd07b44be12ae2d5cff98",
+  "files/art/WoL/units/infantry_ranged/fire_lance/shoulder_jog.gr2": "7c587c98394d79410d45d7d7b7d0c97a22d3d45095a42a35a6fc1e78fcb990d8",
+  "files/art/WoL/units/infantry_ranged/fire_lance/shoulder_ready.gr2": "6797c7b1968c52ab105b6d2dc02e94eeda72db2ffa45b1649da19dc7146affe0",
+  "files/art/WoL/units/infantry_ranged/fire_lance/shoulder_reload.gr2": "f3ca237a0b4ebbb1dbed51a1fb15ad158352cbc46da3ec660b92fc816d157af3",
+  "files/art/WoL/units/infantry_ranged/fire_lance/shoulder_run.gr2": "bdb48eb8741e63917a9cd45c3b02237c5fece86478109c8969f83b4257bf6d9d",
+  "files/art/WoL/units/infantry_ranged/fire_lance/shoulder_shot.gr2": "8f41f871367af65c47ca0a07eeb7c466694e97fa3f42d038c2265aff21fbb14b",
+  "files/art/WoL/units/infantry_ranged/fire_lance/shoulder_unit.gr2": "901a648697163c43b6928325b3b6df89524960ab0482deb7df379d91135a8721",
+  "files/art/WoL/units/infantry_ranged/fire_lance/shoulder_unit_exalted.gr2": "91dd083c4f2faf13ed09cbe547339111fabf0fa66de5e396265d05bde75e20d4",
+  "files/art/WoL/units/infantry_ranged/fire_lance/shoulder_unit_honored.gr2": "c538339f9a052aa06cd2e058d7b900795b13c0701b4ef08c21d7bf4edbfdd9bf",
+  "files/art/WoL/units/infantry_ranged/fire_lance/shoulder_walk.gr2": "dbc64800f995414154e06d04e1b4896a982273c9e73f89e236e4007ae4c71e38",
+  "files/data/tactics/wolCuetero.tactics": "53d06395a5783258f45b2e294ff018ce5dd54c3cae738fba268df32c99f3c5eb",
+  "files/data/tactics/wolInfantryRangedFireLance.tactics": "b426308da8350eb87210fb405ac223c1a00df0d3825d5fe32c8626d61e3910d0"
+ },
+ "size": 1486577,
+ "manual": "MANUAL.md"
+}

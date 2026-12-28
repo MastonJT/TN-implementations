@@ -118,7 +118,8 @@ NEEDS = {
     "menuOptions": [{"kind": "options-field", "fields": "named"},
                     _pack("options-menu", optional=True, why="the Show Range Rings box, for displayedRange"),
                     _pack("control-groups", optional=True, why="the Overlapping Control Groups box, for overlappingGroups"),
-                    _pack("filled-decals", optional=True, why="the Player Color Circles box, for filledDecals")],
+                    _pack("filled-decals", optional=True, why="the Player Color Circles box, for filledDecals"),
+                    _pack("min-ui-revamp", optional=True, why="the Legacy UI box, for legacyMinUI")],
     "overlappingGroups": [_pack("control-groups", optional=True, why="its switch in the options menu, off at the start")],
     "filledDecals": [_pack("filled-decals", why="the filled pictures of the circles, and its switch in the options menu")],
     "displayedRange": [{"kind": "art"}, _pack("options-menu", optional=True, why="its switch in the options menu")],
@@ -132,9 +133,13 @@ NEEDS = {
     "faithResource": [_pack("faith", refuse=True)],
     "minUIStats": [_pack("min-ui")],
     "minUILayout": [_pack("min-ui-revamp")],
+    "legacyMinUI": [_pack("min-ui-revamp", why="both arrangements, and its switch in the options menu")],
     "editorSearch": [_pack("editor")],
     "selectFattened": [_pack("select-fattened")],
     "cultureUI": [_pack("culture-ui")],
+    "ageUpTitles": [{"kind": "manual", "link": "docs",
+                     "why": "data\\uhc\\ageuptitles.xml (engine-ext\\ageuptitles.xml with dinput8.dll) with your titles; "
+                            "the Docs page has an example to copy"}],
     "modelCacheLimit": [_pack("art-dmg-bones-20261123", optional=True, why="the data fix of the same crashes")],
     "dmgPartBoneFix": [_pack("art-dmg-bones-20261123", optional=True, why="fixes the data itself")],
     "powerShots": [_pack("hammer-fanning")],
@@ -158,6 +163,7 @@ NEEDS = {
                        _pack("zamburak", optional=True, why="a unit that uses it"),
                        _pack("armoured-cannon", optional=True, why="a unit that uses it"),
                        _pack("shoulder-rockets", optional=True, why="two units that use it"),
+                       _pack("cuetero-fire-lance", optional=True, why="two units that use it"),
                        _pack("plasencia-cannon", optional=True, why="a unit that uses it"),
                        _pack("leather-cannon", optional=True, why="a unit that uses it")],
     "keepModeChange": [_pack("armoured-cannon", optional=True, why="a unit that uses it"),
@@ -171,6 +177,7 @@ NEEDS = {
                   {"kind": "manual", "link": "docs",
                    "why": "for other units, the animation <Mode>_cheer in the unit's anim file"}],
     "hideInactiveMode": [_pack("shoulder-rockets", optional=True, why="two units with one mode, not active"),
+                         _pack("cuetero-fire-lance", optional=True, why="two units with one mode, not active"),
                          {"kind": "manual", "link": "docs",
                           "why": "for other units, <active>0</active> in the tactic"}],
     "fadeAttached": [_pack("armoured-cannon", optional=True, why="a cannon whose horse goes off and comes back"),
@@ -211,6 +218,7 @@ NEEDS = {
     "playerIcon": [{"kind": "manual", "link": "docs", "why": "data\\avatar_*.xml and the icons; "
                                                             "tools/make_avatar_table.py lists WoL's own"}],
     "lobbyDecks": [_pack("lobby-decks", refuse=True)],
+    "homeCityRename": [_pack("homecity-rename", refuse=True)],
 }
 # A guide row that names one of these needs something we ship.
 SHIPPED = re.compile(r"wol-fixes/|options\.xml|`art[\\/]|art\\ui\\uhc|art/effects|tools/rings|dxvk|"

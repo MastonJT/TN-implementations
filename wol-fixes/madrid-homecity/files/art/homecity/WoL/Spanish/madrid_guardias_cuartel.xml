@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<animfile>
+  <definebone>bone_guardia_1</definebone>
+  <definebone>bone_guardia_2</definebone>
+  <attachment>guardia_1
+    <include>homecity\WoL\Spanish\madrid_guardia.xml</include>
+  </attachment>
+  <attachment>guardia_2
+    <include>homecity\WoL\Spanish\madrid_guardia.xml</include>
+  </attachment>
+  <component>madrid_guardias
+    <assetreference type="GrannyModel">
+      <file>homecity\WoL\Spanish\madrid_guardias_cuartel</file>
+    </assetreference>
+    <attach a="guardia_1" frombone="ATTACHPOINT" tobone="bone_guardia_1" syncanims="0"/>
+    <attach a="guardia_2" frombone="ATTACHPOINT" tobone="bone_guardia_2" syncanims="0"/>
+  </component>
+  <anim>Idle
+    <component>madrid_guardias</component>
+  </anim>
+</animfile>

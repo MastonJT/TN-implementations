@@ -10,8 +10,8 @@ The other folders hold notes for the WoL team. The replies to it and the final c
 
 ## The file packs (`_common/zipfix.py`)
 
-Ten packs put files into the WoL folder, and the last two also edit the game's XML files: `maps-koth`, `maps`, `redbeach-terrain`, `building-bones`,
-`homecity-models`, `paraguayan-works`, `campaign`, `campaign-historical`, `shoulder-rockets` and `armoured-cannon`. They share one applier,
+Eleven packs put files into the WoL folder, and the last three also edit the game's XML files: `maps-koth`, `maps`, `redbeach-terrain`, `building-bones`,
+`homecity-models`, `paraguayan-works`, `campaign`, `campaign-historical`, `shoulder-rockets`, `cuetero-fire-lance` and `armoured-cannon`. They share one applier,
 `_common/zipfix.py`; each one's `apply_fix.py` holds only a `SPEC` (its sources: a fix zip, or a folder of loose files
 at their game paths; a `--variant` choice; a list of old copies to take out) and loads it.
 
@@ -25,7 +25,7 @@ at their game paths; a `--variant` choice; a list of old copies to take out) and
   and returns it edited. The rest of the file stays as it is, so other packs' edits are kept. An edit that does not find
   its place stops the apply before anything is written. List those files, and their `.xmb`, as `"edits"` in `pack.json`.
 - `--check` prints `fixed: N of M` (and `edited: N of M`) and exits with 0 only when every file is the pack's.
-- None of them writes a cfg key (`--no-cfg` is accepted and changes nothing). The keys of `armoured-cannon` and `shoulder-rockets` are in
+- None of them writes a cfg key (`--no-cfg` is accepted and changes nothing). The keys of `armoured-cannon`, `shoulder-rockets` and `cuetero-fire-lance` are in
   their `pack.json` for Engine Ext Manager; from the console, add them by hand.
 - A new file pack: write its `SPEC` in a copy of another one's `apply_fix.py`, generate `originals.json` with
   `zipfix.make_originals(SPEC, <pack folder>, <a WoL folder with its own files>)`, then the usual `pack.json`,

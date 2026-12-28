@@ -469,6 +469,8 @@ int CountHeldResources(const char* unit, const char* db) {
 
 // Minimized UI extra resource row via AddUnitPanelRow (0x699456): shows the extra resource(s)
 // beyond the main resource that stock wrote into unitResourceLabel/Value.
+std::wstring g_panelLabel;  // the last one it wrote, for IsGatherBothRow
+
 bool __stdcall GatherBothUnitPanelRow(const char* panel, const char* unit) {
   const char* db = Database();
   if (panel == nullptr || unit == nullptr || db == nullptr) {
@@ -497,6 +499,7 @@ bool __stdcall GatherBothUnitPanelRow(const char* panel, const char* unit) {
   if (extraCount == 1) {
     const std::wstring label = FormatResourceLabel(db, extras[0]);
     const std::wstring value = FormatResourceValue(unit, extras[0]);
+    g_panelLabel = label;
     return uhc::SetUnitPanelRow(panel, label.c_str(), value.c_str());
   }
   // Three or more held resources: "(icon) held/cap" each, all in the label gadget (the value gadget is narrow and cuts;
@@ -511,6 +514,7 @@ bool __stdcall GatherBothUnitPanelRow(const char* panel, const char* unit) {
     }
     label += icon + FormatResourceValue(unit, extras[i]);
   }
+  g_panelLabel = label;
   if (!uhc::SetUnitPanelRow(panel, label.c_str(), value.c_str())) {
     return false;
   }
@@ -923,6 +927,16 @@ Outcome ApplyGatherBoth(const Config& config) {
 }  // namespace uhc
 
 namespace uhc::unitinfo {
+
+bool GathersSeveral(const char* unit) {
+  const char* db = Database();
+  return g_applied && unit != nullptr && db != nullptr && Field<const char*>(unit, 0x5C) != nullptr &&
+         CountHeldResources(unit, db) >= 2;
+}
+
+bool IsGatherBothRow(const char* unit, const std::wstring& label) {
+  return !label.empty() && label == g_panelLabel && GathersSeveral(unit);
+}
 
 bool GatherBothInventory(const char* unit, int iconSize, std::wstring* out) {
   const char* db = Database();

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The button of the DLL key homeCityRename in the home city options panel. The name is fixed; the rest is free. -->
+<layout>
+  <gadget name="HomeCityRename-Open" type="stateButton" bevelbutton="" statebuttonuseinternalstates="" textfont="PregameButtons" textfontsize="18" textcolor="255 255 255" textcenterhoriz="" textcentervert="" size1024="47 686 311 718" z="12" mouseovertext="Change the names of your home city and its heroes." texturecoords="0 0 1 1">Rename Home City
+    <stateentry background="ui\core_ui\button_256x32_normal"/>
+    <stateentry background="ui\core_ui\button_256x32_clicked"/>
+    <stateentry background="ui\core_ui\button_256x32_rollover"/>
+    <stateentry background="ui\core_ui\button_256x32_disabled"/>
+  </gadget>
+</layout>

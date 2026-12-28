@@ -11,8 +11,7 @@ What it is
   and hat by rank, as today). The camel has a dromedary hump under its saddle cloth (the stock camel's back was
   flat), and the rider sits on it.
 - One unit with two modes, as the stock field guns (data\tactics\zamburakCannon.tactics):
-  - Limber (as trained): since 2026-12-25 it is as fast as the game's own Zamburak, 7.5 and 9.5 running (5 and 7
-    before). It walks, trots and runs with the gun angled down beside the camel's neck, the rider's
+  - Limber (as trained): it goes at WoL's own speed, 5 and 7 running (7.5 and 9.5 in 0.14.0). It walks, trots and runs with the gun angled down beside the camel's neck, the rider's
     left hand on its cascabel. It cannot fire. An attack order unlimbers it first.
   - Unlimber (4.0 s since 2026-12-25, 6.67 s before): the camel lies down, kneeling with its belly on the ground and its
     legs folded under it, and turns its neck aside. Meanwhile the artillerist, still in the saddle, bends to the holster,
@@ -20,14 +19,15 @@ What it is
     the left and stands at his station behind the breech. With the DLL of 2026-12-25 or later the camel first turns on its
     feet to put its right side to the target, in quick short steps (0.6 s for 90 degrees, 1.0 s for 180), so it lies down
     ready to fire; with an older one it lies down the way it came and turns lying (1.9 to 2.9 s).
-  - Bombard: it moves slowly (1.25 a second; see "Deployed, it walks" below). To fire (2.0 s) he touches the vent
+  - Bombard: it moves slowly (2 a second; see "Deployed, it walks" below). To fire (2.0 s) he touches the vent
     with the hot red tip of his linstock, a short
     plain stick, at 0.70 s. The fuse burns on the vent with sparks and a thread of smoke while he takes the
     stick away and turns his head aside, and the gun fires at 1.40 s. The muzzle jumps 15 degrees and the
     kneeling camel rocks 4 degrees away from the shot; both settle before the reload.
-    To reload (3.0 s) he sticks the linstock in the ground and pushes the gun round through its back until the
-    muzzle points at him. He loads the charge and the ball by hand from the pouch at his hip, showing the ball
-    over the muzzle before he pushes it in. Then he pushes the gun back to its rest and takes the linstock up.
+    To reload (4.0 s since 2026-12-27, 3.0 s before) he sticks the linstock in the ground and pushes the gun round
+    through its back until the muzzle points at him. He takes the ball from the pouch at his hip, shows it over the
+    muzzle and pushes it in by hand, in one go (the powder charge before it is gone, and the ball is the bore's size).
+    Then he pushes the gun back to its rest and takes the linstock up.
     The kneeling camel is alive meanwhile: it breathes, ducks its head with its ears back at the shot, and in the
     reload chews its cud, flicks its ears and turns its head to watch the gun. Left idle, it looks at the artillerist,
     lays its head on the ground or shakes off flies.
@@ -39,17 +39,17 @@ What it is
 - With the turretArc key, the gun turns on its swivel from +30 to +150 to a target inside that arc; he stays at his
   station and reaches the turned vent. A target outside the arc turns the camel until it sits at +90. Without the
   key the camel turns its right side to the target.
-- That turn (2026-11-27, the DLL of that day or later): the camel rises with its rump high (15 degrees), turns on the
-  spot in big unhurried steps (both diagonal pairs once every 60 degrees, each hoof lifted 22 cm, the planted hooves
-  never sliding) and kneels again; the artillerist turns to face his way, walks round beside it, hands on his hips,
+- That turn (2026-11-27, the DLL of that day or later): the camel rises with its rump high, turns on the spot in
+  unhurried steps (its four legs once every 60 degrees, the hind and then the front one of each side, the planted hooves
+  never sliding) and lies down again; the artillerist turns to face his way, walks round beside it, hands on his hips,
   and takes his station again. 0.45 s up, 90 degrees a second, 0.45 s down: 1.9 s for 90 degrees, 2.9 s for 180.
   It does not fire until it has knelt again. An older DLL turns it at once, lying.
 - Deployed, it walks (2026-11-27, JTMaston: "A slow moving animation is needed for deploy mode. Maybe the gunner
   pushing against the camel and barely moving it"; the DLL of 2026-11-27 or later): the Bombard tactic moves at
-  speedmodifier 0.1667 (1.25 of 7.5) and plays the deployed idle as its walk. Over it the turretArc key shows the aim file's WALK
-  section: the camel rises rump-high as in its turn, walks in big steps by diagonal pairs (a stride of 1.0 every
-  0.8 s, each hoof lifted 22 cm), the artillerist at its left flank leaning in, his left palm and shoulder on it and
-  the linstock low in his right hand, and it kneels again when it stops. The steps follow the way it has gone, so a
+  speedmodifier 0.4 (2 of 5; 1.25 until 2026-12-27) and plays the deployed idle as its walk. Over it the turretArc key shows the aim file's WALK
+  section: the camel rises rump-high as in its turn, walks as a camel does, by the side (the hind and then the front leg
+  of one side, a stride of 1.6 every 0.8 s), the artillerist at its left flank leaning in, his left palm and shoulder on it and
+  the linstock low in his right hand, and it lies down again when it stops. The steps follow the way it has gone, so a
   planted hoof stays put at any speed; a new course is shown turning at 120 degrees a second. Without the key (or with
   an older DLL) the kneeling camel slides along.
 - The shot's smoke (2026-11-27, JTMaston: "the gun seems to be emitting the smoke rotated by 90 degrees"): the game's
@@ -69,17 +69,26 @@ What it is
   Those checks include palms not behind the shoulders, the camel's head and neck clear of the barrel, crossed
   feet, the weapon not into the ground at death, prop sizes against the man, and the camel lying in the kush.
 
-A PROPOSAL FOR WARS OF LIBERTY'S TEAM: the ROF
-- The pack sets MEZamburak's CannonAttack ROF from 4.0 to 5.0. That is the fire (2.0 s) and the reload (3.0 s) as
-  animated.
-- Keep 4.0 instead and the game cuts the reload short. Tell us the number you want and we fit the reload to it.
+How far apart a group stands (2026-12-27, the user's choice)
+- MEZamburak's obstruction radius goes from 0.49 to 0.99, the gatling camel's and the falconet's. At 0.49 a group of 12
+  stopped 0.9 m from each other and the gunners stood inside the next camel. Now both camels keep 3.1 to 3.5 m on the
+  move. It is one number for both modes: a group takes more room in Limber too, and a shot with an area hits fewer of
+  them. To keep WoL's, put 0.4900 back in <ObstructionRadiusX> and <ObstructionRadiusZ>.
+
+A PROPOSAL FOR WARS OF LIBERTY'S TEAM: the ROF and the damage
+- The pack sets MEZamburak's CannonAttack ROF from 4.0 to 6.0. That is the fire (2.0 s) and the reload (4.0 s) as
+  animated. Until 2026-12-27 it was 5.0, with a reload of 3.0 s that looked hurried.
+- It sets its damage from 35 to 42, so it does as much a second as it did with 35 every 5 s (7). WoL's own zamburak,
+  with 35 every 4 s, does 8.75: 52.5 would match it.
+- Keep a shorter ROF instead and the game cuts the reload short. Tell us the numbers you want and we fit the reload to
+  them.
 
 Files it adds
   art\WoL\units\cavalry_ranged\zamburak_cannon\
       zamburak_cannon_camel.gr2        the zamburak's camel without its swivel gun; bone_turret on its withers
                                        carries the launch point and the muzzle
-      zamburak_cannon_gun.gr2          the cannon, its swivel and fork, the linstock (bone_match: its tip), the
-                                       charge and the ball
+      zamburak_cannon_gun.gr2          the cannon, its swivel and fork, the linstock (bone_match: its tip) and
+                                       the ball
       zamburak_cannon_camel_dead.gr2   the camel with the cannon (limbered) built in: the limbered deaths
       zamburak_cannon_camel_*.gr2, _gun_*.gr2, _rider_*.gr2   the clips of the camel, the cannon and the rider
       zamburak_cannon_camel_*.gr2.precomp   the tag files of the camel's clips (ATTACHPOINT, HEAD, ...)
@@ -95,7 +104,9 @@ Files it adds
                                        <turret tracking="always" maxTurnAnglePerSecond="100">60</turret>, read by
                                        the turretArc key and ignored by the game
 File it changes
-  data\protoy.xml                      MEZamburak: <AnimFile>, <Tactics>, CannonAttack <ROF> 4.0 -> 5.0
+  data\protoy.xml                      MEZamburak: <AnimFile>, <Tactics>, CannonAttack <ROF> 4.0 -> 6.0,
+                                       <Damage> 35 -> 42,
+                                       <ObstructionRadiusX> and <ObstructionRadiusZ> 0.49 -> 0.99
 The current files (art\WoL\units\cavalry_ranged\zamburak\, zamburakME.tactics) are not touched; ypZamburak and
 ypZamburakMansabdar are not changed.
 
@@ -119,7 +130,8 @@ Four more keys of the DLL of 2026-12-26 or later, optional, in the same file:
     keepModeChange MEZamburak
     modeCheer
     attackOrderApproach
-groupKeepsPace: a group of only these units walks on at its pace after an order instead of forming up again first. With the
+groupKeepsPace: standing, a group of only these units walks on at its pace after an order instead of forming up again first;
+lying down (Bombard) it moves as the game's own cannons do. With the
 gatling camels too, list the three protos. keepModeChange: a new order lets the camel go on lying down or getting up
 instead of starting again. modeCheer: lying down, the gunner celebrates beside his gun (Bombard_cheer), instead of in
 the saddle. attackOrderApproach (all artillery): when the target of an order dies, the
@@ -183,6 +195,22 @@ TESTED (2026-11-26, a test copy of Wars of Liberty, single player, the DLL of 20
   the turn, the walk, the idle, the three gestures and the death, seen frame by frame; limbered, getting up, the walk,
   the three bored clips, the four cheers and the death. Then 200 s of a skirmish against three European AIs, with no
   script error.
+- The hind legs, lying down (2026-12-27, the user: the right hind leg looked broken and at times it floated; approved as
+  previews, as a film and in game). Only in Bombard:
+  - each hind hoof lay back to front and the right one stuck out from under the camel; now both rest on their soles and
+    do not rise with the breath or the shot (the camel's lying clips are rebuilt; his and the cannon's are the same);
+  - the steps of the walk and of the turn asked the hind legs for more than they reach; now it steps by the side;
+  - it lies down from the very point of its step it stopped at (the aim file's DOWN sections). This needs the DLL of
+    2026-12-27 or later; an older one plays the new walk and lies down the old way.
+  check_anim.py: 0 failures. In game (a test copy, single player): every animation in Bombard, killed lying, walking and
+  in the middle of a turn, a turn ordered as it stops and a move ordered in the middle of a turn, seen frame by frame;
+  12 beside 12 gatling camels, in both modes. Known: the game moves it from the moment of the order, so it slides a
+  little in the 0.6 s it takes to rise.
+- The slower reload and the ball alone (2026-12-27, the user: the reload went by too fast and he reached into the gun
+  several times; chosen from three speeds side by side). Only in Bombard: the same gestures over 4.0 s instead of 3.0,
+  no powder charge, and a ball the size of the bore. check_anim.py: 0 failures. In game (a test copy, single player):
+  every animation in both modes but the cheer in Limber, which did not come up; the reload seen frame by frame from two
+  sides. By the game's clock, 5.92 to 5.99 s between shots and 3.97 s of reload.
 - Not tested: an attack order (right click) unlimbering it. The bed could not aim a real click; the tactics are the
   stock pattern (GatlingCamel, falconet). Also not tested: multiplayer, and the AI with the pack.
 

@@ -15,6 +15,12 @@
 - In the game (2026-12-23, my copy, not in `main` yet). What it changed in the layout: everything the layout adds is inside one of the game's own gadgets, as a switch to the normal interface left the rest on the screen; the population's box is 4 units wider at each side, or "188 / 200" was cut at 1024x768; the right-hand attack values reach 8 units further ("0.75x" at 4:3); the grid's big pictures stand over whole cells (`check_layout.py` checks it).
 - Brightness (2026-12-27, a player: "darker than the originals, some of it nearly pitch dark, but not foggy"). The game draws each panel with exactly its texture's values, as in WoL's layout; the difference was which pieces of the texture are used: the bars' and the menu's plank is from a resource row (mean 11.7 of 255, against 15 of the minimap panel's wood, 17 of the age bar's board and 42 of WoL's menu button), and the grid's outer cells are at 7. `lighter()` multiplies each place by a number that depends on how dark it is around (up to 2.8): no veil, black stays black. It goes in a picture of ours, `uhc_panels`, as the normal and the observer's interfaces use WoL's atlases; the corners, the menu and the map's buttons are made from the same wood. The age bar stays as it was.
 - The minimap's buttons (2026-12-27, the same player, who chose from pictures of both): the sharper icons of the big minimap stay in the wooden buttons, in WoL's own colours: no longer lighter, and the flare is red with a white heart again, not orange. The thin black edge and the darker wood behind stay. The other choice was the 64-pixel icons of WoL's minimized interface, which look blurred on the wood.
+- "min UI panels and icons" (JTMaston, 2026-12-27; built 2026-12-28): the whole cell of a resource selects its gatherers, Shift for all (the
+  game's own `uiFindResourceGatherers` does it), and no diplomacy window; the green shipment bar with bevel, sheen and a brass rim; the letters
+  "XP" in place of the medal; the icons of resources and values brought to one sharpness and size with their colours kept; and "Legacy UI",
+  an option of the player: resources beside the minimap, population and home city over them, no military population. Both arrangements
+  are in the same files (`uhcBarOld...`, `uhc...Old`, `uhcLegacy-...`), so a change to one must be looked at in the other.
+- An amount is one line tall: at 1024x768 the gatherers of a five-figure amount went to a second line, over the next resource.
 
 ## Reviewing it in the studio
 

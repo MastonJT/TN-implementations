@@ -352,6 +352,8 @@ randomCivLobby                LAN lobby: "Random" in the Home Cities dialog; the
                               when you are Ready and goes out as a normal pick
 lobbyDecks                    LAN lobby: a Decks button in your slot opens the deck builder of
                               your home city; greyed while Ready
+homeCityRename                home city screen: a Rename button changes the names of the home
+                              city and its heroes, with a random name from the civ's list
 civlessPlayerGuard            game start: a player whose civ cannot be set gets one from the
                               synced RNG instead of a crash (every player needs it)
 wonderPanelSkipAuras [log]    wonder power panel: a power listed after an aura gets a button
@@ -411,11 +413,16 @@ minUILayout [log]             for a minimized layout that has a gadget uhcMinUIL
                               fills the screen, the unit panel and the grid hide with nothing
                               selected, a bar round the flag for the next shipment, a
                               colour per age
+legacyMinUI                   that layout's other arrangement: the resources beside the minimap,
+                              the population and the home city over them; with menuOptions
+                              legacyMinUI the player switches it in the options menu
 techGadgets <Tech> <GadgetAfter> [<GadgetBefore>]   (repeatable) a gadget of the interface
                               shows once the tech is active, the other one before it
 cultureUI [file.xml]          the minimised in-game interface takes textures by the player's civ
                               and by tech stages (data\\uhc\\cultureui.xml); a texture X is drawn
                               as X_<suffix> where art\\ui\\ingame\\X_<suffix>.ddt exists
+ageUpTitles [log] [file.xml]  the title of the age-up windows by the player's civ or culture
+                              (data\\uhc\\ageuptitles.xml, a <Title age civs cultures string> per title)
 showButtonHotkeys [log]       train, build and unit mode buttons show their hotkey in the top-left corner
 civSpecificTechText [log]     {{E^...^}}{{J^...^}} culture blocks in tech names and rollovers
 levyMessages [log]            a levy's TextOutput shows when it is called, not when its tech becomes active
@@ -472,7 +479,9 @@ returningProjectile [log]     an attack with <ReturnProjectile>Proto gets that p
 turretArc <Proto> <aim> ... [log]   an attack with <Turret> turns its gun on the mount, not the
                               unit, toward a target inside the turret's arc
 groupKeepsPace Proto [Proto ...] [inTow <m ahead> <m behind>]   a group of only these units
-                              walks on at its pace after an order instead of forming up again first
+                              walks on at its pace after an order instead of forming up again first,
+                              unless one of them is deployed; artillery with one mode always
+                              gets to fire at a far target
 hitchToMove Proto [Proto ...]      a cannon that cannot move while deployed is hitched up by any
                               order that sends it away
 keepModeChange Proto [Proto ...]   a new order lets a change of mode go on instead of starting it
@@ -594,8 +603,8 @@ rendererOption [vulkan|dx9] [folder=D] [log] [conf=...]   a Renderer entry in th
 menuOptions <key> ...         players switch bufferedFileReads / fastVertexFill / fastLastInLine
                               on or off in the options menu, from the next start, and the
                               range rings of displayedRange, the control groups of
-                              overlappingGroups and the circles of filledDecals at
-                              once, also during a match
+                              overlappingGroups, the circles of filledDecals and the
+                              arrangement of legacyMinUI at once, also during a match
 
 What each key needs from your mod, and how well it is tested: see the guide.
 Single player only: no feature has been tested in multiplayer. License: MIT, see LICENSE.txt.

@@ -22,7 +22,7 @@
 		<rof>1.000000</rof>
 		<BroadsideBothSides>1</BroadsideBothSides>
 		<BroadsideSoundSet>RifleShot</BroadsideSoundSet>
-		<BroadsideMuzzleEffect>building_rifle_shot</BroadsideMuzzleEffect>
+		<BroadsideMuzzleEffect>carreta_blindada_shot</BroadsideMuzzleEffect>
 	</action>
 	<action>
 		<name stringid="38136">DefendRangedAttack</name>
@@ -46,7 +46,7 @@
 		<rof>1.000000</rof>
 		<BroadsideBothSides>1</BroadsideBothSides>
 		<BroadsideSoundSet>RifleShot</BroadsideSoundSet>
-		<BroadsideMuzzleEffect>building_rifle_shot</BroadsideMuzzleEffect>
+		<BroadsideMuzzleEffect>carreta_blindada_shot</BroadsideMuzzleEffect>
 	</action>
 	<action>
 		<name stringid="38118">BuildingAttack</name>

@@ -1,0 +1,41 @@
+{
+ "contract": 1,
+ "name": "age-up-ui",
+ "title": "Age-up windows",
+ "description": "The three windows where you choose how to age up, without the outer frame: opaque cards with round corners, bigger names, and the title and the buttons in containers of their own.",
+ "version": "0.14.0",
+ "files": [
+  "apply_fix.py",
+  "pack.json",
+  "originals.json",
+  "README.txt",
+  "data/",
+  "art/"
+ ],
+ "backup": "age-up-ui-backup",
+ "check_exit": true,
+ "depends": [
+  "_common"
+ ],
+ "no_cfg_flag": false,
+ "options": [],
+ "keys": [],
+ "replaces_whole_files": [
+  "data/uipoliticianAsiandlg.xml",
+  "data/uipoliticianEuropeandlg.xml",
+  "data/uipoliticianNativedlg.xml"
+ ],
+ "notes": "Needs no key. Apply it before Politician techs, which adds its icons to the same window.",
+ "readme": "README.txt",
+ "manual": "MANUAL.md",
+ "hashes": {
+  "apply_fix.py": "379d14b6c2a946e4e6cc2d415d54034f0ec5d9cc7388b07f22ae544e04b86995",
+  "originals.json": "ea8626e4aeed191e66466213abeea9edd1c00c35013fedacfb0255d5870d82a4",
+  "README.txt": "9f58e18c0b7d3652e1fd4c0cb01561074c80649f7790a16c6dee00759055164d",
+  "data/uipoliticianAsiandlg.xml": "743c066e35133ee66e0c38f6639b14e307e833fe9dc612582137a5c747c8d1d8",
+  "data/uipoliticianEuropeandlg.xml": "ad9eff7c9b169d32513d53b44cf233ace90f8df5b3f7bcd4a68bb31a73e9ad47",
+  "data/uipoliticianNativedlg.xml": "3e8d14d39bdb5537e32ed28d1cd94d33ecc674d266ba5188906731daa753197c",
+  "art/ui/ingame/uhc_ageup.ddt": "c2522807bda66ab1e02375158be5f52d39814fa098d408c9d87ab0c06602098e"
+ },
+ "size": 1434110
+}

@@ -36,15 +36,16 @@
   }
  ],
  "edits": [
-  "data/protoy.xml"
+  "data/protoy.xml",
+  "art/effects/particlesets_wol.xml"
  ],
  "readme": "README.txt",
  "hashes": {
-  "apply_fix.py": "0788d66cdc53a498938a3c892e7c19219c16e00e22dff6fef53b802897e212cd",
-  "README.txt": "0ae701e2f3cf911fadc8d3a59dcc0307c82b0d689f39bf8afc104f7ed18b2487",
+  "apply_fix.py": "cdc8d82a5a743b6273f7734cdae1d40ac87b0981006e37cf983170c9b807eced",
+  "README.txt": "3ac42049fd07c3945d0bf1595b1fe937db782b156189efd6269b62494e0984a2",
   "files/art/WoL/units/carreta_blindada/carreta_blindada.xml": "0fe570777e7d4138323219de0563d4a5410e128ce82cfe3659ab269b4f32a4df",
-  "files/art/WoL/units/carreta_blindada/carreta_blindada_age1.gr2": "d25c2787b873bad6826399a0325832ecc883a07f8561ebd602be837c4f7a78ab",
-  "files/art/WoL/units/carreta_blindada/carreta_blindada_age2.gr2": "62e45cdca20bc468d85b34570574e1768fea769a2b8dfbb37b0e45e56c21935e",
+  "files/art/WoL/units/carreta_blindada/carreta_blindada_age1.gr2": "c6e527ae4d16ca14fae3de2538cfaa5f23083cc70089133b95b5671e4cb57857",
+  "files/art/WoL/units/carreta_blindada/carreta_blindada_age2.gr2": "bb9c8b96ea8518c2ef6aa51006eff1c09ad10d2750596838559febe1f294135d",
   "files/art/WoL/units/carreta_blindada/carreta_blindada_attackL.gr2": "b18b84eda754591ba774fa0db83bfe6ed9a67784e58685965a0bbc032f3ea75c",
   "files/art/WoL/units/carreta_blindada/carreta_blindada_attackR.gr2": "e46e318c9ca215293213d55da5d0ba9a5e70eca5a21a0d1d1a3813bb98c5a399",
   "files/art/WoL/units/carreta_blindada/carreta_blindada_death.gr2": "590a14ad3db14d10195f17278fac2a2eb934c301dfd70310a547e34e4e77499d",
@@ -52,7 +53,7 @@
   "files/art/WoL/units/carreta_blindada/carreta_blindada_idle_120.gr2": "8a97f6b9859346e75466c43c1f410933dce5c63f171b8b625ac6d69b5911625e",
   "files/art/WoL/units/carreta_blindada/carreta_blindada_idle_130.gr2": "38227f9df9ce7c4a26bdaf63fc3d2c63082cdcf242bd33dea645e54c53f64f15",
   "files/art/WoL/units/carreta_blindada/carreta_blindada_walk.gr2": "809b46f359ece4ec5bef8e8ecf76e28a800e9c323932f7edfe031a0a357306bc",
-  "files/data/tactics/carretablindada.tactics": "12a9ed2a98f1be5d7423269527daf2bef13c920a710eb89e1aa594a4c7f0043e"
+  "files/data/tactics/carretablindada.tactics": "5efcc174e45384bc595a76b6b682d1e47abfbd957a2a2c0e19ba5ae3fe6454b4"
  },
- "size": 305865
+ "size": 396621
 }

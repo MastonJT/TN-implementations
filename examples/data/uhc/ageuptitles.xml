@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Example data file of the key ageUpTitles: copy it to data\uhc\ageuptitles.xml (engine-ext\ageuptitles.xml with
+     dinput8.dll) and write your own lines. A line that names the player's civ wins over one that names its culture; a
+     player that no line names keeps the game's title.
+
+     age      1 to 4, the age the player goes to (1 is the Colonial Age, as Age1 in civs.xml), or revolution (the European window only);
+              several fit
+     civs     the <name> of one or more civs of civs.xml
+     cultures the <culture> of civs.xml, one or more
+     string   a string ID of the string table: the title follows the language of the game
+     text     the words themselves, the same in every language
+     second   a string ID for the second line, which only the Asian and the native window have (secondText: the words)
+
+     A player takes one line for each age, whole: what it does not give stays as in the game. Room, down to 1024 x 768:
+     about 34 letters in the European window, which puts the rest on a second line, and about 22 in each line of the other
+     two, which lose what does not fit. -->
+<AgeUpTitles>
+  <!-- By culture: every civ of these cultures, in every age. -->
+  <Title age="1 2 3 4" cultures="WesternEurope EasternEurope" text="Choose a Politician to advance"/>
+
+  <!-- One civ of those cultures with a title of its own for one age. -->
+  <Title age="1" civs="British" text="Appoint a Prime Minister"/>
+
+  <!-- The native window: both lines. -->
+  <Title age="1 2 3 4" civs="XPIroquois" text="Call the Grand Council" secondText="Council Member"/>
+
+  <!-- The Asian window: the first line only, the second stays. -->
+  <Title age="1 2 3 4" cultures="Japanese" text="Choose what to build"/>
+
+  <!-- A revolution. 45995 is the game's own "Select a Revolutionary Leader": put the ID of your string here. -->
+  <Title age="revolution" cultures="Mediterranean" string="45995"/>
+</AgeUpTitles>

@@ -11,14 +11,15 @@ shares Seville's cameras, props or buildings keeps them.
 
 Files it adds: art\\homecity\\WoL\\Spanish\\ (the models, their textures, the scene files and the cameras).
 Files it changes: data\\homecityspanish.xml (the city's scene, walkable mesh, buildings and cameras, and what the
-player can unlock), data\\homecityprops.xml (seven new props) and the string tables (the city's name and the six
-new strings, 690970 to 690975, English).
+player can unlock), data\\homecityprops.xml (the new props) and the string tables (the city's name and the
+new strings, 690970 to 691000, English).
 """
 import json
 import pathlib
 import re
 import shutil
 import sys
+import unicodedata
 
 HERE = pathlib.Path(__file__).resolve().parent
 FILES = HERE / "files"
@@ -36,29 +37,75 @@ STRINGS = {
     690973: "The left hermitage takes exposed brick walls and a dark slate roof.",
     690974: "Ermita de San Isidro",
     690975: "The right hermitage takes white walls and Spanish shingle roofs.",
+    # the tabs' names: the stock strings are shared with other civs, so Madrid has its own
+    690976: "Palacio Real",
+    690977: "Cuartel de la Monta\u00f1a",
+    690978: "Ermitas de San Antonio",
+    690979: "Puerta de San Vicente",
+    690980: "Estaci\u00f3n del Norte",
+    690981: "The North Station in its own pale stone, with red brick on the side wing.",
+    690982: "Estaci\u00f3n del Mediod\u00eda",
+    690983: "The station takes the red brick and the zinc roofs of the Mediod\u00eda Station, at Atocha.",
+    690984: "Estaci\u00f3n de Delicias",
+    690985: "The station takes the brick and the dark iron of the Delicias Station.",
+    690986: "The Monta\u00f1a barracks in dark red brick and granite.",
+    690987: "Cuartel de Montele\u00f3n",
+    690988: "The barracks take the pale brick and the granite gate of the Montele\u00f3n artillery park.",
+    690989: "Royal Guards",
+    690990: "Two halberdiers of the Royal Guard keep watch at the gate.",
+    690991: "Madrid Street Lamps",
+    690992: "The single green lanterns of the streets of Madrid.",
+    690993: "Fernandinas",
+    690994: "Tall cast iron street lamps with an ornate foot, named after King Fernando VII.",
+    690995: "Berlin Street Lamps",
+    690996: "Street lamps with two lanterns, as in Berlin.",
+    690997: "Saint Petersburg Street Lamps",
+    690998: "Street lamps with a wide lantern and scrolled arms, as in Saint Petersburg.",
+    690999: "Amsterdam Street Lamps",
+    691000: "Slender street lamps with a pointed lantern, as in Amsterdam.",
 }
-# building in homecityspanish.xml: (the visual it must have today or None, the new visual, the new camera)
+# building in homecityspanish.xml: (the visual it must have today or None, the new visual, the new camera, its name)
 BUILDINGS = {
-    "Market": ("spanish\\spanish_tradecenter.xml", "madrid_palacio"),                 # Palacio Real
-    "Academy": (None, "madrid_cuartel"),                                             # Cuartel de la Montana
-    "Cathedral": ("spanish\\spanish_cathedral.xml", "madrid_ermitas"),                # the two hermitages
-    "ManufacturingPlant": (None, "madrid_estacion"),                                 # Estacion del Norte
-    "Dock": (None, "madrid_puerta"),                                                 # Puerta de San Vicente
+    "Market": ("spanish\\spanish_tradecenter.xml", "madrid_palacio", 690976),
+    "Academy": (None, "madrid_cuartel", 690977),
+    "Cathedral": ("spanish\\spanish_cathedral.xml", "madrid_ermitas", 690978),
+    "ManufacturingPlant": (None, "madrid_puerta", 690979),
+    "Dock": (None, "madrid_estacion", 690980),
 }
 # Seville's own props and colours: they stand where its buildings were
 DROP = ("Spanish_AcadProp", "Church_RiderStatueProp", "Spanish_CathProp", "Spanish_NWCTProp", "Spn_FactProp",
         "Spn_DockProp", "Spanish_NWTCTexture", "Spanish_AcademyTexture", "Spanish_ManuPlantTexture",
         "Spanish_CathedralTexture", "Spanish_DockTexture")
-# (prop, building, model, name string, icon, home city level)
-NEW_PROPS = (
-    ("Madrid_NWTCProp01", "Market", "madrid_palacio_banderas", 690970, "homecity\\home_city_props\\icons\\bunting", 5),
-    ("Madrid_AcadProp01", "Academy", "madrid_cuartel_banderas", 690970, "homecity\\home_city_props\\icons\\bunting", 5),
-    ("Madrid_CathProp01", "Cathedral", "madrid_ermitas_banderas", 690970, "homecity\\home_city_props\\icons\\bunting", 5),
-    ("Madrid_FactProp01", "ManufacturingPlant", "madrid_estacion_banderas", 690970, "homecity\\home_city_props\\icons\\bunting", 5),
-    ("Madrid_DockProp01", "Dock", "madrid_puerta_banderas", 690970, "homecity\\home_city_props\\icons\\bunting", 5),
-    ("Madrid_ErmitaPuerto", "Cathedral", "madrid_ermita_puerto", 690972, "homecity\\WoL\\Spanish\\madrid_icono_puerto", 0),
-    ("Madrid_ErmitaIsidro", "Cathedral", "madrid_ermita_isidro", 690974, "homecity\\WoL\\Spanish\\madrid_icono_isidro", 0),
+ICONS = "homecity\\home_city_props\\icons\\"
+OWN = "homecity\\WoL\\Spanish\\madrid_icono_"
+# (prop, building, model, name string, description string, icon, home city level)
+OBJECTS = (
+    ("Madrid_NWTCProp01", "Market", "madrid_palacio_banderas", 690970, 690971, ICONS + "bunting", 5),
+    ("Madrid_AcadProp01", "Academy", "madrid_cuartel_banderas", 690970, 690971, ICONS + "bunting", 5),
+    ("Madrid_CathProp01", "Cathedral", "madrid_ermitas_banderas", 690970, 690971, ICONS + "bunting", 5),
+    ("Madrid_FactProp01", "ManufacturingPlant", "madrid_puerta_banderas", 690970, 690971, ICONS + "bunting", 5),
+    ("Madrid_DockProp01", "Dock", "madrid_estacion_banderas", 690970, 690971, ICONS + "bunting", 5),
+    ("Madrid_ErmitaPuerto", "Cathedral", "madrid_ermita_puerto", 690972, 690973, OWN + "puerto", 0),
+    ("Madrid_ErmitaIsidro", "Cathedral", "madrid_ermita_isidro", 690974, 690975, OWN + "isidro", 0),
+    ("Madrid_GuardAcademy", "Academy", "madrid_guardias_cuartel", 690989, 690990, ICONS + "beefeater", 0),
+    ("Madrid_GuardPalace", "Market", "madrid_guardias_palacio", 690989, 690990, ICONS + "beefeater", 0),
 )
+# (prop, building, variation, name string, description string, icon): one of a building's looks at a time. 1 to 7 are the
+# numbers of Seville's looks, which a saved city may still have on: the scene files draw them as Madrid's own (0).
+LOOKS = (
+    ("Madrid_DockTexture0", "Dock", 0, 690980, 690981, OWN + "norte"),
+    ("Madrid_DockTexture1", "Dock", 8, 690982, 690983, OWN + "mediodia"),
+    ("Madrid_DockTexture2", "Dock", 9, 690984, 690985, OWN + "delicias"),
+    ("Madrid_AcademyTexture0", "Academy", 0, 690977, 690986, OWN + "montana"),
+    ("Madrid_AcademyTexture1", "Academy", 8, 690987, 690988, OWN + "monteleon"),
+    ("Madrid_CathLamps0", "Cathedral", 0, 690991, 690992, OWN + "farolas_hoy"),
+    ("Madrid_CathLamps1", "Cathedral", 8, 690993, 690994, OWN + "farolas_fernandina"),
+    ("Madrid_CathLamps2", "Cathedral", 9, 690995, 690996, OWN + "farolas_berlin"),
+    ("Madrid_CathLamps3", "Cathedral", 10, 690997, 690998, OWN + "farolas_petersburgo"),
+    ("Madrid_CathLamps4", "Cathedral", 11, 690999, 691000, OWN + "farolas_amsterdam"),
+)
+# the group of Seville's looks each of them joins: turning one of Madrid's on turns Seville's off
+GROUPS = {"Dock": "Spanish_DockTexture0", "Academy": "Spanish_AcademyTexture0", "Cathedral": "Spanish_CathedralTexture0"}
 
 
 def read_text(path):
@@ -96,7 +143,7 @@ def edit_city(text):
     text = once(text, "<backgroundvisual>spanish\\spanish_background.xml<",
                 f"<backgroundvisual>{ART}madrid_background.xml<", where)
     text = once(text, "<pathdata>spanish\\pathable_area_object.gr2<", f"<pathdata>{ART}madrid_pathable.gr2<", where)
-    for name, (old, new) in BUILDINGS.items():
+    for name, (old, new, title) in BUILDINGS.items():
         m = re.search(r"<building>\s*<name>%s</name>.*?</building>" % name, text, re.S)
         if m is None:
             sys.exit(f"apply_fix: {where} has no building {name}; nothing changed")
@@ -109,6 +156,9 @@ def edit_city(text):
             block, n = re.subn(rf"<{tag}>[^<]+<", lambda _m: f"<{tag}>{ART}{camera}.cam<", block, count=1)
             if n != 1:
                 sys.exit(f"apply_fix: {where}: {name} has no <{tag}>; nothing changed")
+        block, n = re.subn(r"<displaynamestringid>\d+<", f"<displaynamestringid>{title}<", block, count=1)
+        if n != 1:
+            sys.exit(f"apply_fix: {where}: {name} has no <displaynamestringid>; nothing changed")
         text = text[:m.start()] + block + text[m.end():]
     i = text.index("<obtainableprops>")
     head, tail = text[:i], text[i:]
@@ -116,28 +166,47 @@ def edit_city(text):
         if re.search(r">(%s)" % "|".join(DROP), row):
             tail = once(tail, row, "", where)
     nl = "\r\n" if "\r\n" in text else "\n"
-    rows = "".join(f"\t\t<prop>{p[0]}</prop>{nl}" for p in NEW_PROPS)
+    rows = "".join(f"\t\t<prop>{p[0]}</prop>{nl}" for p in OBJECTS)
+    rows += "".join(f"\t\t<prop{'' if p[2] else ' active=%s1%s' % (chr(34), chr(34))}>{p[0]}</prop>{nl}" for p in LOOKS)
     return head + once(tail, "\t</obtainableprops>", rows + "\t</obtainableprops>", where)
+
+
+def plain(text):
+    """The spare name inside the prop, in ASCII: the game shows the string."""
+    return unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
 
 
 def edit_props(text):
     nl = "\r\n" if "\r\n" in text else "\n"
     out = []
-    for name, building, model, string, icon, level in NEW_PROPS:
+
+    def prop(name, kind, string, described, icon, level, building, visual=None, variation=None):
         if f"<name>{name}</name>" in text:
             sys.exit(f"apply_fix: {PROPS} has a prop {name} already; nothing changed")
-        out += ["\t<prop>", f"\t\t<name>{name}</name>", "\t\t<type>Object</type>",
-                f"\t\t<displayname>{STRINGS[string]}</displayname>",
-                f"\t\t<displaynamestringid>{string}</displaynamestringid>",
-                f"\t\t<description>{STRINGS[string + 1]}</description>",
-                f"\t\t<descriptionstringid>{string + 1}</descriptionstringid>",
-                f"\t\t<levelprereq>{level}</levelprereq>", f"\t\t<visual>homecity\\{ART}{model}.xml</visual>",
-                "\t\t<position>", "\t\t\t<bone>bone_prop</bone>", f"\t\t\t<building>{building}</building>",
-                "\t\t</position>", f"\t\t<icon>{icon}</icon>", "\t</prop>"]
+        rows = [f"<name>{name}</name>", f"<type>{kind}</type>", f"<displayname>{plain(STRINGS[string])}</displayname>",
+                f"<displaynamestringid>{string}</displaynamestringid>",
+                f"<description>{plain(STRINGS[described])}</description>",
+                f"<descriptionstringid>{described}</descriptionstringid>", f"<levelprereq>{level}</levelprereq>"]
+        if visual:
+            rows.append(f"<visual>homecity\\{ART}{visual}.xml</visual>")
+        rows += ["<position>"] + (["\t<bone>bone_madrid</bone>"] if visual else [])
+        rows += [f"\t<building>{building}</building>", "</position>"]
+        if variation is not None:
+            rows.append(f"<variationid>{variation}</variationid>")
+        out.extend(["\t<prop>", *("\t\t" + r for r in rows), f"\t\t<icon>{icon}</icon>", "\t</prop>"])
+
+    for name, building, model, string, described, icon, level in OBJECTS:
+        prop(name, "Object", string, described, icon, level, building, visual=model)
+    for name, building, variation, string, described, icon in LOOKS:
+        prop(name, "ReplaceVisual", string, described, icon, 0, building, variation=variation)
     i = text.find("\t<exclusiveprops>")                            # the props come first, then the exclusive groups
     if i < 0:
         sys.exit(f"apply_fix: {PROPS} has no <exclusiveprops>; nothing changed")
-    return text[:i] + nl.join(out) + nl + text[i:]
+    head, tail = text[:i], text[i:]
+    for building, first in GROUPS.items():
+        row = f"\t\t<prop>{first}</prop>{nl}"
+        tail = once(tail, row, row + "".join(f"\t\t<prop>{p[0]}</prop>{nl}" for p in LOOKS if p[1] == building), PROPS)
+    return head + nl.join(out) + nl + tail
 
 
 def has_string(text, number):
@@ -218,7 +287,7 @@ def check(root):
     text, _ = read_text(root / CITY)
     print(f"{CITY}: {'Madrid' if ART + 'madrid_homecity.xml' in text else 'as WoL ships it'}")
     text, _ = read_text(root / PROPS)
-    print(f"{PROPS}: {sum(f'<name>{p[0]}</name>' in text for p in NEW_PROPS)} of {len(NEW_PROPS)} props")
+    print(f"{PROPS}: {sum(f'<name>{p[0]}</name>' in text for p in OBJECTS + LOOKS)} of {len(OBJECTS + LOOKS)} props")
     for rel in TABLES:
         if (root / rel).exists():
             text, _ = read_text(root / rel)

@@ -19,10 +19,10 @@
   {
    "key": "menuOptions",
    "group": "Performance",
-   "summary": "Lets the player switch these keys on or off in the options menu: bufferedFileReads, fastVertexFill, fastLastInLine, displayedRange, overlappingGroups, filledDecals.",
-   "description": "Lets the player switch these keys on or off in the options menu: bufferedFileReads, fastVertexFill, fastLastInLine, displayedRange, overlappingGroups, filledDecals. Each named key needs a field in data\\options.xml named OptionBufferedReads, OptionFastVertexFill, OptionFastLastInLine, OptionDisplayedRange, OptionOverlappingGroups or OptionFilledDecals: a CheckBox, or a DropDown with two <value> lines, Off first (keep the file's line ends). The choice is kept in uhc-options.cfg next to UHC.log, not in the profile, and is used from the next start, but those of displayedRange, overlappingGroups and filledDecals: they work at once, also during a match (these keys are applied either way, with their own line's arguments). Until the player switches it, a named key starts as its own line above says: on (with its arguments) if the line is there, off if it is not. A key not named here follows its own line alone. These keys do not change the simulation.",
+   "summary": "Lets the player switch these keys on or off in the options menu: bufferedFileReads, fastVertexFill, fastLastInLine, displayedRange, overlappingGroups, filledDecals...",
+   "description": "Lets the player switch these keys on or off in the options menu: bufferedFileReads, fastVertexFill, fastLastInLine, displayedRange, overlappingGroups, filledDecals, legacyMinUI. Each named key needs a field in data\\options.xml named OptionBufferedReads, OptionFastVertexFill, OptionFastLastInLine, OptionDisplayedRange, OptionOverlappingGroups, OptionFilledDecals or OptionLegacyMinUI: a CheckBox, or a DropDown with two <value> lines, Off first (keep the file's line ends). The choice is kept in uhc-options.cfg next to UHC.log, not in the profile, and is used from the next start, but those of displayedRange, overlappingGroups, filledDecals and legacyMinUI: they work at once, also during a match (these keys are applied either way, with their own line's arguments). Until the player switches it, a named key starts as its own line above says: on (with its arguments) if the line is there, off if it is not. A key not named here follows its own line alone. These keys do not change the simulation.",
    "example": [
-    "bufferedFileReads fastVertexFill fastLastInLine displayedRange overlappingGroups filledDecals"
+    "bufferedFileReads fastVertexFill fastLastInLine displayedRange overlappingGroups filledDecals legacyMinUI"
    ],
    "recommended": false,
    "recommended_args": null,
@@ -52,6 +52,12 @@
      "pack": "filled-decals",
      "optional": true,
      "why": "the Player Color Circles box, for filledDecals"
+    },
+    {
+     "kind": "pack",
+     "pack": "min-ui-revamp",
+     "optional": true,
+     "why": "the Legacy UI box, for legacyMinUI"
     }
    ],
    "aliases": []
@@ -1989,7 +1995,7 @@
    "key": "movingAttack",
    "group": "Combat",
    "summary": "<MovingAttack damage=\"1\" rate=\"1\" effect=\"pistolshot_right\" sound=\"PistolShot\"/> in a proto: the unit fires its ranged attack at the nearest enemy in range while it...",
-   "description": "<MovingAttack damage=\"1\" rate=\"1\" effect=\"pistolshot_right\" sound=\"PistolShot\"/> in a proto: the unit fires its ranged attack at the nearest enemy in range while it walks, without stopping. damage and rate are shares of the standing attack's: damage=\"0.5\" is half the damage, rate=\"0.5\" half as often. A shot on the move and a standing one share the same wait, so stopping gains nothing. The text may name the actions it can fire, comma separated (any ranged one without it); tactic=\"Name\" ties it to one tactic; effect and sound name the particle and the sound set of a shot (none without them). With active=\"0\" the unit starts without it, until a tech turns it on: the Data subtype MovingAttack, 1 on, 0 off; with field=\"damage\" or field=\"rate\" it changes that value. The unit's walk plays as always: there is no firing gesture. Changes the simulation: every player needs the same setting and data. Add \"log\" to log each shot.",
+   "description": "<MovingAttack damage=\"1\" rate=\"1\" effect=\"pistolshot_right\" sound=\"PistolShot\"/> in a proto: the unit fires its ranged attack at the nearest enemy in range while it walks, without stopping. damage and rate are shares of the standing attack's: damage=\"0.5\" is half the damage, rate=\"0.5\" half as often. A shot on the move and a standing one share the same wait, so stopping gains nothing. The text may name the actions it can fire, comma separated (any ranged one without it); tactic=\"Name\" ties it to one tactic; effect and sound name the particle and the sound set of a shot (none without them). With active=\"0\" the unit starts without it, until a tech turns it on: the Data subtype MovingAttack, 1 on, 0 off; with field=\"damage\" or field=\"rate\" it changes that value. The unit's walk plays as always; a rider on a horse shows its attack meanwhile (gesture=\"0\" leaves it out), a unit on foot has no firing gesture. Changes the simulation: every player needs the same setting and data. Add \"log\" to log each shot.",
    "example": [],
    "recommended": false,
    "recommended_args": null,
@@ -2152,7 +2158,7 @@
    "key": "groupKeepsPace",
    "group": "Combat",
    "summary": "A group made only of the listed units walks on at its own pace after an order instead of forming up again first: each unit takes the place near it, and after a sharp...",
-   "description": "A group made only of the listed units walks on at its own pace after an order instead of forming up again first: each unit takes the place near it, and after a sharp turn a line walks on as a column (stock: the line walks round itself, at five sixths of its pace), and when two of them cross, one waits only until the way is free (stock: half a second). For units with a large obstruction radius, which take long to line up. A group with any other unit moves as before. The listed units are also shown at an even pace: the game goes back and forth between the walk and the run and starts the clip again. A group with a unit of towTurn whose horse stands ahead of it keeps its rows farther apart, so that no horse walks through the piece before it; for a team that is one model with its piece, inTow and two numbers at the end of the line do the same: how many metres the model reaches ahead of the unit and behind it in its tactic Limber. A slow group (2 m/s or less) keeps its line side by side, and whoever is behind goes up to twice as fast. Changes the simulation: every player needs the same line.",
+   "description": "A group made only of the listed units walks on at its own pace after an order instead of forming up again first: each unit takes the place near it, and after a sharp turn a line walks on as a column (stock: the line walks round itself, at five sixths of its pace), and when two of them cross, one waits only until the way is free (stock: half a second). For units with a large obstruction radius, which take long to line up. A group with any other unit moves as before. The listed units are also shown at an even pace: the game goes back and forth between the walk and the run and starts the clip again. A group with a unit of towTurn whose horse stands ahead of it keeps its rows farther apart, so that no horse walks through the piece before it; for a team that is one model with its piece, inTow and two numbers at the end of the line do the same: how many metres the model reaches ahead of the unit and behind it. A unit with a tactic Limber counts only while it is in it: deployed, it moves in a group as the game's own cannons do. A listed AbstractArtillery unit with a single tactic also starts its attack on a far target 2 m before its range, as infantry does. The game waits until it is 0.1 m inside, and one whose walk ends a little short of that stands there and never fires. Changes the simulation: every player needs the same line.",
    "example": [
     "GatlingCamel GatlingCamelDeployed MEZamburak",
     "IMPlasenciaCannon inTow 2.5 2.1"
@@ -2185,6 +2191,12 @@
     {
      "kind": "pack",
      "pack": "shoulder-rockets",
+     "optional": true,
+     "why": "two units that use it"
+    },
+    {
+     "kind": "pack",
+     "pack": "cuetero-fire-lance",
      "optional": true,
      "why": "two units that use it"
     },
@@ -3320,6 +3332,27 @@
    "aliases": []
   },
   {
+   "key": "legacyMinUI",
+   "group": "Interface",
+   "summary": "For a layout of minUILayout that has a second arrangement: the resources beside the minimap, with the population and the home city over them.",
+   "description": "For a layout of minUILayout that has a second arrangement: the resources beside the minimap, with the population and the home city over them. Both are in the same layout files and this key chooses one, at once: a gadget uhcBarNew* or uhcBarOld* of each resource panel, uhcPopulation or uhcPopulationOld, uhcAgeBoard or uhcAgeBoardOld, and the game's own gadgets go where a hidden gadget uhcLegacy-<name> is. With \"menuOptions legacyMinUI\" the player switches it in the options menu, where it starts off without this line. It needs minUILayout. UI only.",
+   "example": [],
+   "recommended": false,
+   "recommended_args": null,
+   "dinput8_only": false,
+   "simulation": null,
+   "guide": "modding-guide.md#legacyminui",
+   "perf": "",
+   "needs": [
+    {
+     "kind": "pack",
+     "pack": "min-ui-revamp",
+     "why": "both arrangements, and its switch in the options menu"
+    }
+   ],
+   "aliases": []
+  },
+  {
    "key": "playerIcon",
    "group": "Interface",
    "summary": "In a LAN lobby, your slot shows the avatar of that id from data\\avatar_*.xml (<avatars><avatar id=\"...\"><image> a texture under art</image></avatar></avatars>) instead...",
@@ -3438,6 +3471,27 @@
     {
      "kind": "pack",
      "pack": "lobby-decks",
+     "refuse": true
+    }
+   ],
+   "aliases": []
+  },
+  {
+   "key": "homeCityRename",
+   "group": "Interface",
+   "summary": "On the single player home city screen, a \"Rename Home City\" button in the options panel opens a dialog that changes the names of the home city and its hero, or both...",
+   "description": "On the single player home city screen, a \"Rename Home City\" button in the options panel opens a dialog that changes the names of the home city and its hero, or both heroes for a civ that starts with two. \"Use Random\" takes another name from the civ's list in data\\randomnamesy.xml. A name takes letters, numbers, spaces and - ' . OK saves the home city file at once; Cancel changes nothing. The panel's buttons are centred, with no gap where a home city has no Customize. The button and the dialog are the layouts data\\uiHomeCityRename.xml and data\\uiHomeCityRenameButton.xml. Each player's own home cities only: it does not change the simulation.",
+   "example": [],
+   "recommended": false,
+   "recommended_args": null,
+   "dinput8_only": false,
+   "simulation": false,
+   "guide": "modding-guide.md#homecityrename",
+   "perf": "",
+   "needs": [
+    {
+     "kind": "pack",
+     "pack": "homecity-rename",
      "refuse": true
     }
    ],
@@ -3698,6 +3752,27 @@
    "aliases": []
   },
   {
+   "key": "ageUpTitles",
+   "group": "Interface",
+   "summary": "The title of the window where a player chooses how to age up, by civ or culture, age by age, and of a revolution.",
+   "description": "The title of the window where a player chooses how to age up, by civ or culture, age by age, and of a revolution. It works in the European, Asian and native windows. data\\uhc\\ageuptitles.xml (or a file.xml named here) has a line per title: <Title age=\"1 2\" civs=\"British Dutch\" string=\"430200\"/> or <Title age=\"revolution\" cultures=\"Mediterranean\" string=\"430201\"/>. age is the age the player goes to (1 to 4, as Age1 to Age4 in civs.xml) or revolution; civs are names and cultures the <culture> of civs.xml. A line for the civ wins over one for its culture; with neither, the game's title stays. string is a string table ID; text=\"...\" gives the words themselves, the same in every language. second or secondText change the second line of the Asian and native windows. Room at 1024 x 768: about 34 letters in the European window, about 22 a line in the other two. A bad line is logged and left out. Display only: players may differ. examples\\data\\uhc\\ageuptitles.xml is an example. Add \"log\" to log every title shown.",
+   "example": [],
+   "recommended": false,
+   "recommended_args": null,
+   "dinput8_only": false,
+   "simulation": false,
+   "guide": "modding-guide.md#ageuptitles",
+   "perf": "",
+   "needs": [
+    {
+     "kind": "manual",
+     "link": "docs",
+     "why": "data\\uhc\\ageuptitles.xml (engine-ext\\ageuptitles.xml with dinput8.dll) with your titles; the Docs page has an example to copy"
+    }
+   ],
+   "aliases": []
+  },
+  {
    "key": "showButtonHotkeys",
    "group": "Interface",
    "summary": "Each train and build button of the command panel (normal and minimised interface), the native panel and the trade route panel, and each button of a unit's modes (limber...",
@@ -3761,8 +3836,8 @@
   }
  ],
  "stats": {
-  "handled_keys": 223,
-  "in_catalog": 217,
+  "handled_keys": 226,
+  "in_catalog": 220,
   "excluded": [
    "perfautoexec",
    "perfexecfile",

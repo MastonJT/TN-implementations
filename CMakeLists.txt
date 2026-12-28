@@ -74,6 +74,7 @@ set(UHC_SOURCES
   src/features/broadsidearc.cpp
   src/features/landbroadside.cpp
   src/features/lobbydecks.cpp
+  src/features/homecityrename.cpp
   src/features/bwrauras.cpp
   src/features/costescalation.cpp
   src/features/unittypetechs.cpp
@@ -180,6 +181,7 @@ set(UHC_SOURCES
   src/features/faith.cpp
   src/features/techgadgets.cpp
   src/features/cultureui.cpp
+  src/features/ageuptitles.cpp
   src/features/incomerates.cpp
   src/features/gatherboth.cpp
   src/features/nurseryfactor.cpp
@@ -262,6 +264,7 @@ set(UHC_SOURCES
   src/features/resourcedebt.cpp
   src/hooks/abilityslot_hooks.asm
   src/hooks/cultureui_hooks.asm
+  src/hooks/ageuptitles_hooks.asm
   src/hooks/actiontag_hooks.asm
   src/hooks/buildgather_hooks.asm
   src/hooks/ai_hooks.asm
@@ -286,6 +289,7 @@ set(UHC_SOURCES
   src/hooks/broadsidearc_hooks.asm
   src/hooks/landbroadside_hooks.asm
   src/hooks/lobbydecks_hooks.asm
+  src/hooks/homecityrename_hooks.asm
   src/hooks/cheat_hooks.asm
   src/hooks/clothfill_hooks.asm
   src/hooks/lastinline_hooks.asm

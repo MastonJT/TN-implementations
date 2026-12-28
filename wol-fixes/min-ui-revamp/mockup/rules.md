@@ -17,3 +17,5 @@ They were agreed with the mod's team; a request that breaks one is answered with
   this order, from the bottom up: shipments, oil, export, gold, wood, food. It has seven cells: with more values some are dropped.
 - What the DLL or the engine does cannot be changed here: the chat moving aside, the shipments' bar advancing, the attacks' columns
   (which trait or multiplier goes in each cell), when a panel opens. Leave a note for those.
+- The same files hold a second arrangement, "Legacy UI", which the player can choose: the resources stand between the minimap and the
+  unit panel, with the population and the home city over them. It is not symmetric, on purpose. A change to a shared piece shows in both.

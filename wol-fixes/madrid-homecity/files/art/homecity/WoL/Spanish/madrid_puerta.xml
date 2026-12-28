@@ -1,7 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 
 <animfile>
+  <definebone>bone_madrid</definebone>
+  <definebone>bone_banner</definebone>
+  <definebone>bone_banner2</definebone>
   <definebone>bone_prop</definebone>
+  <definebone>bone_attach</definebone>
+  <definebone>bone_kingstatue</definebone>
+  <definebone>bone_falconet</definebone>
+  <definebone>bone_statue</definebone>
   <component>madrid_puerta
     <assetreference type="GrannyModel">
       <file>homecity\WoL\Spanish\madrid_puerta</file>

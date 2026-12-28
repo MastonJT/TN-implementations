@@ -16,7 +16,10 @@ float AttackSpeed(const char* unit);  // desperatefight.cpp: how many times as o
 float PassiveAttackRate(const char* unit);  // passiveabilities.cpp: the same, of its ROF abilities
 bool GatherRate(const char* unit, std::wstring* out);      // gatherrate.cpp: "Food 0.67/s"
 bool Passives(const char* unit, std::wstring* out);        // passiveabilities.cpp: "Berserker x1.25, Last Stand 42s"
+bool GathersSeveral(const char* unit);  // gatherboth.cpp: it holds two resources or more, and all are gathered
+bool IsGatherBothRow(const char* unit, const std::wstring& label);  // gatherboth.cpp: `label` is its row for the other ones
 bool GatherBothInventory(const char* unit, int iconSize, std::wstring* out);  // gatherboth.cpp: all held resources
+bool NurseryCount(const char* unit, std::wstring* out, std::wstring* tip);  // nurseryfactor.cpp: "3/10 minks", its help text
 bool OverhealOn(const char* proto);                         // overheal.cpp: the key is on and marks this proto
 // overheal.cpp: the minimized panel's hit points text as that key makes it ("%d/%d" with its max, coloured above
 // 100 %); false when the key is off.

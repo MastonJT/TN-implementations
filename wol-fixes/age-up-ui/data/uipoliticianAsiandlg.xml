@@ -1,0 +1,106 @@
+<layout>
+  <gadget name="PoliticianDlg" type="dialog" size1024="185 42 839 568" windowzstyle="" closeonesc="" dontautoclose="" z="1">
+    <gadget name="PoliticianDlg-TitleParent" type="gadget" size1024="405 353 619 431" z="2">
+    	<gadget name="uhcAgeUpFooter" type="gadget" size1024="281 514 743 568" z="2" background="ui\ingame\uhc_ageup" texturecoords="0.0078125 0.6015625 0.85351562 0.67578125"/>
+    	<gadget name="uhcAgeUpTitle" type="gadget" size1024="405 353 619 431" z="3" background="ui\ingame\uhc_ageup" texturecoords="0.4453125 0.33203125 0.83691406 0.43945312"/>
+      <gadget name="PoliticianDlg-Title" type="formatText" textcenterhoriz="" textcentervert="" textfont="AgeUpgradeMedium" textfontsize="17" textcolor="255 208 0" size1024="405 367 619 393" z="4">
+      </gadget>
+      <gadget name="PoliticianDlg-Title2" type="formatText" textcenterhoriz="" textcentervert="" textfont="AgeUpgradeMedium" textfontsize="17" textcolor="255 208 0" size1024="405 391 619 417" z="4">
+      </gadget>
+    </gadget>
+    <gadget name="PoliticianDlg-OrigPositionPolitician0" type="gadget" size1024="52 125 280 381" hidden="" transparent="" foreground="" donthilight="">
+    </gadget>
+    <gadget name="PoliticianDlg-Size1Politicians" type="gadget" size1024="32 72 480 432" hidden="" transparent="" foreground="" donthilight="">
+    </gadget>
+    <gadget name="PoliticianDlg-Size2Politicians" type="gadget" size1024="32 72 536 432" hidden="" transparent="" foreground="" donthilight="">
+    </gadget>
+    <gadget name="PoliticianDlg-Size3Politicians" type="gadget" size1024="32 72 772 432" hidden="" transparent="" foreground="" donthilight="">
+    </gadget>
+    <gadget name="PoliticianDlg-Size4Politicians" type="gadget" size1024="32 72 1008 432" hidden="" transparent="" foreground="" donthilight="">
+    </gadget>
+    <gadget name="PoliticianDlg-Size5Politicians" type="gadget" size1024="32 72 1008 432" hidden="" transparent="" foreground="" donthilight="">
+    </gadget>
+    <gadget name="PoliticianDlg-AcceptButton" type="stateButton" statebuttonuseinternalstates="" size1024="341 525 503 557" foreground="ui\core_ui\texturesheet_politicians" textfont="SmallButtonFont" textfontsize="10" textcolor="255 255 255" texturecoords="0 0 0.6328125 1" z="6">$$29199$$Accept<stateentry background="ui\core_ui\button_large_normal"></stateentry><stateentry background="ui\core_ui\button_large_clicked"></stateentry><stateentry background="ui\core_ui\button_large_high"></stateentry><stateentry background="ui\core_ui\button_large_disable"></stateentry></gadget>
+    <gadget name="PoliticianDlg-CancelButton" type="stateButton" statebuttonuseinternalstates="" size1024="521 525 683 557" foreground="ui\core_ui\texturesheet_politicians" textfont="SmallButtonFont" textfontsize="10" textcolor="255 255 255" texturecoords="0 0 0.6328125 1" z="6">$$18466$$Cancel<stateentry background="ui\core_ui\button_large_normal"></stateentry><stateentry background="ui\core_ui\button_large_clicked"></stateentry><stateentry background="ui\core_ui\button_large_high"></stateentry><stateentry background="ui\core_ui\button_large_disable"></stateentry></gadget>
+    <gadget name="PoliticianDlg-Politician0" type="gadget" size1024="405 42 619 270" background="ui\ingame\uhc_ageup" texturecoords="0.4453125 0.0078125 0.83691406 0.32128906" z="2">
+      <gadget name="PoliticianDlg-PoliticianButton0" type="button" foreground="" donthighlight="" size1024="405 42 619 270" z="3">
+        <gadget name="PoliticianDlg-PoliticianHilightPositive0" type="gadget" size1024="411 84 613 262" background="ui\ingame\politicians\positive" z="4">
+        </gadget>
+        <gadget name="PoliticianDlg-PoliticianUnavailable0" type="gadget" size1024="408 46 616 266" background="ui\ingame\politicians\unavailable" z="6">
+        </gadget>
+        <gadget name="PoliticianDlg-Poli0Name" type="formatText" textmarkup="" formattextconvertuserlf="" size1024="405 41 619 85" textcenterhoriz="" texttruecentervert="" textcolor="255 255 255" textfont="TeamText" textfontsize="16" z="5">
+        </gadget>
+        <gadget name="PoliticianDlg-Poli0Cost" type="formatText" textmarkup="" formattextconvertuserlf="" formattextusedatareplace="" size1024="477 94 609 162" textfont="ChatOutline" textfontsize="12" textcolor="255 255 255" z="5">
+        </gadget>
+        <gadget name="PoliticianDlg-Poli0Description" type="formatText" textmarkup="" formattextconvertuserlf="" size1024="417 164 609 261" textfont="ChatOutlineY" textfontsize="12" textcolor="255 255 255" z="5">
+        </gadget>
+        <gadget name="PoliticianDlg-Poli0Portrait" type="gadget" size1024="415 90 469 162" background="ui\ingame\politicians\politician_admiral" z="5">
+        </gadget>
+      </gadget>
+    </gadget>
+    <gadget name="PoliticianDlg-Politician1" type="gadget" size1024="625 42 839 270" background="ui\ingame\uhc_ageup" texturecoords="0.4453125 0.0078125 0.83691406 0.32128906" z="2">
+      <gadget name="PoliticianDlg-PoliticianButton1" type="button" foreground="" donthighlight="" size1024="625 42 839 270" z="3">
+        <gadget name="PoliticianDlg-PoliticianHilightPositive1" type="gadget" size1024="631 84 833 262" background="ui\ingame\politicians\positive" z="4">
+        </gadget>
+        <gadget name="PoliticianDlg-PoliticianUnavailable1" type="gadget" size1024="628 46 836 266" background="ui\ingame\politicians\unavailable" z="6">
+        </gadget>
+        <gadget name="PoliticianDlg-Poli1Name" type="formatText" textmarkup="" formattextconvertuserlf="" size1024="625 41 839 85" textcenterhoriz="" texttruecentervert="" textcolor="255 255 255" textfont="TeamText" textfontsize="16" z="5">
+        </gadget>
+        <gadget name="PoliticianDlg-Poli1Cost" type="formatText" textmarkup="" formattextconvertuserlf="" formattextusedatareplace="" size1024="697 94 829 162" textfont="ChatOutline" textfontsize="12" textcolor="255 255 255" z="5">
+        </gadget>
+        <gadget name="PoliticianDlg-Poli1Description" type="formatText" textmarkup="" formattextconvertuserlf="" size1024="637 164 829 261" textfont="ChatOutlineY" textfontsize="12" textcolor="255 255 255" z="5">
+        </gadget>
+        <gadget name="PoliticianDlg-Poli1Portrait" type="gadget" size1024="635 90 689 162" background="ui\ingame\politicians\politician_admiral" z="5">
+        </gadget>
+      </gadget>
+    </gadget>
+    <gadget name="PoliticianDlg-Politician2" type="gadget" size1024="185 278 399 506" background="ui\ingame\uhc_ageup" texturecoords="0.4453125 0.0078125 0.83691406 0.32128906" z="2">
+      <gadget name="PoliticianDlg-PoliticianButton2" type="button" foreground="" donthighlight="" size1024="185 278 399 506" z="3">
+        <gadget name="PoliticianDlg-PoliticianHilightPositive2" type="gadget" size1024="191 320 393 498" background="ui\ingame\politicians\positive" z="4">
+        </gadget>
+        <gadget name="PoliticianDlg-PoliticianUnavailable2" type="gadget" size1024="188 282 396 502" background="ui\ingame\politicians\unavailable" z="6">
+        </gadget>
+        <gadget name="PoliticianDlg-Poli2Name" type="formatText" textmarkup="" formattextconvertuserlf="" size1024="185 277 399 321" textcenterhoriz="" texttruecentervert="" textcolor="255 255 255" textfont="TeamText" textfontsize="16" z="5">
+        </gadget>
+        <gadget name="PoliticianDlg-Poli2Cost" type="formatText" textmarkup="" formattextconvertuserlf="" formattextusedatareplace="" size1024="257 330 389 398" textfont="ChatOutline" textfontsize="12" textcolor="255 255 255" z="5">
+        </gadget>
+        <gadget name="PoliticianDlg-Poli2Description" type="formatText" textmarkup="" formattextconvertuserlf="" size1024="197 400 389 497" textfont="ChatOutlineY" textfontsize="12" textcolor="255 255 255" z="5">
+        </gadget>
+        <gadget name="PoliticianDlg-Poli2Portrait" type="gadget" size1024="195 326 249 398" background="ui\ingame\politicians\politician_admiral" z="5">
+        </gadget>
+      </gadget>
+    </gadget>
+    <gadget name="PoliticianDlg-Politician3" type="gadget" size1024="625 278 839 506" background="ui\ingame\uhc_ageup" texturecoords="0.4453125 0.0078125 0.83691406 0.32128906" z="2">
+      <gadget name="PoliticianDlg-PoliticianButton3" type="button" foreground="" donthighlight="" size1024="625 278 839 506" z="3">
+        <gadget name="PoliticianDlg-PoliticianHilightPositive3" type="gadget" size1024="631 320 833 498" background="ui\ingame\politicians\positive" z="4">
+        </gadget>
+        <gadget name="PoliticianDlg-PoliticianUnavailable3" type="gadget" size1024="628 282 836 502" background="ui\ingame\politicians\unavailable" z="6">
+        </gadget>
+        <gadget name="PoliticianDlg-Poli3Name" type="formatText" textmarkup="" formattextconvertuserlf="" size1024="625 277 839 321" textcenterhoriz="" texttruecentervert="" textcolor="255 255 255" textfont="TeamText" textfontsize="16" z="5">
+        </gadget>
+        <gadget name="PoliticianDlg-Poli3Cost" type="formatText" textmarkup="" formattextconvertuserlf="" formattextusedatareplace="" size1024="697 330 829 398" textfont="ChatOutline" textfontsize="12" textcolor="255 255 255" z="5">
+        </gadget>
+        <gadget name="PoliticianDlg-Poli3Description" type="formatText" textmarkup="" formattextconvertuserlf="" size1024="637 400 829 497" textfont="ChatOutlineY" textfontsize="12" textcolor="255 255 255" z="5">
+        </gadget>
+        <gadget name="PoliticianDlg-Poli3Portrait" type="gadget" size1024="635 326 689 398" background="ui\ingame\politicians\politician_admiral" z="5">
+        </gadget>
+      </gadget>
+    </gadget>
+    <gadget name="PoliticianDlg-Politician4" type="gadget" size1024="185 42 399 270" background="ui\ingame\uhc_ageup" texturecoords="0.4453125 0.0078125 0.83691406 0.32128906" z="2">
+      <gadget name="PoliticianDlg-PoliticianButton4" type="button" foreground="" donthighlight="" size1024="185 42 399 270" z="3">
+        <gadget name="PoliticianDlg-PoliticianHilightPositive4" type="gadget" size1024="191 84 393 262" background="ui\ingame\politicians\positive" z="4">
+        </gadget>
+        <gadget name="PoliticianDlg-PoliticianUnavailable4" type="gadget" size1024="188 46 396 266" background="ui\ingame\politicians\unavailable" z="6">
+        </gadget>
+        <gadget name="PoliticianDlg-Poli4Name" type="formatText" textmarkup="" formattextconvertuserlf="" size1024="185 41 399 85" textcenterhoriz="" texttruecentervert="" textcolor="255 255 255" textfont="TeamText" textfontsize="16" z="5">
+        </gadget>
+        <gadget name="PoliticianDlg-Poli4Cost" type="formatText" textmarkup="" formattextconvertuserlf="" formattextusedatareplace="" size1024="257 94 389 162" textfont="ChatOutline" textfontsize="12" textcolor="255 255 255" z="5">
+        </gadget>
+        <gadget name="PoliticianDlg-Poli4Description" type="formatText" textmarkup="" formattextconvertuserlf="" size1024="197 164 389 261" textfont="ChatOutlineY" textfontsize="12" textcolor="255 255 255" z="5">
+        </gadget>
+        <gadget name="PoliticianDlg-Poli4Portrait" type="gadget" size1024="195 90 249 162" background="ui\ingame\politicians\politician_admiral" z="5">
+        </gadget>
+      </gadget>
+    </gadget>
+  </gadget>
+</layout>

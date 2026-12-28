@@ -2334,7 +2334,7 @@ END
 
 Contract: [nurseryFactor](../porting-to-another-dll.md#nurseryfactor).
 
-Besides the core helpers, it needs: [`datarefs.h`](helpers.md#data-refs), [`garrisonobservers.h`](helpers.md#garrison-entries), [`progresspie.h`](helpers.md#progress-pie), [`prototags.h`](helpers.md#proto-tags), [`savedmarkers.h`](helpers.md#state-kept-for-a-saved-game), [`statpanelrows.h`](helpers.md#stat-panel-rows-the-normal-interface), [`techsubtypes.h`](helpers.md#tech-subtypes), [`unitpanel.h`](helpers.md#unit-panel-row-the-minimized-interface), [`unittypes.h`](helpers.md#extra-abstract-unit-types), [`worldtick.h`](helpers.md#world-tick).
+Besides the core helpers, it needs: [`datarefs.h`](helpers.md#data-refs), [`garrisonobservers.h`](helpers.md#garrison-entries), [`progresspie.h`](helpers.md#progress-pie), [`prototags.h`](helpers.md#proto-tags), [`savedmarkers.h`](helpers.md#state-kept-for-a-saved-game), [`statpanelrows.h`](helpers.md#stat-panel-rows-the-normal-interface), [`techsubtypes.h`](helpers.md#tech-subtypes), [`unitinfo.h`](helpers.md#unit-info-for-the-panels), [`unitpanel.h`](helpers.md#unit-panel-row-the-minimized-interface), [`unittypes.h`](helpers.md#extra-abstract-unit-types), [`worldtick.h`](helpers.md#world-tick).
 
 Sites: `BStringAppend` `0x443960` (16 B), `BStringAssign` `0x443BB8` (15 B), `ResourceByName` `0x44709C` (16 B), `PlayerById` `0x44CB21` (30 B), `IsBuilt` `0x44DDB4` (31 B), `ResListGet` `0x44EFFF` (61 B), `PlayerProtoEntry` `0x45311B` (8 B), `CurrentSelectionGroup` `0x453B28` (33 B), `PlayerPopulation` `0x45805C` (6 B), `PlayerPopCap` `0x4581A1` (6 B), `ProtoFlag` `0x45EE02` (53 B), `UnitRemoveHead` `0x4726B2` (6 B), `UnitCreate` `0x498ACC` (9 B), `ResListFill` `0x4E2617` (11 B), `KillSpawnPlace` `0x50703D` (12 B), `NetCommandPlayers` `0x5683B9` (8 B), `NetCommandQueue` `0x568A1A` (8 B), `NetCommandCreate` `0x5695FC` (8 B), `NetCommandUnits` `0x5696E1` (8 B), `ResListSet` `0x58EF83` (10 B), `ProtoByName` `0x5A2346` (32 B), `NurseryCmdExecute` `0x7D64F7` (22 B), `PayAffordCheck` `0x8D6BAE` (30 B), `PaySharedAffordCheck` `0x8D6C1B` (26 B), `UnitAliveSlot` `0xB9355C` (4 B).
 
@@ -2441,6 +2441,7 @@ Sites: `BStringAppend` `0x443960` (16 B), `BStringAssign` `0x443BB8` (15 B), `Re
 #include "../statpanelrows.h"
 #include "../syscalls.h"
 #include "../techsubtypes.h"
+#include "../unitinfo.h"
 #include "../unitpanel.h"
 #include "../unittypes.h"
 #include "../worldtick.h"
@@ -4212,6 +4213,21 @@ Outcome ApplyNurseryFactor(const Config& config) {
 }
 
 }  // namespace uhc
+
+namespace uhc::unitinfo {
+
+bool NurseryCount(const char* unit, std::wstring* out, std::wstring* tip) {
+  Shown shown;
+  if (!ShownOf(unit, &shown)) {
+    return false;
+  }
+  const std::wstring name = ResolveText(shown.tags->name);
+  *out = Fraction(shown, name, true) + PieTag(shown, false);
+  *tip = Tip(shown, name);
+  return true;
+}
+
+}  // namespace uhc::unitinfo
 ```
 
 ### src/hooks/nurserycmd_hooks.asm
@@ -7589,6 +7605,8 @@ int CountHeldResources(const char* unit, const char* db) {
 
 // Minimized UI extra resource row via AddUnitPanelRow (0x699456): shows the extra resource(s)
 // beyond the main resource that stock wrote into unitResourceLabel/Value.
+std::wstring g_panelLabel;  // the last one it wrote, for IsGatherBothRow
+
 bool __stdcall GatherBothUnitPanelRow(const char* panel, const char* unit) {
   const char* db = Database();
   if (panel == nullptr || unit == nullptr || db == nullptr) {
@@ -7617,6 +7635,7 @@ bool __stdcall GatherBothUnitPanelRow(const char* panel, const char* unit) {
   if (extraCount == 1) {
     const std::wstring label = FormatResourceLabel(db, extras[0]);
     const std::wstring value = FormatResourceValue(unit, extras[0]);
+    g_panelLabel = label;
     return uhc::SetUnitPanelRow(panel, label.c_str(), value.c_str());
   }
   // Three or more held resources: "(icon) held/cap" each, all in the label gadget (the value gadget is narrow and cuts;
@@ -7631,6 +7650,7 @@ bool __stdcall GatherBothUnitPanelRow(const char* panel, const char* unit) {
     }
     label += icon + FormatResourceValue(unit, extras[i]);
   }
+  g_panelLabel = label;
   if (!uhc::SetUnitPanelRow(panel, label.c_str(), value.c_str())) {
     return false;
   }
@@ -8043,6 +8063,16 @@ Outcome ApplyGatherBoth(const Config& config) {
 }  // namespace uhc
 
 namespace uhc::unitinfo {
+
+bool GathersSeveral(const char* unit) {
+  const char* db = Database();
+  return g_applied && unit != nullptr && db != nullptr && Field<const char*>(unit, 0x5C) != nullptr &&
+         CountHeldResources(unit, db) >= 2;
+}
+
+bool IsGatherBothRow(const char* unit, const std::wstring& label) {
+  return !label.empty() && label == g_panelLabel && GathersSeveral(unit);
+}
 
 bool GatherBothInventory(const char* unit, int iconSize, std::wstring* out) {
   const char* db = Database();

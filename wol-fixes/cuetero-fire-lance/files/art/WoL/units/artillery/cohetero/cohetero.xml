@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animfile>
+ <definebone>bone_launchpoint</definebone>
+ <definebone>bone_fuse</definebone>
+ <attachment>hat
+  <component>hat<assetreference type="GrannyModel"><file>WoL\units\artillery\cohetero\hat</file></assetreference></component>
+  <anim>Idle<component>hat</component></anim>
+ </attachment>
+ <attachment>fusesparks
+  <component>fusesparks<assetreference type="ParticleSystem"><file>effects\spc\fusesparks.particle</file></assetreference></component>
+  <anim>None<component>fusesparks</component></anim>
+ </attachment>
+ <attachment>fusesmoke
+  <component>fusesmoke<assetreference type="ParticleSystem"><file>effects\spc\fusesmoke.particle</file></assetreference></component>
+  <anim>None<component>fusesmoke</component></anim>
+ </attachment>
+ <component>gunner
+  <assetreference type="GrannyModel"><file>WoL\units\artillery\cohetero\shoulder_unit</file></assetreference>
+  <attach a="hat" frombone="bone_hat" tobone="HEAD" syncanims="0"/>
+  <decal><effecttype>default</effecttype><texture isfakeshadow="1">shadows_selections\shadow_circle_32x32</texture><selectedtexture>shadows_selections\selection_circle_32x32</selectedtexture><width>1.00</width><height>1.00</height></decal>
+  <watersplash><texture>units\artillery\cannon\wheel_B</texture><width>1.75</width><height>2.00</height></watersplash>
+ </component>
+ <anim>Walk
+  <assetreference type="GrannyAnim"><file>WoL\units\artillery\cohetero\shoulder_walk</file>
+   <tag type="FootstepLeft">0.15</tag>
+   <tag type="FootstepRight">0.65</tag>
+  </assetreference>
+  <component>gunner</component>
+ </anim>
+ <anim>Jog
+  <assetreference type="GrannyAnim"><file>WoL\units\artillery\cohetero\shoulder_jog</file>
+   <tag type="FootstepLeft">0.6</tag>
+   <tag type="FootstepRight">0.1</tag>
+  </assetreference>
+  <component>gunner</component>
+ </anim>
+ <anim>Run
+  <assetreference type="GrannyAnim"><file>WoL\units\artillery\cohetero\shoulder_run</file>
+   <tag type="FootstepLeft">0.18</tag>
+   <tag type="FootstepRight">0.68</tag>
+  </assetreference>
+  <component>gunner</component>
+ </anim>
+ <anim>Idle
+  <assetreference type="GrannyAnim"><file>WoL\units\artillery\cohetero\shoulder_idle</file>
+  </assetreference>
+  <component>gunner</component>
+ </anim>
+ <anim>Bored
+  <assetreference type="GrannyAnim"><file>WoL\units\artillery\cohetero\shoulder_bored</file>
+  </assetreference>
+  <component>gunner</component>
+ </anim>
+ <anim>Cheer
+  <assetreference type="GrannyAnim"><file>WoL\units\artillery\cohetero\shoulder_cheer</file>
+  </assetreference>
+  <component>gunner</component>
+ </anim>
+ <anim>Death_by_melee
+  <assetreference type="GrannyAnim"><file>WoL\units\artillery\cohetero\shoulder_death</file>
+   <tag type="SpecificSoundSet" checkvisible="1" set="Thud">0.2914</tag>
+   <tag type="SpecificSoundSet" checkvisible="1" set="CartBreak">0.2914</tag>
+   <tag type="SpecificSoundSet" checkvisible="1" set="RagdollImpact">0.52</tag>
+   <tag type="SpecificSoundSet" checkvisible="1" set="RagdollImpact">0.73</tag>
+  </assetreference>
+  <component>gunner</component>
+ </anim>
+ <anim>Death_by_range
+  <assetreference type="GrannyAnim"><file>WoL\units\artillery\cohetero\shoulder_death</file>
+   <tag type="SpecificSoundSet" checkvisible="1" set="Thud">0.2914</tag>
+   <tag type="SpecificSoundSet" checkvisible="1" set="CartBreak">0.2914</tag>
+   <tag type="SpecificSoundSet" checkvisible="1" set="RagdollImpact">0.52</tag>
+   <tag type="SpecificSoundSet" checkvisible="1" set="RagdollImpact">0.73</tag>
+  </assetreference>
+  <component>gunner</component>
+ </anim>
+ <anim>Bombard_ranged_idle
+  <assetreference type="GrannyAnim"><file>WoL\units\artillery\cohetero\shoulder_ready</file>
+  </assetreference>
+  <component>gunner</component>
+ </anim>
+ <anim>Bombard_ranged_attack
+  <assetreference type="GrannyAnim"><file>WoL\units\artillery\cohetero\shoulder_shot</file>
+   <tag type="Attack">0.3</tag>
+   <tag type="SpecificSoundSet" checkvisible="1" set="DERocketShoot">0.25</tag>
+   <tag type="SpecificSoundSet" checkvisible="1" set="GrenadeLight">0.577</tag>
+  </assetreference>
+  <component>gunner</component>
+  <attach a="fusesparks" frombone="bone_fuse" tobone="bone_fuse" syncanims="0"/>
+  <attach a="fusesmoke" frombone="bone_fuse" tobone="bone_fuse" syncanims="0"/>
+ </anim>
+ <anim>Bombard_reload
+  <assetreference type="GrannyAnim"><file>WoL\units\artillery\cohetero\shoulder_reload</file>
+  </assetreference>
+  <component>gunner</component>
+ </anim>
+ <anim>Bombard_bored
+  <assetreference type="GrannyAnim"><file>WoL\units\artillery\cohetero\shoulder_ready</file>
+  </assetreference>
+  <component>gunner</component>
+ </anim>
+</animfile>

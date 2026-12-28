@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The zamburak cannon (MEZamburak, the zamburak-fixes pack): one unit with two modes, as the stock field guns. Limber: it moves and cannot fire; an attack order unlimbers it first (the camel lies down, the artillerist gets off and goes to his station behind the breech: 4 s). Bombard: it fires (the artillerist touches the vent with his linstock; 2.0 s), then reloads by hand (the gun swung round to him through its back, charge and ball pushed in by hand, swung back: 3.0 s); it moves slowly (speedmodifier 0.1667 of 7.5: 1.25 a second; its walk plays the deployed idle, over which the turretArc key shows the camel rising and walking with the artillerist pushing it, the aim file's WALK); the limber button limbers it again (he gets back on, the camel rises: 5.5 s). The attack's <turret> (60: the arc each side of the gun's rest, which the unit's aim file puts at +90, square to the camel's spine, so it turns from +30 to +150; 100 degrees a second) is read by the turretArc key, which turns the gun on its swivel instead of the camel; the game ignores it. The ROF (5.0 s, its anim's 2.0 s and its reload's 3.0 s) is in protoy.xml: a proposal for Wars of Liberty's team. Everything else of the attack is zamburakME.tactics'. -->
+<!-- The zamburak cannon (MEZamburak, the zamburak-fixes pack): one unit with two modes, as the stock field guns. Limber: it moves and cannot fire; an attack order unlimbers it first (the camel lies down, the artillerist gets off and goes to his station behind the breech: 4 s). Bombard: it fires (the artillerist touches the vent with his linstock; 2.0 s), then reloads by hand (the gun swung round to him through its back, the ball pushed in by hand, swung back: 4.0 s); it moves slowly (speedmodifier 0.4 of 5: 2 a second, the share the stock cannons have; its walk plays the deployed idle, over which the turretArc key shows the camel rising and walking with the artillerist pushing it, the aim file's WALK); the limber button limbers it again (he gets back on, the camel rises: 5.5 s). The attack's <turret> (60: the arc each side of the gun's rest, which the unit's aim file puts at +90, square to the camel's spine, so it turns from +30 to +150; 100 degrees a second) is read by the turretArc key, which turns the gun on its swivel instead of the camel; the game ignores it. The ROF (6.0 s, its anim's 2.0 s and its reload's 4.0 s) and the damage (42) are in protoy.xml: a proposal for Wars of Liberty's team. Everything else of the attack is zamburakME.tactics'. -->
 
 <tactics>
 	<action>
@@ -25,7 +25,7 @@
 		<rate type="All">1.0 </rate>
 		<damage>13.000000</damage>
 		<maxrange>12.000000</maxrange>
-		<rof>5.000000</rof>
+		<rof>6.000000</rof>
 		<throw>1</throw>
 		<impactforcemin>400.0f</impactforcemin>
 		<impactforcemax>600.0f</impactforcemax>
@@ -69,7 +69,7 @@
 	</tactic>
 	<tactic>
 		Bombard
-		<speedmodifier>0.1667</speedmodifier>
+		<speedmodifier>0.4</speedmodifier>
 		<attacktype>LogicalTypeRangedUnitsAttack</attacktype>
 		<autoattacktype>LogicalTypeRangedUnitsAutoAttack</autoattacktype>
 		<attackresponsetype>LogicalTypeRangedUnitsAttack</attackresponsetype>

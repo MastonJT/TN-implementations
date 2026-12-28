@@ -38,8 +38,8 @@ in its place again. hitchToMove: an order from Bombard hitches the
 cannon up when it has to go, and the pointer shows the sword over a far enemy
 in Bombard too. keepModeChange: several clicks do not make it start hitching
 up again each time. groupKeepsPace: several of them chosen together walk on
-after an order without going round each other first, each a little to the side
-of the one before it, so that no horse walks through another cannon. These four
+after an order without going round each other first, in straight rows far enough
+apart that no horse walks through the cannon before it. These four
 change how the unit moves: in multiplayer every player needs them.
 
 modeCheer: after a battle won in Bombard, where the gunner is inside, it stays at

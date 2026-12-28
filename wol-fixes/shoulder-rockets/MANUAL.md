@@ -16,8 +16,8 @@ Work on a copy of Wars of Liberty with the game closed. Back up `art/WoL/units/a
    <Command column="0" page="9">Tactic4</Command>
    <Command column="1" page="9">Tactic3</Command>
    ```
-5. In the same file, give both units the way of moving of the `AbusGun`: `<MaxVelocity>` 4.0000 and `<MaxRunVelocity>` 6.0000 (3 and
-   5 before). In `Cohete` also `<TurnRate>` 18.0000 (3 before), `<ObstructionRadiusX>` and `<ObstructionRadiusZ>` 0.4900 (0.99 before).
+5. In the same file, give `Cohete` the turn rate and the width of the `AbusGun`: `<TurnRate>` 18.0000 (3 before),
+   `<ObstructionRadiusX>` and `<ObstructionRadiusZ>` 0.4900 (0.99 before). The speeds of both units stay as they are.
 
 Keep the Windows line endings of the files. With Unix line endings the game shows no unit, and a tactics file can
 stop the AI from compiling. Rebuild any compiled `.xmb` file beside them, or move the stale copies out of the game folder.
@@ -29,7 +29,8 @@ groupKeepsPace Cohete Mussak
 hideInactiveMode Cohete Mussak
 ```
 
-- `groupKeepsPace`: a group of them turns without forming up again first, and their walk is steady.
+- `groupKeepsPace`: a group of them turns without forming up again first, and their walk is steady. Each one also starts its attack on a far target as
+  infantry does; without it a few stop a step short of their range and never fire.
 - `hideInactiveMode`: no `Limber` button.
 
 The first changes where the units go, so in multiplayer every player needs the same line. The models

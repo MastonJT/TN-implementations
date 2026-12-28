@@ -1,0 +1,29 @@
+{
+ "contract": 1,
+ "name": "homecity-rename",
+ "title": "Rename home cities and heroes",
+ "description": "A Rename button on the Home City screen changes the names of the home city and its explorers, with a random name from the civilization's list.",
+ "version": "0.14.0",
+ "files": [
+  "apply_fix.py",
+  "files/",
+  "pack.json",
+  "README.txt"
+ ],
+ "backup": "homecity-rename-backup",
+ "no_cfg_flag": true,
+ "options": [],
+ "keys": [
+  {
+   "line": "homeCityRename"
+  }
+ ],
+ "readme": "README.txt",
+ "hashes": {
+  "apply_fix.py": "4f74f824cc7e1a64f182900dcefc489ab77ce7d0641e1661e8e9cf433e8d3da6",
+  "files/data/uiHomeCityRename.xml": "9300c9e99ebcb5190713d9ad2f43ec5dda6cc76aaa5d8e087db90b64895f8d82",
+  "files/data/uiHomeCityRenameButton.xml": "50bd3eef1fb5b41941a4eeca73d878ff3489c1f9f1900ce52bcbb89c630b5c47",
+  "README.txt": "e704a0a4af9f00adc110c361115fc416625fdca77c553ecd1b101839a9b93115"
+ },
+ "size": 21041
+}

@@ -18,6 +18,12 @@ UNIT = "WoLWarWagon"
 KEYS = ("landBroadside", "broadsideBothSides", "broadsideSoundSet", "broadsideMuzzleEffect")
 PROTO = "data/protoy.xml"
 TACTICS = "data/tactics/carretablindada.tactics"
+PARTICLES = "art/effects/particlesets_wol.xml"
+# The flash of a shot. The game places it at the muzzle's bone, turned with it: the game's own pistol particles, which start
+# at the muzzle, on bones whose y axis looks out of the loophole. The musket's start 1.15 to 1.5 m ahead of the soldier's
+# hand, a musket's length: on the cart they showed above the roof.
+FLASH = "carreta_blindada_shot"
+FLASH_PARTICLES = ("pistol_fire_A", "pistol_spark_A", "pistol_flair_A", "pistol_smoke_A")
 ANIM = "art/WoL/units/carreta_blindada/carreta_blindada.xml"
 OLD_ANIM, NEW_ANIM = "units\\cavalry\\war_wagon\\war_wagon.xml", "WoL\\units\\carreta_blindada\\carreta_blindada.xml"
 OLD_TACTICS, NEW_TACTICS = "warwagon.tactics", "carretablindada.tactics"
@@ -100,8 +106,21 @@ def edit_proto(text):
     return text[:unit.start()] + block + text[unit.end():]
 
 
+def edit_particles(text):
+    """The particle set FLASH added at the end. Every other byte is kept."""
+    if re.search(rf'<particleset\s+name\s*=\s*"{FLASH}"', text, re.I):
+        return text
+    end = one(r"[ \t]*</particlesetdef>", text, f"the end of {PARTICLES}")
+    newline = "\r\n" if "\r\n" in text else "\n"
+    lines = [f'\t<particleset name="{FLASH}">']
+    lines += [f'\t\t<particle filename="effects\\weapon_fire\\{name}.particle"/>' for name in FLASH_PARTICLES]
+    block = "".join(line + newline for line in lines + ["\t</particleset>"])
+    head = text[:end.start()]
+    return head + ("" if head.endswith("\n") else newline) + block + text[end.start():]
+
+
 def desired_files(root):
-    desired = {PROTO: edit_xml(root / PROTO, edit_proto)}
+    desired = {PROTO: edit_xml(root / PROTO, edit_proto), PARTICLES: edit_xml(root / PARTICLES, edit_particles)}
     for path in sorted(FILES.rglob("*")):
         if path.is_file():
             rel = path.relative_to(FILES).as_posix()
@@ -110,7 +129,7 @@ def desired_files(root):
                 raise ValueError(f"{rel} already exists with different data")
             desired[rel] = data
     # Loose XML must win over any previously compiled copies.
-    for rel in (PROTO, TACTICS, ANIM):
+    for rel in (PROTO, PARTICLES, TACTICS, ANIM):
         desired[rel + ".xmb"] = None
     return desired
 

@@ -31,10 +31,19 @@ A new test video counts as a change: a feature filmed again in WoL moves back to
 
 | Date and time | Key | What changed | Status |
 |---|---|---|---|
-| Saturday 2026-12-26 17:15 | [`groupKeepsPace`](#groupkeepspace) | Filmed in WoL, with a control. A group of only the listed units walks on at its own pace after an order instead of forming up again first. | Nothing. |
+| Monday 2026-12-28 08:39 | [`legacyMinUI`](#legacyminui) | Filmed in WoL, with a control. The new minimized interface with the resources beside the minimap and the population and home city over them; a check box of the options menu, "Legacy UI", switches it at once. | `minUILayout` and a layout with both arrangements: the pack [`wol-fixes/min-ui-revamp`](../wol-fixes/min-ui-revamp/README.txt), which also adds the check box. |
+| Monday 2026-12-28 08:35 | [`minUILayout`](#minuilayout) | Filmed in WoL, with a control. For a new layout of the minimized interface: the map fills the screen behind the panels, the unit panel and the grid hide while nothing is selected, and `{uhcVillagerPop}` / `{uhcMilitaryPop}` give the population of villagers and military. | A layout with a gadget named `uhcMinUILayout`: the pack [`wol-fixes/min-ui-revamp`](../wol-fixes/min-ui-revamp/README.txt). |
+| Monday 2026-12-28 08:18 | [`ageUpTitles`](#ageuptitles) | Added. The title of the window where a player chooses how to age up, "Select a National Age advance option", can be another one for each civ or culture, age by age, and for a revolution. | `data\uhc\ageuptitles.xml` with the titles ([an example](../examples/data/uhc/ageuptitles.xml)), and their strings in the string table. |
+| Sunday 2026-12-27 17:30 | [`groupKeepsPace`](#groupkeepspace) | Filmed in WoL, with a control. A group of only the listed units walks on at its own pace after an order instead of forming up again first. | Nothing. |
+| Sunday 2026-12-27 15:34 | [`landBroadside`](#landbroadside) | Filmed in WoL, with a control. A land unit with a `BroadsideAttack` action fires broadsides as a ship does: it turns its side to its target and fires from the muzzle points of its model. | The action in its tactics, muzzle bones on its model, clips without precomp files and the flag `RotateInPlace`: [`wol-fixes/carreta-blindada`](../wol-fixes/carreta-blindada/README.txt) does it for the war wagon. |
+| Sunday 2026-12-27 15:34 | [`broadsideMuzzleEffect`](#broadsidemuzzleeffect) | Filmed in WoL, with a control. A `BroadsideAttack` action places the particle set of its `<BroadsideMuzzleEffect>` at each shot's muzzle instead of the cannon smoke `NavelCannon`, or nothing with `none`. | The tag on the broadside actions that want it (the carreta pack's: `building_rifle_shot`, a musket flash). |
+| Sunday 2026-12-27 14:13 | [`movingAttack`](#movingattack) | Filmed in WoL, with a control. A unit with `<MovingAttack>` fires its ranged attack while it walks, without stopping; the damage and the rate on the move, the smoke and the sound are in the tag. | The tag on the protos, or a `Data` tech (a card). |
+| Sunday 2026-12-27 13:52 | [`turretArc`](#turretarc) | Filmed in WoL, with a control. An attack with `<Turret>` turns its gun on the mount toward a target inside the turret's arc, the unit's body still; beyond the arc the unit turns until the target sits at the gun's rest. | `<Turret>` on the attack in its tactics, a model with a turning gun bone and its aim file (aoe3-blender-tools' `make_gun_camel.py`: the gatling camel pack). |
+| Sunday 2026-12-27 13:52 | [`attackOrderApproach`](bug-fixes.md#attackorderapproach) | Filmed in WoL, with a control. Artillery ordered to attack a unit moves up to its own range once it can see it, instead of shuffling in formation; when the target dies it takes the nearest enemy in sight, or attack-moves on. | Nothing. |
+| Sunday 2026-12-27 12:17 | [`modeCheer`](bug-fixes.md#modecheer) | Filmed in WoL, with a control. A unit that celebrates in a mode uses that mode's own animation when it has one, so a deployed cannon no longer celebrates as if it were hitched up. | The pack of each unit that needs a new animation. |
+| Sunday 2026-12-27 11:39 | [`homeCityRename`](#homecityrename) | Filmed in WoL, with a control. On the single player Home City screen, a button opens a dialog to rename the home city and its hero, or both heroes of a civ that starts with two, with a random name from the civ's list. | The pack [`wol-fixes/homecity-rename`](../wol-fixes/homecity-rename/README.txt): the button and the dialog, two new layouts. |
 | Saturday 2026-12-26 17:15 | [`hitchBehind`](#hitchbehind) | Added. A gun is hitched up where it stands: the team comes to its trail, and the unit then looks to the rear. | Clips of the change of mode made for it. The pack [`wol-fixes/plasencia-cannon`](../wol-fixes/plasencia-cannon/README.txt) has one. |
 | Saturday 2026-12-26 17:15 | [`moveStartAnimation`](#movestartanimation) | Filmed in WoL, with a control. Plays a one-shot animation before the selected idle units begin marching. | The named clip in the unit's anim file. The Cuban Leather Cannon pack supplies the example below. |
-| Saturday 2026-12-26 17:15 | [`modeCheer`](bug-fixes.md#modecheer) | Filmed in WoL, with a control. A unit that celebrates in a mode uses that mode's own animation when it has one, so a deployed cannon no longer celebrates as if it were hitched up. | The pack of each unit that needs a new animation. |
 | Saturday 2026-12-26 11:13 | [`hitchToMove`](#hitchtomove) | Filmed in WoL, with a control. A cannon that cannot move while deployed is hitched up by any order that sends it away, and deploys again to fire. | A tactic named `Limber`, and a `<speedmodifier>` of 0 in the deployed one. The pack [`wol-fixes/armoured-cannon`](../wol-fixes/armoured-cannon/README.txt) has both for the Armoured Cannon. |
 | Saturday 2026-12-26 11:13 | [`keepModeChange`](#keepmodechange) | Filmed in WoL, with a control. A new order that asks for the change of mode already under way lets it go on, instead of starting it again. | Nothing. |
 | Saturday 2026-12-26 11:13 | [`fadeAttached`](#fadeattached) | Filmed in WoL, with a control. A model hung on a unit by one of its clips, as the horse of a cannon, fades in or out by itself. | The clip with its `<attach>`. |
@@ -45,15 +54,9 @@ A new test video counts as a change: a feature filmed again in WoL moves back to
 | Friday 2026-12-25 19:54 | [`healHitpointBars`](#healhitpointbars) | Added. A unit shows its floating HP bar while a healer or a healing building heals it, as it does for a moment when it is hit. | Nothing. |
 | Friday 2026-12-25 17:08 | [`filledDecals`](#filleddecals) | Added. Every player's unit always shows its selection circle, in its owner's color, and a selected unit shows it filled. | The pictures and the check box: `wol-fixes/filled-decals`. |
 | Friday 2026-12-25 15:35 | [`overlappingGroups`](#overlappinggroups) | Filmed in WoL, with a control. A unit can be in several control groups at once: adding it to a group no longer takes it out of its others. | The check box: `wol-fixes/control-groups`. |
-| Friday 2026-12-25 14:12 | [`turretArc`](#turretarc) | Filmed in WoL, with a control. An attack with `<Turret>` turns its gun on the mount toward a target inside the turret's arc, the unit's body still; beyond the arc the unit turns until the target sits at the gun's rest. | `<Turret>` on the attack in its tactics, a model with a turning gun bone and its aim file (aoe3-blender-tools' `make_gun_camel.py`: the gatling camel pack). |
-| Friday 2026-12-25 14:06 | [`attackOrderApproach`](bug-fixes.md#attackorderapproach) | Filmed in WoL, with a control. Artillery ordered to attack a unit moves up to its own range once it can see it, instead of shuffling in formation; when the target dies it takes the nearest enemy in sight, or attack-moves on. | Nothing. |
-| Wednesday 2026-12-23 16:31 | [`minUILayout`](#minuilayout) | Filmed in WoL, with a control. For a new layout of the minimized interface: the map fills the screen behind the panels, the unit panel and the grid hide while nothing is selected, and `{uhcVillagerPop}` / `{uhcMilitaryPop}` give the population of villagers and military. | A layout with a gadget named `uhcMinUILayout`: the pack [`wol-fixes/min-ui-revamp`](../wol-fixes/min-ui-revamp/README.txt). |
 | Wednesday 2026-12-23 15:56 | [`returningProjectile`](#returningprojectile) | Filmed in WoL, with a control. An attack with `<ReturnProjectile>Proto</ReturnProjectile>` gets a second projectile of that proto thrown back to the thrower from where its own one landed, with no damage: a boomerang that comes back, with `curve` in one narrow oval, caught in the hand. | The tag on the attack and a projectile proto: `wol-fixes/boomerang` does it for the Boomerang thrower, with its model, its spin and the empty hand. |
 | Monday 2026-12-21 11:41 | [`lobbyDecks`](#lobbydecks) | Added. In a LAN lobby, a Decks button in the player's own slot opens the deck builder of the chosen home city: create, change and delete decks without leaving the lobby; grey while Ready. | The pack [`wol-fixes/lobby-decks`](../wol-fixes/lobby-decks/README.txt): the buttons in `uiMPGameSetupPage.xml`. |
-| Monday 2026-12-21 10:18 | [`landBroadside`](#landbroadside) | Added. A land unit with a `BroadsideAttack` action fires broadsides as a ship does: it turns its side to its target and fires from the muzzle points of its model. | The action in its tactics, muzzle bones on its model, clips without precomp files and the flag `RotateInPlace`: [`wol-fixes/carreta-blindada`](../wol-fixes/carreta-blindada/README.txt) does it for the war wagon. |
-| Monday 2026-12-21 10:18 | [`broadsideMuzzleEffect`](#broadsidemuzzleeffect) | Added. A `BroadsideAttack` action places the particle set of its `<BroadsideMuzzleEffect>` at each shot's muzzle instead of the cannon smoke `NavelCannon`, or nothing with `none`. | The tag on the broadside actions that want it (the carreta pack's: `building_rifle_shot`, a musket flash). |
 | Saturday 2026-12-19 18:31 | [`trainTimeIncrease`](#traintimeincrease) | Added. `<TrainTimeIncrease>N</TrainTimeIncrease>` in a proto makes the unit take N % longer to train, or to spawn from a citadel's Maintain, for each one of it the player already has. | The tag on the protos that want it. |
-| Saturday 2026-12-19 10:19 | [`movingAttack`](#movingattack) | Filmed in WoL, with a control. A unit with `<MovingAttack>` fires its ranged attack while it walks, without stopping; the damage and the rate on the move, the smoke and the sound are in the tag. | The tag on the protos, or a `Data` tech (a card). |
 | Saturday 2026-12-19 09:22 | [`desperateFight`](#desperatefight) | Filmed in WoL, with a control. A unit with `<DesperateFight>` attacks faster under 50 % of its hit points, and faster still under 30 %; the shares and the factors are in the tag, and techs can change them. | The tag on the protos, or a `Data` tech. |
 | Saturday 2026-12-19 09:22 | [`lowHitpointHeal`](#lowhitpointheal) | Filmed in WoL, with a control. A unit with `<LowHitpointHeal>` heals to 100 % when it is left under 10 % of its hit points, then not again until a long cooldown ends; the share, the heal and the cooldown are in the tag, and techs can change them. | The tag on the protos, or a `Data` tech. |
 | Saturday 2026-12-19 08:36 | [`shieldAuras`](#shieldauras) | Filmed in WoL, with a control. An aura with `<ModifyType>Shield</ModifyType>`: its carrier takes a share of the damage that the units around it receive from an enemy (DE's Deflection). | The aura on the units that want it, in their tactics. |
@@ -5655,20 +5658,35 @@ powerShots [log]
 
 *A unit that shoots while it walks or rides, without stopping.*
 
-**Added:** Saturday 2026-12-19 09:20 · **Filmed in WoL:** Saturday 2026-12-19 10:19
+**Added:** Saturday 2026-12-19 09:20 · **Filmed in WoL:** Sunday 2026-12-27 14:13
 
 ![movingAttack in WoL](media/movingAttack-wol.gif)
 
-*In WoL, with `movingAttack log` and the first example's tag on the `Dragoon` (2026-12-19, a scene with no AI, the minimised
-interface):* four Dragoons, selected, are ordered to a point far behind three pairs of Pikemen. They never stop: each fires
-at the nearest one every 3 s, 22 hit points a shot, with the smoke and the sound of their standing attack. Five of the six
-Pikemen are hurt by the time they are past. There is no firing gesture. At normal speed.
+*In WoL, with `movingAttack log` and the first example's tag on the `Dragoon` (2026-12-27, a scene with no AI, the minimised
+interface):* four Dragoons, selected, are ordered to a point far behind three pairs of enemy Settlers. They never stop: each
+fires at the nearest one every 3 s, 22 hit points a shot, with the smoke and the sound of their standing attack. For each shot
+the rider aims and fires while the horse rides on, and the flash is at the end of the rifle. The Settlers fire back. At normal
+speed.
 [Full video (MP4)](media/movingAttack-wol.mp4).
 
 ![movingAttack in WoL, key off](media/movingAttack-wol-control.gif)
 
-*In WoL, key off (the same data, scene and order):* they ride past without a shot, and no Pikeman loses a hit point.
+*In WoL, key off (the same data, scene and order):* they ride past without a shot, and no Settler loses a hit point.
 [Full video (MP4)](media/movingAttack-wol-control.mp4).
+
+![movingAttack with horse archers in WoL](media/movingAttack-archers.gif)
+
+*In WoL, horse archers (2026-12-28, a scene with no AI, the minimised interface):* four Cavalry Archers and four Yabusame,
+selected, ride past sixteen enemy Line Infantry with `<MovingAttack sound="Arrows"/>`. They fire without stopping: the rider takes
+an arrow, draws the bow and lets go as the arrow leaves. In this test's data the infantry stands still and its shots do 1 damage, so that
+the riders live through the whole film. At normal speed.
+[Full video (MP4)](media/movingAttack-archers.mp4).
+
+![movingAttack with horse archers in WoL, key off](media/movingAttack-archers-control.gif)
+
+*In WoL, key off (the same data, scene and orders):* they ride past without a shot. In the full video they fire only where they
+stop, at the end of a ride.
+[Full video (MP4)](media/movingAttack-archers-control.mp4).
 
 ```
 movingAttack [log]
@@ -5680,6 +5698,7 @@ movingAttack [log]
 <MovingAttack damage="0.5" rate="0.5"/>                            <!-- on the move: half the damage, half as often -->
 <MovingAttack tactic="Volley">VolleyAttack</MovingAttack>          <!-- only that attack, only in that tactic -->
 <MovingAttack active="0"/>                                         <!-- off until a tech (a card) turns it on -->
+<MovingAttack gesture="0"/>                                        <!-- the rider goes on holding the reins as it fires -->
 ```
 
 ```xml
@@ -5693,12 +5712,22 @@ movingAttack [log]
 - **When it fires:** while the unit carries out a move order, alone or in a group. Standing, it fights as always. It does not
   aim at the unit you order it to attack: that is a normal attack order, and it stops for it.
 - **At whom:** the nearest enemy its player sees, in range, of the types its tactic attacks on its own (`<AutoAttackType>`).
+  A unit whose tactic has no such line never fires on the move.
 - **What it fires:** the ranged attack the game would pick for that target. The text names the ones allowed, separated by commas.
 - **`damage` and `rate`:** shares of the standing attack's, 1 without them. `rate="0.5"` fires half as often.
 - **The wait is the same one:** a shot on the move and a standing one wait for each other, so stopping gains nothing.
-- **How it looks:** the unit goes on with its walk animation: there is **no firing gesture**. `effect` names a particle
-  and `sound` a sound set, both of the game or of WoL; without them only the projectile shows. Copy the ones of the unit's own
-  attack animation, in its anim file.
+- **How it looks:** the horse goes on with its walk and **its rider aims and fires**, then takes the reins again. An archer draws
+  the bow first: the rider begins as long before the shot as the `Attack` tag is from the start of the horse's own attack clip.
+  It works with every unit whose rider is a separate model on the horse (`<attach ... syncanims="1">`) with the attack in its
+  own anim file. An animal hung on the unit (the dogs of a sled) goes on walking. A unit on foot, or one whose rider is part of
+  the horse's model, has no gesture. `gesture="0"` leaves it out.
+- **Smoke and sound:** `effect` names a particle and `sound` a sound set, both of the game or of WoL; without them only the
+  projectile shows. Copy the ones of the unit's own attack animation, in its anim file. The smoke leaves where the rider's weapon
+  points, and toward the target without a gesture.
+- **What it does not do:**
+  - the rider does not turn to a target at its side or behind it: the weapon points ahead, and the shot goes to the target;
+  - a shot that comes with no warning, just after a turn or when the unit has just begun to walk, shows only its last moment: the
+    archer lets go of a bow it was not seen to draw.
 - **By tech:** the subtype `MovingAttack` turns it on (1) or off (0); with `field='damage'` or `field='rate'` it changes that value.
   It works on a proto with no tag too, with the defaults and no smoke.
 - **For a while only (an active ability):** put the effect in a tech with `<EffectDuration>` ([`timedTechs`](#timedtechs)), with
@@ -5709,6 +5738,8 @@ movingAttack [log]
   saved does no damage after the load (seen with Grenadiers).
 - **Performance:** measured together with [`passiveAbilities`](#passiveabilities), in a full match of 8 players: no difference
   above that between runs.
+  The rider's gesture alone (2026-12-27, 60 Dragoons, four runs, with / without / without / with): 1019 / 1092 / 1061 / 1111 fps and
+  0.35 / 0.31 / 0.33 / 0.29 ms of update a frame, so no cost that can be measured.
 - **Simulation:** yes. Every player needs the same line and data.
 - **Log:** `movingAttack: applied`. With `log`, the tags read, the techs, and each shot (up to 400): `10.65 s: unit 13 (Dragoon) of
   player 1 fires StaggerRangedAttack at unit 15, 10.1 m away; next in 3000 ms`.
@@ -5725,7 +5756,38 @@ movingAttack [log]
   - beside WoL's DLL (our `dinput8.dll`, WoL's own `uhc.dll` and `wol.cfg`): the same 8.8 and 35.2;
   - for a while only: a tech with `<EffectDuration>8</EffectDuration>` and an `Absolute` effect turned it on for 8 s and off;
   - a match of 7 minutes against an AI, with the tag on twelve units of both sides, saved and loaded: no XS error. No unit
-    met an enemy in it, so none fired.
+    met an enemy in it, so none fired;
+  - the rider's gesture (2026-12-27): the Dragoon, frame by frame. The arm is up in the picture of the
+    flash, the horse never stops, and the smoke and the sound are not doubled. A `Crossbowman` fires with its walk, as before.
+  - horse archers and the rest of WoL's mounted shooters with a projectile one can see (2026-12-28), riding across, toward and
+    away from their targets and turning, with pictures of at least one shot of each. A shot the rider can see coming leaves at
+    the `Attack` tag of its clip, to 0.01 s; the horse never stops. In these rides, full of turns, 80 of
+    210 shots came with no warning, and there the rider did only the last moment. The arrow starts at the middle of the horse and
+    rider, some 1.6 m up, as it does when they stand. All of these have a rider of its own model:
+
+    | Weapon | Units | Result |
+    |---|---|---|
+    | Bow | `CavalryArcher`, `NatHorseArcher`, `NatMercHorseArcher`, `SPCCherokeeHorseArcher`, `xpBowRider`, `MercManchu`, `ypRepentantManchu`, `ypYabusame`, `ypKeshik`, `ypMercYojimbo`, `ypRepentantYojimbo`, `ypSPCKichiro`, `WOLNiruArcher`, `WOLGungdoCavalry`, `WOLMercKabardin`, `WOLMonkKorean` (and `2`, `3`), `NatAlpagut`, `NatMercBurkhanistAlpagut`, `ypWokouWanderingHorseman`, `ypRepentantWanderingHorseman` | works |
+    | Bow on a camel | `SaloonKhali` | works; its `Attack` tag comes some 0.1 s after the hand lets go, so the arrow is that late |
+    | Crossbow | `WOTTANatOrderKnight` | works |
+    | Bolas | `Winitufe`, `WOTTANatChola`, `WOTTANatMercChola`, `WOLMorochuco`, `MercImmortal` | works |
+    | Grenade | `Granadero`, `WOLGranaderoDeTarqui` | works; one throw each 60 s, its own recharge |
+    | Bow on a sled | `WOLNatInuitQamutiik` | works, but the arrow leaves before the archer draws: its `Attack` tag is at 0.02 of the clip, so it does when standing too |
+    | Gun | `Dragoon`, `ypZamburak`, `WoLGavillero`, `IMRedDevil` | works |
+    | Bow, bolas | `ypWanderingHorseman`, `GuardianKhali`, `GuardianAlamaniya`, `MountedSettler` | never fire on the move: their tactics have no `<AutoAttackType>` |
+    | Bow, bolas | `EGYhouseCARAVAN`, `Montonera` | did not fire: the attack is off in their tactics (`active` 0) until a tech turns it on |
+
+    `WoLMatrero` throws its bolas on foot, so it has no gesture.
+
+    **A proposal for the sled:** in the anim file of `WOLNatInuitQamutiik`, move the `Attack` tag of the sled's attack from 0.02 to
+    the moment the archer lets go. The arrow then leaves with the bow drawn, standing and on the move. We have not changed it: it
+    is WoL's art, and it also delays the standing shot by that much.
+  - beside WoL's own `uhc.dll`, as `dinput8.dll` (2026-12-28): four kinds of horse archer drew and fired on the move in the same
+    way, and not with the key off;
+  - an enemy running at the archers, in range sooner than they had got ready for: the rider goes on to the drawn bow as the
+    arrow leaves;
+  - cost: 60 horse archers riding past 40 enemies took about 0.6 % of the main thread's time for the key (two runs with it and two
+    without, 70 s each). The frame rate changed less than from one run to the next.
 - **Not tested:** multiplayer and ships.
 
 #### attackTargetLock
@@ -5906,11 +5968,11 @@ returningProjectile [log]
 
 *A group of the listed units walks on at its own pace after an order, instead of forming up again first.*
 
-**Added:** Friday 2026-12-25 13:12 · **Filmed in WoL:** Saturday 2026-12-26 17:15
+**Added:** Friday 2026-12-25 13:12 · **Filmed in WoL:** Sunday 2026-12-27 17:30
 
 ![groupKeepsPace in WoL](media/groupKeepsPace-wol.gif)
 
-*In WoL (2026-12-26), the gatling camel pack, 9 `GatlingCamelDeployed`, selected: a move order every 3 s, round the corners of a square.
+*In WoL (2026-12-27), the gatling camel pack, 9 `GatlingCamelDeployed`, selected: a move order every 3 s, round the corners of a square.
 The camels turn and walk on together at each corner.*
 [Full video (MP4)](media/groupKeepsPace-wol.mp4).
 
@@ -5932,6 +5994,17 @@ the corners of a square. The mules turn where they are and the guns follow them 
 the mules of the second row walk inside the guns of the first.*
 [Full video (MP4)](media/groupKeepsPace-tow-wol-control.mp4).
 
+![Six Cohetes sent to far buildings, with groupKeepsPace in WoL](media/groupKeepsPace-far-wol.gif)
+
+*In WoL (2026-12-27), six `Cohete` of the pack `shoulder-rockets`, selected, each ordered on a House of its own 85 m away, outside the picture: all
+six fire.*
+[Full video (MP4)](media/groupKeepsPace-far-wol.mp4).
+
+![Six Cohetes sent to far buildings, key off](media/groupKeepsPace-far-wol-control.gif)
+
+*Control: the same map and orders with the key off. The one in the middle has arrived and stands beside his launcher; he never fires.*
+[Full video (MP4)](media/groupKeepsPace-far-wol-control.mp4).
+
 ```cfg
 groupKeepsPace GatlingCamel GatlingCamelDeployed MEZamburak
 ```
@@ -5941,66 +6014,81 @@ List the protos, on one line or on several.
 After every order a group takes its formation again, turned to the new direction: after a turn of 90° a line of units walks
 round itself to be a line again, and the units cross each other on the way. Meanwhile the whole group walks at five sixths of
 its pace, and a unit that is ahead of its place almost stops until the place reaches it. Units with a large obstruction radius
-suffer most, since their places are far apart. With the key, for a group made only of listed units:
+suffer most, since their places are far apart. With the key, for a group made only of listed units, none of them deployed:
 
 - each unit takes the place near it;
-- after a sharp turn the formation may lie the other way (a line walks on as a column), so nobody walks round the others. A
-  group slower than 2 m/s, as camels led on foot in Bombard, keeps its line side by side;
+- after a sharp turn the formation may lie the other way (a line walks on as a column), so nobody walks round the others;
 - the group keeps its full pace;
 - a unit that is ahead waits at 0.7 of the pace instead of 0.6;
 - when two of them cross, one waits 0.1 s at a time until the way is free. The game holds it for half a second each time.
 
 A unit that is behind its place runs to catch up, as in every group of the game: at up to one and a half times its pace, so it
-depends on its `MaxVelocity`. In a group slower than 2 m/s that is too little to see (half a metre a second), so there it goes up
-to twice its pace, and one ahead of its place waits at 0.4 of it. The key also evens out what is shown of a listed unit, in any group: near a limit between the walk,
-the jog and the run the game changes from one to the other many times a second, and starts the clip again each time.
+depends on its `MaxVelocity`. The key also evens out what is shown of a listed unit, in any group and any tactic: near a limit between
+the walk, the jog and the run the game changes from one to the other many times a second, and starts the clip again each time.
+
+**Deployed, they move as the game's own cannons do.** A unit that has a tactic named `Limber` counts only while it is in it. In
+`Bombard` the group forms up again after an order, its rows are as far apart as the game's, and the hindmost gains no more than in any
+other group. One deployed unit is enough for the whole group to move that way. A unit with no tactic `Limber`, such as `Cohete`,
+`Mussak` or `LeatherCannon`, always counts.
 
 A group with any other unit in it moves as before, and so does every other group. `MaxVelocity` does not change.
+
+**A unit with one mode always gets to fire (2026-12-27).** Sent to attack something far away, infantry starts its attack 2 m before it is
+in range and goes the rest by itself. The game waits longer for `AbstractArtillery`, until it is 0.1 m inside its range, because
+a cannon deploys where it stands. When its walk ends a little short of that, the cannon still deploys, but a unit with one mode has
+nothing to do and stands there until its next order. With the key, a listed unit that has a single tactic starts as infantry does. It counts for
+each unit by itself, also beside units that are not listed.
 
 **Horse-drawn pieces get rows farther apart.** This is for a unit that is also in [`towTurn`](#towturn) with its team more than
 1 m ahead of it, such as the Armoured Cannon. The game puts the rows of a group about 3.2 m apart, but such a piece with its horse
 is 6.5 m long, so each horse walked through the piece in front of it. With both keys a row behind such pieces starts where their
-horses end (6.8 m). A team that is one model with its piece has no `towTurn`: give its length after the units of a line, as in
-`groupKeepsPace IMPlasenciaCannon inTow 2.5 2.1`. The model reaches 2.5 m ahead of the unit's spot and 2.1 m behind it while the
-unit is in its tactic `Limber`, so its rows are 5 m apart; in any other tactic it walks as an ordinary unit. The rows are straight and as wide as the game's, and they stay side by side after a turn: a group of four is
-one row before and after. Other units in the same group keep their rows too.
+horses end (6.8 m). For a team that is one model with its piece, give its length after the units of a line. In
+`groupKeepsPace IMPlasenciaCannon inTow 2.5 2.1` the model reaches 2.5 m ahead of the unit's spot and 2.1 m behind it, so its rows
+are 5 m apart. When the unit is in `towTurn` too, as in the Plasencia's pack, the length comes from there (5.7 m). Both only while the
+unit is in its tactic `Limber`. The rows are straight and as wide as the game's, and they stay side by side after a turn: a group of four
+is one row before and after. Other units in the same group keep their rows too.
 
 The packs [`gatling-camel`](../wol-fixes/gatling-camel/README.txt), [`zamburak`](../wol-fixes/zamburak/README.txt),
 [`armoured-cannon`](../wol-fixes/armoured-cannon/README.txt), [`shoulder-rockets`](../wol-fixes/shoulder-rockets/README.txt),
-[`plasencia-cannon`](../wol-fixes/plasencia-cannon/README.txt) and [`leather-cannon`](../wol-fixes/leather-cannon/README.txt) turn it
-on for their units.
+[`cuetero-fire-lance`](../wol-fixes/cuetero-fire-lance/README.txt), [`plasencia-cannon`](../wol-fixes/plasencia-cannon/README.txt) and
+[`leather-cannon`](../wol-fixes/leather-cannon/README.txt) turn it on for their units.
 
-- **What it gains, measured in WoL** (12 units round three corners, three runs with the key), until all walk in step again:
+- **What it gains, measured in WoL** (12 units round three corners, in `Limber` or with one mode, three runs with the key), until all walk in step again:
   - `GatlingCamelDeployed`: 0.3 to 2.2 s after a turn of 90°, 3.2 to 3.3 s without the key;
   - `MEZamburak`: 0.4 to 1.5 s, 1.8 to 2.1 s without it;
   - `Jamal` without the key, for comparison: 1.7 to 2.5 s, or not before the next order;
-  - `Cohete` and `Mussak` (12 of each, turns of 90°, the pack's speed of 4 m/s): all of them face the new way after 0.2 to 0.3 s
-    and are 14.8 to 16 m on after 4 s. `AbusGun` without the key, at the same speed beside them: 0.2 to 0.8 s and 13.9 to 14.9 m;
+  - `Cohete` and `Mussak` (12 of each, turns of 90°, at 4 m/s, their speed in the pack of 0.14.0): all of them face the new way after 0.2 to 0.3 s
+    and are 14.8 to 16 m on after 4 s. `AbusGun` without the key, at the same speed beside them: 0.2 to 0.8 s and 13.9 to 14.9 m.
+    At WoL's 3 m/s (2026-12-27, 12 of each, three turns of 90°) all walk in step again after 0.5 to 2.3 s, the hindmost at up to
+    3.9 m/s;
   - the clip of the walk changes 0.3 times a second for each of them, 0.9 times for the `AbusGun`. Before the key evened it
     out, `Cohete` changed 1.8 times a second;
   - `Fahrpanzer` with its rows apart (12 round corners): 13.2 to 14.7 m on after 4 s, 13.4 to 13.9 m for the `Falconet` beside them;
     none stood still. How much of the time a horse is inside another cannon of its group: 8 % on the march and 40 % in the first
     3 s of a turn, 47 % and 50 % for the `Falconet`;
-  - `IMPlasenciaCannon` and `LeatherCannon` (2026-12-26, 12 of each in Bombard, at 4 and 2.5 m/s, three turns of 90°), until every one
-    is within 1 m of its place in the group: 0.3 to 3.1 s and 1.9 to 6.7 s. The `Falconet` beside them takes 7.3 s after one turn, and is
-    not in place before the next order after the other two. The groups go at 4.0 and 2.5 m/s and the hindmost at up to 5.5 and 3.2.
-    Since later that day the Plasencia goes at 2 m/s in Bombard, half its speed in tow;
-    Without the key, when the two still went at 3 and 4 m/s: 5.8 to 7.4 s and 4.8 to 7.2 s;
+  - `LeatherCannon` (2026-12-27, 12, three turns of 90°, 2.5 m/s), until every one goes with the group again: 1.7 to 4.9 s, the
+    hindmost at up to 3.4 m/s;
   - `IMPlasenciaCannon` in tow with `inTow` (12, the same turns, 4 m/s): a mule is inside another gun of its group 7 % of the time on the
     march and 20 % in the first 3 s of a turn, 46 % and 62 % for the `Falconet`. Without the key, at 3 m/s: 45 % and 38 %. The rows are
     farther apart, so they take as long to form as before: 4.7 s after one turn, and not before the next order after the other two;
   - four `Fahrpanzer` stay side by side after turns of 45° to more than 90°. After one of 45° the row is uneven by 6.5 m, by 1.5 m
     3 s later and by 0.8 m after 5 s; the one left behind runs at up to 6 m/s;
-  - four `GatlingCamelDeployed` led on foot stay side by side too: 10 m uneven after a sharp turn, 1.9 to 2.6 m after 7 s;
   - with a new order every 3 s, the camels keep 93 to 95 % of their `MaxVelocity`, 87 to 89 % without the key, and stand still 2
     to 3 % of the time instead of 9 to 10 %. `Jamal` keeps 90 %.
+- **Far targets, measured in WoL** (2026-12-27, 56 units a run, each ordered on a building of its own 85 m away): without the key 9 of 56 `Cohete`
+  and `Mussak`, and 2 of 56 `WOLCuetero` and `WOLFireLance`, never hit it; with it, all of them did.
+- **Deployed, measured in WoL** (2026-12-27, 12 of each in `Bombard`, three turns of 90°, with the key and without it): no difference.
+  `IMPlasenciaCannon` goes at 2.0 m/s and its hindmost at up to 2.9; the two camels, at the 1.25 m/s of 0.14.0, at up to 1.8; the
+  `Falconet` beside them at 1.6 and 2.3. All of them end each way in the same two rows, 3.4 to 3.6 m from the first cannon to the last,
+  and need 3 to 11 s for it, or longer than the 12 s to the next order. In 0.14.0 the key acted here too: the camels' hindmost went at
+  2.5 m/s and the Plasencia's rows were 6.2 m apart. At the camels' speed of today, 2.0 m/s, with the key: the hindmost at up to 3.0.
 - **Performance:** in WoL (`perfprobe.py`, 25 s a run, 100 riders walking without a stop, 40 of them camels of both kinds; two runs with
   this version of the DLL and two with the one before it, which has neither this key nor the new parts of `turretArc`): the game's
   update 0.69 ms a frame against 0.64 ms, and no frame over 50 ms in any. With the other keys of the cannons and the camels,
   [measured together](performance.md#the-keys-of-the-cannons-and-the-camels-2026-12-26).
 - **Simulation:** changes where units walk: every player needs the same line.
 - **With other keys:** [`snareOnlyHitUnit`](bug-fixes.md#snareonlyhitunit) works on other instructions of the same functions.
-- **Log:** `groupKeepsPace: applied`, one line per proto, `hook reached: groupKeepsPace (0x4FAAA5)`, `(0x6A9DAF)`, `(0x4FB50F)`, `(0x4FBBED)` and `(0x9DF2FD)`.
+- **Log:** `groupKeepsPace: applied`, one line per proto, `hook reached: groupKeepsPace (0x4FAAA5)`, `(0x6A9DAF)`, `(0x4FB50F)`, `(0x4FBBED)`, `(0x9DF2FD)` and `(0x943E3A)`.
 
 #### hitchToMove
 
@@ -6244,7 +6332,7 @@ up to it.
 
 *A gun on a mount turns toward its target by itself, inside its arc, instead of the whole unit turning.*
 
-**Added:** Tuesday 2026-11-24 10:05 · **Filmed in WoL:** Friday 2026-12-25 14:12
+**Added:** Tuesday 2026-11-24 10:05 · **Filmed in WoL:** Sunday 2026-12-27 13:52
 
 ![turretArc in WoL](media/gatlingCamel-wol.gif)
 
@@ -6255,7 +6343,7 @@ the breech, the tracers leaving the turned muzzle. For the last House, behind it
 
 ![turretArc in WoL, the gunner on foot](media/gatlingCamelDeployed-wol.gif)
 
-*A `GatlingCamelDeployed`, whose gun rests at +90, square to the camel's spine, and turns from +30 to +150 (filmed on 2026-12-25):
+*A `GatlingCamelDeployed`, whose gun rests at +90, square to the camel's spine, and turns from +30 to +150 (filmed on 2026-12-27):
 the camel lies down, the gunner gets off, takes the gun's crank and swings the gun out over the camel's right side. He
 fires at a House there, reloads, and turns the gun toward the next House, stepping round the post with it.*
 [Full video (MP4)](media/gatlingCamelDeployed-wol.mp4).
@@ -6331,6 +6419,9 @@ turretArc <Proto> <aim file> [<Proto> <aim file> ...] [log]
     While it moves, the body rises through the `RISE` poses in the section's time and steps by the way it has gone,
     one cycle of the table each `stride`, so a planted hoof stays put on the ground whatever the speed; the gunner
     walks beside it and the gun's parts he carries go with him. When it stops it settles back into its kneeling clip.
+    With a `DOWN` section (2026-12-27, the camels have it for the walk and for the turn) it settles from the very point of
+    its step it stopped at: a hoof on the ground stays there and one in the air comes down. A turn ordered while it still
+    settles, or a walk in the middle of a turn, starts from the pose on screen. Without the section it works as before.
     A new course is shown turning at the section's rate (the camels: 120 degrees a second) instead of in a tenth of a
     second. Only while one of the section's clips plays (the deployed idle, the shot, the reload), so a limbered unit
     walks as before. Display only: the unit moves and fires as the game moves it.
@@ -6359,8 +6450,9 @@ turretArc <Proto> <aim file> [<Proto> <aim file> ...] [log]
 - **Log:** `turretArc: applied`, one line per aim file (its bones, pivot, clips, yaws and rest), `hook reached:
   turretArc facing (0x48AA9F)`, `turretArc launch (0x4995D5)`, `turretArc attack state (0x48A65A)`, `turretArc attack
   gate (0x4A1087)` and `turretArc pace (0x48BA26)`; with a `WALK`
-  section, `MEZamburak: deployed, it walks: rises in 0.45 s, steps 1.00 a cycle (48 points; 26 body, 19 gunner, 1 gun
-  bones), its heading follows 120 degrees a second, settles in 0.45 s, on 9 clips`. With `log`:
+  section, `MEZamburak: deployed, it walks: rises in 0.60 s, steps 1.60 a cycle (48 points; 26 body, 19 gunner, 1 gun
+  bones), its heading follows 120 degrees a second, settles in 0.50 s, on 9 clips`; with a `DOWN` section, `it settles from
+  16 points of its step` for the turn and `walking, it lies down from 16 points of its step` for the walk. With `log`:
   each new aim, at most 400 (`unit 0 aims at 131.8 degrees (arc +30..+150, rest +90): the gun turns`, `the unit turns
   until it sits at the rest yaw`, or `the unit turns`), each turn beyond the arc (`unit 1 turns its body -180.0
   degrees (from 180.0, 6 steps): shown in 2600 ms, its attack held until 22719 ms` and `its attack waits for its
@@ -6369,6 +6461,13 @@ turretArc <Proto> <aim file> [<Proto> <aim file> ...] [log]
   first 400 shots with their game time, the models found for each unit, each deployed walk's start
   (`unit 0 walks deployed`) and 120 lines of its progress (`unit 0 walking: 0.001 this tick along 93.0, heading 91.6
   (shown 91.6), lift 1.00, phase 0.52`).
+- **Tested in WoL (2026-12-27, single player, `C:\AoE3-UHC-WoLReal`, both camel packs with their `DOWN` sections), seen frame by frame:**
+  - getting up, the walk to and fro, the stop and the turn on the spot of a deployed `GatlingCamelDeployed` and `MEZamburak`;
+  - a turn ordered on three of them as they came to a stop (it starts from the pose on screen), and a move ordered in the
+    middle of a turn;
+  - eight killed in the middle of a turn and two while walking: they go down and roll over, nothing left in the air;
+  - the log without `FAILED` or an error of the scripts. Known: the game moves a unit from the moment of the order, so it
+    slides a little in the 0.6 s it takes to rise.
 - **Tested in WoL (2026-12-25, single player, `C:\AoE3-UHC-WoLReal`, both camel packs), every step sampled:**
   - 12 mounted `GatlingCamelDeployed` ordered as a group, as a player does, on a House: 0 to 14 changes of pace each on
     the way, against up to 639 before; none lies down facing off its way (before, up to 142 degrees off);
@@ -6403,26 +6502,27 @@ turretArc <Proto> <aim file> [<Proto> <aim file> ...] [log]
 
 ![turretArc: the zamburak's smoke down the turned barrel](media/turretArc-smoke-zamburak-wol.gif)
 
-*In WoL (filmed on 2026-12-25, `MEZamburak` deployed, the pack and the key): a House appears off the gun's rest. The gun turns to it and
+*In WoL (filmed on 2026-12-27, `MEZamburak` deployed, the pack and the key): a House appears off the gun's rest. The gun turns to it and
 fires; the flash and the smoke leave down the turned barrel. After each shot he swings the gun round to load it.*
 [Full video (MP4)](media/turretArc-smoke-zamburak-wol.mp4).
 
 ![turretArc: the deployed gatling camel walks](media/turretArc-walk-gatling-wol.gif)
 
-*In WoL (filmed on 2026-12-25, `GatlingCamelDeployed`, the pack's aim file with its `WALK` section): it gets two move orders. Each time the
-camel rises and walks with the gunner pushing at its flank, and lies down again; then it fires at a new House.*
+*In WoL (filmed on 2026-12-27, `GatlingCamelDeployed`, the pack's aim file with its `WALK` section): it gets two move orders. Each time the
+camel rises and walks by the side, the hind and then the front leg, with the gunner pushing at its flank; it lies down again
+from the point of its step it stopped at.*
 [Full video (MP4)](media/turretArc-walk-gatling-wol.mp4). The control, the key off: the lying camel slides
 ([zamburak cannon](#the-zamburak-cannon)).
 
 ![turretArc: the deployed gatling camel turns beyond its arc](media/turretArc-turn-gatling-wol.gif)
 
-*In WoL (filmed on 2026-12-25, `GatlingCamelDeployed`): a House is destroyed and another appears behind it. The camel gets up on its
+*In WoL (filmed on 2026-12-27, `GatlingCamelDeployed`): a House is destroyed and another appears behind it. The camel gets up on its
 four feet and turns 180 degrees in steps while the gunner lets go of the crank and walks round; it lies down again, and
 only then he fires.* [Full video (MP4)](media/turretArc-turn-gatling-wol.mp4).
 
 ![turretArc: the zamburak cannon turns beyond its arc](media/turretArc-turn-zamburak-wol.gif)
 
-*The same with the zamburak cannon (`MEZamburak`, filmed on 2026-12-25): the artillerist walks round with the camel.*
+*The same with the zamburak cannon (`MEZamburak`, filmed on 2026-12-27): the artillerist walks round with the camel.*
 [Full video (MP4)](media/turretArc-turn-zamburak-wol.mp4).
 
 ![turretArc: the turn as it was](media/turretArc-turn-wol-control.gif)
@@ -6460,22 +6560,23 @@ second and fires at once.* [Full video (MP4)](media/turretArc-turn-wol-control.m
 
 *A land unit can fire broadsides as a ship does: it turns its side to its target and fires from the muzzle points of its model.*
 
-**Added:** Monday 2026-12-21 10:18 · **Filmed in WoL:** Monday 2026-12-21 10:18
+**Added:** Monday 2026-12-21 10:18 · **Filmed in WoL:** Sunday 2026-12-27 15:34
 
 ![landBroadside in WoL](media/landBroadside-wol.gif)
 
 *In WoL, with the pack [`wol-fixes/carreta-blindada`](../wol-fixes/carreta-blindada/README.txt) and the lines `landBroadside log`,
-`broadsideBothSides log`, `broadsideSoundSet log` and `broadsideMuzzleEffect log` (player 1's `WoLWarWagon`, selected, against a
-Musketeer of player 2 and, at 25 s of game time, two more on each side):* the cart turns its side to its target and fires from
-the two loopholes of that side, with a musket's flash and sound; the other side fires at its own target (the yellow lines at the
-bottom: `right side -> target 3 (Musketeer): 1 fired`). It dies at about 54 s of game time, two Musketeers left with 15 hit
-points each. [Full video (MP4)](media/landBroadside-wol.mp4).
+`broadsideBothSides log`, `broadsideSoundSet log` and `broadsideMuzzleEffect log` (player 1's `WoLWarWagon`, selected; at 21 s of
+game time two `WOLLineInfantry` of player 2 appear on each side of it):* the cart turns its side to its target and fires from the
+two guns of that side, one out of each loophole, with a musket's flash and sound; the other side fires at its own target (the
+yellow lines at the bottom: `right side -> target 3 (WOLLineInfantry): 1 fired`). It dies at about 38 s of game time, 17 s
+after they came, with two of the four killed and the other two at 105 hit points of 165. Its guns fall with it.
+[Full video (MP4)](media/landBroadside-wol.mp4).
 
 ![landBroadside in WoL, without the pack](media/landBroadside-wol-control.gif)
 
-*In WoL, without the pack (the same scene and cfg, WoL's own `WoLWarWagon`):* the cart fires its stock ranged attack at one target,
-whatever is beside it, and dies at about 42 s with three Musketeers left (106, 150 and 150 hit points). The keys change nothing
-here: no unit of this data has a land broadside. [Full video (MP4)](media/landBroadside-wol-control.mp4).
+*In WoL, without the pack and its keys (the same scene, the infantry at 17 s, WoL's own `WoLWarWagon` with its two guns to the
+front):* the cart turns its front to one target and fires at it alone, whatever is beside it, and dies at about 33 s, 16 s after
+they came, with one of the four killed (the others at 121, 165 and 165 hit points). [Full video (MP4)](media/landBroadside-wol-control.mp4).
 
 ```
 landBroadside [log]
@@ -6491,7 +6592,11 @@ landBroadside [log]
   - a `BroadsideAttack` action: `<type>BroadsideAttack</type>` in its tactics, as the ships have;
   - muzzle points on its model: bones named `bone_muzzler01`, `bone_muzzler02`, ... on the right and `bone_muzzlel01`, ... on the
     left, each declared in the anim file with `<definebone>`. aoe3-blender-tools' `tools/add_attachpoints.py` adds such bones to
-    a model;
+    a model, and its `tools/copy_rigid_part.py` copies a gun of the model to each of them and turns the bone with it (the pack's
+    side guns, 2026-12-27);
+  - guns in the **same mesh** as the wall they come out of when the anim file has `<linksection>` entries, as a wagon's has: the
+    game moves the meshes named in `<linkcomponent>` as a trailer, and a gun in a mesh of another name stays behind in every turn
+    and lies beside the wreck (seen in game 2026-12-27);
   - **clips without a `.gr2.precomp`.** The game takes the attach points of a clip from its precomp file when it has one, and
     the stock land clips have precomp files without muzzle points, so a unit that plays them gets no slot. A copy of each clip
     under a new name, with no precomp file, makes the game take the points from the model's bones (the pack copies the war
@@ -6516,8 +6621,8 @@ landBroadside [log]
   before.
 - **Tested in WoL (2026-12-21, single player, minimized interface):** the videos above, in a copy with our `UHC.dll`, and the
   same fight in a copy with WoL's own `uhc.dll` and our `dinput8.dll` (`C:\AoE3-UHC-Release013`): there too every key of the
-  pack applied and its hook was reached. A skirmish with the pack and three AI players: the AI scripts compile and play. Not
-  tested: multiplayer.
+  pack applied and its hook was reached. A skirmish with the pack and three AI players: the AI scripts compile and play. Filmed
+  again on 2026-12-27 with the guns on the sides (`C:\AoE3-UHC-WoLMadrid`, our `UHC.dll`). Not tested: multiplayer.
 
 #### broadsideArc
 
@@ -6714,19 +6819,19 @@ cannons, one after another, and the log shows the 15 slots per side. [Full video
 
 *A broadside shot can show another effect at its muzzle, such as a musket's flash, or none, instead of the big cannon smoke every ship shows.*
 
-**Added:** Monday 2026-12-21 10:18 · **Filmed in WoL:** Monday 2026-12-21 10:18
+**Added:** Monday 2026-12-21 10:18 · **Filmed in WoL:** Sunday 2026-12-27 15:34
 
 ![broadsideMuzzleEffect in WoL](media/broadsideMuzzleEffect-wol.gif)
 
 *In WoL, with the pack [`wol-fixes/carreta-blindada`](../wol-fixes/carreta-blindada/README.txt) (its attacks tagged
-`<BroadsideMuzzleEffect>building_rifle_shot</BroadsideMuzzleEffect>`) and `broadsideMuzzleEffect log`, closer than in
-[`landBroadside`](#landbroadside)'s video:* each shot of the cart shows the small flash and puff of smoke of a musket.
+`<BroadsideMuzzleEffect>carreta_blindada_shot</BroadsideMuzzleEffect>`) and `broadsideMuzzleEffect log`, closer than in
+[`landBroadside`](#landbroadside)'s video:* each shot of the cart shows a small flash and a puff of smoke at the muzzle of its gun.
 [Full video (MP4)](media/broadsideMuzzleEffect-wol.mp4).
 
 ![broadsideMuzzleEffect in WoL, key off](media/broadsideMuzzleEffect-wol-control.gif)
 
 *In WoL, key off (the same scene, pack and tags):* each shot shows `NavelCannon`, a ship cannon's smoke ring, flash and two big
-puffs, which cover the cart. [Full video (MP4)](media/broadsideMuzzleEffect-wol-control.mp4). The fights of the two videos end
+puffs, which cover the ground beside the cart. [Full video (MP4)](media/broadsideMuzzleEffect-wol-control.mp4). The fights of the two videos end
 differently, as two runs of the same scene do: the effect is only drawn.
 
 ```
@@ -6750,13 +6855,19 @@ broadsideMuzzleEffect [log]
 
   `building_rifle_shot` is the stock musket flash of the buildings that shoot (fire, a spark, a flare and a little smoke).
   Actions without the tag keep `NavelCannon`.
+- **Where it shows (2026-12-27, seen in game):** the game places the effect at the muzzle's bone and turns it with the bone, not
+  with the shot. The particles of the game's muskets and pistols leave along the bone's **y** axis, so turn the bone until y looks
+  out of the gun (`--aim y` of aoe3-blender-tools' `tools/copy_rigid_part.py`): with y up, as in the pack until that day, the
+  flame went up. They also start at a distance from it (`initialdistance` in the `.particle` file): 1.15 to 1.5 m for the musket's,
+  which are made for the hand that holds it, so `building_rifle_shot` shows that far from the muzzle; 0 to 0.3 m for the pistol's.
+  The pack adds a set of its own, `carreta_blindada_shot`, with the four `effects\weapon_fire\pistol_*_A` particles and no bone.
 - **A bad name:** a name with spaces or longer than 63 characters is logged when the data loads and ignored
   (`broadsideMuzzleEffect: WoLWarWagon/DefendRangedAttack (tactics): <BroadsideMuzzleEffect>two words</BroadsideMuzzleEffect> is
   not a particle set name (1 to 63 characters, no spaces) or none; ignored`). A name no particle set has shows nothing, as
   `none` does (seen in game with `NoSuchEffect`: the shots fired, no effect, no error).
 - **Log:** `broadsideMuzzleEffect: applied`, `hook reached: broadsideMuzzleEffect (0x4CEBA1)` at the first broadside shot of the
   game. With `log`: each tag read (at most 100) and the first 3 shots of each tagged action (at most 12):
-  `broadsideMuzzleEffect: unit 0 (WoLWarWagon/StaggerRangedAttack) fires: building_rifle_shot` (`fires: no effect` for `none`).
+  `broadsideMuzzleEffect: unit 0 (WoLWarWagon/StaggerRangedAttack) fires: carreta_blindada_shot` (`fires: no effect` for `none`).
 - **Simulation:** none: the effect is only drawn. Each player may have their own setting.
 - **Saved games:** nothing to keep: the tags are read again when the data loads.
 - **With other keys:** [`landBroadside`](#landbroadside), [`broadsideSoundSet`](#broadsidesoundset) (the sound of the same
@@ -12920,9 +13031,11 @@ What the panels and the fog of war show.
 | [`attackTypeIcons`](#attacktypeicons) | A bonus multiplier against an abstract type the attack rows have no icon for (WoL's Maneuver, Assault, Standing units...) shows in both panels, with the icon and name the line gives it. | **in `wol.cfg`** | Nothing: the line of `wol.cfg`. | confirmed (single player, UI) |
 | [`minUIStats`](#minuistats) | The minimized interface shows what the big one shows, and more: building armor, live speed, LOS, garrison, every attack, in rows a data file lists, and `{uhc...}` texts. | **new** | A `uiunitselectionmin.xml` with the rows: `wol-fixes/min-ui` has one from the stock panel. | confirmed (single player, UI) |
 | [`minUILayout`](#minuilayout) | For a new layout of the minimized interface: the map fills the screen behind the panels, the unit panel and the grid hide while nothing is selected, and `{uhcVillagerPop}` / `{uhcMilitaryPop}` give the population of villagers and military. | **new** | A layout with a gadget named `uhcMinUILayout`: the pack [`wol-fixes/min-ui-revamp`](../wol-fixes/min-ui-revamp/README.txt). | in test (single player, UI) |
+| [`legacyMinUI`](#legacyminui) | The new minimized interface with the resources beside the minimap and the population and home city over them; a check box of the options menu, "Legacy UI", switches it at once. | **new** | `minUILayout` and a layout with both arrangements: the pack [`wol-fixes/min-ui-revamp`](../wol-fixes/min-ui-revamp/README.txt), which also adds the check box. | in test (single player, UI) |
 | [`playerIcon`](#playericon) | In a LAN lobby, the player's slot shows an icon of the mod's choosing instead of the civ's portrait, and keeps it when the player changes civ. | **new** | `data\avatar_*.xml` naming the icons, and their `.ddt` files: `tools/make_avatar_table.py` lists WoL's own pictures in `data\avatar_wol.xml`. | confirmed (LAN lobby, one copy) |
 | [`randomCivLobby`](#randomcivlobby) | A LAN lobby's Home Cities dialog starts with "Random": when the player is Ready, a civ is drawn among the civs of their own home cities, and that home city is chosen for them; everyone sees the result. | **new** | Nothing; civs added later are included on their own. | confirmed (LAN lobby hosted alone with AI slots, one copy) |
 | [`lobbyDecks`](#lobbydecks) | In a LAN lobby, a Decks button in the player's own slot opens the deck builder of the chosen home city: create, change and delete decks without leaving the lobby; grey while Ready. | **new** | The pack [`wol-fixes/lobby-decks`](../wol-fixes/lobby-decks/README.txt): the buttons in `uiMPGameSetupPage.xml`. | confirmed (LAN lobby hosted alone with an AI slot, one copy) |
+| [`homeCityRename`](#homecityrename) | On the single player Home City screen, a button opens a dialog to rename the home city and its hero, or both heroes of a civ that starts with two, with a random name from the civ's list. | **new** | The pack [`wol-fixes/homecity-rename`](../wol-fixes/homecity-rename/README.txt): the button and the dialog, two new layouts. | confirmed (single player, and a LAN game hosted alone, one copy) |
 | [`autoScout`](#autoscout) | A unit explores the map on its own, unexplored ground first, as DE's envoys do, keeping away from enemy buildings that shoot and backing off when hit: a tactic in its tactics file switches it on, and any order switches it off. | **new** | A tactic `AutoScout` in the unit's tactics file and two buttons: `wol-fixes/auto-scout` does it for the raven, the parrots, the balloon, the envoy and the European explorers. | confirmed (single player) |
 | [`moveStartAnimation`](#movestartanimation) | Plays a one-shot animation before the selected idle units begin marching. | **new** | The named clip in the unit's anim file. The Cuban Leather Cannon pack supplies the example below. | confirmed (single player) |
 | [`towTurn`](#towturn) | A team in tow turns as it goes, in a curve, instead of sliding sideways while it comes round. | **new** | Nothing. With two clips of the team it also steps sideways in the turn. | confirmed (single player) |
@@ -12935,6 +13048,7 @@ What the panels and the fog of war show.
 | [`filledDecals`](#filleddecals) | Every player's unit always shows its selection circle, in its owner's color, and a selected unit shows it filled. Buildings stay as they are. A check box of the options menu, off until the player ticks it; it takes effect at once. | **new** | The pictures and the check box: `wol-fixes/filled-decals`. | confirmed (single player, UI) |
 | [`overlappingGroups`](#overlappinggroups) | A unit can be in several control groups at once: adding it to a group no longer takes it out of its others. A check box of the options menu, off until the player ticks it; it takes effect at once. | **new** | The check box: `wol-fixes/control-groups`. | confirmed (single player, UI) |
 | [`cultureUI`](#cultureui) | The minimised in-game interface takes its own textures per family of civs, and others again from the Great War: `X_as.ddt` beside `X.ddt` restyles texture X for the Asian family. | **new** | The art, one `.ddt` per texture and family (`<texture>_<family>[_gw].ddt`, from aoe3-blender-tools' templates), and `data\uhc\cultureui.xml` with the nine families: `wol-fixes/culture-ui/`. | confirmed (single player, UI, test colours) |
+| [`ageUpTitles`](#ageuptitles) | The title of the window where a player chooses how to age up, "Select a National Age advance option", can be another one for each civ or culture, age by age, and for a revolution. A civ's own title wins over its culture's. | **new** | `data\uhc\ageuptitles.xml` with the titles ([an example](../examples/data/uhc/ageuptitles.xml)), and their strings in the string table. | confirmed (single player, UI) |
 | [`showButtonHotkeys`](#showbuttonhotkeys) | Each train, build and unit mode button (Limber, Bombard) shows its hotkey in its top-left corner, as DE does: the key the button's tooltip names, WoL's keymap and the player's own changes included. | **new** | Nothing. | confirmed (single player, UI) |
 | [`civSpecificTechText`](#civspecifictechtext) | The culture blocks of a text, `{E^...^}{J^...^}`, work in tech names, rollovers and long rollovers as they do for huntables and the Trading Post: each civ sees the block of its `<key>` in `civs.xml`. | **new** | The blocks in the tech strings of `stringtabley.xml`. | confirmed (single player, UI) |
 | [`popCapBuildMessage`](#popcapbuildmessage) | A building that takes population and has no room under the cap is refused with its own text, not with the build limit's "You cannot build another ...". | **new** | A string with one `%s`, the building's name. | confirmed (single player, UI) |
@@ -13208,6 +13322,8 @@ nativePreview [tagged] [log] [<BuildingProto>]
 - **Same set as a real Trading Post (tested):** the Cree preview showed the Tracker and the Coureur des Bois (age II) and
   4 techs; a Trading Post built on that socket by the same player showed the same 2 units and 4 techs, with the same
   age marks. The Carib one shows 1 unit and 5 techs (Champion Caribs waits for Carib Warrior Societies).
+- **With the new minimized interface ([`minUILayout`](#minuilayout)):** the buttons show in its grid (since 2026-12-27;
+  before, the grid stayed hidden).
 - **What it does not show:** the Trading Post's commands (gather point, eject, delete) and the native's big button.
 - **Multiplayer:** display only. The panel is this machine's, no command is sent, and nothing in the game changes.
 - **Log:** `nativePreview: an empty native socket shows the panel of TradingPost for its native, read-only`, and with
@@ -14296,16 +14412,16 @@ minUIStats [file]      default data\uhc\minuirows.xml (engine-ext\minuirows.xml 
 
 *A minimized interface with its panels in the corners: the map shows everywhere else, and the unit panel and the buttons are there only while something is selected.*
 
-**Added:** Monday 2026-12-21 17:15 · **Filmed in WoL:** Wednesday 2026-12-23 16:31
+**Added:** Monday 2026-12-21 17:15 · **Filmed in WoL:** Monday 2026-12-28 08:35
 
 ![minUILayout in WoL](media/minUILayout-wol.gif)
 
-*In WoL, Canadians, with the pack `min-ui-revamp` and its three keys; three parts of the screen, one over the other: the top
-bar, the left side and the unit panel:* a Pioneer, a Choiquero, a group of four types and the Town Center, which starts the
-next age and trains. The green bar round the flag is the next shipment, the one at its left the age; the chat stands beside
-the training queue. The whole screen, with the minimap's filter and the menu: [full video (MP4)](media/minUILayout-wol.mp4).
-Filmed on 2026-12-23: since 2026-12-27 the pack's wood is lighter and the pictures of the minimap's buttons have WoL's own
-colours (the flare is red, not orange), as in the next picture; the rest is the same.
+*In WoL, Spanish, with the pack `min-ui-revamp` and its three keys; three parts of the screen, one over the other: the top
+bar, the left side and the unit panel:* a click on the food selects one of its gatherers, Shift+click the three of them; then a
+Pioneer, a Mill with its gatherers, a Factory, a Temple ("XP" in letters), a Choiquero, a
+group of four types and the Town Center, which starts the next age and trains. "13 (10)" at the top: the villagers and, of
+them, the idle ones. The green bar round the flag is the next shipment; the training queue is the column at the left. The whole screen, with the minimap's filter and the menu: [full video (MP4)](media/minUILayout-wol.mp4).
+Filmed on 2026-12-28 with the pack's darker wood and the orange flare: they are now as in the next picture; the rest is the same.
 
 ![The pack's wood before and after 2026-12-27](media/minUILayout-brightness.png)
 
@@ -14327,9 +14443,10 @@ minUILayout [selection <gadget>]... [log]
   changes: the normal interface and WoL's current minimized one stay as they are with the key on.
 - **The map view fills the screen.** The game ends it at the top of the command panel, so a panel narrower than the
   screen leaves a black strip beside it.
-- **The next shipment round the flag:** a gadget named `uhcShipsRing` is a dark edge for the flag, and five more,
+- **The next shipment round the flag:** a gadget named `uhcShipsRing` is the bar's groove round the flag, and five more,
   `uhcShipsBar0` to `4`, the green strips that go round it clockwise from the top as the next shipment comes near. Their
-  pictures are `ui\uhc\ring` and `ui\uhc\ring_bar`. Put the six inside `shipsTimerBG`, at the flag's place, and leave the game's own
+  pictures are `ui\uhc\ring` (42 pixels tall: a brass line of 2, the groove, a dark line of 1, 8 in all), and
+  `ui\uhc\ring_bar` for the top and the bottom and `ui\uhc\ring_bar_side` for the two sides (strips 1 and 3), each with its bevel. Put the six inside `shipsTimerBG`, at the flag's place, and leave the game's own
   bar without a picture: the game hides them in a scenario without a home city, and deletes them with the interface.
 - **What a layout adds goes inside one of the game's gadgets**, and `minimapPanel` must be the first gadget of
   `uiminimappanelnewmin.xml`: when the option changes in a match, the game deletes only its own, and the rest would stay
@@ -14350,7 +14467,9 @@ minUILayout [selection <gadget>]... [log]
   `uhcPowersMiddle` the ones that show stay centred on its middle. Give each button its own place: in WoL's
   `uiwonderpowerpanelmin.xml` the first two share one, so with two wonders or more one power is hidden under the other.
 - **With nothing selected** the gadgets of `selection` are hidden (default `unitselectionpanel` and `commandpanel2`), also
-  while the game is paused; `commandpanel2` also with only other players' or nature's units selected, which have no buttons. The key shows again only what it hid itself.
+  while the game is paused; `commandpanel2` also with only other players' or nature's units selected, which have no buttons, except an empty native
+  socket with [`nativePreview`](#nativepreview), whose buttons it shows (since 2026-12-27). The key shows again only what it hid itself, and the buttons
+  come with the panel: the game fills them once a second, and only while the panel shows (since 2026-12-27).
 - **`{uhcVillagerPop}` and `{uhcMilitaryPop}`:** the population (not the number) of the shown player's units of type
   `AbstractVillager`, which in WoL also has the fishing boats, and `Military`. Garrisoned units count, units in training
   do not. They follow `decimalPopulation`.
@@ -14360,12 +14479,13 @@ minUILayout [selection <gadget>]... [log]
 
   | Element | What it does |
   |---|---|
-  | `<attackColumns gadget="...%d">` | The attacks in the columns siege, ranged, hand and special. Column N has the gadgets `<column>Name`, `<column>Damage`, `<column>Trait0..3` (range, rate of fire, area, projectiles) and `<column>Bonus0..3` (the four multipliers farthest from 1), each with a picture gadget `<gadget>Icon`. An optional `<column>NameSmall`, with a smaller font, takes a title of two words or more that is too long (Spanish "Cuerpo a cuerpo"). With more than four multipliers, the largest go up to the trait cells that are free, in `bonusColour`. `rods="...%d"`: gadgets that show only while the unit has an attack. A second attack of a type goes to the special column; `+N` in its title or its last multiplier counts what does not fit, and the help text lists it. |
+  | `<attackColumns gadget="...%d">` | The attacks in the columns siege, ranged, hand and special. Column N has the gadgets `<column>Name`, `<column>Damage`, `<column>Trait0..3` (range, rate of fire, area, projectiles) and `<column>Bonus0..3` (the four multipliers farthest from 1), each with a picture gadget `<gadget>Icon`. An optional `<column>NameSmall`, with a smaller font, takes a title of two words or more that is too long (Spanish "Cuerpo a cuerpo"). With more than four multipliers, the largest go up to the trait cells that are free, in `bonusColour`. `rods="...%d"`: gadgets that show only while the unit has an attack. A second attack of a type goes to the special column; `+N` in its title or its last multiplier counts what does not fit, and the help text lists it. `ownNames`: an attack with one of these names keeps it as its title (WoL's "Anti Ship", which does siege damage but not to buildings). |
+  | `<economyColumns gadget="...%d" lines="4">` | What an economic unit or building holds, makes and gathers by itself, each in a column that its attacks leave free (since 2026-12-27). Column N has the gadgets `<gadget N>Name` (and `<gadget N>NameSmall`, in a smaller font, for a long title) and `<gadget N>Line<M>`, each line with a picture gadget `...Icon`. `inventoryTitle`: "58 / 300 Food" per resource, "Infinite Food" with no limit, and "Gatherers 4 / 10" in `gatherersColour`; `nurseryTitle`: [`nurseryFactor`](#nurseryfactor)'s count and what it gathers with it; `autoGatherTitle`: "0.5/s Food" per resource, under the action's own name when it has one (one that the data calls "Autogather ..." has this title). `skip`: units of these types keep their amounts in the corner; the pack has villagers and `Military`, so a priest or an Asian monk goes by its tags. |
   | `<statColumn gadget="...%d" count="7" side="...%d">` | A column of cells filled from the lowest one up with the `<stat>` lines that have a value. `side`: a second cell in some of the rows. |
   | `<stat item icon without drop tip tipId>` | An item and its picture; `item="cost"` makes a cell per resource (`%s` in the icon is the resource: `food`, `wood`, `gold`, `trade`, `fame`, `shipment`; `order="shipment,fame"`: these first, from the bottom up); `item="armor"` makes one per damage type, with the type's icon; `beside="population"`: with more values than cells, it goes to the second cell of that row; `without`: only when that item is empty; `drop`: with more values than cells, the lowest number goes first. |
   | `<unitName big small aside asideSmall types bigSize smallSize strip under>` | The unit's name in the game's gadget (`big`), or in `small` when it is wider than that one; with `types` unit types or more selected, in `aside` or `asideSmall`. `strip`: a gadget whose middle the name and its owner stand in; the name goes up while the row `under` has text, the owner while there is something under it (what the unit holds, or the name aside). |
   | `<ownerColour gadget board>` | A square filled with the owner's colour; the owner's name is then white. `board`: its frame, which moves with it. |
-  | `<amountLine icon>` | What the unit holds and what it gathers or trickles, every resource, in one line in `unitResourceRateValue`. |
+  | `<amountLine icon>` | What the unit holds and what it gathers or trickles, every resource, in one line in `unitResourceRateValue`: only what `<economyColumns>` leaves out. |
   | `fit="drop"` on a `text=` row | The last parts that do not fit the line are left out; the help text has them all. |
 
   Without those elements the rows file works as before.
@@ -14378,16 +14498,21 @@ Tests (2026-12-22, copy of WoL, our `UHC.dll`, single player, 1920x1080, minimiz
 | Test | Result |
 |---|---|
 | Nothing selected | pass: only the map, the minimap and the bars at the top; no black strip |
+| An empty native socket with `nativePreview`, a trade route's site, a treasure with guardians and another animal (2026-12-27) | pass: the socket's read-only buttons in the grid; the site's and the treasure's title and text below the rope; no grid for the animal |
 | A villager, soldiers with 2 to 5 multipliers, a hero with a fourth attack, a unit with three costs, one with two armors, one that costs a shipment | pass: the fifth multiplier in a free trait cell; the line of sight beside the population when the column is full |
 | A long name, three, seven and nine unit types at once | pass: the small name; with five types or more the name goes under the owner's |
-| Buildings: a Town Center with a queue, a Factory, a Barracks | pass: the queue over the grid; "4.5/s" with the resource's icon |
-| A mine, a trading post site, a native settlement, a treasure | pass: the amount in white; the site's or the treasure's panel in the grid's place |
-| A Church, which gives experience | pass: "0.5/s" with the medal (the game gives experience the picture of population: the pack's is `cost_population`) |
+| Buildings: a Town Center with a queue, a Factory, a Barracks | pass: the queue over the grid |
+| A trading post site, a native settlement, a treasure | pass: the site's or the treasure's panel in the grid's place |
+| The economy columns (2026-12-27): sheep, cow, deer, tree, mine, berries, crate; Mill, Plantation, Livestock Pen, village, rice paddy; Factory, Church, sawmill, wonder | pass: "Inventory" with "54 / 300 Food" or "Infinite Food" and "Gatherers 2 / 10"; the action's name with "0.5/s XP" or "1.75/s Wood". The rate is the one the game shows, for an enemy's too |
+| The same with `nurseryFactor`, `gatherBoth` and `showGatherRate` on, and off | pass: "6/10 Sheep" in a column of its own; the villager's rate under the owner. A Mill and a crate given food and coin for `gatherBoth` show both, a line each |
+| A military unit that also gathers, a monk, an explorer, a priest (2026-12-27) | pass: by their tags, their attacks as before |
+| Something of another player, then an own building (2026-12-27) | pass: the grid's buttons in the first picture, 0.3 s later. Before, up to a second |
+| Idle villagers (2026-12-27) | pass: "17 (6)" beside the population, "17" with none idle |
 | A Town Center with a queue and garrisoned units, with a big button (Mapuche) | pass: two rows over the grid |
 | The powers of four wonders and, with one destroyed, of three (Chinese) | pass: centred over the unit panel; a used one recharges in red |
 | The minimap's four buttons, the notice of the flare and of moving the army | pass: the notice over the powers |
 | A saved game, loaded again | pass |
-| 1024x768, 1366x768 and 2560x1440 | pass |
+| 1024x768, 1366x768 and 2560x1440 | pass; the economy columns at the first two (2026-12-27). At 1024x768 a long name of an attack ends in a dot ("Sharpsh.") and a damage of four figures (an Explorer's 1050) fits |
 | Beside WoL's own `uhc.dll` (6f4b606f), our `dinput8.dll` | pass: 6 keys applied, 0 failed; the same panels |
 | The option of the minimized interface changed twice each way in a match (2026-12-23) | pass: nothing of the layout is left under the normal interface |
 | A click on each panel, its corners and the bars with a soldier selected (15 places, 2026-12-23) | pass: none reaches the map (the control, on the map, does) |
@@ -14401,10 +14526,58 @@ Tests (2026-12-22, copy of WoL, our `UHC.dll`, single player, 1920x1080, minimiz
 | The minimap's buttons in WoL's own colours (2026-12-27, copy of WoL, Ethiopians, 1920x1080, on snow) | pass: the chat, the red flare, the swords and the picture of each of the three filters |
 | The pack with its keys off | the layout alone: no attacks or statistics, both kinds of oil bar at once, "{uhcVillagerPop}" as text, a black strip beside the panels. The pack needs its keys |
 | Performance, `perfprobe.py`, 30 s of the same scene with a Musketeer selected, order on, off, off, on (2026-12-23) | 455 and 434 FPS with the pack and its three keys, 459 and 478 with WoL's minimized interface: 0.11 ms more per frame, in the drawing; update 0.21 ms in all four. No frame over 50 ms |
+| Performance of the economy columns, `perfprobe.py`, 20 s with a Mill selected, order on, off, off, on (2026-12-27) | no cost that can be measured: 652 and 641 FPS with them, 645 and 621 without; update 0.24 ms in all four |
 | The next shipment's bar (2026-12-23) | pass: from the top, clockwise, round the flag and again from the start with the next one, with 0 to 6 shipments to send; no edge, ship or number in a scenario without a home city |
 | The age bar | pass in the five ages, a colour each |
 | The home city and back, the menu, the flag's help text | pass |
 | The bar with export (Ethiopians), with dancers and then oil (a native civ) | pass: "+60 % (6)", the dance and its dancers; with nobody at the fire only "(0)", as the game leaves the first part empty |
+
+#### legacyMinUI
+
+*A choice for the player: the new minimized interface with the resources beside the minimap, where they used to be, instead of at the top.*
+
+**Added:** Monday 2026-12-28 08:05 · **Filmed in WoL:** Monday 2026-12-28 08:39
+
+![legacyMinUI in WoL](media/legacyMinUI-wol.gif)
+
+*In WoL, Spanish, with the pack `min-ui-revamp`; three parts of the screen, one over the other: the top left, the middle, where the option
+is, and the bottom left:* the player ticks "Legacy UI" in UI Options, in the middle of the match, and the resources, the home city
+and the population go from the top to beside the minimap. A click on the food selects one gatherer, Shift+click the three; then a Mill, a
+Factory, a Choiquero, a group and the Town Center, which trains. The whole screen: [full video (MP4)](media/legacyMinUI-wol.mp4).
+
+![legacyMinUI in WoL, control](media/legacyMinUI-wol-control.gif)
+
+*The same match and selections without the key; nobody ticks the option:* the resources, the home city and the population stay at the top.
+[Full video (MP4)](media/legacyMinUI-wol-control.mp4).
+
+```
+menuOptions legacyMinUI
+legacyMinUI
+```
+
+- **What it needs:** [`minUILayout`](#minuilayout) and a layout with both arrangements, as the pack
+  [`wol-fixes/min-ui-revamp`](../wol-fixes/min-ui-revamp/README.txt) (JTMaston's "Legacy UI", 2026-12-27).
+- **What changes:** the resources stand in a column between the minimap and the unit panel; over them, the home city's flag with
+  its shipments, and the population with the villagers, without the military. The unit panel stands a little further right, the
+  age is alone at the top, and the banners of the idle villagers and the armies go up to the edge.
+- **The option:** with `menuOptions legacyMinUI` the player has a check box, "Legacy UI" under "Enable Minimized UI" in UI
+  Options, off at the start. It takes effect at once, also during a match, and is kept in `uhc-options.cfg`. The pack adds the
+  box to `data\options.xml`. A line `legacyMinUI` of its own makes it start on; that line without `menuOptions` leaves it on
+  for everybody.
+- **For another layout:** both arrangements go in the same files, the second one hidden. These pairs change places:
+  `uhcBarNew<x>` and `uhcBarOld<x>` inside each `SettlerCountDialog-{default,advanced}Panel{Eur,Asi,Nat}Min-{preGW,postGW}`
+  (`<x>` is `d` or `a`, the culture and `preGW` or `postGW`: `uhcBarOlddEurpreGW`), `uhcPopulation` and `uhcPopulationOld`, `uhcAgeBoard`
+  and `uhcAgeBoardOld`. A resource panel gets the size of the one that shows. A gadget of the game goes with its children to
+  the corner of a hidden gadget `uhcLegacy-<its name>`: `unitselectionpanel`, `uhcPowersMiddle`, `uimain-homeCityToggle`,
+  `shipsTimerFG`, `shipsTimerBG`, `shipsDisplay`, `uimain-Score`, `titleBarPanel-text2`, `uimain-AgeAdvBG`,
+  `uimain-AgeAdvFG`, `idleVillagerBanner` and `armyBanner-unfurled0` to `8`. What the layout lacks stays where it is.
+- **Simulation:** none. Display only: players may set it differently.
+- **Tested in WoL (2026-12-28, single player):** the check box several times back and forth in a match, with nothing left behind;
+  kept after a restart; a match saved and loaded; a European, an Asian and a native civilization (with its dancers) with a home city; the
+  Great War's oil; 1024x768, 1366x768 and 1920x1080. A click on a resource selects one gatherer, Shift+click all of them, in both
+  arrangements. The frame rate is the same within the spread of the measurements. At 1024x768 an amount of five
+  figures or more leaves no room for its gatherers: they are left out.
+- **Log:** `legacyMinUI: the resources beside the minimap, ...; off in the options menu`, then `legacyMinUI: on from the options menu`.
 
 #### playerIcon
 
@@ -14630,6 +14803,82 @@ lobbyDecks
   - the home city file and the copies were put back afterwards.
 - **Not tested:** a game between two people (the other machines' side and the file transfer at launch: read with REA
   only).
+
+#### homeCityRename
+
+*A button on the Home City screen changes the names of a home city and its explorers, with a "Use Random" button for each explorer.*
+
+**Added:** Sunday 2026-12-27 10:59 · **Filmed in WoL:** Sunday 2026-12-27 11:39
+
+![homeCityRename in WoL](media/homeCityRename-wol.gif)
+
+*In WoL, with the pack [`wol-fixes/homecity-rename`](../wol-fixes/homecity-rename/README.txt), the Indians' home city:* Use
+Random gives other names to the two heroes, Delhi becomes Agra, OK saves; opened again, the dialog has the new names, and
+Cancel closes it. [Full video (MP4)](media/homeCityRename-wol.mp4).
+
+![homeCityRename in WoL, key off](media/homeCityRename-wol-control.gif)
+
+*Key off and pack removed, the same home city:* the stock panel, with no way to change a name; the game shows the names the
+key saved. [Full video (MP4)](media/homeCityRename-wol-control.mp4).
+
+![The two monks in a match](media/homeCityRename-units.png)
+
+*In a match with that home city:* each monk shows its new name.
+
+```
+homeCityRename
+```
+
+- **In WoL today:** the names are asked once, when the home city is created. To change one, the player must make a new
+  home city or edit its file.
+- **Effect:**
+  - the options panel of the Home City screen (from Skirmish and from LAN) gets a **Rename Home City** button under
+    the others. It takes the place of Customize in a home city that has nothing to customize, and the column of buttons
+    is centred in the panel;
+  - it opens a dialog with the names in fields to edit: the city's, the hero's, and the second hero's when the civ starts
+    with two (in 1.2.0e: Indians, Japanese and Koreans). The other civs show one hero;
+  - **Use Random**, beside each hero, puts another name of the civ's list in the field, never the one it shows nor the
+    other hero's;
+  - **OK** or Enter saves the home city file at once; **Cancel** or Escape changes nothing; Tab goes to the next field.
+- **The Chinese** have one name: their second unit, the disciple, has none in the home city.
+- **Limits:** a name cannot be empty and holds up to 20 characters, as in the game's Create dialog.
+  It takes letters (accents too), numbers, spaces and `- ' .`; any other character is refused with a message. A letter the
+  game's font lacks, such as a Korean one, is accepted but drawn wrong.
+- **Why no `&` or `<`:** at Play the game writes the city's name into the player's profile (`gameplayer1homecityname`) without
+  escaping it. With an `&` in it the profile cannot be read at the next start: the game makes a new one, and every option is
+  lost (seen in a test). The game's Create dialog lets an `&` through, so a home city created with one probably does the
+  same (not tried).
+- **The random names** are those of `data\randomnamesy.xml`, the file the game uses when a home city is created:
+  `<protounit>`, then `<civ>`, with `<title>`, `<firstname>` and `<lastname>` lists. The second hero uses the civ's list too,
+  as in the Create dialog: the file has none of its own for it.
+- **For the team, civs with few names or none:**
+  - UnitedStates, Australians, Canadians and Tawantinsuyu have no list, so they get the game's default one (Arkantos, Ajax,
+    ...), as when their home city is created. A `<civ>` entry for each under the protounit `Explorer` gives them theirs;
+  - Zulu, Ethiopians and Egyptians have one name: Use Random has nothing else to give.
+- **The file keeps its name:** after Delhi is renamed, its file is still `sp_Delhi_homecity.xml`. The game then refuses to
+  create a new home city called Delhi, because that file exists. Decks, level and the profile's choice stay.
+- **WoL needs:** the pack [`wol-fixes/homecity-rename`](../wol-fixes/homecity-rename/README.txt), two new files in `data`;
+  none of WoL's changes. The gadget `HomeCityRename-Column` in it says between which rows the buttons are centred. Without it the key adds nothing and the log says so once.
+- **Simulation:** none. Menu only: players may set it differently. Other players see the new names through the game's own
+  lobby settings and home city file, with or without the key.
+- **Log:** `homeCityRename: "Delhi" / "Hero" / "Second" -> "..." / "..." / "...", saved to sp_Delhi_homecity.xml`. Hooks:
+  `homeCityRename options message (0x9B50D1)`, `... options key (0x9B5B98)`, `... options enable (0x9B5507)`.
+- **Tested in WoL** (2026-12-27, one copy at 1920 × 1080, minimized interface; our `UHC.dll`, and our `dinput8.dll` beside a
+  `UHC.dll` without the key):
+  - British (one hero), Indians and Koreans (two), Chinese, Ethiopians (one name in the list) and Australians (the default
+    names): the right fields, Use Random, OK, Enter, Cancel, Escape, Tab;
+  - an empty name and forbidden characters refused, 20 characters at most, accents kept;
+  - the game restarted: the names are there, on the screen, in the list of home cities and in the dialog; with the key off
+    too;
+  - in a match, the British explorer and both Indian and Korean monks show their names, and the profile and the home city
+    file are still right after it;
+  - a LAN game hosted alone with an AI: the flag's tooltip in the lobby has the new city and hero names, and the two monks
+    show theirs in the match. The way to the LAN screen goes through the same Home City screen, button included;
+  - without the pack, and with an argument after the key: the stock screen, and the log says why.
+  - tried again when it was merged (2026-12-28), Spanish: Cancel leaves the file byte for byte as it was, and OK after Use
+    Random changes only `<heroname>` in it.
+- **Not tested:** a game between two people, with or without the key on the other side; the Japanese; other resolutions;
+  text pasted into a field.
 
 #### moveStartAnimation
 
@@ -15752,6 +16001,110 @@ the main layout). Details: [engine-symbols.md](engine-symbols.md#culture-ui-the-
 samples), the bind 0x407D27 itself 0.3 % and 0.4 %: no cost that shows.
 
 
+#### ageUpTitles
+
+*The window where you choose how to age up can say something else for each civ or culture: the British can "Appoint a Prime Minister" while everyone else still selects an age advance option.*
+
+**Added:** Monday 2026-12-28 08:18
+
+![ageUpTitles in WoL](media/ageUpTitles-wol.jpg)
+
+*In WoL, with the key and test titles, the pack `age-up-ui` applied:* the British with a title of their own, their
+revolution, the Italians with the title of their culture (`Mediterranean`), the Ottomans with no line, the Iroquois and
+the Chinese with both lines of their windows.
+
+![ageUpTitles in WoL, key off](media/ageUpTitles-wol-control.jpg)
+
+*Key off, the same civs and ages:* WoL's titles of today.
+
+```
+ageUpTitles [log] [file.xml]
+```
+
+- **The request:** JTMaston, 2026-12-28: "change the main title of the age up modal (Select a X age advance option)
+  based on civ or culture. Civ > culture."
+- **The data file,** `data\uhc\ageuptitles.xml` (or a file named on the line; `engine-ext\ageuptitles.xml` with
+  `dinput8.dll`), has a line per title:
+
+  ```xml
+  <AgeUpTitles>
+    <Title age="1" civs="British" string="430200"/>
+    <Title age="2 3 4" cultures="WesternEurope EasternEurope" string="430201"/>
+    <Title age="1 2 3 4" cultures="Iroquois Sioux" string="430202" second="430203"/>
+    <Title age="revolution" cultures="Mediterranean" text="Choose who leads the revolution"/>
+  </AgeUpTitles>
+  ```
+
+  | Attribute | |
+  |---|---|
+  | `age` | The age the player goes to, as in `civs.xml`: `1` National, `2` Capital, `3` Industrial, `4` Imperial; or `revolution`. Several fit. |
+  | `civs` | The `<name>` of one or more civs of `civs.xml`. |
+  | `cultures` | The `<culture>` of one or more civs of `civs.xml`; capitals do not matter. |
+  | `string` | The ID of a string of `stringtabley.xml`: the title follows the language of the game. |
+  | `text` | Instead of `string`, the words themselves (up to 200 letters): the same in every language, so good for a test. |
+  | `second`, `secondText` | The same for the second line ("Council Member", "Wonder or Voyage"), which only the native and the Asian window have. |
+
+- **Which line a player gets:** the first that names their civ for that age, wherever it is in the file; if there is
+  none, the first that names their culture; if there is none, the title of today. The line is taken whole: a civ's line
+  with only `second` keeps the game's first line, also when its culture has another.
+- **The three windows:** European (WoL's generic one, for every civ in neither list of the cfg), native (`NativeCivs`) and
+  Asian (`asianCivs`). They are told apart by the civ, not by the culture.
+- **A revolution** has a title of its own only in the European window. The native and the Asian ones show the age's list
+  and title, with the key and without it.
+- **The Great War** has no title in this window: the game sets none past the Imperial Age.
+- **How long a title can be,** measured with ordinary letters, WoL's windows and those of the pack `age-up-ui`:
+
+  | Window | 1024 x 768 | 1920 x 1080 | A longer title |
+  |---|---|---|---|
+  | European, WoL's and the pack's | 34 letters | 55 letters | goes on in a second line; there is no third |
+  | Native and Asian, WoL's | 23 letters a line | 42 letters a line | runs over the cards and the other line |
+  | Native and Asian, the pack's | 22 letters a line | 34 letters a line | loses the words that do not fit |
+
+  So up to 34 letters for the European window and 22 for the other two are safe everywhere. For comparison, "Select an
+  Industrial Age advance option" has 39 and "Select an Industrial Age" 24, of narrower letters. Look at a long
+  title at 1024 x 768, and at its translations.
+- **A bad line** (an age that is not one, no civ and no culture, a string that is no number, an unknown attribute) is
+  logged at startup with its line number and left out; the others work. A civ or a culture that is not in `civs.xml`, or a
+  string ID with no text, is logged once at the first window, and the title of today stays.
+- **Simulation:** none. Display only: players may set it differently.
+- **Log:** `ageUpTitles: 16 title(s) from ...` at startup; with `log`, every title made: `ageUpTitles: player 1, civ 13,
+  culture 1, age 2, title: "Choose a ministry for the Capital Age" (line 6)`, or `(the game's)`.
+- **Status:** see the tests below.
+
+Tests (2026-12-28, a copy of WoL, single player, minimised interface, posted input only; one scenario loaded as each civ,
+which advances an age every 20 s; 1920 x 1080 with the pack `age-up-ui` where nothing else is said):
+
+| Test | Result |
+|---|---|
+| British: a line of their own for each age and for a revolution, and a `WesternEurope` line before them in the file | pass: their own title in the four ages and in the revolution |
+| Italians: only `Mediterranean` lines, the revolution's written `mediterranean` with an accent, quotes and an `&` in `text` | pass: the culture's title in the four ages and in the revolution |
+| Ottomans: no line | pass: WoL's titles, the revolution too |
+| French: a line with a string ID that is not in the table | pass: WoL's titles, logged once |
+| Iroquois, native window: both lines | pass, four ages |
+| Mapuche, native window: `string` alone for ages 1 and 2, `second` alone for 3, nothing for 4 | pass: each line changes alone, and WoL's stay in the rest |
+| Chinese (by civ) and Japanese (by culture), Asian window: both lines | pass, four ages |
+| A revolution order as the Mapuche and the Japanese | the age's list and title, as without the key |
+| Ten bad lines, a civ and a culture that do not exist | pass: each one logged, the others work |
+| Titles of 24 to 110 letters, the three windows, 1024 x 768 and 1920 x 1080, with the pack and without it | the table of lengths above |
+| Key off: British, Italians, Ottomans, Iroquois, Chinese, Mapuche | pass: WoL's titles |
+| Our `dinput8.dll` beside WoL's own `UHC.dll` (`engine-ext\engine-ext.cfg`): British, Mapuche, Japanese | pass: applied, the five calls reached, the same titles |
+| The AI | not run: no data and nothing of the simulation changes |
+| Multiplayer | not tested |
+
+**Where the player sees it:**
+
+| Screen | |
+|---|---|
+| The age-up window, European, native and Asian | the title, and the second line of the last two |
+| The revolution, European window | the title |
+| The age-up button and its help text, the home city, the tech tree, the score screen | not applicable: they do not show this title |
+| The Consulate's window | not applicable: it is of the same family, but its title is another one |
+
+**Sites checked:** no other code of the exe uses these strings but the base class's own builder (FUN_00818EE5), which no
+window runs, and no layout of `data\` names them. Details:
+[engine-symbols.md](engine-symbols.md#age-up-window-titles-2026-12-28-ageuptitles).
+
+
 #### showButtonHotkeys
 
 *Every button that trains a unit, places a building or sets a unit's mode (Limber, Bombard) shows its hotkey, a small letter in its top-left corner.*
@@ -16295,8 +16648,8 @@ English and Spanish) delivers it:
 - **Round 9** (JTMaston, 2026-11-27: "A slow moving animation is needed for deploy mode. Maybe the gunner pushing
   against the camel and barely moving it" and "The shooting animation seems to be missing the tracer effect of other
   gatling gun units"):
-  - **the walk:** `GatlingCamelDeployed`'s Bombard tactic gets `<speedmodifier>0.1667</speedmodifier>` (1.25 a second)
-    and its deployed idle as its walk anims, and the aim file a `WALK` section (`tools/camel_walk.py`): the camel rises
+  - **the walk:** `GatlingCamelDeployed`'s Bombard tactic gets a `<speedmodifier>` (1.25 a second then; since 2026-12-27
+    0.4, 2 a second) and its deployed idle as its walk anims, and the aim file a `WALK` section (`tools/camel_walk.py`): the camel rises
     and walks as the zamburak's (round 4 of the zamburak cannon), the gunner at its left flank with both palms on its
     side. The spare magazine of the gun, which hangs by his hip at the gun, rides on his hip as he walks (left where
     it was, it floated beside the risen camel in the first preview). `check_anim.py` 0 failures of 176;
@@ -16338,10 +16691,24 @@ English and Spanish) delivers it:
     angles, the reload, the turn beyond the arc, the deployed walk, the idle, the three gestures, the start at the shot and
     the death, seen frame by frame; mounted, getting up, the walk, the bored clip, the cheer and the death; `GatlingCamel` fires from
     the saddle all round. Then 200 s of a skirmish against three European AIs, with no script error.
+- **Round 13** (the user, 2026-12-27: in Bombard "the right hind leg looks broken and at times it floats"; approved as
+  previews, as a film and in game). `GatlingCamelDeployed` and the zamburak cannon alike, in Bombard only; their numbers do not change:
+  - **the hind hooves:** lying down, each one lay back to front and the right one stuck out from under the camel; now both
+    rest on their soles, and they no longer rise with the breath and the shot. Every lying clip is rebuilt; the
+    gunner's and the gun's are the same;
+  - **the walk and the turn:** the steps asked the hind legs for more than they reach, so the hooves hung in the air. Now
+    it steps as a camel does, by the side: the hind and then the front leg of one side, then those of the other;
+  - **the stop:** it lies down from the very point of its step it stopped at (the aim file's `DOWN` sections, [`turretArc`](#turretarc)).
+    Before, the DLL took each bone home by itself and a hoof could stay up on the way. It needs the DLL of 2026-12-27
+    or later; an older one plays the new walk and lies down the old way;
+  - `check_anim.py` has a new check for it, `hooves` (each hoof the right way round and on the ground when it carries weight):
+    0 failures in the 20 lying clips and the 22 turns and walks.
+  - **Tested in game** on 2026-12-27 (`C:\AoE3-UHC-WoLReal`, single player): every animation of the [unit's card](unit-animations.md) in
+    Bombard, and the cases listed under [`turretArc`](#turretarc).
 
 ![The gatling camel lying down, alive](media/gatlingCamelAlive-wol.gif)
 
-*Round 11 (`C:\AoE3-UHC-WoLReal`, the pack and the key, filmed on 2026-12-24), a `GatlingCamelDeployed` selected. The camel turns to the
+*Rounds 11 and 13 (`C:\AoE3-UHC-WoLReal`, the pack and the key, filmed on 2026-12-27), a `GatlingCamelDeployed` selected. The camel turns to the
 gunner, lays its chin on the ground, shakes off flies; he fires at a House and the camel ducks at each burst; then it
 is killed: it rolls onto its side with the gun, and he falls back. A map trigger plays the three gestures one after the
 other here; in a game one comes every half minute or so.* [Full video (MP4)](media/gatlingCamelAlive-wol.mp4). The control, the lying
@@ -16355,7 +16722,7 @@ clips and their cheers, one after the other by a map trigger (the gatling has on
 
 ![Both camels: walking, lying down, getting up](media/camelsWalk-wol.gif)
 
-*The same two, filmed on 2026-12-26: they walk to and fro, lie down by their tactic, and get up again: the rump first, the rider
+*The same two, filmed on 2026-12-27: they walk to and fro, lie down by their tactic, and get up again: the rump first, the rider
 back in the saddle.*
 [Full video (MP4)](media/camelsWalk-wol.mp4).
 
@@ -16367,7 +16734,7 @@ gun turns on its post while the camel keeps still; for the House behind, the cam
 
 ![The new gatling camel, deployed](media/gatlingCamelDeployed-wol.gif)
 
-*One `GatlingCamelDeployed`, selected, with `turretArc` (filmed on 2026-12-25), deployed by its tactic: the camel lies down, on its front
+*One `GatlingCamelDeployed`, selected, with `turretArc` (filmed on 2026-12-27), deployed by its tactic: the camel lies down, on its front
 knees first; the gunner gets off and swings the gun out over the camel's right side, cranks it, reloads where he stands
 (the empty magazine falls) and turns it to the next House, stepping round the post.*
 [Full video (MP4)](media/gatlingCamelDeployed-wol.mp4).
@@ -16445,8 +16812,8 @@ worked example: [`animation-script-guide.md`](animation-script-guide.md)):
   - **Limber, as trained:** it walks and runs, the gun angled down beside the camel's neck, and cannot fire.
   - **Unlimber (4.0 s; 6.67 s before 2026-12-25):** an attack order, or the new unlimber button, makes the camel lie down. He swings the
     gun out to +90 and stands at his station behind the breech.
-  - **Bombard:** the shot takes 2.0 s; he touches the vent. The reload takes 3.0 s: he pushes the gun round
-    through its back to 270, loads the charge and the ball by hand, and pushes it back.
+  - **Bombard:** the shot takes 2.0 s; he touches the vent. The reload takes 4.0 s (3.0 s before round 9): he pushes the
+    gun round through its back to 270, loads the ball by hand, and pushes it back.
   - **The shot, round 3** (JTMaston, 2026-11-26: "can the cannon have a slower period between the red hot tip
     setting the fuse and it shooting? can the cannon and the camel have a bit more of recoil? can fuse sparks be
     attached to the vent when the gunner sets the fuse?"):
@@ -16473,7 +16840,7 @@ worked example: [`animation-script-guide.md`](animation-script-guide.md)):
     - **the ball:** he loads it visibly. He holds the charge and the ball at his fingertips, not inside his palm,
       and shows the ball over the muzzle for a moment before he pushes it in. The ball is a little larger
       (radius 4.5 cm, in a bore of 5) and light grey: the midfa's iron is near black and did not show against
-      the bore or his coat. The reload's length and beats are otherwise unchanged;
+      the bore or his coat. The reload's length and beats are otherwise unchanged (round 9 changes both, and the ball);
     - **the camel alive** (the user: "so it doesn't feel like an inert mass"): the shot and the reload had the
       kneeling camel frozen in one pose. Now it breathes once a clip (the belly; the chest, which carries the
       gun, stays still) and sways its tail. At the shot it pins its ears back and flicks its tail up. In the
@@ -16484,11 +16851,11 @@ worked example: [`animation-script-guide.md`](animation-script-guide.md)):
   - **Deployed, it moves, round 4** (JTMaston, 2026-11-27: "A slow moving animation is needed for deploy mode. Maybe
     the gunner pushing against the camel and barely moving it", and "the gun seems to be emitting the smoke rotated
     by 90 degrees"):
-    - **the walk:** a move order no longer leaves it still. The Bombard tactic gets `<speedmodifier>0.1667</speedmodifier>`
-      (1.25 a second, a sixth of its limbered 7.5; the deployed falconet's is 1.6) and its deployed idle as its walk,
+    - **the walk:** a move order no longer leaves it still. The Bombard tactic gets a `<speedmodifier>`
+      (1.25 a second then; since 2026-12-27 0.4 of its 5, 2 a second; the deployed falconet's is 1.6) and its deployed idle as its walk,
       jog and run anims. Over it the `turretArc` key shows the walk of the aim file's new `WALK` section
-      (aoe3-blender-tools' `tools/camel_walk.py`): the camel rises rump-high as in its turn (0.45 s) and walks in big
-      unhurried steps by diagonal pairs, a stride of 1.0 every 0.8 s, each hoof lifted 22 cm, its neck nodding; the
+      (aoe3-blender-tools' `tools/camel_walk.py`): the camel rises rump-high as in its turn (0.45 s) and walks in
+      unhurried steps, its neck nodding (by diagonal pairs then; since round 8 by the side, a stride of 1.6 every 0.8 s, for the 2 a second); the
       artillerist steps off his station to its left flank and walks beside it, leaning in, his left palm and shoulder
       on its side and the linstock low in his right hand. When it stops the camel kneels again (0.45 s) and he is back
       at his station. The steps follow the way the unit has gone, not the clock, so a planted hoof or foot stays put
@@ -16523,6 +16890,22 @@ worked example: [`animation-script-guide.md`](animation-script-guide.md)):
       shots with the gun turned, the reload, the turn beyond the arc, the walk, the idle, the three gestures and the death,
       seen frame by frame; limbered, getting up, the walk, the three bored clips, the four cheers and the death. Then 200 s of a skirmish
       against three European AIs, with no script error.
+  - **Round 8** (the user, 2026-12-27; approved in game): the hind hooves, the gait by the side and the stop of the
+    [gatling camel's round 13](#the-gatling-camel). And **a group stands farther apart:** `MEZamburak`'s obstruction radius goes from
+    0.49, the `Jamal`'s, to 0.99, the gatling camel's and the `Falconet`'s. At 0.49 a group of 12 stopped 0.9 m from each other
+    and the gunners stood inside the next camel. Now both camels keep 3.1 to 3.5 m on the move, and take their places
+    again after a corner in about the same time (measured with 12 of each, in Limber and in Bombard). It is one number for both
+    modes, so a group takes more room in Limber too, and a shot with an area hits fewer of them.
+  - **Round 9** (the user, 2026-12-27: the reload "goes by too fast", and "he should put the ball in, not reach in several
+    times"; chosen from three speeds side by side):
+    - **the reload takes 4.0 s instead of 3.0.** The gestures are the same. Most of the added second goes to what was
+      fastest: planting and picking up the linstock, the pushes and the steps. His right hand moved at 10.8 m/s at most, and now at 6.1;
+    - **the ball alone.** The powder charge he loaded before it is gone, from the clip and from the model
+      (`bone_charge`), so his arm goes into the muzzle once;
+    - **the ball is the bore's size:** a radius of 8.0 cm, in a bore of 9.8 (4.5 cm before, less than half of it);
+    - **the numbers:** ROF 6.0 instead of 5.0, as the `Culverin` and the `Mortar`, and 42 of damage instead of 35, so it does as
+      much a second as before (7; WoL's own zamburak, 35 every 4 s, does 8.75). The shot does not change. JTMaston has not seen it.
+      In game: 5.92 to 5.99 s from shot to shot by the game's clock, 3.97 s of them the reload (2026-12-27, a test copy, single player).
   - **Deaths:** unlimbered, the camel rolls onto its side and he falls back. Limbered, three of today's camel deaths play; the
     other five drove the cannon into the ground.
 - **The turning gun** (`turretArc`): the line below turns it on its swivel from +30 to +150. A target outside the
@@ -16531,9 +16914,9 @@ worked example: [`animation-script-guide.md`](animation-script-guide.md)):
   turretArc MEZamburak art\WoL\units\cavalry_ranged\zamburak_cannon\zamburak_cannon.aim
   ```
 - **What changes in `protoy.xml`:** `MEZamburak`'s anim file and tactics; `RotateInPlace`, so it turns in place
-  when unlimbered; the unlimber and limber buttons, as the falconet has them.
-- **ROF: a proposal.** The CannonAttack ROF goes from 4.0 to 5.0, the fire (2.0 s) plus the reload (3.0 s) as
-  animated, for WoL's team to confirm.
+  when unlimbered; the unlimber and limber buttons, as the falconet has them; `ObstructionRadiusX` and `Z`, 0.49 to 0.99 (round 8).
+- **ROF and damage: a proposal.** The CannonAttack ROF goes from 4.0 to 6.0, the fire (2.0 s) plus the reload (4.0 s) as
+  animated, and its damage from 35 to 42, for WoL's team to confirm.
 - **Checks:** every clip passed `check_anim.py`: 1222 checks, plus 80 for the unlimbered death and 179 for the
   limbered deaths. They include the new checks: palms not behind the shoulders, the camel's head clear of the
   barrel, crossed feet, the weapon not into the ground at death, prop sizes, and an animal lying in the kush
@@ -16545,25 +16928,32 @@ worked example: [`animation-script-guide.md`](animation-script-guide.md)):
 
 ![The zamburak cannon in WoL](media/zamburakCannon-wol.gif)
 
-*In WoL (`C:\AoE3-UHC-WoLReal`, the pack and the key, filmed on 2026-12-25): unlimbered by its tactic, the camel lies down, on its front
+*In WoL (`C:\AoE3-UHC-WoLReal`, the pack and the key, filmed on 2026-12-27): unlimbered by its tactic, the camel lies down, on its front
 knees first, and he swings the gun out and takes his station. He fires at a House, plants his stick, swings the gun round
 to load it and back, and turns it to the next House on its swivel.* [Full video (MP4)](media/zamburakCannon-wol.mp4).
 
 ![The zamburak cannon, key off](media/zamburakCannon-wol-control.gif)
 
-*The same scene with the key off (filmed on 2026-12-25): at each House the lying camel turns its whole body at once, and the gun stays at
+*The same scene with the key off (filmed on 2026-12-27): at each House the lying camel turns its whole body at once, and the gun stays at
 +90.* [Full video (MP4)](media/zamburakCannon-wol-control.mp4).
 
 ![The zamburak cannon: the fuse, the recoil, the ball](media/zamburakFuse-wol.gif)
 
-*The shot up close (filmed on 2026-12-25): he touches the vent and the fuse sparks on it until the gun fires 0.70 s later. The muzzle
-kicks up; the camel ducks, pins its ears back and rocks onto its far knees. He swings the gun round, holds the grey ball
-over the muzzle and pushes it in, while the camel chews and turns its head to watch.*
+*The shot up close (filmed on 2026-12-27): he touches the vent and the fuse sparks on it until the gun fires 0.70 s later. The muzzle
+kicks up; the camel ducks, pins its ears back and rocks onto its far knees. He swings the gun round and loads it, while the
+camel chews and turns its head to watch.*
 [Full video (MP4)](media/zamburakFuse-wol.mp4).
+
+![The zamburak cannon: the reload](media/zamburakReload-wol.gif)
+
+*Round 9, the reload from his other side (filmed on 2026-12-27), at the game's own speed: he plants his stick, swings the gun round,
+holds the ball over the muzzle and pushes it in, once, then swings the gun back and takes the stick up. 6 s from shot to shot.*
+[Full video (MP4)](media/zamburakReload-wol.mp4). The control, the reload of 3.0 s with the charge and the small ball:
+[round 8's film](https://github.com/Gorgorito12/things-new/blob/53c9330b/docs/media/zamburakFuse-wol.mp4).
 
 ![The zamburak cannon lying down, alive](media/zamburakAlive-wol.gif)
 
-*Round 6 (filmed on 2026-12-24), the zamburak selected: the camel turns to the artillerist, lays its chin on the ground, shakes off flies;
+*Rounds 6 and 8 (filmed on 2026-12-27), the zamburak selected: the camel turns to the artillerist, lays its chin on the ground, shakes off flies;
 he fires at a House and the camel ducks; then it is killed: it rolls onto its side with the cannon, he falls back, and
 his stick lies beside him. A map trigger plays the three gestures one after the other here.*
 [Full video (MP4)](media/zamburakAlive-wol.mp4). The control, the lying camel as it was:
@@ -16574,13 +16964,13 @@ In the saddle, beside the gatling camel (the walk, the bored clips, the cheers, 
 
 ![The zamburak cannon: deployed, it walks](media/turretArc-walk-zamburak-wol.gif)
 
-*Deployed, it gets two move orders (filmed on 2026-12-25): the camel rises, turns to its course and walks in big steps with the artillerist
-pushing at its left flank, then lies down again. A House appears off the gun's rest: the gun turns and fires.*
+*Deployed, it gets two move orders (filmed on 2026-12-27): the camel rises, turns to its course and walks by the side with the artillerist
+pushing at its left flank, then lies down again.*
 [Full video (MP4)](media/turretArc-walk-zamburak-wol.mp4). The smoke down the turned barrel: [turretArc's video](#turretarc).
 
 ![The zamburak cannon: the walk, key off](media/turretArc-walk-wol-control.gif)
 
-*The control, the same orders with the key off (filmed on 2026-12-25): the lying camel slides along and snaps to each new course.*
+*The control, the same orders with the key off (filmed on 2026-12-27): the lying camel slides along and snaps to each new course.*
 [Full video (MP4)](media/turretArc-walk-wol-control.mp4).
 
 - **Tested in WoL** (2026-11-26, single player, `C:\AoE3-UHC-WoLReal8`, the round branch's DLL), checked frame by
@@ -16621,8 +17011,9 @@ looked at the clips on 2026-12-25 and asked for the changes marked with that dat
 - **One mode (2026-12-25).** No Limber and no Bombard, as WoL's next patch has it. The pack's `coheteHowitzer.tactics`, which only these two units use, has the
   tactic `Limber` alone, not active, and `protoy.xml` loses the two buttons of the modes in both units. With the key
   `hideInactiveMode` no mode button is left.
-- **They walk as the `AbusGun` does (2026-12-25):** `MaxVelocity` 4 and `MaxRunVelocity` 6 (3 and 5 before). The `Cohete` also gets
-  its `TurnRate`, 18 (3 before, a cannon's), and its obstruction radius, 0.49 (0.99 before), which the `Mussak` had already.
+- **Their speed is WoL's own (2026-12-27):** `MaxVelocity` 3 and `MaxRunVelocity` 5. The pack no longer writes them, so a speed that WoL
+  changes later stays. In 0.14.0 the pack set the `AbusGun`'s, 4 and 6.
+- **They turn as the `AbusGun` does (2026-12-25):** the `Cohete` gets its `TurnRate`, 18 (3 before, a cannon's), and its obstruction radius, 0.49 (0.99 before), which the `Mussak` had already.
 - **On the move** the launcher lies on the right shoulder with its legs folded, as the Abus gunner carries his gun.
 - **Ready to fire** the two front legs stand on the ground, the tube rests on the shoulder and points up 20 degrees. After
   the shot he lowers the tube, takes a rocket from behind his hip, pushes it into the muzzle and lifts the tube again.
@@ -16638,7 +17029,7 @@ looked at the clips on 2026-12-25 and asked for the changes marked with that dat
 
 ![The Cohete and the Mussak fire, march and die with the pack](media/shoulderRockets-wol.gif)
 
-*In WoL (2026-12-26): a `Cohete`, a `Mussak` and, for comparison, an `AbusGun`, all selected. They fire at a barracks outside the picture, get a
+*In WoL (2026-12-27): a `Cohete`, a `Mussak` and, for comparison, an `AbusGun`, all selected. They fire at a barracks outside the picture, get a
 move order, fire again and are killed by a trigger.*
 [Full video (MP4)](media/shoulderRockets-wol.mp4).
 
@@ -16692,35 +17083,107 @@ the whole cannon turns on its wheels and the horse appears in front of it.*
 - The models and clips are made by aoe3-blender-tools' `tools/shoulder_launcher_unit.py` and
   `tools/armoured_cannon_unit.py` from the mod's and the game's own files.
 
+### The Cuetero and the Fire Lance as light artillery
+
+*Mexico's Cuetero and Korea's Fire Lance carry the launcher of the Cohete, are fired as it is, and count as artillery instead
+of infantry.*
+
+Request (JTMaston, 2026-12-27): "extend the changes to the mexican cuetero and the korean fire lance", "both will be artillery units
+now". The pack [`wol-fixes/cuetero-fire-lance`](../wol-fixes/cuetero-fire-lance/README.txt), for `WOLCuetero` and `WOLFireLance`, with
+`apply_fix.py <WoL folder>`, `--check` and `--restore`. With the keys [`groupKeepsPace`](#groupkeepspace) and
+[`hideInactiveMode`](#hideinactivemode). It is apart from [`shoulder-rockets`](#the-cohete-the-mussak-and-the-armoured-cannon),
+which does not change the balance; either works without the other.
+
+| | `WOLCuetero`: WoL | with the pack | `WOLFireLance`: WoL | with the pack |
+|---|---|---|---|---|
+| Types | infantry | light artillery | infantry | light artillery |
+| Ranged armour | 0.20 | 0.75 | 0.30 | 0.75 |
+| Ranged damage it can take | 150 | 480 | 286 | 800 |
+| `MaxVelocity`, `MaxRunVelocity` | 4, 6 | 3, 5 | 4, 6 | 3, 5 |
+| A shot at a unit | 31.25 every 4.0 s | the same | 37.5 every 4.0 s | the same |
+| A shot at a building | 40 every 3.0 s | the same | 20 every 3.0 s | the same |
+| Hitpoints, range, cost, population | | the same | | the same |
+
+- **They stand about three times more ranged fire for the same price.** The armour and the speed are the two lines `ARMOUR` and `SPEED` of
+  the pack's `apply_fix.py`. The Korean `MyeonjeBaegab` (1.10 of the ranged armour) takes the Fire Lance's from 0.75 to 0.825, by its data.
+  WoL's artillery cards and improvements act on both units now, and the infantry's no longer do.
+- **The gestures** are the Cohete's, made for the body of each one: the launcher on the right shoulder on the march, its two front legs on
+  the ground and the tube 20 degrees up to fire, the rocket pushed in at the muzzle. The game stretches the shot and the reload to the 3 or 4 s between two shots. The Cuetero
+  keeps his hat, and the Fire Lance the looks of `WOLHonoredFireLances` and `WOLExaltedFireLances`, also on units already built.
+- **Their attacks are named `GroundAttack` and `SiegeAttack`,** the names WoL's artillery improvements look for: `Trunion` gives both 2 m
+  more range, and gave none before. Their own improvements work as before.
+- **What they lose:** the blowgun with feathers; the attack by hand, so within 4 m they cannot defend themselves; the infantry's
+  formations and improvements; and being thrown into the air by a cannonball. There is one death and one cheer for each.
+- **Tested in WoL (2026-12-27, single player):** every animation of both units; damage, range and rate of fire before and after; twelve of
+  each walking round corners beside twelve `Cohete`, at the same 3.0 m/s; and a game with Mexico and one with Korea against European AIs,
+  with no error of the AI's scripts. Of 56 sent to a building 85 m away all fired, and 54 without
+  [`groupKeepsPace`](#groupkeepspace).
+
+![Two Cueteros fire, march and die with the pack](media/cuetero-wol.gif)
+
+*In WoL (2026-12-27): two `WOLCuetero`, selected. They fire at a barracks outside the picture, get a move order, fire again and are killed by a
+trigger.*
+[Full video (MP4)](media/cuetero-wol.mp4).
+
+![The same orders with WoL's own Cuetero](media/cuetero-wol-control.gif)
+
+*Control: the same map and orders without the pack. They carry the blowgun with feathers.*
+[Full video (MP4)](media/cuetero-wol-control.mp4).
+
+![Two Fire Lances fire, march and die with the pack](media/fireLance-wol.gif)
+
+*In WoL (2026-12-27): two `WOLFireLance` with the same orders.*
+[Full video (MP4)](media/fireLance-wol.mp4).
+
+![The same orders with WoL's own Fire Lance](media/fireLance-wol-control.gif)
+
+*Control: the same map and orders without the pack. They kneel and fire the lance by hand.*
+[Full video (MP4)](media/fireLance-wol-control.mp4).
+
 ### Madrid, the Spanish home city
 
-*The Spanish home city is Madrid instead of Seville: five new buildings, each with its own camera, a steam aviso at the
-pier, and two looks of the hermitages to unlock.*
+*The Spanish home city is Madrid instead of Seville: five new buildings, each with its own camera and its name on its tab,
+flags on their roofs, a steam aviso at the pier, and guards, street lamps and other looks to unlock.*
 
 **[`wol-fixes/madrid-homecity`](../wol-fixes/madrid-homecity/README.txt)** (JTMaston's request #156). It is only data and art: no
-key of ours is needed, and only the Spanish civilization changes. The Palacio Real stands for the Colonial Office, the Cuartel
-de la Montaña for the Torre del Oro, the twin hermitages of San Antonio de la Florida for the Cathedral, the Estación del
-Norte for the Manufacturing Plant and the Puerta de San Vicente for the Harbor.
+key of ours is needed, and only the Spanish civilization changes.
+
+| Tab | What it was | To unlock, besides a red and yellow bunting |
+|---|---|---|
+| Palacio Real | Colonial Office | Royal Guards |
+| Cuartel de la Montaña | Torre del Oro | Royal Guards; the look of the Cuartel de Monteleón |
+| Ermitas de San Antonio | Cathedral | Ermita de la Virgen del Puerto (left), Ermita de San Isidro (right); four sets of street lamps |
+| Puerta de San Vicente | Manufacturing Plant | |
+| Estación del Norte | Harbor | the looks of the Estación del Mediodía and the Estación de Delicias |
 
 - **Each camera shows its whole building** in the part of the screen that the Customize panel or the cards leave free,
-  in 16:9 and in 4:3.
-- **To unlock:** a red and yellow bunting for each building, the Ermita de la Virgen del Puerto (the left hermitage in brick
-  and slate) and the Ermita de San Isidro (the right one in white with tile roofs). Each works with or without the others.
+  in 16:9 and in 4:3. The station's shows both wings.
+- **Flags** hang from their poles, a little under the tip: large ones on the palace and the Cuartel, and ones half that size on the station's
+  two domes (JTMaston, 2026-12-27).
+- **Street lamps:** Madrid's own at first; Fernandinas, and those of Berlin, Saint Petersburg and Amsterdam to unlock. One set at a
+  time, in the whole city. The looks of a building also put each other out.
 - **A shipment's units** muster at the Cuartel and march past the gate to the aviso.
+- **The quays:** tall houses stand on both, make a street with the hermitages and the station, and those of the front quay are
+  turned to the gate, with planks on the river's side and closed crates before them (JTMaston). Every house, gate and rail a camera
+  can see from behind is closed there, and the ground goes on to the painted horizon.
+- **A Spanish city saved with Seville's props on** shows none of them: until 2026-12-27 its flags, sign and buntings
+  hung in the air, because the game puts a saved prop on the bone of the same name.
 
-![The five buildings of Madrid in Customize](media/madridHomeCity-wol.gif)
+![The buildings of Madrid in Customize](media/madridHomeCity-wol.gif)
 
-*In WoL (2026-12-26), Spanish, at twice the speed: Customize goes through its tabs. The full video also has the two looks,
-the morning light and a shipment of 3 settlers.* [Full video (MP4)](media/madridHomeCity-wol.mp4).
+*In WoL (2026-12-27), Spanish, at three times the speed: Customize goes through its tabs and unlocks the guards, two looks and
+the Fernandinas. The full video ends with a shipment of 3 settlers.* [Full video (MP4)](media/madridHomeCity-wol.mp4).
 
 ![Seville, the same screen without the pack](media/madridHomeCity-wol-control.gif)
 
 *Control: the same copy and screen without the pack.* [Full video (MP4)](media/madridHomeCity-wol-control.mp4).
 
-- **Tested in WoL (2026-12-26, single player):** the five cameras in both formats, afternoon and morning light, both looks
-  and a shipment's march to its arrival; 770 frames a second on the home city's page and 444 over a match. With the
-  first version, the same day: every bunting, and Colombia, which shares Seville's pieces, as before. Not tested: multiplayer.
-- The limits of a home city's models are in aoe3-blender-tools' `docs/game-formats.md`, "The pieces of a home city".
+- **Tested in WoL (2026-12-27, single player):** the five tabs in both formats; every look, lamp, guard and hermitage, and the
+  hermitages' bunting, unlocked one by one; afternoon and morning light; a city saved with Seville's props on, with this version
+  and with the one before (where they float); a shipment's march to the aviso; about 430 frames a second on the
+  home city's page. The other civilizations' entries in the data are as they were. Not tested: multiplayer.
+- The limits of a home city's models, and how its looks work, are in aoe3-blender-tools' `docs/game-formats.md`, "The pieces of a
+  home city".
 
 ### Aura rings
 
@@ -17033,6 +17496,42 @@ the mouse wheel. Asked for by the WoL team. It is the pack `wol-fixes/changelog-
 - **Status:** confirmed in the real WoL (2026-12-18, single player, UI) at 1920 × 1080 and 1024 × 768, with WoL 1.2.0e's text and
   with long test texts. The wheel was tested with simulated steps only, not with a real mouse.
 
+### The age-up windows in the new style
+
+The three windows where a player chooses how to age up, in the style of the new minimized interface: no outer container,
+opaque cards with round corners, bigger names, and the title and the buttons in containers of their own. Asked for by
+JTMaston (request #151). It is the pack `wol-fixes/age-up-ui`: three layouts and one picture, with no key.
+
+![The age-up windows with the pack](media/age-up-ui-wol.gif)
+
+*In WoL, with the pack:* the generic window (Canadians) with four candidates, the same civilization's revolution, the
+generic window with two, the native one (Mapuche) and the Asian one (Chinese).
+[Full video (MP4)](media/age-up-ui-wol.mp4).
+
+![The age-up windows without the pack](media/age-up-ui-wol-control.gif)
+
+*The same clicks without the pack:* WoL's windows of today. [Full video (MP4)](media/age-up-ui-wol-control.mp4).
+
+- **The edit:** `python wol-fixes/age-up-ui/apply_fix.py "<WoL folder>"` replaces `data\uipoliticianEuropeandlg.xml` (also the
+  revolution's window), `uipoliticianNativedlg.xml` and `uipoliticianAsiandlg.xml`, and adds `art\ui\ingame\uhc_ageup.ddt`.
+  [`MANUAL.md`](../wol-fixes/age-up-ui/MANUAL.md) says what changes in each.
+- **The names** use `TeamText` 16, the same letter as today's `ChatOutline` 12 and a third bigger. 64 of WoL's candidates have a
+  second line, the side they belong to ("James Wolfe", "» New England «"), which WoL's window leaves out up to 1920 x 1080;
+  the new one shows it.
+- **One to four candidates:** the game moves the generic window's cards, title and buttons to the middle. The buttons'
+  container hangs from `PoliticianDlg-TitleParent`, one of the pieces it moves, so it goes with them.
+- **A name of two lines** needs 43 pixels at 1024 x 768 and 1366 x 768: in a lower place the game leaves out the second
+  line. On a screen 768 pixels high a unit of the layout is one pixel, so `PoliticianDlg-Poli<n>Name` is at least 43 high.
+- **A revolution** fills the place of the name with its flag, so that place stays inside the card's ropes.
+- **The descriptions:** all the texts of WoL's 624 candidates fit, by calculation, from 1024 x 768 to 1920 x 1080. In WoL's
+  own Asian window 16 of them lose their end at 1024 x 768.
+- **A title for each civ or culture** is the key [`ageUpTitles`](#ageuptitles), with this pack or without it.
+- **With other packs:** apply it before `politician-ui`, which adds its icons to the same file. It shares no file with
+  `min-ui-revamp`. `culture-ui` still changes the green of the chosen card, not the containers.
+- **Status:** confirmed in WoL (2026-12-24, single player) at 1024 x 768, 1366 x 768 and 1920 x 1080: one to four candidates,
+  a revolution, choosing, accepting, cancelling, Escape, a wonder already built; with `min-ui-revamp` and with WoL's own
+  minimized interface, with `politician-ui`, and beside WoL's own `uhc.dll`. Not seen in game at 2560 x 1440. In English only.
+
 ### Five politicians in the European age-up
 
 JTMaston's #62 asks for up to five age-up choices, as in DE. The exe already holds five; WoL's European
@@ -17091,6 +17590,8 @@ Governor. [Full video (MP4)](media/fivePoliticians-wol.mp4). With WoL's four-pla
   Keep `Size4Politicians` the full width: the exe sizes the dialog with `Size1` to `Size3` for one to three
   politicians and with `Size4` for four or five (the compare chain at 0x81A069..0x81A099). So with four politicians in this
   file the fifth place stays empty at the right.
+- **With the pack [`age-up-ui`](#the-age-up-windows-in-the-new-style)** the places are others: `mockup/make_pack.py --five <folder>`
+  of the pack writes its generic window with five places. It was not tried in the game.
 - **Then:** a sixth obtainable politician is left out, never a crash.
 - **More than five:** not possible in data. The dialog keeps five entries (`+270h`, `+284h`, `+2ACh`
   arrays, the count at `+26Ch` compared with 5 at 0x8191FE and 0x81A82A) and binds five places by name
@@ -17217,7 +17718,7 @@ the code. Saved games were tested only where a section says so.
   `customRevolutionBanners`, `overhealHitpointBars`, `showGatherRate`, `abilitySlots`,
   `wonderPanelSkipAuras`, `explorerUnits`, `nativePreview`, `displayedRange`, `steadyHitpointBars`, `healHitpointBars`, `politicianPlacesFix`, `xsErrorLog`, `dataLint`,
   `dodgeSoundSet`, `criticalSoundSet`, `broadsideSoundSet`, `quickArrivalCards`, `inventoryBars`, `attackTypeIcons`,
-  `minUIStats`, `editorSearch`, `techGadgets`, `cultureUI`, `incomeRates`, and from the bug fixes `multiplierDecimals`,
+  `minUIStats`, `homeCityRename`, `editorSearch`, `techGadgets`, `cultureUI`, `incomeRates`, and from the bug fixes `multiplierDecimals`,
   `modelCacheLimit`, `dmgPartBoneFix` and `fastLastInLine`.
 - **Everything else changes the game state,** or a list every machine must agree on. A difference
   between players can desynchronize the game. Each section has a **Simulation** line.

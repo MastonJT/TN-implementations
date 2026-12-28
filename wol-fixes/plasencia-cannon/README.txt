@@ -52,11 +52,12 @@ by itself, blend makes him walk to the trail and back, and step round with the
 gun when it turns on the spot to aim. The key takes one line per unit, so another unit's line stays as it is. Without the key
 the unit still works: he is behind the trail at once when the gun moves.
 
-It also turns on groupKeepsPace for it: several guns chosen together walk on
-after an order without going round each other first, and one that is left behind
-hurries to its place while the others keep their pace. In tow their rows are
-farther apart, so that no mule walks in the gun before it. It changes how the
-unit moves, so in multiplayer every player needs it. modeCheer lets its gunner
+It also turns on groupKeepsPace for it: in tow, several guns chosen together
+walk on after an order without going round each other first, and one that is left
+behind hurries to its place while the others keep their pace. Their rows are
+farther apart too, so that no mule walks in the gun before it. In Bombard a group
+moves as the game's own cannons do. It changes how the unit moves, so in
+multiplayer every player needs it. modeCheer lets its gunner
 celebrate a battle won: without the key the game does not find his celebration.
 
 hitchBehind is what lets the gun stay still while it is hitched up, and while

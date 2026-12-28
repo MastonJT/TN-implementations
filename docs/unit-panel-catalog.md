@@ -176,6 +176,27 @@ leads from the exe's strings only, read on 2026-11-17, and nothing here says wha
 - Only `uiunitselection.xml` and `uiunitstatpanel3.xml` are named in the exe: no minimized files.
 - Strings `AttackROF`, `AbilityROF` and the format `%d/s<icon="(%d)(%s)">`.
 
+### 2.5 What the new minimized layout shows of each kind of unit (2026-12-27)
+
+With `minUILayout` and the pack `min-ui-revamp`. Checked in the game with one of each. What a kind lacks here, it lacks in
+every interface unless the last column says otherwise.
+
+| Selected | In the columns | In the corner, under the owner | Not shown (where the big UI has it) |
+|---|---|---|---|
+| Soldier, hero, ship | attacks | what it gathers or gives (`<economyColumns skip>`: the type `Military`) | |
+| Villager | attacks | what it gathers (`showGatherRate`) | |
+| Priest, or another unit with no `Military` tag | attacks, then what it gathers by itself in a free column | what finds no free column | |
+| Herd animal, hunt, tree, mine, bush, crate | Inventory: "58 / 300 Food" | | |
+| Mill, plantation, livestock pen | Inventory: "Infinite Food", "Gatherers 4 / 10" | | |
+| A building with a nursery count | Nursery: "6/10 Sheep" and its rate | | |
+| Factory, church, bank, sawmill, wonder | Autogather, or the action's name: "4.5/s Coin" | | |
+| Town Center, tower | attacks | | |
+| House, market, barracks | | | |
+| An enemy's building | only what the game itself shows of it | | |
+
+Still in no panel of the new layout: the poison, aura and overheal of a unit, a builder's rate, the experience to the next
+shipment, the houses built, the income per second and the faith of `min-ui`'s own packs.
+
 ## 3. Design
 
 **Built (2026-11-17), the first batch,** with these decisions of the user: the proposed layout (data-driven, so

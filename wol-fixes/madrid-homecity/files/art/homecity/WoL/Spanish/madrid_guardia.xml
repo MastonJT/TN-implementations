@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<animfile>
+  <definebone>Bip01 Prop1</definebone>
+  <definebone>bone_hat</definebone>
+  <definebone>bone_backpack</definebone>
+  <attachment>halberd
+    <component>halberd
+      <assetreference type="GrannyModel">
+        <file>units\infantry\halberdier\halberdier_1age_halberd</file>
+      </assetreference>
+    </component>
+    <anim>Idle
+      <component>halberd</component>
+    </anim>
+  </attachment>
+  <attachment>hat
+    <component>hat
+      <assetreference type="GrannyModel">
+        <file>WoL\units\infantry\halberdier\hat_1</file>
+      </assetreference>
+    </component>
+    <anim>Idle
+      <component>hat</component>
+    </anim>
+  </attachment>
+  <component>guardia
+    <assetreference type="GrannyModel">
+      <file>WoL\units\infantry\halberdier\halberdier_age3</file>
+      <replacetexture>
+        <from>WoL\units\infantry\halberdier\halberdier_age3</from>
+        <to>homecity\WoL\Spanish\madrid_guardia</to>
+      </replacetexture>
+    </assetreference>
+    <attach a="hat" frombone="bone_hat" tobone="HEAD" syncanims="0"/>
+    <attach a="halberd" frombone="bone_pike" tobone="Bip01 Prop1" syncanims="1"/>
+    <decal>
+      <effecttype>default</effecttype>
+      <texture isfakeshadow="1">shadows_selections\shadow_circle_32x32</texture>
+      <width>1.0</width>
+      <height>1.0</height>
+    </decal>
+  </component>
+  <anim>Idle
+    <assetreference type="GrannyAnim">
+      <file>animation_library\infantry\volley\pikemen_volley_idle</file>
+    </assetreference>
+    <component>guardia</component>
+  </anim>
+</animfile>

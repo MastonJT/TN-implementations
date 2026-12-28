@@ -8,8 +8,8 @@
   	<gadget name="uhcFrame-OrderRod3" type="gadget" transparent="" size1024="923 743 925 768" z="1" background="ui\ingame\uhc_panels" texturecoords="0.199219 0.0136719 0.204102 0.0722656"/>
   	<gadget name="uhcFrame-OrderRod2" type="gadget" transparent="" size1024="891 743 893 768" z="1" background="ui\ingame\uhc_panels" texturecoords="0.199219 0.0136719 0.204102 0.0722656"/>
   	<gadget name="uhcFrame-OrderRod1" type="gadget" transparent="" size1024="859 743 861 768" z="1" background="ui\ingame\uhc_panels" texturecoords="0.199219 0.0136719 0.204102 0.0722656"/>
-  	<gadget name="uhcFrame-GridBendTopRight" type="gadget" transparent="" size1024="1014 628 1024 641" z="2" background="ui\ingame\uhc_corners" texturecoords="0.796875 0.171875 0.921875 0.296875"/>
-  	<gadget name="uhcFrame-GridBendTopLeft" type="gadget" transparent="" size1024="822 628 832 641" z="2" background="ui\ingame\uhc_corners" texturecoords="0.640625 0.171875 0.765625 0.296875"/>
+  	<gadget name="uhcFrame-GridBendTopRight" type="gadget" transparent="" size1024="1014 628 1024 641" z="2" background="ui\ingame\uhc_corners" texturecoords="0.171875 0.484375 0.296875 0.609375"/>
+  	<gadget name="uhcFrame-GridBendTopLeft" type="gadget" transparent="" size1024="822 628 832 641" z="2" background="ui\ingame\uhc_corners" texturecoords="0.015625 0.484375 0.140625 0.609375"/>
   	<gadget name="uhcFrame-GridRightLow" type="gadget" transparent="" size1024="1019 685 1024 768" z="2" background="ui\ingame\uhc_panels" texturecoords="0.633789 0.111328 0.642578 0.220703"/>
   	<gadget name="uhcFrame-GridRight" type="gadget" transparent="" size1024="1019 641 1024 685" z="2" background="ui\ingame\uhc_panels" texturecoords="0.633789 0.0250901 0.642578 0.109375"/>
   	<gadget name="uhcFrame-GridLeftLow" type="gadget" transparent="" size1024="822 685 827 768" z="2" background="ui\ingame\uhc_panels" texturecoords="0 0.111328 0.00878906 0.220703"/>
@@ -169,37 +169,37 @@
     </gadget>
   </gadget>
   <gadget name="SocketPanel2" type="gadget" size1024="822 628 1024 768" hidden="" z="7">
-  	<gadget name="uhcFrame-SocketPanel2BendTopRight" type="gadget" transparent="" size1024="1014 628 1024 641" z="7" background="ui\ingame\uhc_corners" texturecoords="0.171875 0.328125 0.296875 0.453125"/>
-  	<gadget name="uhcFrame-SocketPanel2BendTopLeft" type="gadget" transparent="" size1024="822 628 832 641" z="7" background="ui\ingame\uhc_corners" texturecoords="0.015625 0.328125 0.140625 0.453125"/>
+  	<gadget name="uhcFrame-SocketPanel2BendTopRight" type="gadget" transparent="" size1024="1014 628 1024 641" z="7" background="ui\ingame\uhc_corners" texturecoords="0.484375 0.484375 0.609375 0.609375"/>
+  	<gadget name="uhcFrame-SocketPanel2BendTopLeft" type="gadget" transparent="" size1024="822 628 832 641" z="7" background="ui\ingame\uhc_corners" texturecoords="0.328125 0.484375 0.453125 0.609375"/>
   	<gadget name="uhcFrame-SocketPanel2A" type="gadget" transparent="" size1024="822 641 1024 768" z="7" background="ui\ingame\uhc_panels" texturecoords="0.359375 0.748339 0.680664 0.808438"/>
   	<gadget name="uhcFrame-SocketPanel2" type="gadget" transparent="" size1024="832 628 1014 641" z="7" background="ui\ingame\uhc_panels" texturecoords="0.37528 0.742188 0.664759 0.748339"/>
-    <gadget name="SocketPanel2-portrait" type="gadget" size1024="831 654 887 729" z="11">
+    <gadget name="SocketPanel2-portrait" type="gadget" size1024="831 659 887 734" z="11">
     </gadget>
-    <gadget name="SocketPanel2-textUnitLabel" z="13" type="formatText" background="" textfont="StatText" textcenterhoriz="" textcentervert="" textfontsize="12" textcolor="255 255 255" textjustifycenter="" size1024="827 633 1019 653">
+    <gadget name="SocketPanel2-textUnitLabel" z="13" type="formatText" background="" textfont="StatText" textcenterhoriz="" textcentervert="" textfontsize="12" textcolor="255 255 255" textjustifycenter="" size1024="827 637 1019 658">
     </gadget>
-    <gadget name="SocketPanel2-textDescription" z="13" type="formatText" background="" textfont="StatText" textcenterhoriz="" textfontsize="12" textcolor="255 255 255" textjustifycenter="" size1024="895 654 1017 763">
+    <gadget name="SocketPanel2-textDescription" z="13" type="formatText" background="" textfont="StatText" textcenterhoriz="" textfontsize="12" textcolor="255 255 255" textjustifycenter="" size1024="895 659 1017 763">
     </gadget>
   </gadget>
   <gadget name="TreasurePanel" type="gadget" size1024="822 628 1024 768" hidden="" z="7">
-  	<gadget name="uhcFrame-TreasurePanelBendTopRight" type="gadget" transparent="" size1024="1014 628 1024 641" z="7" background="ui\ingame\uhc_corners" texturecoords="0.171875 0.328125 0.296875 0.453125"/>
-  	<gadget name="uhcFrame-TreasurePanelBendTopLeft" type="gadget" transparent="" size1024="822 628 832 641" z="7" background="ui\ingame\uhc_corners" texturecoords="0.015625 0.328125 0.140625 0.453125"/>
+  	<gadget name="uhcFrame-TreasurePanelBendTopRight" type="gadget" transparent="" size1024="1014 628 1024 641" z="7" background="ui\ingame\uhc_corners" texturecoords="0.484375 0.484375 0.609375 0.609375"/>
+  	<gadget name="uhcFrame-TreasurePanelBendTopLeft" type="gadget" transparent="" size1024="822 628 832 641" z="7" background="ui\ingame\uhc_corners" texturecoords="0.328125 0.484375 0.453125 0.609375"/>
   	<gadget name="uhcFrame-TreasurePanelA" type="gadget" transparent="" size1024="822 641 1024 768" z="7" background="ui\ingame\uhc_panels" texturecoords="0.359375 0.748339 0.680664 0.808438"/>
   	<gadget name="uhcFrame-TreasurePanel" type="gadget" transparent="" size1024="832 628 1014 641" z="7" background="ui\ingame\uhc_panels" texturecoords="0.37528 0.742188 0.664759 0.748339"/>
-    <gadget name="TreasurePanel-portrait" type="gadget" size1024="831 654 887 729" z="11">
+    <gadget name="TreasurePanel-portrait" type="gadget" size1024="831 659 887 734" z="11">
     </gadget>
-    <gadget name="TreasurePanel-textUnitLabel" z="13" type="formatText" background="" textfont="StatText" textcenterhoriz="" textcentervert="" textfontsize="12" textcolor="255 255 255" textjustifycenter="" size1024="827 633 1019 653">
+    <gadget name="TreasurePanel-textUnitLabel" z="13" type="formatText" background="" textfont="StatText" textcenterhoriz="" textcentervert="" textfontsize="12" textcolor="255 255 255" textjustifycenter="" size1024="827 637 1019 658">
     </gadget>
     <gadget name="TreasurePanel-textTreasure" z="13" type="formatText" background="" textfont="AgeUpgradeMedium" textfontsize="17" textcolor="255 255 255" size1024="1100 0 1110 10">
     </gadget>
-    <gadget name="TreasurePanel-textTreasureItem" z="13" type="formatText" background="" textfont="StatText" textfontsize="12" textcolor="255 255 255" size1024="895 654 1017 684">
+    <gadget name="TreasurePanel-textTreasureItem" z="13" type="formatText" background="" textfont="StatText" textfontsize="12" textcolor="255 255 255" size1024="895 659 1017 689">
     </gadget>
-    <gadget name="TreasurePanel-textGuardian" z="13" type="formatText" background="" textfont="StatText" textfontsize="12" textcolor="255 255 255" size1024="895 684 1017 698">
+    <gadget name="TreasurePanel-textGuardian" z="13" type="formatText" background="" textfont="StatText" textfontsize="12" textcolor="255 255 255" size1024="895 689 1017 703">
     </gadget>
-    <gadget name="TreasurePanel-textGuard0" z="13" type="formatText" background="" textfont="StatText" textfontsize="12" textcolor="255 255 255" size1024="895 698 1017 712">
+    <gadget name="TreasurePanel-textGuard0" z="13" type="formatText" background="" textfont="StatText" textfontsize="12" textcolor="255 255 255" size1024="895 703 1017 717">
     </gadget>
-    <gadget name="TreasurePanel-textGuard1" z="13" type="formatText" background="" textfont="StatText" textfontsize="12" textcolor="255 255 255" size1024="895 712 1017 726">
+    <gadget name="TreasurePanel-textGuard1" z="13" type="formatText" background="" textfont="StatText" textfontsize="12" textcolor="255 255 255" size1024="895 717 1017 731">
     </gadget>
-    <gadget name="TreasurePanel-textGuard2" z="13" type="formatText" background="" textfont="StatText" textfontsize="12" textcolor="255 255 255" size1024="895 726 1017 740">
+    <gadget name="TreasurePanel-textGuard2" z="13" type="formatText" background="" textfont="StatText" textfontsize="12" textcolor="255 255 255" size1024="895 731 1017 745">
     </gadget>
   </gadget>
 </layout>

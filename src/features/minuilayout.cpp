@@ -5,8 +5,8 @@
 // - The map view fills the screen. Stock ends it at the top of the command panel (0x44FC12: screen height - the
 //   root gadget's top), so a panel narrower than the screen has a black strip beside it.
 // - With a gadget named uhcShipsRing, the edge of the flag, the gadgets uhcShipsBar0 to 4 are laid on it as five strips,
-//   clockwise from 12 o'clock, as far as the next shipment has come: the share of the stock bar shipsTimerFG
-//   (0x465A33), which has no picture in such a layout. They belong inside the stock bar's background shipsTimerBG,
+//   clockwise from 12 o'clock, as far as the next shipment has come, between the brass line and the dark one of the
+//   picture ui\uhc\ring: the share of the stock bar shipsTimerFG (0x465A33), which has no picture in such a layout. They belong inside the stock bar's background shipsTimerBG,
 //   which the game shows with a home city, and deletes when the player changes to the normal interface.
 // - With a gadget named uhcAgeBar (it may be off the screen), the age-up bar uimain-AgeAdvFG has the picture
 //   ui\uhc\age_1 to age_5 of the shown player's age. Stock cuts the bar to its share at every update: it takes the
@@ -25,9 +25,14 @@
 //   column's right, and go back when it empties. The game keeps the text on two invisible gadgets of the layout
 //   (chatOutputDisplayBorder-defaultLocation, -besideChatLocation), looked at whenever a line is written: they, the
 //   box, the history's frame and the lines that show already are moved, and only when the column appears or goes.
+// - With the key legacyMinUI, for the player to choose in the options menu: the layout's other arrangement, whose pieces
+//   are in the same files, hidden. Those of kLegacyPairs show in place of the ones they stand for, and each gadget of
+//   the game in kLegacyMoved goes where the layout has a gadget uhcLegacy-<its name>. All of it is undone, or done,
+//   at once when the choice changes, and when the player changes to the normal interface.
 // - The gadgets named on the cfg line (default unitselectionpanel and commandpanel2) are hidden while nothing is
 //   selected ([0x4051B6(game)+8] = 0), and the command panel also while no selected unit is the shown player's (it
-//   would be an empty strip: the game gives no buttons for another player's units or nature's), from Direct3D's Present like techGadgets, so also while paused. The key shows
+//   would be an empty strip: the game gives no buttons for another player's units or nature's; an empty native
+//   socket has nativePreview's), from Direct3D's Present like techGadgets, so also while paused. The key shows
 //   again only what it hid itself: a gadget the engine hides (a cinematic, the home city) stays hidden. The match
 //   screen shows the command panel again on every update (0x4543A1): that call is redirected.
 // - {uhcVillagerPop} and {uhcMilitaryPop}: the population of the shown player's units of type AbstractVillager
@@ -49,6 +54,7 @@
 #include "../features.h"
 #include "../generated/sites.h"
 #include "../log.h"
+#include "../menuoptions.h"
 #include "../patch.h"
 #include "../uigadgets.h"
 #include "../unitinfo.h"
@@ -56,6 +62,7 @@
 #include "../worldtick.h"
 
 extern "C" {
+bool __stdcall UhcNpChooserPreview(const char* unit);  // nativepreview.cpp: false with that key off
 void UhcMapViewInset();  // hooks/minuilayout_hooks.asm
 void UhcNoticePlace();
 bool __stdcall UhcMinLayoutOn();
@@ -97,6 +104,7 @@ using ProtoIsTypeFn = bool(__thiscall*)(const char* proto, std::int32_t type);
 using BStringAssignFn = void(__thiscall*)(wchar_t** self, const void* source, std::int32_t, std::int32_t);
 using BStringFromWideFn = void*(__thiscall*)(wchar_t** self, const wchar_t* text);
 using BStringFreeFn = void(__thiscall*)(wchar_t** self);
+using UpdateGadgetFn = void(__thiscall*)(void* manager, std::int32_t handle);
 using ShipmentShareFn = float(__thiscall*)(const char* player);  // 0 to 1, the stock bar's own share
 const auto kSelectionOfGame = reinterpret_cast<SelectionOfGameFn>(0x004051B6);
 const auto kUnitById = reinterpret_cast<UnitByIdFn>(0x0044CC6D);
@@ -105,6 +113,7 @@ const auto kProtoIsType = reinterpret_cast<ProtoIsTypeFn>(0x0044D7FA);
 const auto kBStringAssign = reinterpret_cast<BStringAssignFn>(0x00443BB8);
 const auto kBStringFromWide = reinterpret_cast<BStringFromWideFn>(0x00401A12);
 const auto kBStringFree = reinterpret_cast<BStringFreeFn>(0x004010CA);
+const auto kUpdateGadget = reinterpret_cast<UpdateGadgetFn>(uhc::sites::kGadgetUpdate.va);
 const auto kShipmentShare = reinterpret_cast<ShipmentShareFn>(0x00465A33);
 
 template <typename T>
@@ -120,7 +129,7 @@ struct Named {
   DWORD lastLookup = 0;
   bool looked = false;
   bool hiddenByKey = false;
-  bool ownOnly = false;  // the command panel: only with a unit of the shown player selected
+  bool ownOnly = false;  // the command panel: only with a unit of the shown player selected, or a previewed socket
 
   std::int32_t Resolve() {
     if (handle != 0 && uhc::ui::Gadget(handle, uhc::ui::kAnyGadget) != nullptr) {
@@ -190,6 +199,19 @@ bool OwnUnitSelected(const char* game, const char* selection) {
   return false;
 }
 
+// True if a selected unit gets nativePreview's read-only buttons in the command panel.
+bool PreviewSelected(const char* game, const char* selection) {
+  const char* entries = Field<const char*>(selection, 0x04);
+  const std::int32_t count = Field<std::int32_t>(selection, 0x08);
+  for (std::int32_t i = 0; entries != nullptr && i < count && i < kMaxUnits; ++i) {
+    const std::int32_t id = Field<std::int32_t>(entries + i * 12, 0x08);
+    if (id >= 0 && UhcNpChooserPreview(kUnitById(World(game), id))) {
+      return true;
+    }
+  }
+  return false;
+}
+
 void ApplySelection() {
   const char* game = Game();
   if (World(game) == nullptr || uhc::ui::Manager() == nullptr || !UhcMinLayoutOn()) {
@@ -197,7 +219,7 @@ void ApplySelection() {
   }
   const char* selection = kSelectionOfGame(game);
   const bool any = selection != nullptr && Field<std::int32_t>(selection, 0x08) > 0;
-  const bool own = any && OwnUnitSelected(game, selection);
+  const bool own = any && (OwnUnitSelected(game, selection) || PreviewSelected(game, selection));
   for (Named& gadget : g_gadgets) {
     const bool selected = gadget.ownOnly ? own : any;
     const std::int32_t handle = gadget.Resolve();
@@ -212,6 +234,8 @@ void ApplySelection() {
       gadget.hiddenByKey = false;
       if (state == 0) {
         uhc::ui::Show(handle, true);
+        // Stock updates a panel once a second, and only while it shows: until then this one would have no buttons.
+        kUpdateGadget(uhc::ui::Manager(), handle);
       }
     } else {
       continue;
@@ -466,9 +490,15 @@ void SetRect(std::int32_t handle, std::int32_t left, std::int32_t top, std::int3
 // The next shipment's bar on the flag's edge: five pieces, clockwise from the middle of the top, that together go round
 // it once, each as long as the share reaches into it. One with nothing to show stands outside the screen.
 void PlaceBar(const void* ring, float share) {
-  const std::int32_t left = Field<std::int32_t>(ring, 0x30), top = Field<std::int32_t>(ring, 0x34);
-  const std::int32_t right = Field<std::int32_t>(ring, 0x40), bottom = Field<std::int32_t>(ring, 0x44);
-  const std::int32_t edge = (std::max)((bottom - top + 4) / 9, 2);  // as thick as the edge of the picture ring
+  std::int32_t left = Field<std::int32_t>(ring, 0x30), top = Field<std::int32_t>(ring, 0x34);
+  std::int32_t right = Field<std::int32_t>(ring, 0x40), bottom = Field<std::int32_t>(ring, 0x44);
+  // The picture ring is 42 pixels tall: a brass line of 2, the green's groove, a dark line of 1; 8 in all.
+  const std::int32_t rim = (std::max)((bottom - top + 10) / 21, 1);
+  const std::int32_t edge = (std::max)((8 * (bottom - top) + 21) / 42 - rim - 1, 2);
+  left += rim;
+  top += rim;
+  right -= rim;
+  bottom -= rim;
   const std::int32_t middle = (left + right) / 2;
   const std::int32_t across = right - left - edge, down = bottom - top - edge;
   const std::int32_t length[kBarPieces] = {right - middle, down, across, down, middle - left - edge};
@@ -509,6 +539,112 @@ void ApplyShipments(const char* player, std::int32_t playerId) {
     uhc::Log(L"minUILayout: the shipments' bar runs (player %d, %.0f%% of the next one)", playerId, share * 100.0f);
   }
   PlaceBar(ring, share);
+}
+
+// legacyMinUI: the layout's other arrangement (off: the one the files show).
+bool g_legacy = false;
+struct Pair {
+  Named now, old;
+};
+struct Moved {
+  Named gadget, place;    // place: the hidden gadget uhcLegacy-<name>
+  std::int32_t home = 0;  // the handle whose own place x, y is
+  std::int32_t x = 0, y = 0;
+};
+std::vector<Pair> g_legacyPairs;
+std::vector<Moved> g_legacyMoved;
+std::vector<Named> g_legacyHolders;  // the resource panels, two per pair: as large as the arrangement that shows
+
+void NameLegacy() {
+  g_legacyPairs.push_back({{"uhcPopulation"}, {"uhcPopulationOld"}});
+  g_legacyPairs.push_back({{"uhcAgeBoard"}, {"uhcAgeBoardOld"}});
+  for (const char* kind : {"default", "advanced"}) {
+    for (const char* culture : {"Eur", "Asi", "Nat"}) {
+      const std::string panel = std::string("SettlerCountDialog-") + kind + "Panel" + culture + "Min";
+      for (const char* war : {"preGW", "postGW"}) {
+        const std::string end = std::string(1, kind[0]) + culture + war;
+        g_legacyPairs.push_back({{"uhcBarNew" + end}, {"uhcBarOld" + end}});
+        g_legacyHolders.push_back({panel + "-" + war});
+        g_legacyHolders.push_back({panel});
+      }
+    }
+  }
+  std::vector<std::string> names = {"unitselectionpanel", "uhcPowersMiddle", "uimain-homeCityToggle", "shipsTimerFG",
+                                    "shipsTimerBG", "shipsDisplay", "uimain-Score", "titleBarPanel-text2",
+                                    "uimain-AgeAdvBG", "uimain-AgeAdvFG", "idleVillagerBanner"};
+  for (int k = 0; k < 9; ++k) {
+    names.push_back("armyBanner-unfurled" + std::to_string(k));
+  }
+  for (const std::string& name : names) {
+    g_legacyMoved.push_back({{name}, {"uhcLegacy-" + name}});
+  }
+}
+
+// A gadget and its children, by pixels.
+void MoveTo(void* gadget, std::int32_t x, std::int32_t y) {
+  const Step step{0.0f, 0.0f, x - Field<std::int32_t>(gadget, 0x30), y - Field<std::int32_t>(gadget, 0x34)};
+  if (step.x != 0 || step.y != 0) {
+    VirtualAt<void(__thiscall*)(void*, const void*)>(gadget, 0x3C)(gadget, &step);
+  }
+}
+
+void ApplyLegacy() {
+  if (g_legacyMoved.empty()) {
+    return;
+  }
+  const bool layout = UhcMinLayoutOn();
+  const bool on = g_legacy && layout;
+  static bool used = false;
+  if (!on && !used) {
+    return;
+  }
+  used = on;
+  // Their own places first, all of them: some are inside another, and move with it.
+  for (Moved& moved : g_legacyMoved) {
+    const std::int32_t handle = moved.gadget.Resolve();
+    const void* gadget = uhc::ui::Gadget(handle, uhc::ui::kAnyGadget);
+    if (on && gadget != nullptr && moved.home != handle) {
+      moved.home = handle;
+      moved.x = Field<std::int32_t>(gadget, 0x30);
+      moved.y = Field<std::int32_t>(gadget, 0x34);
+    }
+  }
+  for (Moved& moved : g_legacyMoved) {
+    const std::int32_t handle = moved.gadget.Resolve();
+    void* gadget = uhc::ui::Gadget(handle, uhc::ui::kAnyGadget);
+    if (gadget == nullptr || moved.home != handle) {
+      continue;  // one made after the last move is in its own place
+    }
+    const void* place = on ? uhc::ui::Gadget(moved.place.Resolve(), uhc::ui::kAnyGadget) : nullptr;
+    if (place != nullptr) {
+      MoveTo(gadget, Field<std::int32_t>(place, 0x30), Field<std::int32_t>(place, 0x34));
+    } else {
+      MoveTo(gadget, moved.x, moved.y);
+    }
+  }
+  if (!layout) {
+    return;  // the rest belongs to the minimized interface, and went with it
+  }
+  for (std::size_t i = 0; i < g_legacyPairs.size(); ++i) {
+    Pair& pair = g_legacyPairs[i];
+    const std::int32_t show = (on ? pair.old : pair.now).Resolve(), hide = (on ? pair.now : pair.old).Resolve();
+    if (show == 0 || hide == 0) {
+      continue;
+    }
+    uhc::ui::Show(hide, false);
+    uhc::ui::Show(show, true);
+    const std::size_t holder = 2 * (i - 2);  // the first two pairs have none
+    const void* size = uhc::ui::Gadget(show, uhc::ui::kAnyGadget);
+    for (std::size_t k = holder; i >= 2 && size != nullptr && k < holder + 2; ++k) {
+      SetRect(g_legacyHolders[k].Resolve(), Field<std::int32_t>(size, 0x30), Field<std::int32_t>(size, 0x34),
+              Field<std::int32_t>(size, 0x40), Field<std::int32_t>(size, 0x44));
+    }
+  }
+}
+
+void OnLegacySwitch(bool on) {
+  g_legacy = on;
+  uhc::Log(L"legacyMinUI: %ls from the options menu", on ? L"on" : L"off");
 }
 
 // The filter button's pictures, again each time the game gives it another button set (0x5BE665 makes new drawables).
@@ -589,6 +725,9 @@ void ApplyBars() {
 }
 
 void BeforePresent() {
+  if (g_bars && World(Game()) != nullptr && uhc::ui::Manager() != nullptr) {
+    ApplyLegacy();
+  }
   ApplySelection();
   ApplyBars();
 }
@@ -721,7 +860,7 @@ Outcome ApplyMinUiLayout(const Config& config) {
     gadget.ownOnly = _stricmp(gadget.name.c_str(), kCommandPanel) == 0;
   }
   if (!ui::VerifyUiGadgets("minUILayout") || !ui::VerifyUiShow("minUILayout") ||
-      !VerifyAll("minUILayout", {&sites::kMapViewInset, &sites::kCommandPanelShow, &sites::kUiFindAnywhere,
+      !VerifyAll("minUILayout", {&sites::kMapViewInset, &sites::kCommandPanelShow, &sites::kGadgetUpdate, &sites::kUiFindAnywhere,
                                  &sites::kSelectionOfGame, &sites::kUnitById, &sites::kPlayerById, &sites::kIsA,
                                  &sites::kBStringAssign})) {
     return Outcome::kFailed;
@@ -758,6 +897,25 @@ Outcome ApplyMinUiLayout(const Config& config) {
   Log(L"minUILayout: with a gadget %hs in the layout: the map view fills the screen, and "
       L"%hs show only with a selection; {uhcVillagerPop} and {uhcMilitaryPop} added (interface only)",
       kMarker, names.c_str());
+  return Outcome::kApplied;
+}
+
+// legacyMinUI: minUILayout's other arrangement. It needs that key: with it off the choice does nothing.
+Outcome ApplyLegacyMinUi(const Config& config) {
+  if (config.First("legacyMinUI") == nullptr) {
+    return Outcome::kNotConfigured;
+  }
+  if (!g_bars || !g_present) {
+    Log(L"legacyMinUI: it needs minUILayout, which is not applied");
+    return Outcome::kFailed;
+  }
+  NameLegacy();
+  g_legacy = true;
+  const bool follows = FollowMenuSwitch("legacyMinUI", &OnLegacySwitch, &g_legacy);
+  Log(L"legacyMinUI: the resources beside the minimap, the population and the home city over them%ls",
+      !follows   ? L""
+      : g_legacy ? L"; on in the options menu"
+                 : L"; off in the options menu");
   return Outcome::kApplied;
 }
 

@@ -2445,13 +2445,14 @@ constexpr MenuSwitch kMenuSwitches[] = {
     {"displayedRange", L"OptionDisplayedRange", true},
     {"overlappingGroups", L"OptionOverlappingGroups", true},
     {"filledDecals", L"OptionFilledDecals", true},
+    {"legacyMinUI", L"OptionLegacyMinUI", true},
 };
 constexpr std::size_t kSwitchCount = sizeof(kMenuSwitches) / sizeof(kMenuSwitches[0]);
 
 constexpr std::int32_t kFlagInMatch = 0x40;  // the entry flag the screen asks for during a match (0xA41707)
 
 // Each switch's slot (-1: no entry) and its key's observer (FollowMenuSwitch).
-int g_switchSlots[kSwitchCount] = {-1, -1, -1, -1, -1, -1};
+int g_switchSlots[kSwitchCount] = {-1, -1, -1, -1, -1, -1, -1};
 void (*g_switchObservers[kSwitchCount])(bool) = {};
 
 constexpr std::uint32_t kSettingsKind = 0x24;  // [settings+24h]: 1 for the options settings (FUN_00518CC9)

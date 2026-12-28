@@ -61,6 +61,8 @@ healNonIdle-wol-control 3 22 2
 kbUnitSyscalls-wol 2 38 3
 kothBaseProtection-wol 0 20 2
 kothBaseProtection-wol-control 0 20 2
+legacyMinUI-wol 3 42 3.5 1008:58:0:40+1008:150:400:215+1008:500:0:622
+legacyMinUI-wol-control 3 42 3.5 1008:58:0:40+1008:150:400:215+1008:500:0:622
 lifespanAfterConstruction-wol 1 48 3
 lifespanAfterConstruction-wol-control 1 30 2
 lowHitpointHeal-wol 0 28 2.5
@@ -405,14 +407,14 @@ gatlingCamel-wol 2.5 27 3 800:400:80:80
 gatlingCamel-wol-control 0 22 2
 camelsMounted-wol 0 28 2.4 960:640:0:0
 camelsWalk-wol 0.5 23 1.95
-gatlingCamelDeployed-wol 1 22 2 800:400:80:80
+gatlingCamelDeployed-wol 0 24 2 800:400:80:80
 techGadgets-wol 0 12 1
 techGadgets-wol-control 0 12 1
 incomeRates-wol 0 24 2
 incomeRates-wol-control 0 24 2
 turretArc-wol-control 0 28 4 800:400:80:80
-turretArc-turn-gatling-wol 2 8 1 800:400:80:80
-turretArc-turn-zamburak-wol 2 9 1 800:400:80:80
+turretArc-turn-gatling-wol 0 7.8 1 800:400:80:80
+turretArc-turn-zamburak-wol 0 8.8 1 800:400:80:80
 turretArc-turn-wol-control 16 6 1 800:560:80:40
 editorAutosave-wol 18 36 3 800:640:0:0
 editorAutosave-wol-control 18 36 3 800:640:0:0
@@ -426,19 +428,20 @@ progressPie-wol 1 12 1 800:330:0:0
 progressPie-wol-control 1 12 1 800:330:0:0
 garrisonConvert-wol 0 14 1.5
 garrisonConvert-wol-control 0 14 1.5
-zamburakCannon-wol 0 24 2 800:400:80:80
-zamburakCannon-wol-control 0 24 2 800:400:80:80
-zamburakAlive-wol 0 24 2 960:640:0:0
+zamburakCannon-wol 0 26 2.2 800:400:80:80
+zamburakCannon-wol-control 5 32 2.7 800:400:80:80
+zamburakAlive-wol 0 43 3.6 960:640:0:0
 cultureUI-wol 9 12 1
 cultureUI-wol-control 9 12 1
 zamburakFuse-wol 0 11 1 800:400:80:80
-gatlingCamelAlive-wol 0 24 2 960:640:0:0
+zamburakReload-wol 0 11.8 1 600:300:170:110
+gatlingCamelAlive-wol 0 38.4 3.2 960:640:0:0
 perCivEffects-wol 16 12 1
 perCivEffects-wol-control 9 12 1
-turretArc-walk-zamburak-wol 0 17 1.5 800:400:80:80
-turretArc-walk-wol-control 0 13 1.25 800:400:80:80
-turretArc-walk-gatling-wol 1 23 2 800:400:80:80
-turretArc-smoke-zamburak-wol 4 12 1 800:400:80:80
+turretArc-walk-zamburak-wol 0.5 17 1.5
+turretArc-walk-wol-control 0.5 17 1.5
+turretArc-walk-gatling-wol 0.5 17 1.5
+turretArc-smoke-zamburak-wol 0 9.5 1 800:400:80:80
 damagePropagation-wol 2 24 2
 damagePropagation-wol-control 0 24 2
 handChargeRetarget-wol 11 10 1 800:480:80:120
@@ -517,16 +520,28 @@ passiveAbilities-stats-wol 0 22 2
 passiveAbilities-stats-wol-control 0 22 2
 passiveAbilities-rally-wol 8 14 1.5
 passiveAbilities-rally-wol-control 5 14 1.5
+movingAttack-archers 4.87 3.24 0.803 840:600:130:100
+movingAttack-archers-control 5.46 2.98 0.740 840:600:130:100
+movingAttack-wol 1.5 3.1 1 900:700:100:30
+movingAttack-wol-control 1.5 3.1 1 900:700:100:30
+landBroadside-wol 5 24 2
+landBroadside-wol-control 2 24 2
+broadsideMuzzleEffect-wol 0 11 1
+broadsideMuzzleEffect-wol-control 0 13 1
 movingAttack-wol 1.5 9 1 1000:620:200:120
 movingAttack-wol-control 1.5 9 1 1000:620:200:120
 landBroadside-wol 4 24 2
 landBroadside-wol-control 4 24 2
 broadsideMuzzleEffect-wol 9 12 1
 broadsideMuzzleEffect-wol-control 9 12 1
+homeCityRename-wol 3 25 2.2 800:450:300:180
+homeCityRename-wol-control 2 12 1.5
 lobbyDecks-wol 4 36 3
 lobbyDecks-wol-control 0 12 1.5
-minUILayout-wol 8 30 3 1008:58:600:40+1008:316:0:462+1008:206:458:916
-minUILayout-wol-control 8 30 3 1008:58:600:40+1008:316:0:462+1008:206:458:916
+minUILayout-wol 3 48 4 1008:58:600:40+1008:316:0:462+1008:206:458:916
+minUILayout-wol-control 3 42 3 1008:58:600:40+1008:316:0:462+1008:206:458:916
+age-up-ui-wol 0 45 3.75
+age-up-ui-wol-control 0 45 3.75
 towBend-wol 0.5 12 1
 towBend-wol-control 0.5 12 1
 towBend-aim-wol 5.8 14.5 1.25
@@ -537,8 +552,8 @@ armouredCannon-wol 0.5 21 1.8
 armouredCannon-wol-control 0.5 21 1.8
 groupKeepsPace-wol 0.5 12 1
 groupKeepsPace-wol-control 0.5 12 1
-attackOrderApproach-camels-wol 0 32 2.8
-attackOrderApproach-camels-wol-control 0 32 2.8
+attackOrderApproach-camels-wol 1 34 2.8
+attackOrderApproach-camels-wol-control 0 34 2.8
 towTurn-wol 0.5 12 1
 towTurn-wol-control 0.5 12 1
 hitchToMove-wol 1 10 1 800:534:40:20
@@ -549,5 +564,11 @@ fadeAttached-wol 0.8 13 1.1 800:534:160:0
 fadeAttached-wol-control 0.8 13 1.1 800:534:160:0
 groupKeepsPace-tow-wol 0.5 18 1.5
 groupKeepsPace-tow-wol-control 0.5 18 1.5
-madridHomeCity-wol 6 24 2
+madridHomeCity-wol 1 37 3
 madridHomeCity-wol-control 0 7 1
+cuetero-wol 5.5 18.5 1.9
+cuetero-wol-control 5.5 18.5 1.9
+fireLance-wol 5.5 18.5 1.9
+fireLance-wol-control 5.5 18.5 1.9
+groupKeepsPace-far-wol 0 15.5 1.5
+groupKeepsPace-far-wol-control 0 15.5 1.5

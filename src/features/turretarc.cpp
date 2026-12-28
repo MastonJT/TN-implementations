@@ -38,6 +38,7 @@
 #include <windows.h>
 
 #include <cctype>
+#include <algorithm>
 #include <cmath>
 #include <cstdlib>
 #include <cstdint>
@@ -133,8 +134,10 @@ struct AimFile {
     std::vector<std::string> bones;
     std::vector<float> data;  // [dir 2][phase][bone][7]
     std::vector<float> rise;  // optional "RISE" after TURN: [dir 2][k][bone][7], the pose at lift (k + 1) / riseSteps
+    std::vector<float> down;  // optional "DOWN" 0: [dir 2][point][k][bone][7], as the walk's
   };
   int riseSteps = 0;          // 0: the rise and the settling blend the clip's pose straight to the step's
+  int turnDownPoints = 0, turnDownK = 0;  // 0: it settles through the rise's poses
   bool hasTurn = false;
   float turnStep = 30.0f;     // degrees of turn per step (a step: both diagonal pairs once)
   float turnRise = 0.3f;      // seconds
@@ -150,6 +153,8 @@ struct AimFile {
     std::vector<std::string> bones;
     std::vector<float> data;  // [point][bone][7]
     std::vector<float> rise;  // [k][bone][7]: the pose at lift (k + 1) / walkK
+    std::vector<float> down;  // optional "DOWN" 1: [point][k][bone][7], lying down from that point of the step: the
+                              // pose at lift (k + 1) / walkDownK, k < walkDownK - 1 (over them, the step's own)
   };
   bool hasWalk = false;
   float walkStride = 1.4f;    // model units the ground runs back in one cycle
@@ -159,6 +164,7 @@ struct AimFile {
   float walkFrom = 0.6f;      // rising, the step shows from this lift on (the legs unfold first)
   int walkPoints = 0;
   int walkK = 0;
+  int walkDownPoints = 0, walkDownK = 0;  // 0: it settles through the rise's poses
   std::vector<std::string> walkClips;  // lower case
   WalkPart walkBody, walkGunner, walkGun;
   // optional, "STND": the turn standing, before the unit deploys toward a target its gun would not reach: the pace and
@@ -412,6 +418,43 @@ bool ReadAim(AimFile& aim) {
       aim.walkPoints = static_cast<int>(points);
       aim.walkK = static_cast<int>(k);
       aim.hasWalk = true;
+      continue;
+    }
+    if (std::memcmp(&b[at], "DOWN", 4) == 0) {
+      at += 4;
+      if (!need(16) || u32() != 1) {
+        return false;
+      }
+      const std::uint32_t which = u32(), points = u32(), k = u32();
+      if (which > 1 || !(which == 0 ? aim.hasTurn : aim.hasWalk) || points < 2 || points > 256 || k < 2 || k > 256) {
+        return false;
+      }
+      auto readDown = [&](std::vector<float>& to, std::size_t bones) {
+        const std::size_t floats = (which == 0 ? 2u : 1u) * static_cast<std::size_t>(points) * (k - 1) * bones * 7u;
+        if (!need(floats * 4)) {
+          return false;
+        }
+        to.resize(floats);
+        std::memcpy(to.data(), &b[at], floats * 4);
+        at += floats * 4;
+        return true;
+      };
+      if (which == 0) {
+        if (!readDown(aim.turnBody.down, aim.turnBody.bones.size()) ||
+            !readDown(aim.turnGunner.down, aim.turnGunner.bones.size())) {
+          return false;
+        }
+        aim.turnDownPoints = static_cast<int>(points);
+        aim.turnDownK = static_cast<int>(k);
+      } else {
+        if (!readDown(aim.walkBody.down, aim.walkBody.bones.size()) ||
+            !readDown(aim.walkGunner.down, aim.walkGunner.bones.size()) ||
+            !readDown(aim.walkGun.down, aim.walkGun.bones.size())) {
+          return false;
+        }
+        aim.walkDownPoints = static_cast<int>(points);
+        aim.walkDownK = static_cast<int>(k);
+      }
       continue;
     }
     const bool band = std::memcmp(&b[at], "BAND", 4) == 0, setl = std::memcmp(&b[at], "SETL", 4) == 0;
@@ -777,6 +820,9 @@ float ShownHeading(const Turn& sh, std::int32_t now, float* lift, float* phase =
   return sh.from + sh.by * k;
 }
 
+// The turn is over and the body settles (from the point of the step it stopped at).
+bool Settling(const Turn& sh, std::int32_t now) { return sh.start >= 0 && now - sh.start >= sh.ms - sh.settle; }
+
 // A deployed unit walking (the aim file's WALK): display state only, kept per unit in game time by the world tick from
 // the unit's position (the simulation moves it at its tactic's speed); the screen reads it.
 struct Walk {
@@ -791,6 +837,9 @@ struct Walk {
   bool shownSet = false;
   bool deployed = false;        // the body last sampled one of the walk's clips
   bool logged = false;          // for the log: this walk's start told
+  bool down = false;            // it stopped while it stepped: it settles from that point of its step (DOWN)
+  bool over = false;            // it began to walk during a shown turn: the walk shows, not the turn
+  float turnWay = 0.0f;         // the way gone during the turn shown now
 };
 std::unordered_map<std::int32_t, Walk> g_walks;  // unit ID -> its walk (the units of a type with a WALK section)
 std::int32_t g_walkScanMs = -1000000;
@@ -798,6 +847,41 @@ std::int32_t g_walkScanMs = -1000000;
 float WalkLift(const Walk& w) {
   const float x = w.ramp <= 0.0f ? 0.0f : w.ramp >= 1.0f ? 1.0f : w.ramp;
   return x * x * (3.0f - 2.0f * x);
+}
+
+// The ramp whose lift is `lift` (the inverse of WalkLift).
+float RampOf(float lift) {
+  return lift <= 0.0f ? 0.0f : lift >= 1.0f ? 1.0f : 0.5f - std::sin(std::asin(1.0f - 2.0f * lift) / 3.0f);
+}
+
+// What a unit's legs showed when another motion of its body took over: a turn begun while it still walked or turned, a
+// walk begun during a turn. The new motion starts from there, at the same height, instead of from the unit lying down
+// (seen as one frame on the ground). Display only.
+struct Carry {
+  std::int32_t start = -1;     // game ms
+  std::int32_t ms = 0;         // how long the old pose fades
+  bool walk = false;           // the old motion: a walk, else a turn
+  bool settling = false;
+  int dir = 0;                 // a turn's way
+  float phase = 0.0f, lift = 0.0f;
+};
+std::unordered_map<std::int32_t, Carry> g_carries;  // unit ID -> its last carry
+
+const Carry* CarryOf(std::int32_t id, std::int32_t now) {
+  const auto it = g_carries.find(id);
+  return it == g_carries.end() || now < it->second.start || now >= it->second.start + it->second.ms ? nullptr : &it->second;
+}
+
+float CarryShare(const Carry& c, std::int32_t now) {
+  return Smooth(static_cast<float>(now - c.start) / static_cast<float>(c.ms));
+}
+
+void StartCarry(std::int32_t id, const Carry& c) {
+  if (c.lift > 0.0f && c.ms > 0) {
+    g_carries[id] = c;
+  } else {
+    g_carries.erase(id);
+  }
 }
 
 const Walk* WalkOf(std::int32_t id) {
@@ -1319,11 +1403,95 @@ void Nlerp(const float* a, const float* b, float w, float* out) {
   }
 }
 
+// How much of a part's pose is shown over what the pose holds already: `share`; and, for the motion that fades out under
+// another (Carry), its bones the other does not move (`other` lacks them) let go as the other comes in.
+struct Mix {
+  float share = 1.0f;
+  const std::vector<int>* other = nullptr;
+  float fade = 0.0f;
+  float of(int bone) const {
+    return other != nullptr && std::find(other->begin(), other->end(), bone) == other->end() ? 1.0f - fade : share;
+  }
+};
+
+void Current(const GrannyTransform* tr, float* p, float* q) {
+  const float none[4] = {0.0f, 0.0f, 0.0f, 1.0f};
+  std::memcpy(p, (tr->flags & 1) != 0 ? tr->position : none, 3 * sizeof(float));
+  std::memcpy(q, (tr->flags & 2) != 0 ? tr->orientation : none, 4 * sizeof(float));
+}
+
+void Put(GrannyTransform* tr, const float* p, const float* q, float share) {
+  float cp[3], cq[4], out[4];
+  if (share < 1.0f) {
+    Current(tr, cp, cq);
+    Nlerp(cq, q, share, out);
+    for (int i = 0; i < 3; ++i) {
+      tr->position[i] = cp[i] + share * (p[i] - cp[i]);
+    }
+    std::memcpy(tr->orientation, out, sizeof out);
+  } else {
+    std::memcpy(tr->position, p, 3 * sizeof(float));
+    std::memcpy(tr->orientation, q, 4 * sizeof(float));
+  }
+  tr->flags |= 3;
+}
+
+// A part settling from where its step was: `step` the step's points [np][bone][7], `down` the poses on the way down from
+// `points` points of it [points][K - 1][bone][7]. From the step's own pose (lift 1) to the clip's (0), so a hoof on the
+// ground stays there and one in the air comes down.
+void PoseDown(void* pose, int first, int end, const std::vector<int>& bones, const float* step, int np, const float* down,
+              int points, int K, float phase, float lift, const Mix& mix) {
+  const std::size_t nb = bones.size();
+  auto row = [&](const float* table, int n, std::size_t stride, std::size_t offset, std::size_t b, float* p, float* q) {
+    const float f = phase * static_cast<float>(n);
+    const int i0 = static_cast<int>(f);
+    const float w = f - static_cast<float>(i0);
+    const float* a = &table[(static_cast<std::size_t>(i0 % n) * stride + offset + b) * 7];
+    const float* c = &table[(static_cast<std::size_t>((i0 + 1) % n) * stride + offset + b) * 7];
+    for (int i = 0; i < 3; ++i) {
+      p[i] = a[i] + w * (c[i] - a[i]);
+    }
+    Nlerp(a + 3, c + 3, w, q);
+  };
+  const float x = lift * static_cast<float>(K);
+  const int k = (std::min)(static_cast<int>(x), K - 1);
+  const float w = x - static_cast<float>(k);
+  for (std::size_t b = 0; b < nb; ++b) {
+    GrannyTransform* tr = bones[b] < first || bones[b] >= end ? nullptr : g_localTransform(pose, bones[b]);
+    if (tr == nullptr) {
+      continue;
+    }
+    float lp[3], lq[4], hp[3], hq[4], q[4];
+    if (k == 0) {
+      Current(tr, lp, lq);
+    } else {
+      row(down, points, static_cast<std::size_t>(K - 1) * nb, static_cast<std::size_t>(k - 1) * nb, b, lp, lq);
+    }
+    if (k == K - 1) {
+      row(step, np, nb, 0, b, hp, hq);
+    } else {
+      row(down, points, static_cast<std::size_t>(K - 1) * nb, static_cast<std::size_t>(k) * nb, b, hp, hq);
+    }
+    for (int i = 0; i < 3; ++i) {
+      lp[i] += w * (hp[i] - lp[i]);
+    }
+    Nlerp(lq, hq, w, q);
+    Put(tr, lp, q, mix.of(bones[b]));
+  }
+}
+
 void PoseTurnPart(void* pose, int first, int end, const AimFile& aim, const AimFile::TurnPart& part,
-                  const std::vector<int>& bones, int dir, float phase, float lift, bool standing) {
+                  const std::vector<int>& bones, int dir, float phase, float lift, bool standing, bool settling = false,
+                  const Mix& mix = {}) {
   const int np = standing ? aim.standPhases : aim.turnPhases;
   const std::size_t nb = part.bones.size();
   if (np < 2 || nb == 0 || bones.size() != nb || lift <= 0.0f) {
+    return;
+  }
+  if (settling && lift < 1.0f && !standing && aim.turnDownK > 1) {
+    const std::size_t down = static_cast<std::size_t>(aim.turnDownPoints) * (aim.turnDownK - 1) * nb * 7;
+    PoseDown(pose, first, end, bones, &part.data[static_cast<std::size_t>(dir) * np * nb * 7], np, &part.down[dir * down],
+             aim.turnDownPoints, aim.turnDownK, phase, lift, mix);
     return;
   }
   const float fp = phase * static_cast<float>(np);
@@ -1400,9 +1568,7 @@ void PoseTurnPart(void* pose, int first, int end, const AimFile& aim, const AimF
         oq[i] /= len;
       }
     }
-    std::memcpy(tr->position, op, sizeof op);
-    std::memcpy(tr->orientation, oq, sizeof oq);
-    tr->flags |= 3;
+    Put(tr, op, oq, mix.of(bone));
   }
 }
 
@@ -1410,11 +1576,16 @@ void PoseTurnPart(void* pose, int first, int end, const AimFile& aim, const AimF
 // settling, the part's rise poses (from the clip's) and a share of the point's offset from point 0 (rising: none until
 // walkFrom, all at 1, so the legs unfold before they step; settling: the lift's, so the stride folds over the settle).
 void PoseWalkPart(void* pose, int first, int end, const AimFile& aim, const AimFile::WalkPart& part,
-                  const std::vector<int>& bones, float phase, float lift, bool settling) {
+                  const std::vector<int>& bones, float phase, float lift, bool settling, const Mix& mix = {}) {
   const int np = aim.walkPoints, K = aim.walkK;
   const std::size_t nb = part.bones.size();
   if (np < 2 || K < 1 || nb == 0 || bones.size() != nb || lift <= 0.0f ||
       part.data.size() != static_cast<std::size_t>(np) * nb * 7 || part.rise.size() != static_cast<std::size_t>(K) * nb * 7) {
+    return;
+  }
+  if (settling && lift < 1.0f && aim.walkDownK > 1) {
+    PoseDown(pose, first, end, bones, part.data.data(), np, part.down.data(), aim.walkDownPoints, aim.walkDownK, phase,
+             lift, mix);
     return;
   }
   const float fp = phase * static_cast<float>(np);
@@ -1483,9 +1654,24 @@ void PoseWalkPart(void* pose, int first, int end, const AimFile& aim, const AimF
         oq[i] /= len;
       }
     }
-    std::memcpy(tr->position, op, sizeof op);
-    std::memcpy(tr->orientation, oq, sizeof oq);
-    tr->flags |= 3;
+    Put(tr, op, oq, mix.of(bone));
+  }
+}
+
+// The walk settles through its DOWN poses from the point it stopped at; without them, as before, by the way it stands.
+bool WalkSettles(const Walk& w, const AimFile& aim) { return aim.walkDownK > 1 ? w.down : !w.moving; }
+
+// The part's pose of the motion that fades out (Carry) under one that moves `other`'s bones, `fade` of the way in.
+void PoseCarry(void* pose, int first, int end, const AimFile& aim, const BoneMap& m, Role role, const Carry& c,
+               const std::vector<int>& other, float fade) {
+  const Mix mix{1.0f, &other, fade};
+  const bool body = role == Role::kBody;
+  if (c.walk) {
+    PoseWalkPart(pose, first, end, aim, body ? aim.walkBody : role == Role::kGun ? aim.walkGun : aim.walkGunner,
+                 body ? m.walkBody : role == Role::kGun ? m.walkGun : m.walkGunner, c.phase, c.lift, c.settling, mix);
+  } else if (role != Role::kGun) {
+    PoseTurnPart(pose, first, end, aim, body ? aim.turnBody : aim.turnGunner, body ? m.turnBody : m.turnGunner, c.dir,
+                 c.phase, c.lift, false, c.settling, mix);
   }
 }
 
@@ -1526,7 +1712,9 @@ void AfterSample(void* instance, int first, int count, void* pose) {
   const float rest = HomeOf(sh.aim);
   const std::int32_t gameNow = Now(world);
   const Turn* bodyTurn = TurnOf(sh.unitId);
-  const bool turning = bodyTurn != nullptr && Turning(*bodyTurn, gameNow);  // the body turns on screen: the gun rests
+  const Walk* walk = WalkOf(sh.unitId);
+  // the body turns on screen (the gun rests), unless the unit walked off meanwhile
+  const bool turning = bodyTurn != nullptr && Turning(*bodyTurn, gameNow) && (walk == nullptr || !walk->over);
   const float target =
       (!turning && !sh.home && sh.aimedAt >= 0 && gameNow - sh.aimedAt <= kAimHoldMs) ? sh.gameYaw : rest;
   LARGE_INTEGER now;
@@ -1567,6 +1755,27 @@ void AfterSample(void* instance, int first, int count, void* pose) {
   const void* skeleton = SkeletonOf(instance);
   const BoneMap& m = BonesFor(sh.aim, skeleton);
   const int end = first + count;
+  const AimFile& a = g_aims[sh.aim];
+  const Carry* carry = CarryOf(sh.unitId, gameNow);  // the motion this one took over from
+  const float share = carry == nullptr ? 1.0f : CarryShare(*carry, gameNow);
+  // the walk shows on the deployed idle, the shot and the reload; once it stops, on whatever plays next (it limbers, it
+  // dies) until the unit is down
+  auto walks = [&](const char* clip) {
+    return walk != nullptr && !turning && (IsWalkClip(a, clip) || (walk->ramp > 0.0f && !walk->moving));
+  };
+  auto turnLift = [&](const char* clip, float clock, float* phase, bool* settling) {
+    float lift = 0.0f;
+    ShownHeading(*bodyTurn, gameNow, &lift, phase);
+    *settling = Settling(*bodyTurn, gameNow);
+    if (carry != nullptr) {
+      lift = carry->lift + (1.0f - carry->lift) * lift;
+    }
+    if (IsDeathClip(clip)) {  // killed while it turns: it goes down as its death begins
+      lift = a.turnSettle > 0.0f ? lift * (1.0f - Smooth(clock / a.turnSettle)) : 0.0f;
+      *settling = *settling || gameNow - bodyTurn->start >= bodyTurn->rise;
+    }
+    return lift;
+  };
   switch (found->second.role) {
     case Role::kGun: {
       if (m.gun >= first && m.gun < end && turn != 0.0f) {
@@ -1578,11 +1787,15 @@ void AfterSample(void* instance, int first, int count, void* pose) {
           m.launchParent < end && m.gun >= 0 && ParentOf(skeleton, m.launchParent) == m.gun) {
         AimLaunchBone(pose, m.launchParent, m.launch, ahead);
       }
-      const Walk* wk = WalkOf(sh.unitId);
       float clock = 0.0f;
-      if (wk != nullptr && !turning && !m.walkGun.empty() && IsWalkClip(g_aims[sh.aim], PlayingClip(instance, &clock))) {
-        PoseWalkPart(pose, first, end, g_aims[sh.aim], g_aims[sh.aim].walkGun, m.walkGun,
-                     WalkPhase(*wk, g_aims[sh.aim]), WalkLift(*wk), !wk->moving);
+      static const std::vector<int> kNone;
+      const bool on = !m.walkGun.empty() && walks(PlayingClip(instance, &clock));
+      if (carry != nullptr && carry->walk && !m.walkGun.empty()) {
+        PoseCarry(pose, first, end, a, m, Role::kGun, *carry, on ? m.walkGun : kNone, share);
+      }
+      if (on) {
+        PoseWalkPart(pose, first, end, a, a.walkGun, m.walkGun, WalkPhase(*walk, a), WalkLift(*walk), WalkSettles(*walk, a),
+                     Mix{share});
       }
       break;
     }
@@ -1590,16 +1803,18 @@ void AfterSample(void* instance, int first, int count, void* pose) {
       // the turn beyond the arc: the model shows the heading of the shown turn, the simulation's being ahead of it
       const char* unit = turning ? UnitById(world, sh.unitId) : nullptr;
       if (unit != nullptr) {
-        float lift = 0.0f, phase = 0.0f;
-        const float shown = ShownHeading(*bodyTurn, gameNow, &lift, &phase);
-        float bodyClock = 0.0f;
-        if (IsDeathClip(PlayingClip(instance, &bodyClock))) {
-          lift = 0.0f;  // killed while it turns: its death plays as it is, only the heading still eases round
-        }
+        float phase = 0.0f, bodyClock = 0.0f;
+        bool settling = false;
+        const float shown = ShownHeading(*bodyTurn, gameNow, nullptr);
+        const char* clip = PlayingClip(instance, &bodyClock);
+        const float lift = turnLift(clip, bodyClock, &phase, &settling);
         const bool standing = bodyTurn->deploy != nullptr;
-        const AimFile& a = g_aims[sh.aim];
-        PoseTurnPart(pose, first, end, a, standing ? a.standBody : a.turnBody, standing ? m.standBody : m.turnBody,
-                     bodyTurn->by < 0.0f, phase, lift, standing);
+        const std::vector<int>& bones = standing ? m.standBody : m.turnBody;
+        if (carry != nullptr) {
+          PoseCarry(pose, first, end, a, m, Role::kBody, *carry, bones, share);
+        }
+        PoseTurnPart(pose, first, end, a, standing ? a.standBody : a.turnBody, bones, bodyTurn->by < 0.0f, phase, lift,
+                     standing, settling, Mix{share});
         if (m.root >= first && m.root < end) {
           const float sim = HeadingOf(reinterpret_cast<const float*>(unit + 0x20));
           const float fix = Wrap(shown - sim);
@@ -1613,14 +1828,16 @@ void AfterSample(void* instance, int first, int count, void* pose) {
       if (unit == nullptr) {
         auto w = g_walks.find(sh.unitId);
         float clock = 0.0f;
-        const bool on = w != g_walks.end() && IsWalkClip(g_aims[sh.aim], PlayingClip(instance, &clock));
+        const char* clip = PlayingClip(instance, &clock);
         if (w != g_walks.end()) {
-          w->second.deployed = on;
+          w->second.deployed = IsWalkClip(a, clip);
         }
-        if (on) {
-          const Walk& wk = w->second;
-          PoseWalkPart(pose, first, end, g_aims[sh.aim], g_aims[sh.aim].walkBody, m.walkBody,
-                       WalkPhase(wk, g_aims[sh.aim]), WalkLift(wk), !wk.moving);
+        if (walks(clip)) {
+          if (carry != nullptr) {
+            PoseCarry(pose, first, end, a, m, Role::kBody, *carry, m.walkBody, share);
+          }
+          PoseWalkPart(pose, first, end, a, a.walkBody, m.walkBody, WalkPhase(*walk, a), WalkLift(*walk),
+                       WalkSettles(*walk, a), Mix{share});
         }
         const char* u = w == g_walks.end() ? nullptr : UnitById(world, sh.unitId);
         if (u != nullptr && w->second.shownSet && m.root >= first && m.root < end) {
@@ -1645,18 +1862,24 @@ void AfterSample(void* instance, int first, int count, void* pose) {
         }
         PoseGunner(pose, end, g_aims[sh.aim], m, clip, clock, modelYaw, sh.dir, sh.settle);
       }
-      const Walk* wk = WalkOf(sh.unitId);
-      if (wk != nullptr && !turning && IsWalkClip(g_aims[sh.aim], clip)) {  // he walks beside it, pushing
-        PoseWalkPart(pose, first, end, g_aims[sh.aim], g_aims[sh.aim].walkGunner, m.walkGunner,
-                     WalkPhase(*wk, g_aims[sh.aim]), WalkLift(*wk), !wk->moving);
+      if (walks(clip)) {  // he walks beside it, pushing
+        if (carry != nullptr) {
+          PoseCarry(pose, first, end, a, m, Role::kGunner, *carry, m.walkGunner, share);
+        }
+        PoseWalkPart(pose, first, end, a, a.walkGunner, m.walkGunner, WalkPhase(*walk, a), WalkLift(*walk),
+                     WalkSettles(*walk, a), Mix{share});
       }
-      if (turning && !IsDeathClip(clip)) {  // he steps round with the body
-        float lift = 0.0f, phase = 0.0f;
-        ShownHeading(*bodyTurn, gameNow, &lift, &phase);
+      if (turning) {  // he steps round with the body
+        float phase = 0.0f;
+        bool settling = false;
+        const float lift = turnLift(clip, clock, &phase, &settling);
         const bool standing = bodyTurn->deploy != nullptr;
-        const AimFile& a = g_aims[sh.aim];
-        PoseTurnPart(pose, first, end, a, standing ? a.standGunner : a.turnGunner,
-                     standing ? m.standGunner : m.turnGunner, bodyTurn->by < 0.0f, phase, lift, standing);
+        const std::vector<int>& bones = standing ? m.standGunner : m.turnGunner;
+        if (carry != nullptr) {
+          PoseCarry(pose, first, end, a, m, Role::kGunner, *carry, bones, share);
+        }
+        PoseTurnPart(pose, first, end, a, standing ? a.standGunner : a.turnGunner, bones, bodyTurn->by < 0.0f, phase, lift,
+                     standing, settling, Mix{share});
       }
       break;
     }
@@ -1675,8 +1898,26 @@ void StartTurn(const char* unit, std::int32_t id, int aim, float by) {
   if (under && std::fabs(Wrap(to - (sh.from + sh.by))) < 3.0f) {
     return;
   }
-  const float from = under ? ShownHeading(sh, now, nullptr) : heading;
+  Carry was;
+  const float from = under ? ShownHeading(sh, now, &was.lift, &was.phase) : heading;
+  was.start = now;
+  was.settling = Settling(sh, now);
+  was.dir = sh.by < 0.0f;
+  const auto walked = g_walks.find(id);
+  if (walked != g_walks.end() && (!under || walked->second.over)) {  // it still stands from its walk
+    was.walk = true;
+    was.settling = WalkSettles(walked->second, g_aims[aim]);
+    was.lift = WalkLift(walked->second);
+    was.phase = WalkPhase(walked->second, g_aims[aim]);
+  }
   sh = TurnFor(aim, from, Wrap(to - from), now);
+  was.ms = sh.rise;
+  StartCarry(id, was);
+  if (walked != g_walks.end()) {
+    Walk& w = walked->second;
+    w.ramp = w.dist = w.turnWay = 0.0f;
+    w.down = w.over = false;
+  }
   g_uhcTurnCount = static_cast<std::int32_t>(g_turns.size());
   if (g_log && g_logLines < kMaxLogLines) {
     ++g_logLines;
@@ -1817,6 +2058,7 @@ void TickCourses(char* world, std::int32_t now) {
 }
 
 // The deployed walk's state of each unit of a type with a WALK section, from its position (display only).
+constexpr float kWalksOff = 0.25f;          // metres gone during a shown turn: the unit was ordered off
 constexpr float kMountedRate = 360.0f;      // degrees a second the shown heading follows a mounted unit's
 constexpr std::int32_t kWalkScanMs = 1000;  // new units of those types are found this often (game time)
 
@@ -1867,21 +2109,47 @@ void TickWalks(char* world, std::int32_t now) {
       continue;
     }
     w.moving = d > 1e-4f && d < 5.0f && w.deployed;  // a jump (a teleport) is not a walk
-    if (w.moving) {
+    const Turn* turn = TurnOf(it->first);
+    const bool turning = turn != nullptr && Turning(*turn, now);
+    if (!turning) {
+      w.over = false;
+      w.turnWay = 0.0f;
+    } else if (w.moving && !w.over && (w.turnWay += d) > kWalksOff) {  // ordered off while it turns: it walks from there
+      Carry was;
+      ShownHeading(*turn, now, &was.lift, &was.phase);
+      was.start = now;
+      was.ms = static_cast<std::int32_t>(a.walkRise * 1000.0f + 0.5f);
+      was.settling = Settling(*turn, now);
+      was.dir = turn->by < 0.0f;
+      StartCarry(it->first, was);
+      w.over = true;
+      w.ramp = RampOf(was.lift);
+      w.dist = 0.0f;
+      w.down = false;
+    }
+    const bool down = a.walkDownK > 1;
+    if (turning && !w.over) {  // the turn shows: the walk begins after it
+      w.ramp = w.dist = 0.0f;
+      w.down = false;
+    } else if (w.moving) {
       w.ramp = a.walkRise > 0.0f ? std::fmin(1.0f, w.ramp + dt / a.walkRise) : 1.0f;
-      if (WalkLift(w) >= a.walkFrom) {
+      if (w.ramp >= 1.0f) {
+        w.down = false;
+      }
+      if (down ? w.ramp >= 1.0f : WalkLift(w) >= a.walkFrom) {
         w.dist += d;   // the step counts the way gone once the legs have unfolded
       }
     } else {
+      w.down = w.down || w.ramp >= 1.0f;  // from its step; stopped as it rises, it goes back as it came
       w.ramp = a.walkSettle > 0.0f ? std::fmax(0.0f, w.ramp - dt / a.walkSettle) : 0.0f;
       if (w.ramp <= 0.0f) {
         w.dist = 0.0f;
+        w.down = false;
       }
     }
     // the shown heading: the turn's while it turns; deployed, it follows the simulation's at the walk's rate
     const float sim = HeadingOf(reinterpret_cast<const float*>(unit + 0x20));
-    const Turn* turn = TurnOf(it->first);
-    if (turn != nullptr && Turning(*turn, now)) {
+    if (turning && !w.over) {
       w.shown = ShownHeading(*turn, now, nullptr);
       w.shownSet = true;
     } else if (!w.shownSet || d >= 5.0f) {
@@ -1949,6 +2217,9 @@ void Tick(char* world, std::int32_t) {
     }
     MapInstances(unit, it->second.aim);
     ++it;
+  }
+  for (auto it = g_carries.begin(); it != g_carries.end();) {
+    it = CarryOf(it->first, now) == nullptr ? g_carries.erase(it) : std::next(it);
   }
   for (auto it = g_turns.begin(); it != g_turns.end();) {  // simulation state: by game time and unit only
     // ended, the unit gone, from another game (a game time before its start), or the tactic change it leads to dropped
@@ -2380,6 +2651,9 @@ Outcome ApplyTurretArc(const Config& config) {
       if (aim.riseSteps > 0) {
         Log(L"turretArc: %hs: it rises and settles through %d poses", aim.proto.c_str(), aim.riseSteps);
       }
+      if (aim.turnDownK > 1) {
+        Log(L"turretArc: %hs: it settles from %d points of its step", aim.proto.c_str(), aim.turnDownPoints);
+      }
     }
     if (aim.hasStand) {
       Log(L"turretArc: %hs: before it deploys toward a target beyond its gun it turns standing, %.0f degrees a second in "
@@ -2394,6 +2668,9 @@ Outcome ApplyTurretArc(const Config& config) {
           static_cast<unsigned>(aim.walkBody.bones.size()), static_cast<unsigned>(aim.walkGunner.bones.size()),
           static_cast<unsigned>(aim.walkGun.bones.size()), static_cast<double>(aim.walkRate),
           static_cast<double>(aim.walkSettle), static_cast<unsigned>(aim.walkClips.size()));
+      if (aim.walkDownK > 1) {
+        Log(L"turretArc: %hs: walking, it lies down from %d points of its step", aim.proto.c_str(), aim.walkDownPoints);
+      }
     }
     g_aims.push_back(std::move(aim));
   }

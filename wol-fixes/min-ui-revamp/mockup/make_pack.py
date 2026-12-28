@@ -38,8 +38,8 @@ def main():
     from core.pngio import read_png
     from aoe3game import ddt
     sys.path.insert(0, HERE)
-    from make_layout import SIZES
-    version = list(SIZES)[-1]
+    from make_layout import groove
+    version = "F"                     # with the pieces of the legacy version, L, in the same files
     out = tempfile.mkdtemp(prefix="min-ui-revamp-")
     try:
         r = subprocess.run([sys.executable, "-I", "-X", "utf8", os.path.join(HERE, "make_layout.py"), "--tools", a.tools, "--game", a.game, "--out", out])
@@ -73,14 +73,9 @@ def main():
             whole[:, x1:x2] = np.dstack([resize(bar[:, :, :3], 64, x2 - x1), resize(np.repeat(bar[:, :, 3:], 3, 2), 64, x2 - x1)[:, :, :1]])
             whole[:, :x1], whole[:, x2:] = whole[:, x1:x1 + 1], whole[:, x2 - 1:x2]
             pictures[f"ui/uhc/age_{k}.ddt"] = np.clip(whole + .5, 0, 255).astype(np.uint8)
-        # the shipments' bar: the dark edge over the flag's (8 of 112 x 72, as in the mock-up). The green of its pieces is among the others
-        h, w = 64, 128
-        y, x = np.mgrid[0:h, 0:w] + .5
-        inside = np.minimum(np.minimum(x, w - x) - 8 / 112 * w, np.minimum(y, h - y) - 8 / 72 * h)
-        ring = np.zeros((h, w, 4), np.uint8)
-        ring[:, :, :3] = (18, 10, 8)
-        ring[:, :, 3] = np.clip(.5 - inside, 0, 1) * 255
-        pictures["ui/uhc/ring.ddt"] = ring
+        # the shipments' bar without its green (that is among the others): 64 x 42 on a 1920 x 1080 screen, each pixel as large as the texture has it
+        ring = groove(64, 42)
+        pictures["ui/uhc/ring.ddt"] = ring[(np.arange(64) * 42 // 64)][:, np.arange(128) // 2]
         for name in ("patrol", "guard"):
             pictures[f"ui/command/command_{name}.ddt"] = png(os.path.join(HERE, "samples", f"orderwide_command_{name}.png"))
         art = os.path.join(PACK, "art")

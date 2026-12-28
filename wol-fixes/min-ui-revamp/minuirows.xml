@@ -27,7 +27,18 @@
        rangeIcon, areaIcon, rofIcon, projectilesIcon   the traits' pictures (without the last two, no such trait);
                      rofTip, projectilesTip, tipParentheses, multiplierZeros, projectiles, abilities: as in
                      <bigPanelRows>
-       rods          gadgets that show only while the unit has an attack: the lines between the columns
+       ownNames      an attack with this name has it as its title: "Anti Ship" does siege damage, but not to buildings
+       rods          gadgets that show only while a column is in use: the lines between the columns
+     <economyColumns gadget="...%d" lines="4">: what the unit holds, what it makes and what it gathers by itself, each in
+       a column that its attacks leave free, from the first. The title goes in <gadget N>Name
+       (or, too long, in <gadget N>NameSmall); line M in <gadget N>Line<M>, with its picture in <...>Icon.
+         inventoryTitle    "58 / 300 Food" per resource it holds, "Infinite Food" with no limit, "Gatherers 4 / 10"
+         nurseryTitle      nurseryFactor's count, and what it gathers with it
+         autoGatherTitle   "0.5/s Food" per resource. An action with a name of its own ("Piano") has it as the title;
+                           one that the data calls "Autogather ..." has this one, and the lines name the resource
+         gatherersIcon, nurseryIcon, gatherersColour
+         skip              units of these types keep their amounts in the corner, in the <amountLine>
+       What finds no free column stays in the corner too.
      <statColumn gadget="...%d" count="7" side="...%d">: a column of cells filled from cell 0 (the lowest) up, without
        gaps, with the <stat> lines below that have a value, in order. side: a second cell in the rows that have one.
          item, icon  an item and its picture. item="armor" makes a cell per damage type, with the type's picture.
@@ -49,7 +60,11 @@
     rangeIcon="ui\ingame\stat_icon_range" areaIcon="ui\ingame\stat_icon_area"
     rofIcon="ui\ingame\stat_icon_rof" projectilesIcon="ui\ingame\stat_icon_projectiles"
     rofTip="Rate of fire: %ss" projectilesTip="%s projectiles"
-    rods="uhcFrame-column%d" bonusColour="1, 0.71, 0.31"/>
+    ownNames="[string:38121]" rods="uhcFrame-column%d" bonusColour="1, 0.71, 0.31"/>
+  <economyColumns gadget="unitselectionpanel-uhcGather%d" lines="4"
+    inventoryTitle="Inventory" nurseryTitle="Nursery" autoGatherTitle="Autogather"
+    gatherersIcon="ui\ingame\stat_icon_villager" nurseryIcon="ui\ingame\stat_icon_inspiration" gatherersColour="0.59, 0.92, 0.51"
+    skip="AbstractVillager,Military"/>
   <statColumn gadget="unitselectionpanel-uhcStat%d" count="7" side="unitselectionpanel-uhcStatSide%d"/>
   <stat item="armor" tipId="35758"/>
   <stat item="garrison" icon="ui\uhc\garrison" tip="Garrison" drop="3"/>

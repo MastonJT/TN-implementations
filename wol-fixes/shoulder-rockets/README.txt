@@ -29,7 +29,9 @@ groupKeepsPace: several of them chosen together turn and walk on at their pace
 after an order. Without the key they walk round each other to form up again
 first, as they did before the pack. It also keeps their walk steady: without
 it the game goes back and forth between the walk and the run and starts the
-clip again each time. It changes where the units go: in multiplayer every
+clip again each time. And it lets each of them fire at a far target: without
+it a few, sent to attack a building from far away, stop a step short of their
+range and stand there. It changes where the units go: in multiplayer every
 player needs it.
 
 hideInactiveMode takes away the Limber button, which has nothing to choose.
@@ -41,8 +43,10 @@ holds that end. The dark blotch under the unit is gone too.
 
 The pack replaces cohete.xml, mussak.xml and coheteHowitzer.tactics, a tactics
 file that only these two units use. In protoy.xml it takes the two buttons of
-the modes out of both units and sets their speeds. If your copy of one of them has other changes, the
-pack refuses it and writes nothing; MANUAL.md says what to do by hand.
+the modes out of both units and gives the Cohete the turn rate and the width
+of the Abus gun. Their speed stays the one of your copy. If your copy of one
+of them has other changes, the pack refuses it and writes nothing; MANUAL.md
+says what to do by hand.
 
 Remove in Engine Ext Manager puts the previous files back.
 

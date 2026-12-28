@@ -31,6 +31,7 @@
 /wol-fixes/changelog-box/** -text
 /wol-fixes/plasencia-cannon/** -text
 /wol-fixes/shoulder-rockets/** -text
+/wol-fixes/cuetero-fire-lance/** -text
 /wol-fixes/armoured-cannon/** -text
 /wol-fixes/boomerang/** -text
 /wol-fixes/carreta-blindada/** -text
@@ -38,6 +39,7 @@
 /wol-fixes/filled-decals/** -text
 /wol-fixes/madrid-homecity/** -text
 /wol-fixes/lobby-decks/** -text
+/wol-fixes/homecity-rename/** -text
 /wol-fixes/politician-ui/** -text
 /wol-fixes/immigrant-shipments/** -text
 /wol-fixes/research-on-the-move/** -text
@@ -56,3 +58,4 @@
 /wol-fixes/campaign/** -text
 /wol-fixes/campaign-historical/** -text
 /wol-fixes/min-ui-revamp/** -text
+/wol-fixes/age-up-ui/** -text

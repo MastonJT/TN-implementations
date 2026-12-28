@@ -19,14 +19,14 @@ What it is
   Each shot leaves from the turned muzzle. Without the key GatlingCamel plays as before, the gun facing ahead;
   GatlingCamelDeployed needs the key (without it the camel faces its target with the gun to its side).
 - GatlingCamelDeployed's turn beyond the arc (2026-11-27, the DLL of that day or later): the camel rises with its
-  rump high (15 degrees), turns on the spot in big unhurried steps (both diagonal pairs once every 60 degrees, each
-  hoof lifted 22 cm, the planted hooves never sliding), and kneels again; the gunner lets go of the crank, turns to
+  rump high, turns on the spot in unhurried steps (its four legs once every 60 degrees, the hind and then the front one
+  of each side, the planted hooves never sliding), and lies down again; the gunner lets go of the crank, turns to
   face his way, walks round beside it and takes the crank again. 0.45 s up, 90 degrees a second, 0.45 s down: 1.9 s
   for 90 degrees, 2.9 s for 180. It does not fire until it has knelt again. An older DLL turns it at once, lying.
 - Two units:
-  - GatlingCamel (the existing unit): fires from the saddle and moves like the zamburak, no deploying. Since
-    2026-12-25 it is also as fast as the game's own Zamburak: 7.5, and 9.5 running (5 and 7 before). Its other stats, cost, cards (HCVickersPurchase, HCGatlingCamels1, SaloonGatlingCamel), name and description do not
-    change; only its anim file, its tactics and its speed do.
+  - GatlingCamel (the existing unit): fires from the saddle and moves like the zamburak, no deploying. Its stats, speed
+    (5, and 7 running), cost, cards (HCVickersPurchase, HCGatlingCamels1, SaloonGatlingCamel), name and description do
+    not change; only its anim file and its tactics do. In 0.14.0 the pack made both units faster (7.5 and 9.5).
   - GatlingCamelDeployed (new): the camel lies down (turning its neck aside), the gunner gets off on its left,
     takes the gun's own crank and its casing (no added handles: round 11) and swings the gun out over the camel's
     right side. The gun turns 100 degrees a second, from +30 to +150, and he steps round the post with it on the
@@ -95,7 +95,8 @@ Four more keys of the DLL of 2026-12-26 or later, optional, in the same file:
     keepModeChange GatlingCamelDeployed
     modeCheer
     attackOrderApproach
-groupKeepsPace: a group of only these units walks on at its pace after an order instead of forming up again first.
+groupKeepsPace: standing, a group of only these units walks on at its pace after an order instead of forming up again first.
+Lying down (Bombard) it moves as the game's own cannons do.
 keepModeChange: a new order lets the camel go on lying down or getting up instead of starting again.
 modeCheer: lying down, the gunner celebrates beside his gun (Bombard_cheer), instead of in the saddle.
 attackOrderApproach (all artillery): when the target of an order dies, the camel takes the nearest enemy
@@ -161,7 +162,7 @@ Tested (2026-11-23, test copy of Wars of Liberty 1.0.15c, single player)
 - Round 9 (2026-11-27, JTMaston: "A slow moving animation is needed for deploy mode. Maybe the gunner pushing against
   the camel and barely moving it", and the tracer of the other gatling guns; approved by the user as a preview;
   check_anim.py 0 failures of 176 checks): deployed, GatlingCamelDeployed moves slowly (its Bombard tactic's
-  speedmodifier 0.1667 of 7.5: 1.25 a second; its walk plays the deployed idle). Over it the turretArc key shows the aim file
+  speedmodifier 0.4 of 5: 2 a second since 2026-12-27, 1.25 before; its walk plays the deployed idle). Over it the turretArc key shows the aim file
   B55's new WALK section: the camel rises rump-high, walks in big steps by diagonal pairs with the gunner at its left
   flank pushing with both palms, his spare magazine at his hip, and kneels again when it stops; its steps follow the
   way it has gone, so no hoof slides. Both tactics now fire Machinegun, the projectile of WoL's other gatling guns:
@@ -191,6 +192,18 @@ Tested (2026-11-23, test copy of Wars of Liberty 1.0.15c, single player)
   deployed walk, the idle, the three gestures, the start at the shot and the death, seen frame by frame; mounted,
   getting up, the walk, the bored clip, the cheer and the death; GatlingCamel fires from the saddle all round. Then
   200 s of a skirmish against three European AIs, with no script error.
+- Round 13 (2026-12-27, the user: lying down, the right hind leg looked broken and at times it floated; approved as
+  previews, as a film and in game). Only GatlingCamelDeployed in Bombard; no number of the game changes:
+  - the hind hooves: each one lay back to front and the right one stuck out from under the camel. Now both rest on
+    their soles and do not rise with the breath or the shot (every lying clip of the camel is rebuilt; the gunner's and
+    the gun's are the same);
+  - the walk and the turn: the steps asked the hind legs for more than they reach and the hooves hung in the air. Now it
+    steps as a camel does, by the side;
+  - the stop: it lies down from the very point of its step it stopped at (the aim file's DOWN sections). This needs the
+    DLL of 2026-12-27 or later; an older one plays the new walk and lies down the old way.
+  check_anim.py: 0 failures. In game (a test copy, single player): every animation in Bombard, killed lying, walking and
+  in the middle of a turn, a turn ordered as it stops and a move ordered in the middle of a turn, seen frame by frame.
+  Known: the game moves it from the moment of the order, so it slides a little in the 0.6 s it takes to rise.
 - Not seen in game: multiplayer.
 - Fixed on 2026-11-23 after the first films: the camel's left legs were drawn lifted (the stock clips' leg
   mirrors were copied in the clips' own axes); on death the gun stayed in the air, then turned on itself
@@ -222,9 +235,9 @@ Qué es
   0,45 s para echarse: 1,9 s para 90 grados, 2,9 s para 180. No dispara hasta haberse echado. Una DLL anterior lo
   gira de golpe, echado.
 - Dos unidades:
-  - GatlingCamel (la unidad existente): dispara desde la silla y se mueve como el zamburak, sin desplegarse. Desde
-    el 2026-12-25 es también tan rápido como el Zamburak del juego: 7,5, y 9,5 al correr (5 y 7 antes). Sus otras estadísticas, coste, cartas (HCVickersPurchase, HCGatlingCamels1, SaloonGatlingCamel), nombre y descripción
-    no cambian; solo su anim file, sus tácticas y su velocidad.
+  - GatlingCamel (la unidad existente): dispara desde la silla y se mueve como el zamburak, sin desplegarse. Sus
+    estadísticas, velocidad (5, y 7 al correr), coste, cartas (HCVickersPurchase, HCGatlingCamels1, SaloonGatlingCamel),
+    nombre y descripción no cambian; solo su anim file y sus tácticas. En la 0.14.0 el pack las hacía más rápidas (7,5 y 9,5).
   - GatlingCamelDeployed (nueva): el camello se tumba (girando el cuello a un lado), el artillero baja por su
     izquierda, toma la manivela y la caja del arma (sin mangos añadidos: ronda 11) y gira el arma hacia el costado
     derecho del camello. El arma gira 100 grados por segundo, de +30 a +150, y él rodea el poste dando pasos con ella
@@ -263,7 +276,8 @@ DLL del 2026-11-26 o posterior). Sin la línea GatlingCamel funciona con el arma
 GatlingCamelDeployed la necesita.
 
 Otras cuatro claves de la DLL del 2026-12-26 o posterior, opcionales, en el mismo archivo (las líneas están en la parte en
-inglés). groupKeepsPace: un grupo solo de estas unidades sigue a su paso tras una orden, sin volver a formar primero.
+inglés). groupKeepsPace: de pie, un grupo solo de estas unidades sigue a su paso tras una orden, sin volver a formar
+primero. Echados (Bombard) se mueven como los cañones del juego.
 keepModeChange: con una orden nueva el camello sigue echándose o levantándose, sin empezar otra vez.
 modeCheer: echado, el artillero celebra junto a su arma (Bombard_cheer) y no en la silla.
 attackOrderApproach (toda la artillería): cuando muere el objetivo de una orden, el camello va por el
@@ -325,8 +339,8 @@ Probado (2026-11-23, copia de prueba de Wars of Liberty 1.0.15c, un jugador)
   cañones.
 - Ronda 9 (2026-11-27, JTMaston: una animación de movimiento lento desplegado, el artillero empujando al camello, y la
   trazadora de las otras ametralladoras gatling; aprobada por el usuario como vista previa; check_anim.py 0 fallos en
-  176 comprobaciones): desplegado, GatlingCamelDeployed se mueve despacio (speedmodifier 0.1667 de 7,5 en su táctica Bombard:
-  1,25 por segundo; su marcha usa el reposo desplegado). Encima, la clave turretArc muestra la nueva sección WALK del
+  176 comprobaciones): desplegado, GatlingCamelDeployed se mueve despacio (speedmodifier 0.4 de 5 en su táctica Bombard:
+  2 por segundo desde el 2026-12-27, 1,25 antes; su marcha usa el reposo desplegado). Encima, la clave turretArc muestra la nueva sección WALK del
   archivo de puntería B55: el camello se incorpora con la grupa alta, camina a pasos grandes por pares diagonales con
   el artillero en su flanco izquierdo empujando con las dos palmas, el cargador de repuesto en su cadera, y se
   arrodilla al parar; los pasos siguen el camino recorrido, así que ninguna pezuña resbala. Las dos tácticas disparan
@@ -357,6 +371,18 @@ Probado (2026-11-23, copia de prueba de Wars of Liberty 1.0.15c, un jugador)
   giro, la marcha desplegado, el reposo, los tres gestos, el respingo con el disparo y la muerte, vistos cuadro a
   cuadro; montado, levantarse, la marcha, el aburrido, el festejo y la muerte; GatlingCamel dispara desde la silla en
   todas direcciones. Después, 200 s de partida contra tres IA europeas, sin errores de script.
+- Ronda 13 (2026-12-27, el usuario: echado, la pata derecha de atrás se veía rota y a veces flotaba; aprobada con vistas
+  previas, en video y en el juego). Solo GatlingCamelDeployed en Bombard; no cambia ningún número del juego:
+  - los cascos de atrás: cada uno estaba al revés y el derecho sobresalía por debajo del camello. Ahora los dos apoyan
+    la planta y no suben con la respiración ni con el disparo (todos los clips del camello echado son nuevos; los del
+    artillero y los del arma son los mismos);
+  - la marcha y el giro: los pasos pedían a las patas de atrás más de lo que alcanzan y los cascos quedaban en el aire.
+    Ahora camina como un camello, por lados;
+  - la parada: se echa desde el punto exacto del paso en que se detuvo (las secciones DOWN del archivo de puntería).
+    Necesita la DLL del 2026-12-27 o posterior; con una anterior se ve la marcha nueva y se echa como antes.
+  check_anim.py: 0 fallos. En el juego (copia de prueba, un jugador): todas las animaciones en Bombard, muerto echado,
+  andando y a mitad de un giro, un giro ordenado al parar y una marcha ordenada a mitad de un giro, vistos cuadro a cuadro.
+  Conocido: el juego lo mueve desde el momento de la orden, así que resbala un poco en los 0,6 s que tarda en levantarse.
 - No visto en el juego: multijugador.
 - Corregido el 2026-11-23 tras las primeras grabaciones: las patas izquierdas del camello se veían levantadas
   (las simetrías de las patas de los clips del juego se copiaban en los ejes del propio clip); al morir el arma

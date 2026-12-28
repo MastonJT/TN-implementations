@@ -98,6 +98,7 @@
 #include "../statpanelrows.h"
 #include "../syscalls.h"
 #include "../techsubtypes.h"
+#include "../unitinfo.h"
 #include "../unitpanel.h"
 #include "../unittypes.h"
 #include "../worldtick.h"
@@ -1869,3 +1870,18 @@ Outcome ApplyNurseryFactor(const Config& config) {
 }
 
 }  // namespace uhc
+
+namespace uhc::unitinfo {
+
+bool NurseryCount(const char* unit, std::wstring* out, std::wstring* tip) {
+  Shown shown;
+  if (!ShownOf(unit, &shown)) {
+    return false;
+  }
+  const std::wstring name = ResolveText(shown.tags->name);
+  *out = Fraction(shown, name, true) + PieTag(shown, false);
+  *tip = Tip(shown, name);
+  return true;
+}
+
+}  // namespace uhc::unitinfo

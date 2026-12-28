@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The rename dialog of the DLL key homeCityRename. The names are fixed; places, sizes, art and texts are free. -->
+<layout>
+  <gadget name="HomeCityRename" type="gadget" backgroundcolor="0 0 0" backgroundalpha="0.5" z="50" size1024="0 0 1024 768" hidden="">
+    <!-- Not drawn: the rows of the options panel in which its buttons are centred. Without it they stay where they are. -->
+    <gadget name="HomeCityRename-Column" type="gadget" hidden="" size1024="47 512 311 692"/>
+    <gadget name="HomeCityRename-Panel" type="gadget" background="ui\home_city\hc_inventory_customize" tilebackgroundhoriz="" size1024="256 262 768 504" z="51" texturecoords="0 0 0.350928641251222 0.260019550342131">
+      <gadget name="HomeCityRename-BorderTopLeft" type="gadget" background="ui\file_system\border_top_left" clampbackground="" size1024="256 262 288 294" z="15" transparent=""/>
+      <gadget name="HomeCityRename-BorderTopRight" type="gadget" background="ui\file_system\border_top_right" clampbackground="" size1024="736 262 768 294" z="15" transparent=""/>
+      <gadget name="HomeCityRename-BorderBottomLeft" type="gadget" background="ui\file_system\border_bottom_left" clampbackground="" size1024="256 472 288 504" z="15" transparent=""/>
+      <gadget name="HomeCityRename-BorderBottomRight" type="gadget" background="ui\file_system\border_bottom_right" clampbackground="" size1024="736 472 768 504" z="15" transparent=""/>
+      <gadget name="HomeCityRename-BorderTop" type="gadget" background="ui\file_system\border_top_middle" tilebackgroundhoriz="" size1024="288 262 736 270" z="15" transparent=""/>
+      <gadget name="HomeCityRename-BorderBottom" type="gadget" background="ui\file_system\border_bottom_middle" tilebackgroundhoriz="" size1024="288 496 736 504" z="15" transparent=""/>
+      <gadget name="HomeCityRename-BorderLeft" type="gadget" background="ui\file_system\border_side_left" tilebackgroundvert="" size1024="256 294 264 472" z="15" transparent=""/>
+      <gadget name="HomeCityRename-BorderRight" type="gadget" background="ui\file_system\border_side_right" tilebackgroundvert="" size1024="760 294 768 472" z="15" transparent=""/>
+      <gadget name="HomeCityRename-TitleBar" type="gadget" background="ui\home_city\hc_title_bar" size1024="337 225 687 273" z="16" texturecoords="0 0 0.682974559686888 0.746031746031746"/>
+      <gadget name="HomeCityRename-Title" type="formatText" textcenterhoriz="" textcolor="255 200 3" textfont="PregameHeaders" textfontsize="22" size1024="347 229 677 264" transparent="" z="18">Rename Home City</gadget>
+      <gadget name="HomeCityRename-CityLabel" type="formatText" textcolor="255 200 3" textfont="IPAddy" textfontsize="14" size1024="276 302 404 322" transparent="" z="15">$$36438$$City Name:</gadget>
+      <gadget name="HomeCityRename-CityTextBack" type="gadget" background="ui\core_ui\dropdown_background2" size1024="406 296 636 325" z="14"/>
+      <gadget name="HomeCityRename-CityText" type="editBox" editboxmaxchars="20" size1024="414 300 630 321" editboxfilesystem="" cursorcolor="3 0 208" textfont="PregameEntry" textfontsize="15" textcolor="3 0 208" enterkey="" z="16" enableime=""/>
+      <gadget name="HomeCityRename-HeroLabel" type="formatText" textcolor="255 200 3" textfont="IPAddy" textfontsize="14" size1024="276 344 404 364" transparent="" z="15">$$36439$$Hero Name:</gadget>
+      <gadget name="HomeCityRename-HeroTextBack" type="gadget" background="ui\core_ui\dropdown_background2" size1024="406 338 636 367" z="14"/>
+      <gadget name="HomeCityRename-HeroText" type="editBox" editboxmaxchars="20" size1024="414 342 630 363" cursorcolor="3 0 208" textfont="PregameEntry" textfontsize="15" textcolor="3 0 208" enterkey="" z="16" enableime=""/>
+      <gadget name="HomeCityRename-HeroRandom" type="stateButton" bevelbutton="" statebuttonuseinternalstates="" textfont="ScrollFont" textfontsize="16" textcolor="255 255 255" textcenterhoriz="" textcentervert="" size1024="642 339 754 367" z="16" mouseovertext="Picks a name from this civilization's list." texturecoords="0 0 1 1">Use Random
+        <stateentry background="ui\core_ui\button_128x32_normal"/>
+        <stateentry background="ui\core_ui\button_128x32_clicked"/>
+        <stateentry background="ui\core_ui\button_128x32_rollover"/>
+        <stateentry background="ui\core_ui\button_128x32_disabled"/>
+      </gadget>
+      <gadget name="HomeCityRename-Second" type="gadget" size1024="264 378 760 412" z="14">
+        <gadget name="HomeCityRename-Hero2Label" type="formatText" textcolor="255 200 3" textfont="IPAddy" textfontsize="14" size1024="276 386 404 406" transparent="" z="15">Second Hero:</gadget>
+        <gadget name="HomeCityRename-Hero2TextBack" type="gadget" background="ui\core_ui\dropdown_background2" size1024="406 380 636 409" z="14"/>
+        <gadget name="HomeCityRename-Hero2Text" type="editBox" editboxmaxchars="20" size1024="414 384 630 405" cursorcolor="3 0 208" textfont="PregameEntry" textfontsize="15" textcolor="3 0 208" enterkey="" z="16" enableime=""/>
+        <gadget name="HomeCityRename-Hero2Random" type="stateButton" bevelbutton="" statebuttonuseinternalstates="" textfont="ScrollFont" textfontsize="16" textcolor="255 255 255" textcenterhoriz="" textcentervert="" size1024="642 381 754 409" z="16" mouseovertext="Picks a name from this civilization's list." texturecoords="0 0 1 1">Use Random
+          <stateentry background="ui\core_ui\button_128x32_normal"/>
+          <stateentry background="ui\core_ui\button_128x32_clicked"/>
+          <stateentry background="ui\core_ui\button_128x32_rollover"/>
+          <stateentry background="ui\core_ui\button_128x32_disabled"/>
+        </gadget>
+      </gadget>
+      <gadget name="HomeCityRename-Message" type="formatText" hidden="" textcenterhoriz="" textcolor="255 90 70" textfont="IPAddy" textfontsize="14" size1024="276 420 748 440" transparent="" z="15">A name cannot be empty.</gadget>
+      <gadget name="HomeCityRename-Characters" type="formatText" hidden="" textcenterhoriz="" textcolor="255 90 70" textfont="IPAddy" textfontsize="14" size1024="276 420 748 440" transparent="" z="15">Only letters, numbers, spaces and - ' . can be used.</gadget>
+      <gadget name="HomeCityRename-OK" type="stateButton" bevelbutton="" statebuttonuseinternalstates="" textfont="PregameButtons" textfontsize="18" textcolor="255 255 255" textcenterhoriz="" textcentervert="" size1024="306 452 498 484" z="16" texturecoords="0 0 1 1">$$18465$$OK
+        <stateentry background="ui\core_ui\button_256x32_normal"/>
+        <stateentry background="ui\core_ui\button_256x32_clicked"/>
+        <stateentry background="ui\core_ui\button_256x32_rollover"/>
+        <stateentry background="ui\core_ui\button_256x32_disabled"/>
+      </gadget>
+      <gadget name="HomeCityRename-Cancel" type="stateButton" bevelbutton="" statebuttonuseinternalstates="" textfont="PregameButtons" textfontsize="18" textcolor="255 255 255" textcenterhoriz="" textcentervert="" size1024="526 452 718 484" z="16" texturecoords="0 0 1 1">$$18466$$Cancel
+        <stateentry background="ui\core_ui\button_256x32_normal"/>
+        <stateentry background="ui\core_ui\button_256x32_clicked"/>
+        <stateentry background="ui\core_ui\button_256x32_rollover"/>
+        <stateentry background="ui\core_ui\button_256x32_disabled"/>
+      </gadget>
+    </gadget>
+  </gadget>
+</layout>

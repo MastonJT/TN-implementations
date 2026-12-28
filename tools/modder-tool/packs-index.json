@@ -2,16 +2,20 @@
  "contract": 1,
  "catalog": {
   "path": "tools/modder-tool/modder_tool/catalog.json",
-  "sha256": "695a970cab91c818ea40be9034f41320f91f70e856db7ab39a2609591ce9e98f"
+  "sha256": "b7ed3bf8c977af0791391c51ce760102b89102e4ca40edaedeed89c8331b57b6"
  },
  "packs": {
   "_common": {
    "path": "wol-fixes/_common/pack.json",
-   "sha256": "eb946b7468786e527fb26e912d76045173dea6b6590464e2dc405afb8b54ad70"
+   "sha256": "01833bc3cc04d540b65c6a185d4cb38daa488e05e0f67a9325c7a97def4e0911"
+  },
+  "age-up-ui": {
+   "path": "wol-fixes/age-up-ui/pack.json",
+   "sha256": "1f5f83aacdf3600d4d5a21d6a1b1f230a9a15a50e1d9998107979fde8d57239b"
   },
   "armoured-cannon": {
    "path": "wol-fixes/armoured-cannon/pack.json",
-   "sha256": "e2f350bceeff4755756517e253c3fd1541e77829e4e73639f487fb4e8a386b75"
+   "sha256": "69e5dffc5f563f5b8608f186b4f58d3c75663764d1b14b912df1ca72dd81a169"
   },
   "art-dmg-bones-20261123": {
    "path": "wol-fixes/art-dmg-bones-20261123/pack.json",
@@ -39,7 +43,7 @@
   },
   "carreta-blindada": {
    "path": "wol-fixes/carreta-blindada/pack.json",
-   "sha256": "0149c8ca8404d4d8027068851cfc00edfffe59600804dfdb610ba4ce91a87676"
+   "sha256": "087ddb1102854f1bfcad6c667fb93da10853c6fc2c9301cc4f27271b85d4444d"
   },
   "changelog-box": {
    "path": "wol-fixes/changelog-box/pack.json",
@@ -48,6 +52,10 @@
   "control-groups": {
    "path": "wol-fixes/control-groups/pack.json",
    "sha256": "6f777a10718c75dd9fa9e0b3ae3a65655f44f4c4a95b6c486a08de3941854363"
+  },
+  "cuetero-fire-lance": {
+   "path": "wol-fixes/cuetero-fire-lance/pack.json",
+   "sha256": "b7c6e7b748763ee6a11194ff514e30ed0b16b74ec91b5ce238bb734c320354c8"
   },
   "culture-ui": {
    "path": "wol-fixes/culture-ui/pack.json",
@@ -79,7 +87,7 @@
   },
   "gatling-camel": {
    "path": "wol-fixes/gatling-camel/pack.json",
-   "sha256": "07c9219d5332aa4c775f303f6a35bbb0488cd34d3b86ff90816a89cb0385d2dc"
+   "sha256": "6bcee9eeb94318a166f8c04afef6e9f7de7ca4249674cf97abe2c3a29e72cb32"
   },
   "guerrilla": {
    "path": "wol-fixes/guerrilla/pack.json",
@@ -92,6 +100,10 @@
   "homecity-models": {
    "path": "wol-fixes/homecity-models/pack.json",
    "sha256": "49e08458616581757a5f448ff0793666beeefc5399d075d3702bf10218515637"
+  },
+  "homecity-rename": {
+   "path": "wol-fixes/homecity-rename/pack.json",
+   "sha256": "49b971dce674ec74ee7327f309d0c127ff1036cbcd6a27796863da9d96e36087"
   },
   "immigrant-shipments": {
    "path": "wol-fixes/immigrant-shipments/pack.json",
@@ -107,7 +119,7 @@
   },
   "madrid-homecity": {
    "path": "wol-fixes/madrid-homecity/pack.json",
-   "sha256": "486a04d7e9e4c32d5f5594af58024845b625c8e15cb80cb7c49ad0a3e80978df"
+   "sha256": "2ca77461f386f42d706c947e970b161c43310a486053c84164d7c33306b3bed9"
   },
   "map-descriptions": {
    "path": "wol-fixes/map-descriptions/pack.json",
@@ -135,7 +147,7 @@
   },
   "min-ui-revamp": {
    "path": "wol-fixes/min-ui-revamp/pack.json",
-   "sha256": "a2434866d1e546bfa8d837afd1d40ef59de1936f09895f26896ddd6e00dc7a2b"
+   "sha256": "121110f708a5f0e874f0616e720465f4c3ffe802c00a68ae2d72f6e85ab69f20"
   },
   "oil-panel": {
    "path": "wol-fixes/oil-panel/pack.json",
@@ -151,7 +163,7 @@
   },
   "plasencia-cannon": {
    "path": "wol-fixes/plasencia-cannon/pack.json",
-   "sha256": "3552cf21eca07205c88243db83f171a722aa326605454fcc973db3af6921a05d"
+   "sha256": "94e53282c1078f360815a76a490cce6d0a07fce30bbd3a3e6fc0ee462a4b18e4"
   },
   "politician-ui": {
    "path": "wol-fixes/politician-ui/pack.json",
@@ -171,7 +183,7 @@
   },
   "shoulder-rockets": {
    "path": "wol-fixes/shoulder-rockets/pack.json",
-   "sha256": "572dacff6e46f7e7cd338b103ede10821f0fbce717c4f4ef7644f4f1bbbc3c01"
+   "sha256": "4659f89e818c1e4a2dd1e9a2121317d88380428c93b135e6bd899e0ff844073e"
   },
   "slinger-anims": {
    "path": "wol-fixes/slinger-anims/pack.json",
@@ -187,7 +199,7 @@
   },
   "zamburak": {
    "path": "wol-fixes/zamburak/pack.json",
-   "sha256": "45efe4f87cc2dbfbe504d85f5b609490028eee51a25e178246b52814bdd9ebde"
+   "sha256": "bf21c88e587ca04dba7d3ff536f2cc37296160eee32174f22dec6a1867c96e31"
   }
  }
 }

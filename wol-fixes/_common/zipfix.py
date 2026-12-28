@@ -21,6 +21,7 @@ SPEC (a dict in each pack's apply_fix.py):
     edits       {path: function} for the game's XML files that the pack edits in place: the function takes the file's text
                 and returns it edited, the same text when it already is, and raises ValueError when it does not find
                 what it edits. The encoding and every other byte are kept, and a compiled copy (.xmb) is taken out
+    if_present  the paths of edits that a folder may lack; any other one missing stops it
     originals   originals.json of the pack: {"targets": {path: SHA-256 of WoL's file, or null when WoL has none},
                 "removes": {path: SHA-256}}
 
@@ -136,6 +137,8 @@ class Fix:
         out = {}
         for rel, edit in self.spec.get("edits", {}).items():
             if not (root / rel).is_file():
+                if rel in self.spec.get("if_present", ()):
+                    continue
                 raise SystemExit(f"apply_fix: {rel} is missing; nothing changed")
             now = (root / rel).read_bytes()
             try:

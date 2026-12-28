@@ -624,7 +624,14 @@ filters of the [helpers](porting-code/helpers.md#hit-point-losses).
   action of your own: `+4` the tactics action, `+8` = -1, `+10h` the unit, `+14h` the target's ID, `+58h` = -1; no launch data.
 - **Which units:** the current action `[[unit+58h]+24h]` of type 8 or 9 (`+60h`): a move order, alone or in a group.
 - **The wait:** read `[[unit+58h]+0B8h]` and `+0BCh`, write them with `0x48FA69`. Without it, a unit that stops fires twice.
-- **Test:** a mounted unit with a pistol rides past enemies: they lose hit points and it does not stop.
+- **The rider's gesture:** the attached models `[visual+24h]` (count `+28h`) that show the unit's animation get the attack's,
+  `[action+58h]`, with `0x4264C3`; then `GrannySetControlRawLocalClock` (`[0xB8486C]`) on the control that is new in the
+  model instance `[[piece+1Ch]+24h]` sets its place. Start it before the shot by the horse's own `Attack` tag: animation entry
+  `0x4226D6(file, animation)`, its clips (vtable `0xB9A788`), the clip's tags (`+34h`, count `+38h`: type `+0` = 5, share
+  `+4`), its length `0x422CAD(entry, clip file)`. Keep every choice of a shot apart from the gesture: it is only drawn.
+- **The search `0x4A1C55` counts from the unit's centre,** the range from its edge: search some metres further than the range.
+- **Test:** a mounted unit with a pistol rides past enemies: they lose hit points and it does not stop. Then a horse archer: the
+  bow is drawn before the arrow leaves.
 
 ### impactBoneFix
 
@@ -944,10 +951,11 @@ Code: [combat](porting-code/combat.md#attacktargetlock). It needs `AddActionTagH
 
 ### groupKeepsPace
 
-Code: [combat](porting-code/combat.md#groupkeepspace). It needs `OnDatabaseLoad` and `AddEvenPace`
-([even pace](porting-code/helpers.md#even-pace)).
+Code: [combat](porting-code/combat.md#groupkeepspace). It needs `OnDatabaseLoad`, `AddEvenPace`
+([even pace](porting-code/helpers.md#even-pace)) and `InTow` of `towbend.cpp`.
 
-- **Test:** every live member of the group is of a listed proto. A group: member IDs `[group+98h]`, count `[group+9Ch]`; a
+- **Test:** every live member of the group is of a listed proto, and its current tactic (`[manager+0A8h]`) is named `Limber`, or it has
+  none of that name (`towbend::InTow` in `src/features/towbend.cpp`). A group: member IDs `[group+98h]`, count `[group+9Ch]`; a
   formation: `[formation+8]`, `[formation+0Ch]`. An ID is looked up in the world (`[[0xC66234]+13Ch]`: units `[world+0Ch]`,
   count `[world+10h]`, index `id & 0x3FFFF`, `[unit+10h]` must be the same ID).
 - **Pace hook** at `0x4FAAA5` (10h bytes: `fld [esp+4] / fmul [0BA0BD4h] / fstp [esi+80h]`), continuing at `0x4FAAB5`: ESI =
@@ -961,15 +969,14 @@ Code: [combat](porting-code/combat.md#groupkeepspace). It needs `OnDatabaseLoad`
 - **Hold hook** at `0x9DF2FD`, the head of FUN_009DF2FD (`void thiscall(group, int memberId, float seconds)`, `ret 8`), 8 bytes
   (`53 57 8B 7C 24 0C 8B D9`: `push ebx / push edi / mov edi,[esp+0Ch] / mov ebx,ecx`), re-executed, continuing at
   `0x9DF305`. ECX = group. All listed: write 0.1f over the seconds, `[esp+8]` at entry.
+- **Attack hook** at `0x943E3A` (0Eh bytes: `fld [esp+18h] / fsub [0B856C8h] / fstp [esp+20h]`), continuing at `0x943E48`: EDI = the
+  unit. A listed one with one tactic (`[[proto+44h]+14h]` = 1): skip the three. EAX, ECX, EDX and the flags are dead there.
 - **What `UhcGroupNearSlots` writes:** the member IDs in the planned slots `[group+0B4h]` and the placed ones
   `[group+0C0h]` (counts `[+0B8h]` and `[+0C4h]`, 3Ch bytes a slot, `+0` the ID), and the places `+18h` and `+20h` of the
   placed ones. It returns when both arrays do not hold the same IDs yet.
-- **With `towTurn`:** when a member's team stands more than 1 m ahead of it, the function also runs for a group that is not all listed,
+- **With `towTurn`:** when the team of a member that is not deployed stands more than 1 m ahead of it, the function also runs for a group that is not all listed,
   and only moves its rows apart there, along the group's way `[group+20h]`, `[group+28h]` (`SpreadRows`).
-- **`inTow <ahead> <behind>`** at the end of a line does the same for its units while the current tactic (`[manager+0A8h]`) is named
-  `Limber`: `towbend::InTow` in `src/features/towbend.cpp`.
-- **The step of a slow group** (`Hurry`): it needs the shared member step, `src/memberstep.cpp` and its hooks at `0x4FA335` and
-  `0x6A9DC5` (see [towTurn](#towturn)). Leave it out when no listed unit walks at 2 m/s or less.
+- **`inTow <ahead> <behind>`** at the end of a line does the same for its units.
 - **Test in game:** 12 `GatlingCamelDeployed` in a line, ordered to a point 90° to one side: they walk on as a column, none
   walks round the others, and the group stays at its full pace.
 
@@ -1830,7 +1837,7 @@ by ID, `0x4888D2` (the tactic's walk animation) and `0x486E40` (show an animatio
 Code: [interface](porting-code/interface.md#towturn). It needs `AddWorldTick` ([world tick](porting-code/helpers.md#world-tick))
 and `InTow` of `towbend.cpp`.
 
-- **Step hook** (shared with `groupKeepsPace`, `src/memberstep.cpp`) at `0x4FA335` (6 bytes, `mov ebx,[0C66234h]`), continuing at `0x4FA33B`, and at `0x6A9DC5` (6 bytes,
+- **Step hook** (`src/memberstep.cpp`) at `0x4FA335` (6 bytes, `mov ebx,[0C66234h]`), continuing at `0x4FA33B`, and at `0x6A9DC5` (6 bytes,
   `mov edx,[ebx] / fld [esp+14h]`), continuing at `0x6A9DCB`: ESI = the group, EBP = the member, its pace `[esp+14h]`, its
   entry in the group `[esp+34h]` (its place at `+18h`), the unit vector it steps along `[esp+38h]`: toward its place at the
   first, along the group's way at the second. The x87 stack is empty at both.
@@ -2343,6 +2350,22 @@ Code: [civs](porting-code/civs.md#ageupbuildings).
   tech ID `[[status]]`.
 - **Check:** list a building that has politicians in its `<Tech>` list; its age-up button opens the dialog
   with those politicians only, and the choice is queued in that building.
+
+### ageUpTitles
+
+Code: [interface](porting-code/interface.md#ageuptitles).
+
+- **Sites:** five calls of `0x58EA52` (thiscall(BString* out, string ID), `ret 4`), each redirected (5 bytes): `0x81A3B6`
+  (European window, a revolution too), `0x818171` and `0x8181BE` (Asian, first and second line), `0x81ACE6` and `0x81AD33`
+  (native).
+- **Entry:** ECX = `out`, `[esp+4]` = the string ID, the dialog in EBX (European) or ESI (the other two). Return `out` in
+  EAX and leave with `ret 4`. With no line for the player, call `0x58EA52` with the same arguments.
+- **Player, age and culture:** `[dlg+13Ch]`, `[player+50h]` + 1, and `[civ+0Ch]` against `0x602BAA(database, name)`.
+  `[dlg+144h]` (a revolution) counts only in the European window.
+- **`out` is not made yet** at the call: make it once, by ID (`0x58EA52`) or from wide text (`0x401A12`). When the ID has
+  no text, free it (`0x4010CA`) before making the game's.
+- **Test:** a civ with a line of its own and a culture line before it in the file, a civ with only its culture's, one with
+  neither; the three windows, ages 1 to 4, and a revolution.
 
 ### politicianPlacesFix
 

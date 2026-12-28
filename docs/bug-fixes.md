@@ -465,7 +465,7 @@ stealthTargeting [log]
 
 *Artillery ordered to attack a unit moves up to its own range once it can see it, instead of shuffling in formation; when the target dies it takes the nearest enemy in sight, or attack-moves on.*
 
-**Added:** Saturday 2026-11-28 11:51 · **Filmed in WoL:** Friday 2026-12-25 14:06
+**Added:** Saturday 2026-11-28 11:51 · **Filmed in WoL:** Sunday 2026-12-27 13:52
 
 ![attackOrderApproach in WoL](media/attackOrderApproach-wol.gif)
 
@@ -480,15 +480,16 @@ to where the wagon stood, well past their range, before they fire. [Full video (
 
 ![attackOrderApproach with camels that lie down](media/attackOrderApproach-camels-wol.gif)
 
-*In WoL (filmed on 2026-12-25, the zamburak pack), three `MEZamburak` ordered on a House; a trigger destroys it after some 20 s of
-the game's clock, and the one behind it 8 s later:* they walk to their own range, turn on their feet and lie down facing it. When it
-is gone, the one that can hit the second House fires at it, and then all three fire at the third.
+*In WoL (filmed on 2026-12-27, the zamburak pack), three `MEZamburak` ordered on a House; a trigger destroys it 18 s of the
+game's clock after the order, and the one above it 9 s later:* they walk to their own range, turn on their feet and lie down facing it.
+When it is gone, one fires at the second House and the others at the third, each at what it can hit without a turn; then all three fire at the third.
 [Full video (MP4)](media/attackOrderApproach-camels-wol.mp4).
 
 ![attackOrderApproach with camels, key off](media/attackOrderApproach-camels-wol-control.gif)
 
-*In WoL, key off (the same scene, filmed on 2026-12-25): once the first two Houses are gone they lie there and leave the third one
-alone, though it is within their range.* [Full video (MP4)](media/attackOrderApproach-camels-wol-control.mp4).
+*In WoL, without this key and without `groupKeepsPace` (the same scene, filmed on 2026-12-27 with the older reload of 3.0 s, one of three runs): one of them stops
+short and stays on its feet while the other two fire. When the House dies it walks on to where it stood and lies down there, alone. In the other
+two the three lay down and went from one House to the next by themselves.* [Full video (MP4)](media/attackOrderApproach-camels-wol-control.mp4).
 
 ```
 attackOrderApproach [Type ...] [log]
@@ -604,11 +605,11 @@ each takes another wagon (the middle cannon, hemmed in, steps on and fires late)
 
 *A unit that celebrates while it is deployed uses the celebration made for that mode, instead of the one made for the march.*
 
-**Added:** Saturday 2026-12-26 16:21 · **Filmed in WoL:** Saturday 2026-12-26 17:15
+**Added:** Saturday 2026-12-26 16:21 · **Filmed in WoL:** Sunday 2026-12-27 12:17
 
 ![modeCheer in WoL](media/modeCheer-wol.gif)
 
-*In WoL (2026-12-26), two `GatlingCamelDeployed` lie in Bombard, selected, and have just won a fight against `Halberdier` beside a group of
+*In WoL (2026-12-27), two `GatlingCamelDeployed` lie in Bombard, selected, and have just won a fight against `Halberdier` beside a group of
 Skirmishers. They celebrate where they are: the gunner stands beside his gun and the camel stays down. The text shows the mode and
 the animation of each copy (B and C).*
 [Full video (MP4)](media/modeCheer-wol.mp4).
