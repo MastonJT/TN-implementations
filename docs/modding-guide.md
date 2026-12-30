@@ -15110,7 +15110,8 @@ Two options go at the end of the line, in any order.
   from the wheel to the trail, or back, in a quarter of a second. With this option he walks there in half a second while
   the gun is already on its way, and the trail goes up or down with him. When the gun turns where it stands to aim at
   something else, he walks round with it, one planted foot at a time, instead of gliding, and the wheels roll against
-  each other. In tow (any tactic but the line's), a unit that arrives before it has turned all the way keeps its walk
+  each other. A gun with several firing tactics takes one line for each, all with `blend`. In tow (any tactic with no
+  line), a unit that arrives before it has turned all the way keeps its walk
   until the turn ends, where the game would let the mule and the man glide round in their idle; and the gun bends at
   the hitch up to 90 degrees, by the clock and not by the frame rate (it needs the `<linksection>`s of the anim file).
   A unit with a line of [`towBend`](#towbend) is bent by that key instead, and one with [`towTurn`](#towturn) turns while it goes on, as

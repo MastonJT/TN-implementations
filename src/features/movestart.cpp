@@ -195,7 +195,7 @@ struct Turn {
   int air = -1;                 // the foot that is stepping
   double airStart = 0;
   float airTime = 0, face = 0, wheel = 0;
-  // In tow (any tactic but the line's): the unit's turn, and the walk shown for the end of it.
+  // In tow (any tactic with no line): the unit's turn, and the walk shown for the end of it.
   uhc::towbend::State tow;
 };
 std::unordered_map<int, Turn> tracked;
@@ -816,19 +816,26 @@ void Sample(void* instance, int first, int count, void* pose) {
   }
 }
 
-const Motion* Rule(const char* unit) {
+// The unit's line for the tactic it is in when `db` is given (a gun can have several firing tactics, each with its
+// line), else its first line.
+const Motion* Rule(const char* unit, const char* db = nullptr) {
   if (!unit) return nullptr;
   const auto* proto = Field<const char*>(unit, 0x5C);
   const auto* name = proto ? Field<const char*>(proto, 0x10) : nullptr;
-  if (name) {
-    for (const auto& m : g_motions)
-      if ((m.steps || m.blend) && _stricmp(name, m.proto.c_str()) == 0) return &m;
+  if (!name) return nullptr;
+  const auto* mgr = db ? Field<const char*>(unit, 0x58) : nullptr;
+  const auto* set = mgr ? Field<const char*>(proto, 0x44) : nullptr;
+  const Motion* first = nullptr;
+  for (const auto& m : g_motions) {
+    if ((!m.steps && !m.blend) || _stricmp(name, m.proto.c_str()) != 0) continue;
+    if (!first) first = &m;
+    if (!set || ConfiguredTactic(db, set, mgr, m)) return &m;
   }
-  return nullptr;
+  return first;
 }
 
 void Update(Turn& t, char* unit, int now, const char* db) {
-  const auto* rule = Rule(unit);
+  const auto* rule = Rule(unit, db);
   const auto* mgr = rule ? Field<const char*>(unit, 0x58) : nullptr;
   const auto* set = mgr ? Field<const char*>(Field<const char*>(unit, 0x5C), 0x44) : nullptr;
   if (!set || !db || Field<float>(unit, 0x64) <= 0 || Field<int>(unit, 0x6C) != -1 ||
