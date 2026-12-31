@@ -41,7 +41,7 @@
  "keys": [],
  "hashes": {
   "apply_fix.py": "e143dae6bb049c154ebc93313d6a1b1d28963d1fdbc76a7db011a74040320a53",
-  "README.txt": "f1af72814d5f801ef0698719a11e9164209881c71e647eade3b61c5dc98c084d",
+  "README.txt": "51ff21929061b68e76799c2c66453bf240ab69b9acf86e3634f20772beb2713c",
   "files/anims-horse-hidden.xml": "1f24c68595f8bd7577a7e287d778de2a61dbd795309f77805fc1243d8d30e98b",
   "files/anims-horse-test-hidden.xml": "3126876dd667d79e46e6449ce0cefc74207fbb7603ae355d035fb64a5b6a0907",
   "files/anims-horse-test.xml": "cf4e3b0ed69e7aaa24525c13212df81e75d6eb2323c5eb3df481472bbbe53a23",
@@ -105,7 +105,7 @@
   "files/art/WoL/units/cavalry/chasseur_a_cheval/dismount/chasseur_run.gr2": "d1b632cfd7651cc4ca7c46b56ed9d4a8946f0b4d73a4e1710ff7cd7c392793d3",
   "files/art/WoL/units/cavalry/chasseur_a_cheval/dismount/chasseur_walk.gr2": "67c51bc605218a8264ad20c08681a08fe5514276f35b80041cf8aa2e8ae14994"
  },
- "size": 4420572,
+ "size": 4420599,
  "edits": [
   "data/battle.xml",
   "data/protounitcommands.xml",

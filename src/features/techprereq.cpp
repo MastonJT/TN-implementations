@@ -306,11 +306,11 @@ Outcome ApplyTechPrereqRecheck(const Config& config) {
   }
   if (full) {
     Log(L"techPrereqRecheck: full: the stock re-check of every tech runs every %u world update(s) for each player%ls "
-        L"(multiplayer unverified)",
+        L"(every player needs the same line)",
         every, log ? L"; a summary is logged every game minute" : L"");
   } else {
     Log(L"techPrereqRecheck: techs with TypeCount prerequisites are re-checked every %u world update(s); a change "
-        L"starts the stock re-check%ls (multiplayer unverified)",
+        L"starts the stock re-check%ls (every player needs the same line)",
         every, log ? L"; every re-check and a summary every game minute are logged" : L"");
   }
   return Outcome::kApplied;

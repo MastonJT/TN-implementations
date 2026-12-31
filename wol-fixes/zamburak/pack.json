@@ -52,7 +52,7 @@
  ],
  "hashes": {
   "apply_fix.py": "bceea63fcf8f6e992ce0f9830f19580e8b8f3de3adebb7b809a1f58acda8f8f0",
-  "README.txt": "77972bd50b590c3252519bc60df4234aa629ae584190709df107d125b5d4e67c",
+  "README.txt": "e8916f329750dda8ca7d742d393738263accbd9e026d18261ddfb05b67fc2ca3",
   "files/art/WoL/units/cavalry_ranged/zamburak_cannon/fuse_smoke.particle": "81128bf98950f27d5b2f730e5adbb38c7817d380decbee37a2941b167f853b9d",
   "files/art/WoL/units/cavalry_ranged/zamburak_cannon/fuse_sparks.particle": "5a9b94bddbb961a79f48836743fa9ed5b4e21e7ea465b2ec13748cd28c4aef1e",
   "files/art/WoL/units/cavalry_ranged/zamburak_cannon/muzzle_barrel_explosion.particle": "50e7781dc82cee2904aec8ff877828e3c981a3a0b1ad0a7cba93c6d51d07f2a8",
@@ -155,7 +155,7 @@
   "files/art/WoL/units/cavalry_ranged/zamburak_cannon/zamburak_cannon_rider_walk.gr2": "5466850b114f85cf0968d5ba4759ebb665001badb74c0dc87e7edc4d62b5fe33",
   "files/data/tactics/zamburakCannon.tactics": "c4f956ea479a9338d2199e4fa5f0a0230ee23f72f0c4beb2e3502331ff86cb42"
  },
- "size": 4858523,
+ "size": 4858560,
  "edits": [
   "data/protoy.xml"
  ],

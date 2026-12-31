@@ -74,6 +74,7 @@ class BatchTest(unittest.TestCase):
         make(self.packs, "fonts", requires_external="aoe3-blender-tools")
         make(self.packs, "whole", replaces_whole_files=["data/t.xml", "data/u.xml"])
         make(self.packs, "tweak", edits=["data/t.xml"])
+        make(self.packs, "othercase", edits=["Data/T.xml"])
         make(self.packs, "elsewhere", edits=["data/v.xml"])
         self.m = managermod.Manager(self.game, self.packs, base / "journals", log=lambda s: None)
         self.before = tree(self.game)
@@ -137,6 +138,7 @@ class BatchTest(unittest.TestCase):
     def test_whole_file_packs_go_first_and_warn(self):
         order, _ = self.m.plan_apply(["tweak", "lib", "whole"])
         self.assertEqual(order, ["whole", "tweak", "lib"])  # the pack that edits data/t.xml goes after
+        self.assertEqual(self.m.plan_apply(["othercase", "whole"])[0], ["whole", "othercase"])
         self.assertIsNone(self.m.whole_file_warning(["tweak", "lib"]))
         w = self.m.whole_file_warning(["tweak", "whole"])
         self.assertEqual(w["title"], "Whole replaces whole game files")

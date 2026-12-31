@@ -25,6 +25,7 @@
 #include "../generated/sites.h"
 #include "../log.h"
 #include "../patch.h"
+#include "../worldref.h"
 
 namespace {
 
@@ -43,7 +44,7 @@ const char* ProtoName(const char* unit) {
 // record is logged once per game (a new world, or a step count [world+F8h] that went back,
 // clears it). Used only by the hook, on the game thread.
 std::vector<std::int32_t> g_loggedRecords;
-const char* g_logWorld = nullptr;
+uhc::WorldRef g_logWorld;
 std::uint32_t g_logStep = 0;
 
 void ForgetOtherGames() {

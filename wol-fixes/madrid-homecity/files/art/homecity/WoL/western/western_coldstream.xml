@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<animfile>
+  <definebone>bone_gun</definebone>
+  <definebone>Bip01 Prop1</definebone>
+  <attachment>gun
+    <component>gun
+      <assetreference type="GrannyModel">
+        <file>units\infantry_ranged\musketeer\musketeer_3age_gun</file>
+      </assetreference>
+    </component>
+    <anim>Idle
+      <component>gun</component>
+    </anim>
+  </attachment>
+  <component>ModelComp
+    <assetreference type="GrannyModel">
+      <file>homecity\WoL\western\western_coldstream</file>
+    </assetreference>
+    <attach a="gun" frombone="bone_gun" tobone="Bip01 Prop1" syncanims="0"/>
+    <decal>
+      <effecttype>default</effecttype>
+      <texture isfakeshadow="1">shadows_selections\shadow_circle_32x32</texture>
+      <selectedtexture>shadows_selections\selection_circle_32x32</selectedtexture>
+      <width>1.0</width>
+      <height>1.0</height>
+    </decal>
+  </component>
+  <anim>Idle
+    <assetreference type="GrannyAnim">
+      <file>animation_library\range\volley\volley_standing_idle</file>
+    </assetreference>
+    <component>ModelComp</component>
+  </anim>
+  <anim>Bored
+    <assetreference type="GrannyAnim">
+      <file>animation_library\range\volley\volley_standing_boredA</file>
+    </assetreference>
+    <component>ModelComp</component>
+  </anim>
+  <anim>Walk
+    <assetreference type="GrannyAnim">
+      <file>animation_library\range\march_rifleman</file>
+      <tag type="FootstepLeft">0.62</tag>
+      <tag type="FootstepRight">0.12</tag>
+    </assetreference>
+    <component>ModelComp</component>
+  </anim>
+  <anim>OpenDoor
+    <assetreference type="GrannyAnim">
+      <file>animation_library\shared\doorOpen</file>
+    </assetreference>
+    <component>ModelComp</component>
+  </anim>
+  <anim>CloseDoor
+    <assetreference type="GrannyAnim">
+      <file>animation_library\shared\doorClose</file>
+    </assetreference>
+    <component>ModelComp</component>
+  </anim>
+</animfile>

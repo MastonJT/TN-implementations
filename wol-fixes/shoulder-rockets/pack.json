@@ -52,7 +52,7 @@
  "hashes": {
   "apply_fix.py": "24268a7cdfbb1457b3934aef8d1319c9695c0f4840f449b2867fd20ac6774b65",
   "originals.json": "c8002729ced0b52299694d94dea98d2b4929898786f8115471355f10328e1519",
-  "README.txt": "1c4ee6f80d7cbb18e4c54ca0a596262a950a45a9b7eba51e5ce55d4d2a83b2c4",
+  "README.txt": "232e634248c7b635da5f3e39175153ded6787fb342e0e809a0e7c5123865ec1e",
   "MANUAL.md": "f26d397c017b719cce7ffd85b204109a3fd0c3547cbcf8b39ac4fbd3a8b97282",
   "files/art/WoL/units/artillery/cohete/cohete.xml": "a5dd8e4f549dcef9994e51c98bcedbb3e2b13dd0439c0ae4c4bef0ff9ee752a5",
   "files/art/WoL/units/artillery/cohete/shoulder_bored.gr2": "a7877d4a45c8ccf0a70c00e8fc8736e7dc963051237bf9fb2601385e3f8bca5c",
@@ -81,6 +81,6 @@
   "files/art/WoL/units/artillery/Mussak/shoulder_walk.gr2": "905ffe9aae80c568b69616ed6778239976e7076d4620ea2e8a6e1835976fd88c",
   "files/data/tactics/coheteHowitzer.tactics": "c015fd14cdac37c20e8e6317f6c38b24b37776b23df4e35050062c218a038b61"
  },
- "size": 1406541,
+ "size": 1406528,
  "manual": "MANUAL.md"
 }

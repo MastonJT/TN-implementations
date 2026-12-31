@@ -188,6 +188,9 @@ Outcome ApplyFastLastInLine(const Config& config);
 Outcome ApplyXsErrorLog(const Config& config);
 Outcome ApplyMultipleInstances(const Config& config);
 Outcome ApplyLanAutoStart(const Config& config);
+bool LanAutoStartAgain(const char* saved);  // tests only, through perfExecFile
+Outcome ApplyHomeCitySpeed(const Config& config);
+bool SetHomeCitySpeed(float factor);  // tests only, through perfExecFile; false when perfHomeCitySpeed is off
 Outcome ApplyEditorSearch(const Config& config);
 Outcome ApplyEditorAutosave(const Config& config);
 Outcome ApplyPlayerIcon(const Config& config);
@@ -607,6 +610,8 @@ inline constexpr Feature kFeatures[] = {
     // Before perfStats: it replaces the Direct3DCreate9 the game gets (d3d9hooks.h), which perfStats then observes.
     {"rendererOption", ApplyRendererOption},
     {"perfStats/perfAutoExec", ApplyPerfStats},
+    // No order constraint: the game's clock update, 0x405F65.
+    {"perfHomeCitySpeed", ApplyHomeCitySpeed},
     {"bufferedFileReads/perfFileLog", ApplyFileIo},
     {"fastVertexFill", ApplyFastVertexFill},
     {"fastLastInLine", ApplyFastLastInLine},
@@ -675,7 +680,7 @@ inline constexpr const char* kHandledKeys[] = {
     "gaiasocketsonly", "customhotkeycontexts", "snareonlyhitunit", "techrenameeffect", "techagerequirement", "cardage", "techicon",
     "displayedrange", "linkedresource", "aurastacking", "enabletechrenameeffect", "nocorpsedopples", "dancebonuscivs", "startingtc", "civfirsttc", "firsttc", "scenariocivs",
     "transforminventory", "notrainnearenemytc", "overhealhitpointbars", "overhealsources", "overhealdecay", "steadyhitpointbars", "healhitpointbars", "inventorybars", "showgatherrate", "multiplierdecimals", "attacktypeicons", "minuistats", "minuilayout", "legacyminui",
-    "buildingworkrateauras", "xserrorlog", "datalint", "menuoptions", "rendereroption", "perfstats", "perfautoexec", "perfexecfile", "bufferedfilereads", "fastvertexfill", "fastlastinline",
+    "buildingworkrateauras", "xserrorlog", "datalint", "menuoptions", "rendereroption", "perfstats", "perfautoexec", "perfexecfile", "perfhomecityspeed", "bufferedfilereads", "fastvertexfill", "fastlastinline",
     "perffilelog", "multipleinstances", "lanautostart", "playericon", "matchportraitfix", "randommappick", "cardcountbadges", "sliderart", "wheelscrollstext", "randomcivlobby", "lobbydecks", "homecityrename", "civlessplayerguard", "editorsearch", "preloaddll", "customsyscalls", "customcheats", "asiancivs", "twoscoutcivs", "marketunits", "explorerunits", "nativecivs", "bigbuttoncivs", "nobigbuttonblds", "ageupbuildings", "politicianplacesfix", "politicianenablestech", "enablefarmanim", "enablerectfarmanim", "farmingradius", "wondercivunittype", "trainsingleabstracttype", "selectionlimit", "loadingscreencount", "enableallteams", "kbunitsyscalls", "customprotounitcommands", "multiarmor", "betterfreedynamicunit", "iftechobtainableoverlimit", "nowalkfarm", "repairwallglobal", "compatmode", "gatherfix", "roffix", "stunmovingtargetfix", "nodamageonunbuiltfoundations", "truckattackresourcefix", "fallenherotacticsfix", "impactbonefix", "customimpacttypes", "deadreplacementatzeroinventory", "modelcachelimit", "dmgpartbonefix", "faithresource",
     "techgadgets", "incomerates", "gatherboth", "editorautosave", "selectfattened", "overlappinggroups", "filleddecals", "nurseryfactor", "movestartanimation", "towbend", "towturn", "hitchtomove", "hitchbehind", "keepmodechange", "modecheer", "hideinactivemode", "fadeattached", "groupkeepspace", "progresspiedemo",
     "garrisonconvert", "cultureui", "commandpages", "ageuptitles", "showbuttonhotkeys", "civspecifictechtext", "roundrobintrain",

@@ -66,4 +66,5 @@ Good to know
 - To start with it ON for a player who never chose, add a line `filledDecals` to the cfg.
 - A unit whose anim file gives no <SelectedTexture> has no circle, with the option on or off (the Ninja is one).
 - It works beside the packs control-groups and options-menu, in any order.
-- It changes only what each player sees on their own PC, so each player may choose. Not tested in multiplayer.
+- It changes only what each player sees on their own PC, so each player may choose. Played so between
+  two players on 2026-12-30, in step.

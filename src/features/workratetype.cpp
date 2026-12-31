@@ -216,7 +216,7 @@ Outcome ApplyWorkRateByAbstractType(const Config& config) {
     return Outcome::kFailed;
   }
   Log(L"workRateByAbstractType: WorkRate effects on %hs also change the rates units have for the protos of "
-      L"those types%ls (multiplayer unverified)",
+      L"those types%ls (every player needs the same line)",
       list.c_str(), log ? L", each change logged" : L"");
   return Outcome::kApplied;
 }

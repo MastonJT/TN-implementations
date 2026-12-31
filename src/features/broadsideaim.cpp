@@ -60,6 +60,7 @@
 #include "../log.h"
 #include "../patch.h"
 #include "../unittypes.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 
 namespace {
@@ -283,7 +284,7 @@ struct Wagon {
 };
 
 std::unordered_map<std::int32_t, Wagon> g_wagons;  // unit ID -> its state (the nodes stay where they are)
-const char* g_world = nullptr;
+uhc::WorldRef g_world;
 std::int32_t g_last = -1;    // game time of the last update
 std::int32_t g_scan = 0;     // the next unit to look at
 

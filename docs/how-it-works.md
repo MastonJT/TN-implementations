@@ -3877,7 +3877,7 @@ list identical with the key off; the editor's list showed them, the skirmish's p
 on them loaded, fought, was saved as a game and reloaded; an AI skirmish compiled and played; bad files logged and dropped.
 `civs.xml` was read once per launch: with `log`, neither a scenario load nor a skirmish start logged a second read.
 
-**Not covered:** the lobby; multiplayer; beside another DLL that hooks the loader; which screen FUN_00777B20 and FUN_0092944F fill (inferred from the
+**Not covered:** the lobby; beside another DLL that hooks the loader; which screen FUN_00777B20 and FUN_0092944F fill (inferred from the
 bit they test, not seen); a civ of this file in a campaign.
 
 ### transformSpan
@@ -5729,7 +5729,10 @@ game; `docs/engine-symbols.md`, "Turrets, facing and the Granny pose", REA evide
   from 3.4 to 5.6 for a unit that goes at 5.0, and each change starts the other clip: up to 72 times a second in a
   group, legs trembling in place. Any cavalry does it, not only the listed units. For these `UhcEvenPace` evens the
   speed out (0.12 s), changes pace only 6 % past a limit and keeps it 250 ms, and hands the stock code the proto's own
-  speed for that pace.
+  speed for that pace. **It is part of the simulation** (2026-12-30): the animation is started by 0x48713C, which picks its variant
+  with 0x426C50(2), a draw of the match's shared random stream, so a player who changes pace less often draws less. Showing a clip
+  with 0x486E40 and a variant of one's own draws nothing. With `towBend` in one copy alone 7 of 11 matches parted; the same
+  key without `AddEvenPace`, 0 of 6.
 - **The course of a walk** (2026-12-25, `TickCourses`). The game faces a moving unit along its last step, and the step
   that ends a walk can be shorter than a millimetre in any direction: a camel that came along +90 degrees lay down facing
   -14. A heading that jumps over 25 degrees in one update, and farther than twice the proto's `TurnRate` allows, within
@@ -6936,7 +6939,7 @@ in the second list: a destroyed unit gave no blast before and gives none now.
 
 **Several parents.** `<AnnexOf>` is repeatable: a unit of any of the listed types or protos can be the parent.
 
-**[I]/unknown.** Multiplayer and recorded games: not played; the turn rides on the command's own execution. A converted
+**[I]/unknown.** Recorded games: not played; between two players it stays in step (2026-12-30). The turn rides on the command's own execution. A converted
 parent keeps its annexes only by the link of the session: its death does not reach them, since the annex's owner differs
 (the rule wants the same player).
 
@@ -6951,7 +6954,7 @@ A `WriteCall` there runs the stock function and then, when the new unit's proto 
 (`AddProtoTagHandler`, by proto ID), scales the unit's own resource list `[[unit+B4h]+94h]+4` by the same share with the game's
 0x480B94. A share of 1 or more changes nothing. The amount is part of the unit's inventory, which saved games keep.
 
-**[I]/unknown.** Multiplayer: not played; the code runs inside the command, which every machine executes.
+The code runs inside the command, which every machine executes; between two players it stays in step (2026-12-30).
 
 ### doNotQueue
 
@@ -8348,7 +8351,7 @@ link change: a mod that uses resource 4 for skill points must not turn the key o
 skipped `add` are dead (`fldcw` and a call follow). At `0x4ED355` EAX, ECX and EDX are dead (every stock case sets
 ECX at once; EAX and EDX are set before they are read after `0x4ED3FA`), ESI/EDI/EBX/EBP are kept, and a gather of
 food, wood, gold, XP or oil takes the stock chain unchanged. Simulation: the amounts are simulation state, the same
-on every machine with the key, so every player needs it (multiplayer not tested). Saved games keep resource 4 as
+on every machine with the key, so every player needs it. Saved games keep resource 4 as
 any resource (tested).
 
 ### transformChecks
@@ -8754,8 +8757,11 @@ resource gets the rolled price, and the getter's own escalation and count run on
 **The roll.** Price n = `hash(seed, player, proto ID, n, resource) mod (max - min + 1) + min` (splitmix64 rounds), n
 being the player's purchases of that proto that were not refunded. A tech that changed the cost scales it by the
 player's copy's cost over the base proto's (0x45316E on the database) for that resource, or adds the difference when the
-base cost is 0, and the result is rounded. The seed is the state of the synced random streams 0..2 (`[[0xC66588+4] +
-12·s]`, the LCG of 0x407CE7) read at the game's first world update: a read, so the stock draws are unchanged.
+base cost is 0, and the result is rounded. The seed is the state of the synced random stream 2 (`[[0xC66588+4] +
+18h]`, the LCG of 0x407CE7) read at the game's first world update: a read, so the stock draws are unchanged. Until
+2026-12-30 it mixed streams 0 to 2: the match seeds the eight with `GameRandomSeed`, but each PC then draws from 0 and 1 for
+what only it shows, so a player who had already played a match and one who had just opened the game got different
+seeds, and the match went out of sync at the first purchase.
 
 **The purchase.** FUN_009EAC35 (`thiscall(action, protoId, count, …)`) has two ways to pay, chosen by the action's flag
 14h (0x485D2C): one getter call for `count` units and one payment 0x8D946A (call at 0x9EAF9A, EBP the count), or a loop
@@ -10185,6 +10191,12 @@ Films: [with the pie](media/progressPie-wol.gif), [control, key absent](media/pr
 
 - **Same inputs, same choices** on every machine: sorted file lists, cfg order, then the stock
   unit query order. No timers, random numbers or per-machine state in simulation code.
+- **Tell one match from the next with `WorldRef`** (`src/worldref.h`), never with a bare world pointer. A multiplayer
+  match starts with a world that is updated once at time 0 and is then built again. By chance of the heap the second
+  one lands at the first one's address on one PC and elsewhere on another, so a feature that cleared its state when
+  the pointer changed did so on one PC alone, and its scans ran at different steps: `autoGatherFrom` broke about one
+  match in seven that way. `WorldRef` is declared, compared and assigned as the pointer was, and also counts the
+  data loads, one for every world on every PC.
 - **Resolve names inside the game**, on the first hook call or during the data load, so every
   machine uses its identical database.
 - **Never issue network commands** from code that runs on every machine, such as the setter
@@ -10222,7 +10234,8 @@ Films: [with the pie](media/progressPie-wol.gif), [control, key absent](media/pr
 - **Logs never feed back:** every `log` option only writes `UHC.log`; its dedupe tables decide
   whether to write a line, never what the game does.
 
-None of this has been tested over a real network yet.
+On 2026-12-30 every key was played in matches between copies of the game on one PC, in step. None of this has been
+tested over a real network yet.
 
 <!-- private:begin -->
 ## 6. Differences from the original DLL

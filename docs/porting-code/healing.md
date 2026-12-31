@@ -137,10 +137,10 @@ Outcome ApplyHealNonIdle(const Config& config) {
   }
   const wchar_t* states = moving && fighting ? L"busy" : moving ? L"moving (not fighting)" : L"fighting (not moving)";
   if (scaled) {
-    Log(L"healNonIdle: healers of unittype %hs heal %ls targets, at %d %% of their rate (multiplayer unverified)",
+    Log(L"healNonIdle: healers of unittype %hs heal %ls targets, at %d %% of their rate (every player needs the same line)",
         typeName.c_str(), states, busyRate);
   } else {
-    Log(L"healNonIdle: healers of unittype %hs heal %ls targets (multiplayer unverified)", typeName.c_str(), states);
+    Log(L"healNonIdle: healers of unittype %hs heal %ls targets (every player needs the same line)", typeName.c_str(), states);
   }
   return Outcome::kApplied;
 }
@@ -645,7 +645,7 @@ Outcome ApplySmartHealTargets(const Config& config) {
     swprintf_s(switching, L"; a running heal switches to a candidate more than %d %% lower", switchPercent);
   }
   Log(L"smartHealTargets: automatic heal searches pick the best candidate: %hslowest HP ratio, nearest, lowest unit "
-      L"ID%ls%ls (multiplayer unverified)",
+      L"ID%ls%ls (every player needs the same line)",
       order.c_str(), switching, g_log ? L"; picks logged" : L"");
   return Outcome::kApplied;
 }
@@ -1472,7 +1472,7 @@ Outcome ApplyOverhealHitpointBars(const Config& config) {
     Log(L"overhealHitpointBars: no Data subtype MaxHPOnly; the bars work as before");
   }
   Log(L"overhealHitpointBars: HP bars and HP texts of units of unittype %hs take InitialHitpoints as 100 %%%ls%ls%ls "
-      L"(display only); their Hitpoints techs apply to InitialHitpoints (multiplayer unverified)",
+      L"(display only); their Hitpoints techs apply to InitialHitpoints (every player needs this key)",
       names.c_str(), segmentText, statText, log ? L", the first unit of each proto logged" : L"");
   g_unitInfoOn = true;
   return Outcome::kApplied;
@@ -2458,7 +2458,7 @@ Outcome ApplyOverhealSources(const Config& config) {
     }
   }
   Log(L"overhealSources: only heal actions with <CanOverheal>1</CanOverheal> (Data subtypes CanOverheal and "
-      L"OverhealCap) heal marked units above their 100 %%%hs; every other heal stops there%ls (multiplayer unverified)",
+      L"OverhealCap) heal marked units above their 100 %%%hs; every other heal stops there%ls (every player needs the same line)",
       names.c_str(), g_log ? L"; the tags, techs, first cap and overheal of each proto logged" : L"");
   return Outcome::kApplied;
 }
@@ -2731,7 +2731,7 @@ END
 
 Contract: [overhealDecay](../porting-to-another-dll.md#overhealdecay).
 
-Besides the core helpers, it needs: [`prototags.h`](helpers.md#proto-tags), [`savedmarkers.h`](helpers.md#state-kept-for-a-saved-game), [`techsubtypes.h`](helpers.md#tech-subtypes), [`unittypes.h`](helpers.md#extra-abstract-unit-types), [`worldtick.h`](helpers.md#world-tick).
+Besides the core helpers, it needs: [`prototags.h`](helpers.md#proto-tags), [`savedmarkers.h`](helpers.md#state-kept-for-a-saved-game), [`techsubtypes.h`](helpers.md#tech-subtypes), [`unittypes.h`](helpers.md#extra-abstract-unit-types), [`worldref.h`](helpers.md#which-match-it-is), [`worldtick.h`](helpers.md#world-tick).
 
 Sites: `IsA` `0x44D7FA` (105 B), `IsBuilt` `0x44DDB4` (31 B), `MaxHitpointsGetter` `0x480408` (38 B), `HpSetter` `0x4820A1` (34 B), `OverhealAddEntry` `0x4823A3` (10 B), `RegenAddHp` `0x49087C` (18 B), `UnitsNearPoint` `0x4A1C55` (248 B), `DanceRegenAddHp` `0x67A036` (21 B), `UnitAliveSlot` `0xB9355C` (4 B).
 
@@ -2791,6 +2791,7 @@ Sites: `IsA` `0x44D7FA` (105 B), `IsBuilt` `0x44DDB4` (31 B), `MaxHitpointsGette
 #include "../savedmarkers.h"
 #include "../techsubtypes.h"
 #include "../unittypes.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 
 extern "C" {
@@ -2884,7 +2885,7 @@ constexpr int kMaxHoldLines = 200;
 // last gain above the reference.
 std::map<std::int32_t, std::uint32_t> g_units;
 std::vector<std::int32_t> g_changed;  // units whose marker the next tick writes
-const char* g_world = nullptr;
+uhc::WorldRef g_world;
 std::uint32_t g_lastTime = 0;
 std::uint32_t g_lastStep = 0;
 std::set<std::string, std::less<>> g_loggedStart;  // proto names, "log" only
@@ -3361,7 +3362,7 @@ Outcome ApplyOverhealDecay(const Config& config) {
   }
   Log(L"overhealDecay: marked units above their 100 %% lose their <OverhealDecay> (%% of it per second, after its "
       L"delay; Data subtypes OverhealDecay and OverhealDecayDelay), or %.2f %ls per second of game time %.1f s after "
-      L"their last gain, down to it%hs%hs%ls (multiplayer unverified)",
+      L"their last gain, down to it%hs%hs%ls (every player needs the same line)",
       static_cast<double>(g_default.rate), g_default.percent ? L"% of it" : L"HP", g_default.delayMs / 1000.0,
       names.empty() ? "" : (" (units of" + names.substr(1) + " only)").c_str(), holds.c_str(),
       g_log ? L"; logged" : L"");

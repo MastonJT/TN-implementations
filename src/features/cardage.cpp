@@ -30,6 +30,7 @@
 #include "../log.h"
 #include "../patch.h"
 #include "../techsubtypes.h"
+#include "../worldref.h"
 
 namespace {
 
@@ -57,7 +58,7 @@ struct State {
 };
 
 std::map<std::pair<std::int32_t, std::int32_t>, State> g_states;
-const char* g_lastWorld = nullptr;
+uhc::WorldRef g_lastWorld;
 std::uint32_t g_lastStep = 0;
 bool g_inLoadPass = false;
 
@@ -329,7 +330,7 @@ Outcome ApplyCardAge(const Config& config) {
     return Outcome::kFailed;
   }
   Log(L"%hs: the Data subtype CardAge on a Tech target changes that home city card's sending age for the player it "
-      L"reaches (clamped to 0..%d)%ls (multiplayer unverified)",
+      L"reaches (clamped to 0..%d)%ls (every player needs the same line)",
       key, AgeFiveShipmentsActive() ? 4 : 3, g_log ? L", every change logged" : L"");
   return Outcome::kApplied;
 }

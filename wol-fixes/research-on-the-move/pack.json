@@ -28,9 +28,9 @@
  ],
  "hashes": {
   "apply_fix.py": "a6c9ee65e76b848e71671399123a13ddca429a808afce3731ac7aa7b7cbde88f",
-  "README.txt": "5f816e49c89c643130ebcab28f26690805bff22d9afc356ca8d6d0eaf6014d5f"
+  "README.txt": "7b30e2387a03938463bd894d31daf2c949f5ba5907c6b7c0f18c31ae85b0b55f"
  },
- "size": 10623,
+ "size": 10648,
  "edits": [
   "data/protoy.xml"
  ],

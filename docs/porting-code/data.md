@@ -596,6 +596,8 @@ END
 
 Contract: [customHotkeyContexts](../porting-to-another-dll.md#customhotkeycontexts).
 
+Besides the core helpers, it needs: [`worldref.h`](helpers.md#which-match-it-is).
+
 Sites: `HotkeyTipStringFree` `0x4010CA` (6 B), `HotkeyTipStringNew` `0x401A12` (6 B), `HotkeyTipStringNarrow` `0x402733` (6 B), `HotkeyTipListAdd` `0x467722` (6 B), `HotkeyFindContext` `0x5C16AB` (63 B), `HotkeyFindCall` `0x5C1778` (10 B), `HotkeyRegisterContext` `0x628FC0` (47 B), `HotkeyTrainerBuildFlag` `0x64A034` (7 B), `HotkeyTrainerQualified` `0x64A05A` (4 B), `HotkeyDeactivateLast` `0x79F1A5` (7 B), `HotkeyUnitContext` `0x79F897` (14 B), `HotkeyUnitActivate` `0x79F9BF` (38 B), `HotkeyTipBuildMiss` `0x8F90FC` (6 B), `HotkeyTipListDone` `0x8F9696` (6 B), `HotkeyDeactivateById` `0xAB397F` (14 B), `HotkeyTipLookup` `0xAB481D` (6 B).
 
 ### src/features/hotkeys.cpp
@@ -636,6 +638,7 @@ Sites: `HotkeyTipStringFree` `0x4010CA` (6 B), `HotkeyTipStringNew` `0x401A12` (
 #include "../generated/sites.h"
 #include "../log.h"
 #include "../patch.h"
+#include "../worldref.h"
 
 namespace {
 
@@ -704,7 +707,7 @@ std::vector<std::wstring> g_tipContexts;  // AddTooltipKeyContext's names, searc
 bool g_tipListHooked = false;             // the jmp at 0x8F9696 is written
 std::int32_t g_lastUnit = -1;        // "log": the last unit and context logged
 std::int32_t g_lastContext = -1;
-const void* g_lastWorld = nullptr;   // "log": the game those two belong to
+uhc::WorldRef g_lastWorld;   // "log": the game those two belong to
 std::uint32_t g_lastStep = 0;
 
 template <typename T>
@@ -2054,7 +2057,7 @@ Outcome ApplyTechRenameEffect(const Config& config) {
     return Outcome::kFailed;
   }
   Log(L"%hs: the tech effect SetTechName (tech, newName, newRolloverTextID, newLongRolloverTextID) renames a "
-      L"tech for the players it reaches%ls (multiplayer unverified)",
+      L"tech for the players it reaches%ls (every player needs the same line)",
       key, g_log ? L", every rename logged" : L"");
   return Outcome::kApplied;
 }
@@ -2413,7 +2416,7 @@ Outcome ApplyTechAgeRequirement(const Config& config) {
     return Outcome::kFailed;
   }
   Log(L"%hs: the Data subtype AgeRequirement (and AllowedAge) on a Tech target changes that tech's age for the "
-      L"player it reaches%ls (multiplayer unverified)",
+      L"player it reaches%ls (every player needs the same line)",
       key, g_log ? L", every change logged" : L"");
   return Outcome::kApplied;
 }
@@ -2425,7 +2428,7 @@ Outcome ApplyTechAgeRequirement(const Config& config) {
 
 Contract: [cardAge](../porting-to-another-dll.md#cardage).
 
-Besides the core helpers, it needs: [`techsubtypes.h`](helpers.md#tech-subtypes).
+Besides the core helpers, it needs: [`techsubtypes.h`](helpers.md#tech-subtypes), [`worldref.h`](helpers.md#which-match-it-is).
 
 Sites: `HomeCityCardByTech` `0x8563EA` (38 B), `HomeCityDeckByIndex` `0x85674B` (30 B), `CardSendAgeCheck` `0x85A90A` (19 B).
 
@@ -2464,6 +2467,7 @@ Sites: `HomeCityCardByTech` `0x8563EA` (38 B), `HomeCityDeckByIndex` `0x85674B` 
 #include "../log.h"
 #include "../patch.h"
 #include "../techsubtypes.h"
+#include "../worldref.h"
 
 namespace {
 
@@ -2491,7 +2495,7 @@ struct State {
 };
 
 std::map<std::pair<std::int32_t, std::int32_t>, State> g_states;
-const char* g_lastWorld = nullptr;
+uhc::WorldRef g_lastWorld;
 std::uint32_t g_lastStep = 0;
 bool g_inLoadPass = false;
 
@@ -2763,7 +2767,7 @@ Outcome ApplyCardAge(const Config& config) {
     return Outcome::kFailed;
   }
   Log(L"%hs: the Data subtype CardAge on a Tech target changes that home city card's sending age for the player it "
-      L"reaches (clamped to 0..%d)%ls (multiplayer unverified)",
+      L"reaches (clamped to 0..%d)%ls (every player needs the same line)",
       key, AgeFiveShipmentsActive() ? 4 : 3, g_log ? L", every change logged" : L"");
   return Outcome::kApplied;
 }
@@ -2983,7 +2987,7 @@ Outcome ApplyTechIcon(const Config& config) {
     return Outcome::kFailed;
   }
   Log(L"%hs: the Data subtype TechIcon (icon='...') on a Tech target changes that tech's icon for the player it "
-      L"reaches (the owner and every player viewing the owner's home city see it)%ls (multiplayer unverified)",
+      L"reaches (the owner and every player viewing the owner's home city see it)%ls (every player needs the same line)",
       key, g_log ? L", every change logged" : L"");
   return Outcome::kApplied;
 }

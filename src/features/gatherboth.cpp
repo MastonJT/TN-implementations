@@ -919,7 +919,7 @@ Outcome ApplyGatherBoth(const Config& config) {
 
   g_applied = true;
   Log(L"gatherBoth: units of unittype %hs let gatherers collect all held resources at once%ls "
-      L"(multiplayer unverified)",
+      L"(every player needs the same line)",
       g_markerName.c_str(), log ? L", first ticks logged" : L"");
   return Outcome::kApplied;
 }

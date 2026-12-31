@@ -329,7 +329,7 @@ Outcome ApplySmartHealTargets(const Config& config) {
     swprintf_s(switching, L"; a running heal switches to a candidate more than %d %% lower", switchPercent);
   }
   Log(L"smartHealTargets: automatic heal searches pick the best candidate: %hslowest HP ratio, nearest, lowest unit "
-      L"ID%ls%ls (multiplayer unverified)",
+      L"ID%ls%ls (every player needs the same line)",
       order.c_str(), switching, g_log ? L"; picks logged" : L"");
   return Outcome::kApplied;
 }

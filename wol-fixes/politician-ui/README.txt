@@ -22,6 +22,9 @@ make the techs available, as today. Up to four techs: one or two show one per ro
 A politician without the tag looks exactly as today. The game ignores a <Tech> child it does not know, so
 the lines are harmless without the key.
 
+In multiplayer every player needs the pack: it changes data\techtreey.xml, and the game refuses a player whose
+data is different ("Error joining: Version mismatch", tried on 2026-12-30).
+
 No new pictures are needed. The flag is the top part of WoL's current pictures (145 x 231 pixels of the
 192 x 396 picture): the DLL shows that part and leaves the painted icons out. politiciandata.xml does not
 change. If you ever draw flag-only pictures, put the flag in the same top-left 145 x 231 corner, or tell the

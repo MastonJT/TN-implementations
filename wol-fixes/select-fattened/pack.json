@@ -30,10 +30,10 @@
  ],
  "hashes": {
   "apply_fix.py": "c36cd5883b6a3f3bee94f54455bedba5740b13364611aa18da184c438d2ea346",
-  "README.txt": "d26797d8b66773064bf442edb5bec68ac2a83225082ff5357ae6ec4621ff4476",
+  "README.txt": "8b6e5b66a754e3ea26be4c8a33c475ae2a9c0cefcfbaa8efcc17b5752a5df601",
   "files/art/ui/ingame/uhc_select_fattened.ddt": "0d7a162174d63d320e47da2cd79a1fcaeda0b86f0ca77a9a7519c02c9c57e5ff"
  },
- "size": 36006,
+ "size": 35412,
  "edits": [
   "data/DefaultKeyMapY.xml",
   "data/stringtabley.xml",

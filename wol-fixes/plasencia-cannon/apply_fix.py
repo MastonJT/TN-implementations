@@ -19,16 +19,18 @@ UNIT = "IMPlasenciaCannon"
 # stop the pack. 0: a key that lists its units, so any line of it that has this one will do.
 LINES = (
     ("moveStartAnimation IMPlasenciaCannon Bombard Bombard_push_start Bombard_push_stop combat Bombard_push_hurry blend", 2),
-    ("groupKeepsPace IMPlasenciaCannon inTow 2.5 2.1", 0),
     ("keepModeChange IMPlasenciaCannon", 0),
     ("hitchBehind IMPlasenciaCannon 1.74 Bombard_lay", 2),
-    ("towTurn IMPlasenciaCannon 70 1.2", 2),
     ("towBend IMPlasenciaCannon", 0),
     ("fadeAttached IMPlasenciaCannon Bombard_unlimber Bone_mule 1 0 0.90 1.60", 4),
     ("fadeAttached IMPlasenciaCannon Bombard_lay Bone_mule 1 0 0.90 1.60", 4),
     ("fadeAttached IMPlasenciaCannon Bombard_limber Bone_mule 0 1 0.20 0.85", 4),
     ("modeCheer", 1),
 )
+# Lines earlier versions of the pack wrote and this one does not want: the gun turns on the spot and stands as close as the
+# falconet does since 2026-12-31. A line of the file goes only when it says exactly this: one that lists other units too, or
+# has other values, is the team's own and stays.
+OLD_LINES = ("groupKeepsPace IMPlasenciaCannon inTow 2.5 2.1", "towTurn IMPlasenciaCannon 70 1.2")
 PROTO = "data/protoy.xml"
 TACTICS = "data/tactics/plasencia500.tactics"
 OLD_ROF, NEW_ROF = 5.0, 6.0          # the culverin's; the shot and the reload are made for it
@@ -92,8 +94,10 @@ def read_optional(path):
 def plan_cfg(root, managed):
     rel = EXT_CFG if managed or (root / "engine-ext").is_dir() else "Startup/wol.cfg"
     old = read_optional(root / rel) or b""
-    text = old.decode("latin-1")
-    there = [re.split("//|#", line, maxsplit=1)[0].replace("=", " ", 1).lower().split() for line in text.splitlines()]
+    says = lambda line: re.split("//|#", line, maxsplit=1)[0].replace("=", " ", 1).lower().split()
+    gone = [line.lower().split() for line in OLD_LINES]
+    text = "".join(line for line in old.decode("latin-1").splitlines(keepends=True) if says(line) not in gone)
+    there = [says(line) for line in text.splitlines()]
     missing = []
     for line, own in LINES:
         ours = line.lower().split()
@@ -103,7 +107,7 @@ def plan_cfg(root, managed):
         if not same:
             missing.append(line)
     if not missing:
-        return rel, old
+        return rel, text.encode("latin-1")
     newline = "\r\n" if "\r\n" in text or not text else "\n"
     return rel, (text.rstrip("\r\n") + (newline if text else "") + newline.join(missing) + newline).encode("latin-1")
 

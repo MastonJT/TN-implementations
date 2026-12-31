@@ -17,10 +17,10 @@ Line 7:
 ```diff
  	<gatherpointunit>HomeCityGatherFlag</gatherpointunit>
 -	<visual>WOTTA\abyssinian_homecity.xml</visual>
-+	<visual>..\WoL\homecity\Ethiopians\abyssinian_homecity.xml</visual>
++	<visual>..\WoL\HomeCity\Ethiopians\abyssinian_homecity.xml</visual>
  	<watervisual>sioux\sioux_homecity_water.xml</watervisual>
 -	<backgroundvisual>WOTTA\sky\abyss_background2.xml</backgroundvisual>
-+	<backgroundvisual>..\WoL\homecity\Ethiopians\sky\abyss_background2.xml</backgroundvisual>
++	<backgroundvisual>..\WoL\HomeCity\Ethiopians\sky\abyss_background2.xml</backgroundvisual>
  	<pathdata>sioux\sioux_pathable_area.gr2</pathdata>
 ```
 
@@ -76,10 +76,10 @@ Line 6:
 ```diff
  	<gatherpointunit>HomeCityGatherFlag</gatherpointunit>
 -	<visual>afghan\afghan_homecity_visuals.xml</visual>
-+	<visual>..\WoL\homecity\Afghans\afghan_homecity_visuals.xml</visual>
++	<visual>..\WoL\HomeCity\Afghans\afghan_homecity_visuals.xml</visual>
  	<watervisual>aztec\aztec_homecity_water.xml</watervisual>
 -	<backgroundvisual>afghan\afghan_background.xml</backgroundvisual>
-+	<backgroundvisual>..\WoL\homecity\Afghans\afghan_background.xml</backgroundvisual>
++	<backgroundvisual>..\WoL\HomeCity\Afghans\afghan_background.xml</backgroundvisual>
  	<pathdata>afghan\AfghanPathableArea_Model.gr2</pathdata>
 ```
 
@@ -135,10 +135,10 @@ Line 7:
 ```diff
  	<gatherpointunit>HomeCityGatherFlag</gatherpointunit>
 -	<visual>NOW\Argentina\argentine_homecity.xml</visual>
-+	<visual>..\WoL\homecity\Argentineans\argentine_homecity.xml</visual>
++	<visual>..\WoL\HomeCity\Argentineans\argentine_homecity.xml</visual>
  	<watervisual>ottoman\ottoman_homecity_water.xml</watervisual>
 -	<backgroundvisual>NOW\Argentina\Sky\Argentina_background.xml</backgroundvisual>
-+	<backgroundvisual>..\WoL\homecity\Argentineans\Sky\Argentina_background.xml</backgroundvisual>
++	<backgroundvisual>..\WoL\HomeCity\Argentineans\Sky\Argentina_background.xml</backgroundvisual>
  	<pathdata>ottoman\pathable_area_object.gr2</pathdata>
 ```
 
@@ -194,7 +194,7 @@ Line 6:
 ```diff
  	<gatherpointunit>HomeCityGatherFlag</gatherpointunit>
 -	<visual>NOW\Bolivia\bolivia_homecity.xml</visual>
-+	<visual>..\WoL\homecity\Bolivians\Bolivia_homecity.xml</visual>
++	<visual>..\WoL\HomeCity\Bolivians\Bolivia_homecity.xml</visual>
  	<watervisual>india\india_homecity_water.xml</watervisual>
 ```
 
@@ -250,7 +250,7 @@ Line 7:
 ```diff
  	<gatherpointunit>HomeCityGatherFlag</gatherpointunit>
 -	<visual>WOTTA\bulgarian_homecity.xml</visual>
-+	<visual>..\WoL\homecity\Bulgarians\bulgarian_homecity.xml</visual>
++	<visual>..\WoL\HomeCity\Bulgarians\bulgarian_homecity.xml</visual>
  	<watervisual></watervisual>
 ```
 
@@ -306,10 +306,10 @@ Line 7:
 ```diff
  	<gatherpointunit>HomeCityGatherFlag</gatherpointunit>
 -	<visual>Omega\Centralamerica\Centralamericans_homecity.xml</visual>
-+	<visual>..\WoL\homecity\Centralamericans\Centralamericans_homecity.xml</visual>
++	<visual>..\WoL\HomeCity\Centralamericans\Centralamericans_homecity.xml</visual>
  	<watervisual>russian\russian_homecity_water.xml</watervisual>
 -	<backgroundvisual>Omega\Centralamerica\Centralamericans_background.xml</backgroundvisual>
-+	<backgroundvisual>..\WoL\homecity\Centralamericans\Centralamericans_background.xml</backgroundvisual>
++	<backgroundvisual>..\WoL\HomeCity\Centralamericans\Centralamericans_background.xml</backgroundvisual>
  	<pathdata>russian\pathable_area_object.gr2</pathdata>
 ```
 
@@ -365,10 +365,10 @@ Line 7:
 ```diff
  	<gatherpointunit>HomeCityGatherFlag</gatherpointunit>
 -	<visual>WoL\Chileans\chileans_homecity.xml</visual>
-+	<visual>..\WoL\homecity\Chileans\Chileans_homecity.xml</visual>
++	<visual>..\WoL\HomeCity\Chileans\Chileans_homecity.xml</visual>
  	<watervisual>german\german_homecity_water.xml</watervisual>
 -	<backgroundvisual>WoL\Chileans\chileans_sky.xml</backgroundvisual>
-+	<backgroundvisual>..\WoL\homecity\Chileans\Chileans_Sky.xml</backgroundvisual>
++	<backgroundvisual>..\WoL\HomeCity\Chileans\Chileans_Sky.xml</backgroundvisual>
  	<pathdata>german\pathable_area_object.gr2</pathdata>
 ```
 
@@ -379,7 +379,7 @@ Line 7:
 ```diff
  	<gatherpointunit>HomeCityGatherFlag</gatherpointunit>
 -	<visual>WOTTA\greek_homecity.xml</visual>
-+	<visual>..\WoL\homecity\Greeks\greek_homecity.xml</visual>
++	<visual>..\WoL\HomeCity\Greeks\greek_homecity.xml</visual>
  	<watervisual></watervisual>
 ```
 
@@ -435,10 +435,10 @@ Line 7:
 ```diff
  	<gatherpointunit>HomeCityGatherFlag</gatherpointunit>
 -	<visual>WoL\haitian\haitian_homecity.xml</visual>
-+	<visual>..\WoL\homecity\Haitians\haitian_homecity.xml</visual>
++	<visual>..\WoL\HomeCity\Haitians\haitian_homecity.xml</visual>
  	<watervisual>british\british_homecity_water.xml</watervisual>
 -	<backgroundvisual>WoL\haitian\haitian_background.xml</backgroundvisual>
-+	<backgroundvisual>..\WoL\homecity\Haitians\haitian_background.xml</backgroundvisual>
++	<backgroundvisual>..\WoL\HomeCity\Haitians\haitian_background.xml</backgroundvisual>
  	<pathdata>british\pathable_area_object.gr2</pathdata>
 ```
 
@@ -467,10 +467,10 @@ Line 7:
 ```diff
  	<gatherpointunit>HomeCityGatherFlag</gatherpointunit>
 -	<visual>WOTTA\sky\italian3.xml</visual>
-+	<visual>..\WoL\homecity\Italians\italian3.xml</visual>
++	<visual>..\WoL\HomeCity\Italians\italian3.xml</visual>
  	<watervisual>ottoman\ottoman_homecity_water.xml</watervisual>
 -	<backgroundvisual>wotta\sky\rome_background2.xml</backgroundvisual>
-+	<backgroundvisual>..\WoL\homecity\Italians\rome_background2.xml</backgroundvisual>
++	<backgroundvisual>..\WoL\HomeCity\Italians\rome_background2.xml</backgroundvisual>
  	<pathdata>ottoman\pathable_area_object.gr2</pathdata>
 ```
 
@@ -481,10 +481,10 @@ Line 7:
 ```diff
  	<gatherpointunit>HomeCityGatherFlag</gatherpointunit>
 -	<visual>WOTTA\cairo.xml</visual>
-+	<visual>..\WoL\homecity\Egyptians\cairo.xml</visual>
++	<visual>..\WoL\HomeCity\Egyptians\cairo.xml</visual>
  	<watervisual>sioux\sioux_homecity_water.xml</watervisual>
 -	<backgroundvisual>WOTTA\sky\egyptian_background.xml</backgroundvisual>
-+	<backgroundvisual>..\WoL\homecity\Egyptians\sky\egyptian_background.xml</backgroundvisual>
++	<backgroundvisual>..\WoL\HomeCity\Egyptians\sky\egyptian_background.xml</backgroundvisual>
  	<pathdata>sioux\sioux_pathable_area.gr2</pathdata>
 ```
 
@@ -540,10 +540,10 @@ Line 7:
 ```diff
  	<gatherpointunit>HomeCityGatherFlag</gatherpointunit>
 -	<visual>polynesians\maori\parihaka.xml</visual>
-+	<visual>..\WoL\homecity\Maori\parihaka.xml</visual>
++	<visual>..\WoL\HomeCity\Maori\parihaka.xml</visual>
  	<watervisual>sioux\sioux_homecity_water.xml</watervisual>
 -	<backgroundvisual>polynesians\maori\parihaka_sky.xml</backgroundvisual>
-+	<backgroundvisual>..\WoL\homecity\Maori\parihaka_sky.xml</backgroundvisual>
++	<backgroundvisual>..\WoL\HomeCity\Maori\parihaka_sky.xml</backgroundvisual>
  	<pathdata>sioux\sioux_pathable_area.gr2</pathdata>
 ```
 
@@ -599,10 +599,10 @@ Line 7:
 ```diff
  	<gatherpointunit>HomeCityGatherFlag</gatherpointunit>
 -	<visual>WOTTA\mapuche_homecity.xml</visual>
-+	<visual>..\WoL\homecity\WallMapu\mapuche_homecity.xml</visual>
++	<visual>..\WoL\HomeCity\WallMapu\mapuche_homecity.xml</visual>
  	<watervisual>sioux\sioux_homecity_water.xml</watervisual>
 -	<backgroundvisual>WOTTA\mapuchesky.xml</backgroundvisual>
-+	<backgroundvisual>..\WoL\homecity\WallMapu\mapuchesky.xml</backgroundvisual>
++	<backgroundvisual>..\WoL\HomeCity\WallMapu\mapuchesky.xml</backgroundvisual>
  	<pathdata>sioux\sioux_pathable_area.gr2</pathdata>
 ```
 
@@ -658,10 +658,10 @@ Line 7:
 ```diff
  	<gatherpointunit>HomeCityGatherFlag</gatherpointunit>
 -	<visual>WOTTA\paraguay_homecity4.xml</visual>
-+	<visual>..\WoL\homecity\Paraguayans\paraguay_homecity4.xml</visual>
++	<visual>..\WoL\HomeCity\Paraguayans\paraguay_homecity4.xml</visual>
  	<watervisual>malta\malta_homecity_water.xml</watervisual>
 -	<backgroundvisual>Wotta\paraguay_background.xml</backgroundvisual>
-+	<backgroundvisual>..\WoL\homecity\Paraguayans\paraguay_background.xml</backgroundvisual>
++	<backgroundvisual>..\WoL\HomeCity\Paraguayans\paraguay_background.xml</backgroundvisual>
  	<pathdata>spanish\pathable_area_object.gr2</pathdata>
 ```
 
@@ -690,7 +690,7 @@ Line 7:
 ```diff
  	<gatherpointunit>HomeCityGatherFlag</gatherpointunit>
 -	<visual>WOTTA\romanian_homecity.xml</visual>
-+	<visual>..\WoL\homecity\Romanians\romanian_homecity.xml</visual>
++	<visual>..\WoL\HomeCity\Romanians\romanian_homecity.xml</visual>
  	<watervisual></watervisual>
 ```
 
@@ -793,7 +793,7 @@ Line 7:
 ```diff
  	<gatherpointunit>HomeCityGatherFlag</gatherpointunit>
 -	<visual>WOTTA\serbian_homecity.xml</visual>
-+	<visual>..\WoL\homecity\Serbians\serbian_homecity.xml</visual>
++	<visual>..\WoL\HomeCity\Serbians\serbian_homecity.xml</visual>
  	<watervisual></watervisual>
 ```
 
@@ -849,7 +849,7 @@ Line 7:
 ```diff
  	<gatherpointunit>HomeCityGatherFlag</gatherpointunit>
 -	<visual>WOTTA\secret_homecity.xml</visual>
-+	<visual>..\WoL\homecity\Swedish\secret_homecity.xml</visual>
++	<visual>..\WoL\HomeCity\Swedish\secret_homecity.xml</visual>
  	<watervisual>german\german_homecity_water.xml</watervisual>
 ```
 
@@ -896,10 +896,10 @@ Line 7:
 ```diff
  	<gatherpointunit>HomeCityGatherFlag</gatherpointunit>
 -	<visual>WOTTA\tupi_homecity2.xml</visual>
-+	<visual>..\WoL\homecity\Tupinamba\tupi_homecity2.xml</visual>
++	<visual>..\WoL\HomeCity\Tupinamba\tupi_homecity2.xml</visual>
  	<watervisual>iroquois\iroquois_homecity_water.xml</watervisual>
 -	<backgroundvisual>WOTTA\tupi_background.xml</backgroundvisual>
-+	<backgroundvisual>..\WoL\homecity\Tupinamba\tupi_background.xml</backgroundvisual>
++	<backgroundvisual>..\WoL\HomeCity\Tupinamba\tupi_background.xml</backgroundvisual>
  	<pathdata>iroquois\iroquois_pathable_area.gr2</pathdata>
 ```
 
@@ -955,10 +955,10 @@ Line 7:
 ```diff
  	<gatherpointunit>HomeCityGatherFlag</gatherpointunit>
 -	<visual>WOTTA\zulu_homecity.xml</visual>
-+	<visual>..\WoL\homecity\Zulu\zulu_homecity.xml</visual>
++	<visual>..\WoL\HomeCity\Zulu\zulu_homecity.xml</visual>
  	<watervisual>iroquois\iroquois_homecity_water.xml</watervisual>
 -	<backgroundvisual>wotta\zulu_background.xml</backgroundvisual>
-+	<backgroundvisual>..\WoL\homecity\Zulu\zulu_background.xml</backgroundvisual>
++	<backgroundvisual>..\WoL\HomeCity\Zulu\zulu_background.xml</backgroundvisual>
  	<pathdata>iroquois\pathable_area.gr2</pathdata>
 ```
 

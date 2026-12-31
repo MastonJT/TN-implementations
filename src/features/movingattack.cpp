@@ -58,6 +58,7 @@
 #include "../rofreads.h"
 #include "../techsubtypes.h"
 #include "../unittypes.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 
 namespace {
@@ -178,7 +179,7 @@ struct Gesture {  // a rider that shows its attack while its horse walks
   bool fired;
 };
 std::vector<Gesture> g_gestures;
-const char* g_world = nullptr;
+uhc::WorldRef g_world;
 std::uint32_t g_nextSlice = 0;
 bool g_log = false;
 unsigned g_lines = 0;
@@ -814,7 +815,7 @@ Outcome ApplyMovingAttack(const Config& config) {
       !AddTechProtoSubtype("MovingAttack", &ParseEffect, &ChangeByTech) || !AddWorldTick(&Tick)) {
     return Outcome::kFailed;
   }
-  Log(L"movingAttack: units with <MovingAttack> fire while they move (Data subtype MovingAttack; multiplayer unverified)");
+  Log(L"movingAttack: units with <MovingAttack> fire while they move (Data subtype MovingAttack; every player needs the same line)");
   return Outcome::kApplied;
 }
 

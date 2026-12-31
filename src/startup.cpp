@@ -10,6 +10,7 @@
 #include "features.h"
 #include "log.h"
 #include "menuoptions.h"
+#include "unittypes.h"
 
 namespace uhc {
 
@@ -91,6 +92,10 @@ void ApplyFeatures(const std::wstring& path) {
       case Outcome::kNotConfigured:
         break;
     }
+  }
+  // The features tell one match from the next by the number of data loads too (worldref.h).
+  if (applied > 0 && !CountDatabaseLoads()) {
+    Log(L"note: the data loads are not counted; a match started over another may keep something of it");
   }
   for (const auto& [key, lines] : config.entries()) {
     bool handled = false;

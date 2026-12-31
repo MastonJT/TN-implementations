@@ -46,6 +46,7 @@
 #include "../patch.h"
 #include "../prototags.h"
 #include "../unittypes.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 
 extern "C" {
@@ -104,7 +105,7 @@ std::unordered_map<std::int32_t, Annex> g_protos;  // by proto ID; the load fill
 std::map<std::int32_t, std::int32_t> g_links;      // annex unit ID -> parent unit ID
 Pending g_pending;
 IdList g_found = {};
-const char* g_world = nullptr;
+uhc::WorldRef g_world;
 std::uint32_t g_lastTime = 0;
 std::uint32_t g_lastStep = 0;
 bool g_log = false;
@@ -622,7 +623,7 @@ Outcome ApplyAnnexFacing(const Config& config) {
       !WriteCall(kCreateCall, reinterpret_cast<const void*>(&Create)) || !AddGhostObserver(&UhcAnnexGhost)) {
     return Outcome::kFailed;
   }
-  Log(L"annexFacing: the proto tags AnnexOf and AnnexRange are on (multiplayer unverified)");
+  Log(L"annexFacing: the proto tags AnnexOf and AnnexRange are on (every player needs the same line)");
   return Outcome::kApplied;
 }
 

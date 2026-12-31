@@ -37,6 +37,7 @@
 #include "../patch.h"
 #include "../savedmarkers.h"
 #include "../techsubtypes.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 
 extern "C" {
@@ -215,7 +216,7 @@ std::uint32_t g_nextSeq = 1;
 std::vector<std::string> g_effectNames;  // the unittype of each effect read, by the effect's field +10h
 std::vector<std::int32_t> g_effectTypes;
 bool g_dirty = false;
-const char* g_world = nullptr;
+uhc::WorldRef g_world;
 std::uint32_t g_lastTime = 0;
 std::uint32_t g_lastStep = 0;
 std::int32_t g_carrier = -1;

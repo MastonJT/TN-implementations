@@ -147,7 +147,7 @@ Outcome ApplyDeadReplacementAtZeroInventory(const Config& config) {
     return Outcome::kFailed;
   }
   Log(L"deadReplacementAtZeroInventory: a unit with DoNotDieAtZeroHitpoints and DieAtZeroResources leaves its "
-      L"DeadReplacement when its body is used up, not when it falls%ls (multiplayer unverified)",
+      L"DeadReplacement when its body is used up, not when it falls%ls (every player needs the same line)",
       g_log ? L"; each case logged" : L"");
   return Outcome::kApplied;
 }

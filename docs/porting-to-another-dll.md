@@ -3344,7 +3344,7 @@ Code: [population](porting-code/population.md#decimalpopulation).
   attacker removed, kill XP, and the three optional tags. A tick on an AI army unit after the attacking unit is gone (the p11 = 0 path) comes from the
   code; the attacker-gone path ran in game, but not on an army unit.
 - **multipleInstances:** confirmed with two copies on one machine, in single player only.
-- **The WoL Tier 2 features** (2026-10-29, single player only; "(multiplayer unverified)" for every
+- **The WoL Tier 2 features** (2026-10-29, single player only; "(every player needs the same line)" for every
   one that changes the simulation):
   - **confirmed in game:** `liveBuildingWorkRate` (`Maintain`; train, research and the
     TrainPoints refresh on 2026-10-30), `techPrereqRecheck`, `maintainWaitForPop` (Ottoman settlers; batches and `SingleUse`

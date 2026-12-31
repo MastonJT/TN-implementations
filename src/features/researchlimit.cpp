@@ -58,6 +58,7 @@
 #include "../techflags.h"
 #include "../techrollover.h"
 #include "../techsubtypes.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 
 namespace {
@@ -110,7 +111,7 @@ struct Pending {
   std::int32_t lastCount = 0;  // the count byte when `pending` was last brought up to date
 };
 std::map<std::pair<std::int32_t, std::int32_t>, Pending> g_pending;
-const char* g_world = nullptr;
+uhc::WorldRef g_world;
 std::uint32_t g_lastTime = 0;
 std::uint32_t g_lastStep = 0;
 
@@ -546,7 +547,7 @@ Outcome ApplyResearchLimit(const Config& config) {
     return Outcome::kFailed;
   }
   Log(L"%hs: the Data subtype ResearchLimit on a Tech target gives uses of that tech; <Flag>ShowResearchLimit</Flag> "
-      L"shows them on its button%ls%ls (multiplayer unverified)",
+      L"shows them on its button%ls%ls (every player needs the same line)",
       key, g_text ? L" and in its rollover" : L"", g_log ? L"; logged" : L"");
   return Outcome::kApplied;
 }

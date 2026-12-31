@@ -110,10 +110,10 @@ Outcome ApplyHealNonIdle(const Config& config) {
   }
   const wchar_t* states = moving && fighting ? L"busy" : moving ? L"moving (not fighting)" : L"fighting (not moving)";
   if (scaled) {
-    Log(L"healNonIdle: healers of unittype %hs heal %ls targets, at %d %% of their rate (multiplayer unverified)",
+    Log(L"healNonIdle: healers of unittype %hs heal %ls targets, at %d %% of their rate (every player needs the same line)",
         typeName.c_str(), states, busyRate);
   } else {
-    Log(L"healNonIdle: healers of unittype %hs heal %ls targets (multiplayer unverified)", typeName.c_str(), states);
+    Log(L"healNonIdle: healers of unittype %hs heal %ls targets (every player needs the same line)", typeName.c_str(), states);
   }
   return Outcome::kApplied;
 }

@@ -49,6 +49,7 @@
 #include "../log.h"
 #include "../patch.h"
 #include "../unittypes.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 
 namespace {
@@ -138,7 +139,7 @@ int g_logLines = 0;
 std::set<std::string> g_badNames;  // bad values already logged since the data load
 std::uint32_t g_lastScan = 0;
 std::uint32_t g_lastTime = 0;
-const char* g_lastWorld = nullptr;
+uhc::WorldRef g_lastWorld;
 IdList g_found = {nullptr, 0, 0};
 
 }  // namespace
@@ -466,6 +467,7 @@ void Tick(char* world, std::int32_t) {
     g_units.clear();
     g_lastScan = 0;
     g_lastWorld = world;
+    Note(L"autoGatherFrom: another match (load %u of the data): starts anew at %u ms", uhc::DatabaseLoads(), now);
   }
   g_lastTime = now;
   if (g_lastScan != 0 && now - g_lastScan < kScanMs) {
@@ -516,7 +518,7 @@ Outcome ApplyAutoGatherFrom(const Config& config) {
       !AddActionTagHandler(&ActionTagRead) || !OnDatabaseLoad(&NewDatabase) || !AddWorldTick(&Tick)) {
     return Outcome::kFailed;
   }
-  Log(L"autoGatherFrom: units with an <AutogatherFrom> action tag gather on their own once idle (multiplayer unverified)");
+  Log(L"autoGatherFrom: units with an <AutogatherFrom> action tag gather on their own once idle (every player needs the same line)");
   return Outcome::kApplied;
 }
 

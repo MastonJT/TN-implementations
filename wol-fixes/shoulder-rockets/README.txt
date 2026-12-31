@@ -17,8 +17,8 @@ game's infantry does, his fist shaken with the whole body.
 The sticks of the stand are dark wood with their grain, lashed with jute here
 and there.
 
-They move as the Abus gunner does: at 4 metres a second (3 in Limber and 1.2
-in Bombard before) and up to 6 to catch up with their group. The Cohete, which
+They walk at the speed that the WoL folder gives them (the pack leaves it as it
+is) and faster to catch up with their group. The Cohete, which
 still turned as slowly as a cannon and took as much room as one, also gets his
 turn rate and his width. They need no change of mode to fire. Damage, range, rate
 of fire and cost stay the same: the shot and the reload last what they lasted

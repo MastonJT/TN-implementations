@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<animfile>
+  <component>ModelComp
+    <assetreference type="GrannyModel">
+      <file>homecity\WoL\western\western_carry_wood</file>
+    </assetreference>
+    <decal>
+      <effecttype>default</effecttype>
+      <texture>shadows_selections\shadow_circle_32x32</texture>
+      <selectedtexture>shadows_selections\selection_circle_32x32</selectedtexture>
+      <width>1.0</width>
+      <height>1.0</height>
+    </decal>
+  </component>
+  <anim>Idle
+    <assetreference type="GrannyAnim">
+      <file>animation_library\homecity\2_leg_idle\human_carry_wood_idle</file>
+    </assetreference>
+    <component>ModelComp</component>
+  </anim>
+  <anim>Walk
+    <assetreference type="GrannyAnim">
+      <file>animation_library\homecity\2_leg_walk\human_walk_carry_wood</file>
+    </assetreference>
+    <component>ModelComp</component>
+  </anim>
+</animfile>

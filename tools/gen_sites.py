@@ -408,7 +408,8 @@ SITES = [
     # orPrereqsQty: the tech <Flag> tag handler FUN_00620BF1, cdecl(node, record): its text [node+14h]
     # through 0x402733, then the flag setter 0x620C2F(record, text), ret; and its registration in the tech
     # tag table, mov dword ptr [esp+10h], 620BF1h (the immediate at +4 is redirected)
-    ("OrQtyFlagHandler", 0x620BF1, 0x3E),
+    # Up to the call of the setter at 0x620C23, which another DLL may point at its own reader: the key never touches it
+    ("OrQtyFlagHandler", 0x620BF1, 0x32),
     ("OrQtyFlagRegister", 0x6237E4, 0x08),
     # orPrereqsQty: the OrPrereqs case of the flag setter, or byte [esi+2],20h on [record+4] (bit 21)
     ("OrQtyFlagBit", 0x62237E, 0x0A),
@@ -3207,6 +3208,9 @@ SITES = [
     ("HcRenameStartingUnit", 0x7B6221, 0x1C),
     ("HcRenameNamePool", 0x90F4B0, 0x29),
     ("HcRenameNamePoolEntry", 0x90F5D1, 0x21),
+    # perfHomeCitySpeed: the game's clock update, from its one timeGetTime (through the stub 0x405F52) to the store of the
+    # frame's length at [game+1A0h]. The hook is at 0x405F65; its caller is 0x4060D1, once a frame.
+    ("GameClockUpdate", 0x405F65, 0x4C),
 ]
 
 def main():

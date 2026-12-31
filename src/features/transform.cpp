@@ -104,7 +104,7 @@ Outcome ApplyTransformUpdatesLos(const Config& config) {
     return Outcome::kFailed;
   }
   Log(L"transformUpdatesLOS: units transformed in place (TransformUnit, revolution) take their new proto's "
-      L"LOS%ls (multiplayer unverified)",
+      L"LOS%ls (every player needs the same line)",
       log ? L", every transform logged" : L"");
   return Outcome::kApplied;
 }

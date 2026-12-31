@@ -21,6 +21,7 @@
 #include "../generated/sites.h"
 #include "../log.h"
 #include "../patch.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 
 extern "C" {
@@ -73,7 +74,7 @@ std::size_t FadeOf(const char* unit) {
 }
 
 void Tick(char* world, std::int32_t) {
-  static const char* previous = nullptr;
+  static uhc::WorldRef previous;
   static int scan = -1;
   const int now = Field<int>(world, 0x108);
   if (previous != world || now < scan) {

@@ -309,7 +309,7 @@ Outcome ApplyContainedUnitsROF(const Config& config) {
     return Outcome::kFailed;
   }
   Log(L"containedUnitsROF: attacks with <ScaleByContainedUnits target=\"ROF\"> fire faster with the units inside "
-      L"(multiplayer unverified)");
+      L"(every player needs the same line)");
   return Outcome::kApplied;
 }
 

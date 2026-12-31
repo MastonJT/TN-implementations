@@ -70,7 +70,7 @@ Tested (2026-11-21, single player, a copy of WoL with our UHC.dll)
     the edge), followed the Nomad when it walked 20 m, fattened to 300 and walked away to 9-13 m from it, and stayed there
     for four minutes, with the key and without it. A skirmish as Persians against a German AI with the pack: the AI
     played, no XS error.
-Not tested: the AI's own use of the nomads' herds over a whole game, and multiplayer.
+Not tested: the AI's own use of the nomads' herds over a whole game.
 
 Questions for the WoL team
 --------------------------

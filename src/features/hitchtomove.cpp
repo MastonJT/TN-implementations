@@ -25,6 +25,7 @@
 #include "../generated/sites.h"
 #include "../log.h"
 #include "../patch.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 
 extern "C" {
@@ -115,7 +116,7 @@ int __fastcall PointerAsk(void* manager, void*, int id, int proto, int player, c
 
 // A change of mode takes a second or more, so looking five times a second sees each one.
 void Tick(char* world, std::int32_t) {
-  static const char* previous = nullptr;
+  static uhc::WorldRef previous;
   static std::int32_t last = 0;
   const auto now = Field<std::int32_t>(world, 0x108);
   if (world != previous || now < last) {

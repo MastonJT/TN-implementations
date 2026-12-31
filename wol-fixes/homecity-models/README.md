@@ -17,6 +17,22 @@ TAD's own home-city building textures, and a full mip chain. The suffix states t
 pack was rebuilt from WoL's original files: it replaces the previous `homecity-models` pack, and it
 is not a patch on top of it.
 
+**Mended on 2026-12-31: the moved home cities were black in multiplayer.** The menu (Manage Home Cities) showed them well, and
+every earlier test looked at them there. In a match between players the home city was an empty black scene. The cause is a
+path, not a model:
+- A match between players is written down and read back before it starts, as a saved game is. Of each home city it keeps four
+  paths: `<visual>`, `<watervisual>`, `<backgroundvisual>` and `<pathdata>`. The game takes **every** `homecity\` out of them
+  when it writes, and puts one back in front when it reads.
+- So a saved game that is loaded should lose them too, also against the AI alone. That is read in the game's code (0x8548A0 and
+  0x85C9FE), not tried.
+- `..\WoL\homecity\Zulu\zulu_homecity.xml` came back as `..\WoL\Zulu\zulu_homecity.xml`, which does not exist.
+- The game looks for lower case only, and Windows does not care about it. So those 32 lines, in 19 `data\homecity*.xml` files,
+  now say `..\WoL\HomeCity\...`. The folders and all the other files are the same.
+
+If you already took this pack into WoL, those 32 lines are all you need: replace the 19 files, or write `HomeCity` in
+the `<visual>` and `<backgroundvisual>` lines near the top of each one. **Any new home city whose files are not in `art\homecity` needs the same.**
+With Engine Ext Manager: Remove, then Apply.
+
 Before and after, all 22 home cities with own models were opened in game from the same six views
 each: the hub, and the five building views of "View All Cards". Every building stands as it did. The re-encoded textures cannot be told apart at the game's distance, and the moving things (people, animals, fire, smoke, flags, water) account for the rest of the pixel difference. Each view above 1 level (out of 255) was checked by eye (22 home cities, see "Per home city" and "Media").
 
@@ -341,6 +357,9 @@ The comparison sheets of the re-encoded textures: the original's top level, the 
   checked by SHA-256 over every loose file of `art`, `data` and `Campaign`.
 - Each texture was re-encoded by `tools/reencode_textures.py` (aoe3-blender-tools) and checked
   against its original (see "The check"); the move and the suffix were written by `hc_move.py`.
+- **In a match (2026-12-31):** 18 of the 19 mended home cities, two by two, in LAN matches between two copies
+  (`tools/mptest_cases/packs.py`, the cases `packs-cities-...`), each one looked at. The Tupinamba's was not played: they are
+  not a public civilization, and their two lines got the same change.
 - Each home city was opened from Skirmish > Manage Home Cities > Select. Each view was shot at
   1920×1080 before and after.
 - **One session, many home cities.** After many home cities in one game session, the game can draw a

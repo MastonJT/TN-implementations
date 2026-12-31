@@ -51,6 +51,7 @@
 #include "../patch.h"
 #include "../savedmarkers.h"
 #include "../trainqueue.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 
 extern "C" {
@@ -377,7 +378,7 @@ const Tag* FindTag(const char* player, const char* buildingProto, std::int32_t u
 
 std::map<std::int32_t, std::map<std::int32_t, std::int32_t>> g_counts;  // building ID -> unit -> next block
 std::set<std::int32_t> g_dirty;                                         // buildings whose markers are stale
-const char* g_world = nullptr;
+uhc::WorldRef g_world;
 std::uint32_t g_lastTime = 0;
 std::uint32_t g_lastStep = 0;
 
@@ -585,6 +586,11 @@ extern "C" std::int32_t __stdcall UhcIbtBlockCount(const char* player, std::int3
                                                    std::uint32_t ret, const char* ebxReg, const char* ebpReg,
                                                    const char* esp) {
   if (g_tags.empty() || player == nullptr) {
+    return kStock;
+  }
+  // The enqueue (0x9EAC35) pays for a block only inside its test of the population, so it refuses every block of a unit
+  // that takes none ([proto+D8h] is 0): such a unit is trained one by one.
+  if (const char* trained = kPlayerProto(player, unit); trained != nullptr && Field<std::int32_t>(trained, 0xD8) <= 0) {
     return kStock;
   }
   const char* building = nullptr;

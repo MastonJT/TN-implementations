@@ -34,6 +34,7 @@
 #include "../log.h"
 #include "../patch.h"
 #include "../unittypes.h"
+#include "../worldref.h"
 
 extern "C" void UhcSteadyBarHook();
 
@@ -92,7 +93,7 @@ std::int32_t g_types[kMaxTypes] = {-1, -1, -1, -1, -1, -1, -1, -1};
 std::size_t g_typeCount = 0;
 bool g_log = false;
 std::unordered_map<const char*, Steady> g_units;
-const char* g_world = nullptr;
+uhc::WorldRef g_world;
 DWORD g_lastPurge = 0;
 std::set<std::string> g_loggedProtos;
 

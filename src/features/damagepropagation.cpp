@@ -47,6 +47,7 @@
 #include "../prototags.h"
 #include "../takedamage.h"
 #include "../unittypes.h"
+#include "../worldref.h"
 
 extern "C" {
 void UhcDmgPropLevelHook();       // hooks/dmgprop_hooks.asm
@@ -355,7 +356,7 @@ struct Chain {
 };
 
 std::unordered_map<std::int32_t, std::shared_ptr<Chain>> g_chainOf;
-char* g_world = nullptr;
+uhc::WorldRef g_world;
 IdList g_found = {nullptr, 0, 0};
 
 // Follows the chain from `start`; logs it (with `log`) when its size is not `previous`.

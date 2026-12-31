@@ -43,7 +43,7 @@ from modder_tool import packs as packsmod  # noqa: E402
 
 # Keys of kHandledKeys that the program does not offer, on purpose.
 ALLOWED = {"perfstats": "for measuring (docs/performance.md)", "perfexecfile": "for measuring",
-           "perffilelog": "for measuring", "perfautoexec": "for measuring", "progresspiedemo": "a test of the pie",
+           "perffilelog": "for measuring", "perfautoexec": "for measuring", "perfhomecityspeed": "for measuring", "progresspiedemo": "a test of the pie",
            "enabletechrenameeffect": "a second name of techRenameEffect"}
 OPTION_TYPES = {"flag", "number", "integer", "choice", "text", "folder"}
 KEY_MODES = {"single", "multi", "merge"}
@@ -314,6 +314,24 @@ def has_text(path, text):
     return text.encode("utf-8") in raw or text.encode("utf-16-le") in raw
 
 
+def shared_files(found, touched):
+    """A pack that installs whole files goes before the ones that edit them, and the program knows it by the two lists alone."""
+    out = []
+    for name, p in found.items():
+        orig = p.folder / "originals.json"
+        if not p.replaces_whole or not orig.exists():
+            continue
+        whole = {rel.lower() for rel, was in json.loads(orig.read_text(encoding="utf-8")).get("targets", {}).items() if was}
+        for other, files in touched.items():
+            if other == name or other in p.requires_applied or name in found[other].requires_applied:
+                continue  # one goes on top of the other: `requires_applied` gives the order
+            for rel in sorted(files & whole):
+                for q, field in ((p, "replaces_whole_files"), (found[other], "edits")):
+                    if rel not in {x.lower() for x in q.meta.get(field, [])}:
+                        out.append(f"pack {q.name}: {rel} is replaced whole by {name} and changed by {other}: list it in \"{field}\"")
+    return out
+
+
 def round_trips(found, source, keep, problems, notes, only):
     template = b"# engine-ext.cfg written by check.py\r\n#bufferedFileReads 64\r\n"
     work = pathlib.Path(tempfile.mkdtemp(prefix="engine-ext-check-"))
@@ -324,6 +342,7 @@ def round_trips(found, source, keep, problems, notes, only):
         for rel, (size, mtime, _) in list(before.items()):  # the bytes of every file, once
             before[rel] = (size, mtime, digest(work / rel))
         notes.append(f"scratch copy: {len(before)} files from {source} in {time.time() - t0:.0f} s")
+        touched = {}  # pack: the files of the game that it changed
         for name, p in found.items():
             if only and name not in only:
                 continue
@@ -359,11 +378,12 @@ def round_trips(found, source, keep, problems, notes, only):
                 # program names them in the warning of a pack that replaces them whole)
                 changed = {rel.replace(os.sep, "/") for rel in differences(work, mid) if rel in mid}
                 data = {rel for rel in changed if rel.startswith("data/")}
-                declared = set(p.meta.get("edits", [])) | set(p.meta.get("replaces_whole_files", []))
+                touched[name] = {rel.lower() for rel in changed}
+                declared = {rel for f in ("edits", "replaces_whole_files") for rel in p.meta.get(f, [])}
                 for rel in sorted(data - declared):
                     problems.append(f"pack {name}: it changes {rel}, which its pack.json does not list in \"edits\" "
                                     "(or \"replaces_whole_files\")")
-                for rel in sorted(declared - changed):
+                for rel in sorted(rel for rel in declared if rel.lower() not in touched[name]):
                     notes.append(f"pack {name}: lists {rel}, which it did not change with its default options")
                 if snapshot(work).get(os.path.join("engine-ext", "engine-ext.cfg"), (0, 0))[:2] != \
                         before[os.path.join("engine-ext", "engine-ext.cfg")][:2]:
@@ -383,6 +403,7 @@ def round_trips(found, source, keep, problems, notes, only):
                 make_copy(source, work, template)
                 before = {rel: (*v[:2], digest(work / rel)) for rel, v in snapshot(work).items()}
             notes.append(f"pack {name}: round trip {time.time() - t1:.1f} s")
+        problems += shared_files(found, touched)
     finally:
         if keep:
             notes.append(f"scratch copy kept: {work}")

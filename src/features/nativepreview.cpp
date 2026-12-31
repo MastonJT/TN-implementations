@@ -45,6 +45,7 @@
 #include "../patch.h"
 #include "../prototags.h"
 #include "../unittypes.h"
+#include "../worldref.h"
 
 extern "C" {
 std::int32_t g_uhcNpActive = 0;        // 1 while the current refresh builds a preview
@@ -95,7 +96,7 @@ std::int32_t g_buildingId = -2;  // -2: not looked up for this database
 const NativeSets* g_current = nullptr;
 
 std::int32_t g_loggedSocket = -1;  // the socket last logged with "log"
-const char* g_logWorld = nullptr;
+uhc::WorldRef g_logWorld;
 
 void ForgetData(char*) {
   g_taggedProtos.clear();
@@ -313,7 +314,7 @@ bool __stdcall UhcNpChooserPreview(const char* unit) {
   static const char* cachedUnit = nullptr;
   static std::int32_t cachedId = -1;
   static std::uint32_t cachedStep = 0;
-  static const char* cachedWorld = nullptr;
+  static uhc::WorldRef cachedWorld;
   static bool cached = false;
   const char* game = *reinterpret_cast<const char* const*>(0x00C66234);
   const char* world = game == nullptr ? nullptr : Field<const char*>(game, 0x13C);

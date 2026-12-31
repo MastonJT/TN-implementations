@@ -44,6 +44,7 @@ compatMode
 - **Simulation:** display only.
 - **Status:** confirmed (2026-11-03): the hook runs at startup for the adapter's modes and the game
   starts and plays normally.
+- **Played between two players** on 2026-12-30 (`interface-wolkeys`): the same match in step on both ([all results](multiplayer-tests.md)).
 
 #### modelCacheLimit
 
@@ -98,8 +99,9 @@ modelCacheLimit [MB] [log]
   traced 8-player one); 4 crashes in 7 on 2026-11-22; with only WoL's `uhc.dll` (no DLL of ours): 1 crash in 2
   (`granny2.dll+0x2C9A4`, 10.5 minutes). The fixed `market.xml` removed the West market's 5 reloads (2 games).
   At the main menu: `modelCacheLimit 10` and `modelCacheLimit abc log` logged the refusal and FAILED;
-  `modelCacheLimit 500 log` and `modelCacheLimit` alone applied. Not tested: multiplayer, games longer than 13.5 minutes, a limit other than 0 in
+  `modelCacheLimit 500 log` and `modelCacheLimit` alone applied. Not tested: games longer than 13.5 minutes, a limit other than 0 in
   game. Details: `wol-fixes/maps/levant-fix-20261123.txt`.
+- **Played between two players** on 2026-12-30 (`interface-files`, `long-levant`): the same match in step on both, and with the key in one copy alone ([all results](multiplayer-tests.md)).
 
 #### dmgPartBoneFix
 
@@ -144,7 +146,8 @@ dmgPartBoneFix [log]
   to `2u`, at 9:09; a cypress, `oak a death`, at 13:34: the reload that crashed a game in the `modelCacheLimit`
   tests), 6 reloads skipped and logged, 0 models unloaded or reloaded during play. With the
   `wol-fixes/art-dmg-bones-20261123/` data applied, a 6.5-minute Levant game met no invalid part at all.
-  `dmgPartBoneFix abc`: refused and FAILED. Not tested: multiplayer, beside WoL's DLL, games longer than 14 minutes.
+  `dmgPartBoneFix abc`: refused and FAILED. Not tested: beside WoL's DLL, games longer than 14 minutes.
+- **Played between two players** on 2026-12-30 (`combat-b-cart-looks`, `long-levant`): the same match in step on both, and with the key in one copy alone ([all results](multiplayer-tests.md)).
 
 #### randomMapPick
 
@@ -214,6 +217,7 @@ randomMapPick [<recent>]      default 5, from 0 to 50
     out before the message with all the settings, which the game sends just before the launch);
   - as `dinput8.dll` beside WoL's own DLL: the same key works, with its list in
     `engine-ext`.
+- **Played between two players** on 2026-12-30 (`interface-random-map`): the same match in step on both, and with the key in one copy alone ([all results](multiplayer-tests.md)).
 
 ### Combat
 
@@ -260,6 +264,7 @@ civlessPlayerGuard
   AI on the map). Key off, the same lobby: the game closed during the start (the fault address was not captured). In
   the 20 normal starts of [`randomCivLobby`](modding-guide.md#randomcivlobby) the key only logged each player's civ and
   changed nothing. Not tested: a game between two machines.
+- **Played between two players** on 2026-12-30 (`techs-civs`): the same match in step on both, with the roles changed too ([all results](multiplayer-tests.md)).
 
 #### handChargeRetarget
 
@@ -322,8 +327,8 @@ handChargeRetarget [log]
   detours 37 to 56 m both ways). **It stays off and experimental.** The search runs at most twice a second per blocked
   rider and costs nothing measurable (see `perfprobe` under [`handReachCharge`](modding-guide.md#handreachcharge)).
 - **Log:** `log` writes each switch, with the old target, whether it was full, and the allies on the new one.
-- **Not covered:** the pathfinder itself (how a rider walks around the allies in its way) is not changed. Multiplayer is
-  not tested; every player needs the same line.
+- **Not covered:** the pathfinder itself (how a rider walks around the allies in its way) is not changed. Every player needs the same line.
+- **Played between two players** on 2026-12-30 (`combat-b-group`): the same match in step on both, with the roles changed too ([all results](multiplayer-tests.md)).
 
 #### snareOnlyHitUnit
 
@@ -368,8 +373,8 @@ snareOnlyHitUnit [log]
 - **`log`:** one line per snare and unit when the snare is left out of the group's pace, and one
   when the snared unit falls behind without making the group wait.
 - **Log:** at startup `snareOnlyHitUnit: a snared unit (TargetSpeedBoost) no longer slows its
-  group; the group neither paces at nor waits for it while the snare lasts (multiplayer
-  unverified)` (with `log`: `…lasts, every snared member logged (multiplayer unverified)`); in a
+  group; the group neither paces at nor waits for it while the snare lasts (every
+  player needs the same line)` (with `log`: `…lasts, every snared member logged (every player needs the same line)`); in a
   game, `hook reached: snareOnlyHitUnit (0x4FD3FD)` (the first time any group recomputes its
   speed), and `(0x4FA17D)`, `(0x6AA514)` or `(0x6AA56A)` the first time a member falls more than
   2 m behind its place. With `log`: `snareOnlyHitUnit: unit N (Redcoat) is snared; it counts
@@ -381,6 +386,7 @@ snareOnlyHitUnit [log]
 - **Simulation:** yes.
 - **Status:** confirmed in single player. In WoL (2026-11-04), six Redcoats harassed by an Uhlan reached the
   end of the map at 50 s with the key and about 54 s without, positions sampled once a second.
+- **Played between two players** on 2026-12-30 (`combat-a-moves`): the same match in step on both, with the roles changed too ([all results](multiplayer-tests.md)).
 
 #### rofFix, stunMovingTargetFix, noDamageOnUnbuiltFoundations and fallenHeroTacticsFix
 
@@ -413,6 +419,7 @@ them WoL plays as it does with its own DLL.
 - **Status:** applied and running in WoL (2026-11-03): the four load, and the damage test runs on every
   hit with no change to normal damage (a finished House took 20 per shot with the key). Their effects
   were not seen in a test yet: the trigger that should place a foundation placed none.
+- **Played between two players** on 2026-12-30 (`combat-a-abilities`): the same match in step on both, with the roles changed too ([all results](multiplayer-tests.md)).
 
 #### stealthTargeting
 
@@ -459,7 +466,8 @@ stealthTargeting [log]
   as enemy ships appeared, and sunk; key on, the mask stayed 0x2 (its owner) and it took no damage over 50 s; the skirmish
   against `wolOtto` (Germans) as above, with no XS error (the log shows one refused try of the AI's Frigate at the submarine); a stealthed `xpSpy` among 3 `Crossbowman`s and 2 `Hussar`s stayed
   hidden with the key off too. Beside WoL's own DLL (`dinput8.dll`), `applied` and the submarine stayed hidden. 792 fps
-  against 776 with 80 units fighting (update 0.151 ms against 0.155). Not tested: multiplayer, a saved game.
+  against 776 with 80 units fighting (update 0.151 ms against 0.155). Not tested: a saved game.
+- **Played between two players** on 2026-12-30 (`combat-b-ships`): the same match in step on both, with the roles changed too ([all results](multiplayer-tests.md)).
 
 #### attackOrderApproach
 
@@ -553,7 +561,7 @@ attackOrderApproach [Type ...] [log]
     update 0.212 ms a frame in both runs with the key, against 0.207 and 0.214 ms without, and no frame over 30 ms. With
     `log`, the frame where the 24 orders ended took 126 ms (the log lines; the same frame of 148 ms was seen in the
     first version's run with `log`);
-  - Not tested: multiplayer, a saved game.
+  - Not tested: a saved game.
 
 ![attackOrderApproach: cannon paths](media/attackOrderApproach-tracks.png)
 
@@ -600,6 +608,7 @@ each takes another wagon (the middle cannon, hemmed in, steps on and fires late)
     Limber) and fires there while wagons remain. Moving the back row on in Limber was tried: limbered, the cannons found
     no target on the way, and 13 never fired.
   - In the mixed order: one Falconet never fired in one of the two runs with the key, against none without it.
+- **Played between two players** on 2026-12-30 (`combat-b-approach`): the same match in step on both, with the roles changed too ([all results](multiplayer-tests.md)).
 
 #### modeCheer
 
@@ -639,6 +648,7 @@ modeCheer
 - **Tested in WoL** (2026-12-26, single player): `Falconet`, `IMPlasenciaCannon`, `Fahrpanzer` and both camels in Bombard against 36
   Halberdiers. Without the key the Falconet asks for `Cheer` (animation 61); with it, for `Bombard_cheer` (158). Skirmishers in
   Volley ask for `Cheer` both ways.
+- **Played between two players** on 2026-12-30 (`combat-b-approach`): the same match in step on both, with the roles changed too ([all results](multiplayer-tests.md)).
 
 #### impactBoneFix
 
@@ -774,7 +784,7 @@ impactBoneFix [all] [log]
   path 1 (0x4BE21E)` and `path 2 (0x4BE88D)`; with `log`, the first bone it scales and its length.
 - **Tested in WoL (2026-11-12):** the Mahalla with `wood`: streaks on screen with the key off, splinters on the walls with
   it on; the stock House (`wood`, bones of length 1) looks the same either way; the Mahalla with its own `stone`: no streaks
-  either way. Beside WoL's own DLL, key off, the streaks show too. Not tested: `all`, ships, multiplayer.
+  either way. Beside WoL's own DLL, key off, the streaks show too. Not tested: `all`, ships.
   **2026-11-13:** key off, the Mahalla's models fixed by `fix_bone_scale.py`: splinters on the walls, the building stands,
   burns and collapses as with WoL's models (the construction and collapse models had nothing to fix). The fixed models were
   removed from the bed after the test. The ready set of 107 models, key off, the same day: the Mahalla (`wood` test data)
@@ -783,6 +793,7 @@ impactBoneFix [all] [log]
   tower with WoL's models (left out of the set) shows no streaks. Not tested: a building raised by settlers (the trigger
   build command started no foundation, so the buildings were placed complete; the construction models are not in the set),
   a fixed building garrisoned (`GARRISONFLAG`) or firing from its launch points, the units.
+- **Played between two players** on 2026-12-30 (`combat-a-impacts`): the same match in step on both, and with the key in one copy alone ([all results](multiplayer-tests.md)).
 
 ### Gathering and farms
 
@@ -827,6 +838,7 @@ gatherFix
 - **Status:** confirmed (single player, on WoL): in 120 s, 3 settlers on trees (rate 0.5) gathered 179.5
   wood with the key (0.50 per second each) and 281.3 without it (0.78), and 4 on a Mill 235.5 food against
   367.3.
+- **Played between two players** on 2026-12-30 (`economy-farms`): the same match in step on both, with the roles changed too ([all results](multiplayer-tests.md)).
 
 #### workRateByAbstractType
 
@@ -890,11 +902,12 @@ workRateByAbstractType [UnitType ...] [log | log=<Proto>]
   two crates at 4/s; `ModifyRate` 0.5 took the Mine from 0.80 to 0.39 per update and the log said `0.27 -> 0.135`;
   `ActionEnable` 0 took a tree aura from 7 takes to none. With 9 Sawmills on 3 Mines and 4 bushes: 895 fps against 898 with
   the key off, update 0.14 ms in both, no frame over 50 ms (60 s, `perfprobe.py`). Not tested: a loaded game with these
-  tags, an AI that builds them, a real Torp's 14 m trees, multiplayer.
+  tags, an AI that builds them, a real Torp's 14 m trees.
 - **Status:** confirmed (single player, on WoL): the rates above; a real removal, `Age0Egyptian` at game
   start with `workRateByAbstractType All`, took 0.536 back to 0.670; with `AbstractMine` taken off `Plantation`
   in `protoy.xml`, 32 protos and no change to its rate; a skirmish against the AI, which played on (16 to 24
-  units in 120 s of game time). Multiplayer not tested.
+  units in 120 s of game time).
+- **Played between two players** on 2026-12-30 (`economy-scout-overheal`): the same match in step on both, with the roles changed too ([all results](multiplayer-tests.md)).
 
 #### betterfreedynamicunit
 
@@ -926,6 +939,7 @@ betterfreedynamicunit
 - **Simulation:** changes how many units arrive: every player needs the same line.
 - **Status:** confirmed (single player, on WoL): `Corderos` (−2 Sheep), set by a map trigger, at 205 s gave
   3 Sheep with the key and 4 without; at 420 s, 7 and 8.
+- **Played between two players** on 2026-12-30 (`economy-market`): the same match in step on both, with the roles changed too ([all results](multiplayer-tests.md)).
 
 #### truckAttackResourceFix
 
@@ -971,6 +985,7 @@ truckAttackResourceFix [log]
   took two new settlers; key off, all four were left with 0 and took none, and an emptied Mill was still refused 6
   minutes later. The damage did not change: a `Target` under five gas clouds lost 352 HP per second with the key and
   357 without (29 s each). An own gas did not empty its own Mill in either case (the action skips its own player).
+- **Played between two players** on 2026-12-30 (`combat-a-bounties`): the same match in step on both, with the roles changed too ([all results](multiplayer-tests.md)).
 
 #### herdWalkAwayFix
 
@@ -1013,6 +1028,8 @@ herdWalkAwayFix [log]
 - **Status:** confirmed (2026-11-21, single player, WoL, scenarios): with the key, the three fattened sheep stayed 8 to 10 m
   from the nomad; without it, two walked back to their start points (anchors read from memory at their spawn points).
   Beside the other keys of the test copy: 43 applied, 0 failed.
+- **Played between two players** on 2026-12-30 (`economy-idle`): the same match in step on both, with the roles changed too ([all results](multiplayer-tests.md)).
+
 #### deadReplacementAtZeroInventory
 
 *A hunted or slaughtered animal leaves what its `<DeadReplacement>` names when its body is eaten up, not when it falls.*
@@ -1074,7 +1091,8 @@ deadReplacementAtZeroInventory [log]
 - **Status:** confirmed (2026-11-21, single player, WoL, scenarios): the two videos (`units` after them: key on, one `Turkey` at 47.0, 45.0 where the cow was and none at the deer's body; key off, two, at the cow's and at the deer's body); two cows gathered one after the other, each replaced when used up; a saved game with a body waiting (saved and loaded at 21 s), gathered after the load: the turkey came when the body was used up; a `House` destroyed beside them left its `BuildingRubble2x2` from the kill handler as before (hardware breakpoints on the placement 0x506F61: the cow from the removal notice, the house from 0x4B527E). 2026-11-22: a `CrateofCoin` as the replacement of `Cow` (the two crate videos; the crate's
 inventory and owner above); an AI skirmish with the key on and that data, as Persians against a German AI (`wolOtto`):
 the AI went from 16 to 18 units in 2.5 minutes with 12 settlers and a Manor, no XS error (on 2026-11-21 no AI game had
-been played, as the shared profile's copy was in use). Not tested: multiplayer, an AI that kills a cow with the data.
+been played, as the shared profile's copy was in use). Not tested: an AI that kills a cow with the data.
+- **Played between two players** on 2026-12-30 (`economy-idle`): the same match in step on both, with the roles changed too ([all results](multiplayer-tests.md)).
 
 ### Buildings and training
 
@@ -1170,8 +1188,8 @@ liveBuildingWorkRate [log]
   Use it to check your data, not in a release.
 - **Log:** at startup `liveBuildingWorkRate: train, research and Maintain speed follow the
   proto's current BuildingWorkRate, and queued, training and Maintain units their current
-  TrainPoints (multiplayer unverified)` (with `log`: `…TrainPoints, every building and unit it
-  changes logged (multiplayer unverified)`). In a game, `hook reached: liveBuildingWorkRate
+  TrainPoints (every player needs the same line)` (with `log`: `…TrainPoints, every building and unit it
+  changes logged (every player needs the same line)`). In a game, `hook reached: liveBuildingWorkRate
   (0x9BFE33)` the first time any building trains, researches or spawns, `hook reached:
   liveBuildingWorkRate TrainPoints (0x9EA1FA)` the first time a unit trains, and `hook reached:
   liveBuildingWorkRate Maintain TrainPoints (0x9E27E4)` the first time a `Maintain` cycle runs.
@@ -1201,6 +1219,7 @@ liveBuildingWorkRate [log]
     done at the tech, the queued ones in 6.25 s, a `Maintain` cycle taking the new points at once, also
     after loading a game saved before the tech. An AI skirmish played with no XS error. A bad argument
     logged the error, and the key was not applied.
+- **Played between two players** on 2026-12-30 (`buildings-blocks`): the same match in step on both, with the roles changed too ([all results](multiplayer-tests.md)).
 
 #### maintainWaitForPop
 
@@ -1264,8 +1283,8 @@ maintainWaitForPop [<UnitType>] [log]     default AbstractMaintainWaitForPop
     restarts.
 - **`log`:** one line when a building starts holding a unit and one when it releases it.
 - **Log:** at startup `maintainWaitForPop: buildings of unittype X keep a finished Maintain unit
-  until there is population room (multiplayer unverified)` (with `log`: `…room, holds and releases
-  logged (multiplayer unverified)`); when the data loads, `unit types: X -> <ID> …`; in a game,
+  until there is population room (every player needs the same line)` (with `log`: `…room, holds and releases
+  logged (every player needs the same line)`); when the data loads, `unit types: X -> <ID> …`; in a game,
   `hook reached: maintainWaitForPop (0x6AB27D)` the first time any `Maintain` cycle ends. With
   `log`: `maintainWaitForPop: unit N (TownCenter) holds a finished Settler (pop 1, 10 of 10 used)`
   and `maintainWaitForPop: unit N (TownCenter) releases its Settler (pop 1, 9 of 10 used)`.
@@ -1277,6 +1296,7 @@ maintainWaitForPop [<UnitType>] [log]     default AbstractMaintainWaitForPop
   settlers died; without the key, the next settler came about 23 s later. A real Factory (2026-11-06): a Cannon held at 7 of 10 came at 154.8 s, right
 after room at 150 s; key off, at 245.9 s, a whole cycle later. Batches and
   `SingleUse` spawns were not tested.
+- **Played between two players** on 2026-12-30 (`buildings-train`): the same match in step on both, with the roles changed too ([all results](multiplayer-tests.md)).
 
 ### Techs and transforms
 
@@ -1359,10 +1379,10 @@ techPrereqRecheck [N] [full] [log]       N: check each player every N world upda
   not in a release.
 - **Log:**
   - at startup, `techPrereqRecheck: techs with TypeCount prerequisites are re-checked every N
-    world update(s); a change starts the stock re-check (multiplayer unverified)` (with `log`,
-    `…; every re-check and a summary every game minute are logged (multiplayer unverified)`; with
+    world update(s); a change starts the stock re-check (every player needs the same line)` (with `log`,
+    `…; every re-check and a summary every game minute are logged (every player needs the same line)`; with
     `full`, `techPrereqRecheck: full: the stock re-check of every tech runs every N world
-    update(s) for each player (multiplayer unverified)`);
+    update(s) for each player (every player needs the same line)`);
   - in a game, `hook reached: techPrereqRecheck (0x491A18)`;
   - once per data load, `techPrereqRecheck: K tech(s) of T have TypeCount prerequisites (P in
     all)` and one `techPrereqRecheck:   tech <ID> (<Name>), n TypeCount prerequisite(s)` line per
@@ -1386,6 +1406,7 @@ techPrereqRecheck [N] [full] [log]       N: check each player every N world upda
   scene. On the stock game (2026-10-29), with two test techs, a unit's creation and a unit's death each
   activated theirs at once, for about 4 ms per game minute. The cost with WoL's 9 techs was not
   measured.
+- **Played between two players** on 2026-12-30 (`techs-effects`): the same match in step on both, with the roles changed too ([all results](multiplayer-tests.md)).
 
 #### transformUpdatesLOS
 
@@ -1436,8 +1457,8 @@ transformUpdatesLOS [log]
 - **`log`:** one line per unit transformed in place. A tech that transforms many units writes one
   line for each.
 - **Log:** at startup `transformUpdatesLOS: units transformed in place (TransformUnit, revolution)
-  take their new proto's LOS (multiplayer unverified)` (with `log`: `…LOS, every transform logged
-  (multiplayer unverified)`); in a game, `hook reached: transformUpdatesLOS (0x9C763F)` the first
+  take their new proto's LOS (every player needs the same line)` (with `log`: `…LOS, every transform logged
+  (every player needs the same line)`); in a game, `hook reached: transformUpdatesLOS (0x9C763F)` the first
   time a unit is transformed in place. With `log`: `transformUpdatesLOS: unit N (Calarashi ->
   Vanator) LOS 15 -> 22`, or `transformUpdatesLOS: unit N (A -> B) keeps its own LOS 6 (its
   proto's is 18)`.
@@ -1445,6 +1466,7 @@ transformUpdatesLOS [log]
 - **Status:** confirmed in single player, in WoL (2026-11-04): four Calarashi turned into Vanatori by
   `ShiftingCalarasToVanator` got LOS 22; without the key they kept 15. "Change Unit Type" never reached
   the hook and was already right. Revolutions were not tested.
+- **Played between two players** on 2026-12-30 (`techs-transforms`): the same match in step on both, with the roles changed too ([all results](multiplayer-tests.md)).
 
 #### transformInventory
 
@@ -1505,8 +1527,8 @@ transformInventory [all] [scale] [<UnitType>] [log]
 - **`log`:** one line per unit transformed in place that holds or receives resources. A tech that
   transforms many units writes one line for each.
 - **Log:** at startup `transformInventory: units transformed in place (TransformUnit, revolution)
-  take their new proto's InitialResource when the resource types differ (multiplayer
-  unverified)`. With a type the line reads `…(TransformUnit, revolution) into protos of unittype
+  take their new proto's InitialResource when the resource types differ (every
+  player needs the same line)`. With a type the line reads `…(TransformUnit, revolution) into protos of unittype
   X take…`; with `all`, `…InitialResource always, and lose their inventory when it has none…`;
   `scale` adds `, scaled by the fraction left`, and `log` `, every transform logged`. With a type,
   when the data loads, `unit types: X -> <ID> …`. In a game, `hook reached: transformInventory
@@ -1542,6 +1564,7 @@ transformInventory [all] [scale] [<UnitType>] [log]
   `all`, scale is `all scale`. A transform with no effect, a turn back or a revolution, follows the cfg.
   ![transformInventory by effect in WoL](media/transformInventory-effect-wol.gif) ![transformInventory by effect in WoL, control with keep](media/transformInventory-effect-wol-control.gif)
   [Video](media/transformInventory-effect-wol.mp4), [control with keep](media/transformInventory-effect-wol-control.mp4).
+- **Played between two players** on 2026-12-30 (`techs-transforms`): the same match in step on both, with the roles changed too ([all results](multiplayer-tests.md)).
 
 ### Interface
 
@@ -1605,8 +1628,8 @@ noCorpseDopples [<UnitType>] [expire=<seconds>] [keepFog] [log]      default Abs
   no longer kept under the fog by its `VisibleUnderFog*` flags.
 - **`log`:** one line per dopple it skips, up to 1000 lines per session.
 - **Log:** at startup `noCorpseDopples: dead units of unittype X leave no dopple in the fog of war
-  (multiplayer unverified)` (with `log`: `…of war, every skipped dopple logged (multiplayer
-  unverified)`); when the data loads, `unit types: X -> <ID> …` (`already defined` for `Huntable`
+  (every player needs the same line)` (with `log`: `…of war, every skipped dopple logged (every
+  player needs the same line)`); when the data loads, `unit types: X -> <ID> …` (`already defined` for `Huntable`
   or a proto name); in a game, `hook reached: noCorpseDopples (0x49534D)` the first time any
   doppled unit (a building, a tree, …) leaves a player's view, and `hook reached: noCorpseDopples fog
   flags (0x486B51)` at the first visibility update. Without `keepFog` the startup line reads `…leave no
@@ -1635,7 +1658,7 @@ noCorpseDopples [<UnitType>] [expire=<seconds>] [keepFog] [log]      default Abs
   (`[[unit+B4h]+ACh]` 3 → 1) while the live ones kept it, and the dead Boar got no dopple; back in view,
   both carcasses were drawn again. With `keepFog`, both carcasses stayed in the fog. Pictures from the
   game's own `screenshot()` (no video: this machine has no ffmpeg and the window does not capture).
-  Not tested: multiplayer, a saved game, beside WoL's old DLL.
+  Not tested: a saved game, beside WoL's old DLL.
 
 ![noCorpseDopples: the carcasses under the fog, key on](media/noCorpseDopples-fog-wol.jpg)
 
@@ -1664,7 +1687,8 @@ the fog in their death pose.
 - **`expire=<seconds>`:** every dopple of a marked proto ends that long after it was made, live or dead, so its going says nothing about
   the unit. Changes the simulation: every player needs the same line.
 - **Tested in WoL (2026-11-06, expire):** with `expire=20`, dopples made at 8.2 s ended at 28.2 s; saved at 38 s with `expire=45`, they kept
-  their time and ended at 53.2 s. Not tested: beside WoL's DLL, multiplayer.
+  their time and ended at 53.2 s. Not tested: beside WoL's DLL.
+- **Played between two players** on 2026-12-30 (`combat-b-leftovers`): the same match in step on both, with the roles changed too ([all results](multiplayer-tests.md)).
 
 #### steadyHitpointBars
 
@@ -1716,7 +1740,7 @@ steadyHitpointBars [UnitType ...] [log]
   tracking errors were checked (2 px across 22 s of torch attacks on a Barracks, 1 px across 24 s of melee). Also a
   Hussar charge, Settlers, a Caravel and a Fluyt, a Barracks, a saved game loaded, and a 100 s skirmish against a
   European AI with no XS error. Not tested: an orange segment on screen (no Hussar was above its 100 % in this data),
-  types listed in the key, beside WoL's DLL, multiplayer.
+  types listed in the key, beside WoL's DLL.
 
 **Fix in the data (2026-11-13).** The key stays the runtime fix, for every player and for what the data fix cannot
 reach. The bug itself is in the art: the animations without the tag can get it, and then the bars hold with the key off.
@@ -1769,6 +1793,7 @@ back each time the horse picks another idle, about every 2 s. [Full video (MP4)]
   data, 10 jumps of 12 to 14 px in the first 10 s, while the Hussars stand (their idles changing); with the fixed files,
   none while they stand, and in the fight only bars of units on the move. The files were removed after the test.
   Not tested: the whole scan's 214 files at once, TAD's own cavalry, a unit whose animations have no tag file.
+- **Played between two players** on 2026-12-30 (`interface-world`): the same match in step on both, and with the key in one copy alone ([all results](multiplayer-tests.md)).
 
 #### multiplierDecimals
 
@@ -1819,6 +1844,7 @@ multiplierDecimals [N]      N decimals, 0 to 3; default 2
 - **Tested in WoL (2026-11-19):** our `UHC.dll` alone, key on and off (pictures above), with `minUIStats`, with every
   key of the template (119 applied, 0 failed), in Spanish (`1.25X de daño adicional contra`, the ES-LA table has the
   same `%1.1f`), and beside WoL's DLL (`already has 2 decimals`).
+- **Played between two players** on 2026-12-30 (`interface-panels`): the same match in step on both, and with the key in one copy alone ([all results](multiplayer-tests.md)).
 
 #### politicianPlacesFix
 
@@ -1867,8 +1893,8 @@ politicianPlacesFix [log]
   `Age0Dutch`, six politicians):** key off with WoL's four-place file, the age-up click closed the game (Windows: access
   violation, offset 0x41A80C, the instruction 0x81A80C); key on, four showed and the game went on, also with
   `ageUpBuildings` on and the dialog opened twice; with the five-place file, five showed. A bad argument logged
-  `unknown option` and `FAILED`. 497 fps and no frame over 50 ms while the dialog was open. Not tested: a revolution,
-  multiplayer.
+  `unknown option` and `FAILED`. 497 fps and no frame over 50 ms while the dialog was open. Not tested: a revolution.
+- **Played between two players** on 2026-12-30 (`interface-panels`): the same match in step on both, and with the key in one copy alone ([all results](multiplayer-tests.md)).
 
 #### matchPortraitFix
 
@@ -1908,6 +1934,7 @@ matchPortraitFix
 - **Status:** confirmed in WoL on 2026-12-18, in single player: the player's and an AI's chat line, with the key and
   without it, and a line typed after loading a saved game in a new start of the game. In a LAN game hosted alone, with
   `playerIcon` and an avatar of its own: the chat shows that avatar. Also as `dinput8.dll` beside WoL's own DLL.
+- **Played between two players** on 2026-12-30 (`interface-world`): the same match in step on both, and with the key in one copy alone ([all results](multiplayer-tests.md)).
 
 ## Performance
 
@@ -1982,7 +2009,8 @@ bufferedFileReads [<KB>] [readahead] [verify]      default 64 KB
   need the same setting.
 - **Status:** confirmed in single player, on the stock game and in WoL. `verify` found no mismatch:
   7.5 million buffered reads on the stock game's 25-minute save, and with `readahead` 6.9 million there
-  and 3.0 million on a 32-minute WoL save. Not tested in multiplayer.
+  and 3.0 million on a 32-minute WoL save.
+- **Played between two players** on 2026-12-30 (`interface-files`, `long-levant`): the same match in step on both, and with the key in one copy alone ([all results](multiplayer-tests.md)).
 
 #### fastVertexFill
 
@@ -2086,7 +2114,8 @@ fastVertexFill [log] [verify]
     152.5 → 176.0 FPS (**+15 %**) at 1920×1080 and 153.8 → 174.8 FPS (**+14 %**) at 2560×1440. That install has
     ReShade's `d3d9.dll`, so these numbers include ReShade: compare them with each other, not with the table above.
     Removing `dinput8.dll` and `engine-ext\` gives WoL's main menu again.
-  - Not tested: multiplayer, a full-length game, other video cards and drivers.
+  - Not tested: a full-length game, other video cards and drivers.
+- **Played between two players** on 2026-12-30 (`interface-files`, `long-levant`): the same match in step on both, and with the key in one copy alone ([all results](multiplayer-tests.md)).
 
 #### fastLastInLine
 
@@ -2113,8 +2142,7 @@ fastLastInLine [log] [verify]
   it still starts on, and stays on until a player switches it off. Checked in WoL (2026-11-12): with no choice
   stored the entry shows On and the key applies; Off chosen in Graphics Options is stored, the next start does not
   apply the key, and the entry reads back Off.
-- **Multiplayer:** the game computes exactly the same thing, so players may set it differently. Not tested in
-  multiplayer.
+- **Multiplayer:** the game computes exactly the same thing, so players may set it differently.
 - **Measured in WoL** (the 32-minute five-player save, 150 s per run, key off and on in turns):
 
   | | Off | On | Off | On |
@@ -2128,8 +2156,9 @@ fastLastInLine [log] [verify]
   stutters are".
 - **Status:** confirmed in single player. `verify` found 0 differing bits in 31 recomputes: 14 on the save, 7 in a
   new skirmish, 6 with WoL's own DLL and our `dinput8.dll` (applied, hooks reached, nothing failed), 4 in the stock
-  game. Not tested in multiplayer. No video: the change is a freeze that no longer happens, which a GIF does not
+  game. No video: the change is a freeze that no longer happens, which a GIF does not
   show; the frame times are above.
+- **Played between two players** on 2026-12-30 (`interface-files`, `long-levant`): the same match in step on both, and with the key in one copy alone ([all results](multiplayer-tests.md)).
 
 #### rendererOption
 
@@ -2233,12 +2262,11 @@ rendererOption [vulkan|dx9] [folder=<dir>] [log] [conf=<DXVK options>]
   - **a restart is needed** to change the renderer;
   - one PC was measured (an NVIDIA RTX 4090): another card or driver, an integrated GPU (DXVK needs Vulkan 1.3) and
     exclusive fullscreen with Alt+Tab are untested;
-  - **multiplayer is untested** (see "Simulation");
   - about 250 MB more address space, so only with a large-address-aware exe;
   - it does not touch the stutters (the frames over 100 ms), which come from the game's file loads.
 - **Simulation:** no. It changes which library draws, not what the game computes, and the x87 control word of the
-  game's main thread stays as with Direct3D 9. Players may choose differently, but no multiplayer game has been run
-  with DXVK yet.
+  game's main thread stays as with Direct3D 9. Players may choose differently: on 2026-12-30 one played 14 minutes with DXVK
+  and the other with Direct3D 9, in step (`long-levant`).
 - **Measured** in WoL ([performance.md](performance.md), §11, "rendererOption"), a late five-player save, the camera on
   a Town Center, 60 s per run, on an NVIDIA RTX 4090:
 
@@ -2266,7 +2294,7 @@ rendererOption [vulkan|dx9] [folder=<dir>] [log] [conf=<DXVK options>]
     removing it leaves WoL's folder byte for byte as it was. ReShade, which that copy has as `d3d9.dll` next to the
     exe, is not used with Vulkan (DXVK is loaded by its full path), so ReShade's effects are off while Vulkan is
     chosen.
-  - Not tested: multiplayer, another video card or driver, exclusive fullscreen and Alt+Tab, a stock (not
+  - Not tested: another video card or driver, exclusive fullscreen and Alt+Tab, a stock (not
     large-address-aware) exe with DXVK.
   - **The start-up screen's coin (2026-11-29, WoL's exe and data, 1920×1080 windowed):**
     - **Reproduced** with the previous version, beside WoL's `uhc.dll` and with our `UHC.dll` alone, with and
@@ -2296,6 +2324,7 @@ rendererOption [vulkan|dx9] [folder=<dir>] [log] [conf=<DXVK options>]
       3 / 4 and 6.2 / 6.4 s.
     - The one 12.2 s start-up had the same patch as the 5.8 s one. The DXVK option also brings the coin back, but it
       changes every buffer lock of the game, so the key uses the Lock instead.
+- **Played between two players** on 2026-12-30 (`interface-files`, `interface-vulkan`, `long-levant`): the same match in step on both, and with the key in one copy alone ([all results](multiplayer-tests.md)).
 
 #### menuOptions
 
@@ -2468,3 +2497,5 @@ menuOptions <key> [<key> ...]        the keys: bufferedFileReads, fastVertexFill
   - the pack applied, `--check`ed and `--restore`d to byte-identical files.
 
   Not tested: `dinput8.dll` beside WoL's DLL.
+- **Played between two players** on 2026-12-30 (`interface-layout`): the same match in step on both, and with the key in one copy alone ([all results](multiplayer-tests.md)).
+

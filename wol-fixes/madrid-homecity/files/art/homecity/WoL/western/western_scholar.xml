@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<animfile>
+  <component>ModelComp
+    <assetreference type="GrannyModel">
+      <file>homecity\WoL\western\western_scholar</file>
+    </assetreference>
+    <decal>
+      <effecttype>default</effecttype>
+      <texture isfakeshadow="1">shadows_selections\shadow_circle_32x32</texture>
+      <selectedtexture>shadows_selections\selection_circle_32x32</selectedtexture>
+      <width>1.0</width>
+      <height>1.0</height>
+    </decal>
+  </component>
+  <anim>Idle
+    <assetreference type="GrannyAnim">
+      <file>homecity\homecity_units\tech_guy\techguy_idle</file>
+    </assetreference>
+    <component>ModelComp</component>
+  </anim>
+  <anim>Bored
+    <assetreference type="GrannyAnim">
+      <file>homecity\homecity_units\tech_guy\techguy_bored</file>
+    </assetreference>
+    <component>ModelComp</component>
+  </anim>
+  <anim>Walk
+    <assetreference type="GrannyAnim">
+      <file>homecity\homecity_units\tech_guy\techguy_walk</file>
+    </assetreference>
+    <component>ModelComp</component>
+  </anim>
+</animfile>

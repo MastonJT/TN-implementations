@@ -122,7 +122,8 @@ Tested (single player)
 and test scenarios. The stance switch by the two buttons (posted clicks) and by console, the dismount and mount
 transitions, standing, walking and firing on foot beside the horse, the stance kept through the fight (read from
 the game every 0.25 s), mounting again, a game saved while dismounted and loaded (stance kept), the AI scripts
-compiling with the pack applied. Not tested: multiplayer.
+compiling with the pack applied. Played between two players
+on 2026-12-30, in step.
 2026-11-22, the horse hidden, the rider on the unit's centre (copy of Wars of Liberty, test scenarios, the stance
 set by console): the dismount (the horse there through it, gone after it, the step to the centre) and the mount
 (the step back, the horse there again); on foot each rider stands on the middle of his selection circle with the

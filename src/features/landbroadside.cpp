@@ -77,7 +77,7 @@ Outcome ApplyLandBroadside(const Config& config) {
     return Outcome::kFailed;
   }
   Log(L"landBroadside: a BroadsideAttack action fires from the muzzle points of any unit, not only a ship's%ls "
-      L"(multiplayer unverified)",
+      L"(every player needs the same line)",
       g_log ? L", every land unit's set-up logged" : L"");
   return Outcome::kApplied;
 }

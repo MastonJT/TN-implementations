@@ -9,7 +9,7 @@ Two DLL keys, set up for the Mapuche (WallMapu) by this pack:
    cost has Ships, researched on a unit or a building: the council members' techs. Cards sent from the home city
    deck never count.
      - A research counts when it is paid, that is when it is queued. Cancelling it gives the slot back.
-     - A repeatable tech (YPInfiniteTech, the crates) counts every time it is researched.
+     - A repeatable tech (YPInfiniteTech, the crates) does not count, and the limit never stops it.
      - At the limit, every other shipment tech is refused: the research does not start (on every machine), and
        nothing is paid. Each shipment tech button shows "3/3" and its tooltip ends with a red line
        "Shipment techs: 3/3, the limit is reached". Below the limit the line is green: "Shipment techs: 2/3".

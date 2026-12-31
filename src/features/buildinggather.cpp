@@ -119,7 +119,7 @@ Outcome ApplyBuildingGather(const Config& config) {
   }
   g_uhcBuildingGather = true;
   Log(L"buildingGather: a building with a Gather action gathers from a target within the action's range%ls "
-      L"(multiplayer unverified)",
+      L"(every player needs the same line)",
       g_log ? L"; each start logged" : L"");
   return Outcome::kApplied;
 }

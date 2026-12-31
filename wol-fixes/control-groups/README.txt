@@ -58,4 +58,5 @@ Good to know
   stock one and the option stays off.
 - It works beside the options-menu pack (the range rings' check box), in either order.
 - The groups are each player's own, on their own PC. The game sends the other players the same commands with the option
-  on or off, so each player may choose. Not tested in multiplayer.
+  on or off, so each player may choose. Played so between two players
+  on 2026-12-30, in step.

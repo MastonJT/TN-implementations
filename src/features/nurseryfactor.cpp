@@ -101,6 +101,7 @@
 #include "../unitinfo.h"
 #include "../unitpanel.h"
 #include "../unittypes.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 
 extern "C" void UhcNurseryCmdHook();
@@ -291,7 +292,7 @@ struct Entry {
   std::int32_t unit;
 };
 std::vector<Entry> g_entries;  // garrison entries into a tagged building, for the next world tick
-const char* g_entriesWorld = nullptr;
+uhc::WorldRef g_entriesWorld;
 
 struct Shipment {
   std::int32_t shipped;  // the proto FreeHomeCityUnit ships
@@ -302,7 +303,7 @@ std::vector<Shipment> g_shipments;  // the effects' field +10h is an index; each
 // It is never cleared: a loaded game reads the protos again (ForgetOnDataLoad) but not the techtree, whose effects
 // keep their indices (as garrisonConvert's g_effects).
 
-const char* g_world = nullptr;
+uhc::WorldRef g_world;
 std::uint32_t g_lastTime = 0;
 std::uint32_t g_lastStep = 0;
 std::int32_t g_cursor = 0;
@@ -1821,7 +1822,7 @@ Outcome ApplyNurseryFactor(const Config& config) {
                              &sites::kResListSet, &sites::kResListFill, &sites::kUnitCreate, &sites::kKillSpawnPlace,
                              &sites::kUnitRemoveHead, &sites::kPlayerProtoEntry, &sites::kProtoFlag,
                              &sites::kPlayerPopulation, &sites::kPlayerPopCap}) &&
-                  InstallSyscallHooks("nurseryFactor") &&
+                  InstallUiSyscallHook("nurseryFactor") &&
                   WriteJmp(sites::kNurseryCmdExecute.va, reinterpret_cast<const void*>(&UhcNurseryCmdHook), 5);
   if (commands) {
     SyscallDef def;
@@ -1863,7 +1864,7 @@ Outcome ApplyNurseryFactor(const Config& config) {
   }
   Log(L"nurseryFactor: the proto tags NurseryFactor*, the Data subtypes NurseryFactor, NurseryFactorMax, "
       L"NurseryFactorInterval, NurseryFactorStep, NurseryFactorGrowthBase and FreeHomeCityUnitByNurseryFactor, the "
-      L"AutoGather rate x the factor, %ls%lsthe panel rows and {uhcNurseryFactor} are on%ls (multiplayer unverified)",
+      L"AutoGather rate x the factor, %ls%lsthe panel rows and {uhcNurseryFactor} are on%ls (every player needs the same line)",
       garrison ? L"the garrison rule, " : L"", commands ? L"the UI syscall nurseryFactorCommand, " : L"",
       g_log ? L"; logged" : L"");
   return Outcome::kApplied;

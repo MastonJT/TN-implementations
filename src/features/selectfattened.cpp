@@ -32,6 +32,7 @@
 #include "../patch.h"
 #include "../syscalls.h"
 #include "../uigadgets.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 
 namespace {
@@ -87,7 +88,7 @@ std::vector<Slot> g_slots;
 bool g_log = false;
 int g_logLines = 0;
 bool g_present = false;
-const char* g_world = nullptr;  // the world g_count belongs to
+uhc::WorldRef g_world;  // the world g_count belongs to
 std::int32_t g_player = -1;
 std::int32_t g_count = -1;  // -1: not counted yet in this world
 std::int32_t g_elapsed = kTickMs;
@@ -388,7 +389,7 @@ Outcome ApplySelectFattened(const Config& config) {
                                     &sites::kInventoryIsFull, &sites::kBStringAssign, &sites::kUiFindAnywhere})) {
     return Outcome::kFailed;
   }
-  if (!InstallSyscallHooks("selectFattened")) {
+  if (!InstallUiSyscallHook("selectFattened")) {
     return Outcome::kFailed;
   }
   SyscallDef def;

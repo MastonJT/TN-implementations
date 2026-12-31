@@ -2,6 +2,30 @@
  <definebone>bone_launchpoint</definebone>
  <definebone>Bone_mule</definebone>
  <attachment>mule<include>WoL\units\immigrants\plasencia\mule.xml</include></attachment>
+ <attachment>muzzle_smoking_barrel
+  <component>muzzle_smoking_barrel<assetreference type="ParticleSystem"><file>WoL\units\immigrants\plasencia\muzzle_smoking_barrel.particle</file></assetreference></component>
+  <anim>None<component>muzzle_smoking_barrel</component></anim>
+ </attachment>
+ <attachment>muzzle_smoke_puff_ring
+  <component>muzzle_smoke_puff_ring<assetreference type="ParticleSystem"><file>WoL\units\immigrants\plasencia\muzzle_smoke_puff_ring.particle</file></assetreference></component>
+  <anim>None<component>muzzle_smoke_puff_ring</component></anim>
+ </attachment>
+ <attachment>muzzle_barrel_explosion
+  <component>muzzle_barrel_explosion<assetreference type="ParticleSystem"><file>WoL\units\immigrants\plasencia\muzzle_barrel_explosion.particle</file></assetreference></component>
+  <anim>None<component>muzzle_barrel_explosion</component></anim>
+ </attachment>
+ <attachment>muzzle_sparks
+  <component>muzzle_sparks<assetreference type="ParticleSystem"><file>WoL\units\immigrants\plasencia\muzzle_sparks.particle</file></assetreference></component>
+  <anim>None<component>muzzle_sparks</component></anim>
+ </attachment>
+ <attachment>muzzle_smoke_puff_a
+  <component>muzzle_smoke_puff_a<assetreference type="ParticleSystem"><file>WoL\units\immigrants\plasencia\muzzle_smoke_puff_a.particle</file></assetreference></component>
+  <anim>None<component>muzzle_smoke_puff_a</component></anim>
+ </attachment>
+ <attachment>muzzle_smoke_puff_b
+  <component>muzzle_smoke_puff_b<assetreference type="ParticleSystem"><file>WoL\units\immigrants\plasencia\muzzle_smoke_puff_b.particle</file></assetreference></component>
+  <anim>None<component>muzzle_smoke_puff_b</component></anim>
+ </attachment>
  <component>unit
   <linksection><linkoffset>0.1</linkoffset><linkcomponent>towed_soldier11</linkcomponent><linkcomponent>towed_soldier12</linkcomponent><linkcomponent>towed_soldier13</linkcomponent><linkcomponent>towed_soldier14</linkcomponent><linkcomponent>towed_soldier15</linkcomponent><linkcomponent>towed_soldier16</linkcomponent><linkcomponent>towed_hat17</linkcomponent><linkconstraint>0</linkconstraint></linksection>
   <linksection><linkoffset>-1.74</linkoffset><linkcomponent>towed_maston_carriage</linkcomponent><linkcomponent>towed_stripe</linkcomponent><linkcomponent>towed_wheel_R</linkcomponent><linkcomponent>towed_wheel_R_spokes</linkcomponent><linkcomponent>towed_wheel_L</linkcomponent><linkcomponent>towed_wheel_L_spokes</linkcomponent><linkcomponent>towed_plasencia_tube</linkcomponent><linkcomponent>towed_breech_handle</linkcomponent><linkcomponent>towed_breech_grip</linkcomponent><linkcomponent>towed_tow_eye</linkcomponent><linkcomponent>towed_muzzle_sight_detail</linkcomponent><linkconstraint>1</linkconstraint></linksection>
@@ -74,8 +98,13 @@
   <assetreference type="GrannyAnim"><file>WoL\units\immigrants\plasencia\pm_act</file>
    <tag type="Attack">0.254545</tag>
    <tag type="SpecificSoundSet" checkvisible="1" set="FalconetShoot">0.254545</tag>
-   <tag type="Particles" particlename="smallcannonmuzzle">0.254545</tag>
   </assetreference><component>unit</component>
+  <attach a="muzzle_smoking_barrel" frombone="bone_launchpoint" tobone="bone_launchpoint" syncanims="0"/>
+  <attach a="muzzle_smoke_puff_ring" frombone="bone_launchpoint" tobone="bone_launchpoint" syncanims="0"/>
+  <attach a="muzzle_barrel_explosion" frombone="bone_launchpoint" tobone="bone_launchpoint" syncanims="0"/>
+  <attach a="muzzle_sparks" frombone="bone_launchpoint" tobone="bone_launchpoint" syncanims="0"/>
+  <attach a="muzzle_smoke_puff_a" frombone="bone_launchpoint" tobone="bone_launchpoint" syncanims="0"/>
+  <attach a="muzzle_smoke_puff_b" frombone="bone_launchpoint" tobone="bone_launchpoint" syncanims="0"/>
  </anim>
  <anim>Bombard_reload
   <assetreference type="GrannyAnim"><file>WoL\units\immigrants\plasencia\pm_back</file>

@@ -57,7 +57,7 @@
  "readme": "README.txt",
  "hashes": {
   "apply_fix.py": "41be00e9fe9335ab73f176637a8199083ed9cd85d053e3dff1fefe8c6ce25299",
-  "README.txt": "1d632f21eb096a96114fc20286a3e69e02213f5b09a9c81c473c666220866d4b",
+  "README.txt": "6155887966c05a0b8b224a90eddf6a72e0eb33dde74e9134fca1801b436b01d4",
   "files/art/WoL/units/carreta_blindada/carreta_blindada.dmg": "8b8077d308b70274693fbb549b46e7e88110c541dc30654149c1325878e04970",
   "files/art/WoL/units/carreta_blindada/carreta_blindada.xml": "95feb8e067216b62407bc223bc01ed0579b32c4ec436baef919d3397a401abfd",
   "files/art/WoL/units/carreta_blindada/carreta_blindada_age1.gr2": "66dbd567da8d95107aee92f65472f0954dd4d131f24e51a2337157b355e19a8b",
@@ -90,5 +90,5 @@
   "files/art/WoL/units/carreta_blindada/carreta_blindada_wreck_sheet_age3.ddt": "95fefe03f493d2b4b5a83194b3b374bd031f608944e1f265097592f3358adb05",
   "files/data/tactics/carretablindada.tactics": "2cb2100bae3f1ad378f8000f055690584dd1041149b151aa16496966c6fb6523"
  },
- "size": 7065670
+ "size": 7065690
 }

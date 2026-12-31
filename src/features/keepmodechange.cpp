@@ -22,6 +22,7 @@
 #include "../log.h"
 #include "../modechange.h"
 #include "../patch.h"
+#include "../worldref.h"
 
 extern "C" {
 void UhcModeTimeHook();
@@ -33,7 +34,7 @@ constexpr std::uint32_t kGameGlobal = 0x00C66234;
 constexpr std::int32_t kPauseMs = 100;  // game time: an update is about 50 ms
 
 struct Change {
-  const char* world = nullptr;
+  uhc::WorldRef world;
   std::int32_t to = -1;    // the tactic it changes to
   std::int32_t gone = 0;   // ms
   std::int32_t at = 0;     // game time of that update

@@ -3,6 +3,8 @@
 //
 //   lanAutoStart                 the action comes from the game's command line (below); nothing without one
 //   lanAutoStart host [rules=N]  host a LAN game, with that Game Rules entry (0 = the first)
+//   lanAutoStart host restore=<file>  host a saved match of the Savegame folder (tools/mptest.py): the host routine's second
+//                                argument is the file's name (0 for a new game), which the lobby keeps at [lobby+54Ch]
 //   lanAutoStart join <address>  join the game hosted at <address> (Direct IP)
 //
 // On the command line, `+uhcLanHost` hosts and `uhcLanJoin="<address>"` joins, the syntax of the stock
@@ -54,7 +56,7 @@ using ExecuteCommandFn = int(__fastcall*)(void* console, void* edx, const char* 
 using GadgetLookupFn = void*(__fastcall*)(void* manager, void* edx, std::int32_t handle, std::int32_t type);
 using SwitchScreenFn = void(__fastcall*)(void* manager, void* edx, std::int32_t id, std::int32_t flag);
 using SetTextFn = void(__fastcall*)(void* gadget, void* edx, const BString* text);
-using HostFn = void(__fastcall*)(void* dialog, void* edx, std::int32_t flag);
+using HostFn = void(__fastcall*)(void* dialog, void* edx, const BString* saved);  // null: a new game
 using JoinIpFn = void(__fastcall*)(void* dialog, void* edx);
 using BStringFromWideFn = BString*(__fastcall*)(BString* self, void* edx, const wchar_t* text);
 using BStringFreeFn = void(__fastcall*)(BString* self, void* edx);
@@ -102,6 +104,7 @@ int g_joins = 0;
 ULONGLONG g_firstJoin = 0;
 // The host's Game Rules entry; -1 leaves the game's own choice.
 std::int32_t g_rules = -1;
+std::wstring g_restore;  // the saved match to host
 
 template <typename T>
 T Read(const void* base, std::uint32_t offset) {
@@ -298,7 +301,15 @@ bool Act(void* dialog) {
     }
     SelectHostOptions(dialog);
     Log(L"lanAutoStart: hosting a LAN game");
-    host(dialog, nullptr, 0);
+    if (g_restore.empty()) {
+      host(dialog, nullptr, nullptr);
+      return true;
+    }
+    Log(L"lanAutoStart: the saved match %ls", g_restore.c_str());
+    BString saved{nullptr};
+    kBStringFromWide(&saved, nullptr, g_restore.c_str());
+    host(dialog, nullptr, &saved);
+    kBStringFree(&saved, nullptr);
     return true;
   }
   void* box = kGadgetLookup(GadgetManager(), nullptr, Read<std::int32_t>(dialog, 0x17C), kEditBoxType);
@@ -532,6 +543,20 @@ bool ReadCommandLine() {
 
 }  // namespace
 
+// Tests only (perfExecFile): back in the main menu after a match, the same process hosts or joins once more; `saved` is
+// the saved match to host, or empty.
+bool LanAutoStartAgain(const char* saved) {
+  if (g_action == Action::kNone || g_step != Step::kDone) {
+    return false;
+  }
+  g_restore.assign(saved, saved + std::strlen(saved));
+  g_step = Step::kWaitMenu;
+  g_firstFrame = 0;
+  g_attempts = 0;
+  g_joins = 0;
+  return true;
+}
+
 Outcome ApplyLanAutoStart(const Config& config) {
   const auto* args = config.First("lanAutoStart");
   if (args == nullptr) {
@@ -544,7 +569,9 @@ Outcome ApplyLanAutoStart(const Config& config) {
         const std::string& word = (*args)[i];
         const std::wstring value(word.begin() + (word.find('=') == std::string::npos ? word.size() : word.find('=') + 1),
                                  word.end());
-        if (_strnicmp(word.c_str(), "rules=", 6) == 0) {
+        if (_strnicmp(word.c_str(), "restore=", 8) == 0) {
+          g_restore.assign(word.begin() + 8, word.end());
+        } else if (_strnicmp(word.c_str(), "rules=", 6) == 0) {
           // uhcLanRules on the command line wins over the cfg's rules=N.
           if (g_rules < 0) {
             g_rules = ParseIndex(value);

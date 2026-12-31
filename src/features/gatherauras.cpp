@@ -297,7 +297,7 @@ Outcome ApplyResourceGatherAuras(const Config& config) {
     return Outcome::kFailed;
   }
   Log(L"resourceGatherAuras: modifiers can change the gather rate of one kind of target or one resource%ls "
-      L"(multiplayer unverified)",
+      L"(every player needs the same line)",
       log ? L", the first factors logged" : L"");
   g_unitInfoOn = true;
   return Outcome::kApplied;

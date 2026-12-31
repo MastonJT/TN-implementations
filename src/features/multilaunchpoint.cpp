@@ -1047,7 +1047,7 @@ Outcome ApplyMultiLaunchpoint(const Config& config) {
     Log(L"multiLaunchpoint: the panel rows' sites are not stock (another DLL); the attack rows show no launch points");
   }
   Log(L"multiLaunchpoint: actions with <MultiLaunchpoint>1 (or Data subtype MultiLaunchpoint) fire each launch point "
-      L"staggered at full ROF in its own cone using stock target priorities%ls (multiplayer unverified)",
+      L"staggered at full ROF in its own cone using stock target priorities%ls (every player needs the same line)",
       g_log ? L"; tags, cones and shots logged" : L"");
   return Outcome::kApplied;
 }

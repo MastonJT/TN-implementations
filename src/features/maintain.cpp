@@ -209,7 +209,7 @@ Outcome ApplyMaintainWaitForPop(const Config& config) {
     return Outcome::kFailed;
   }
   Log(L"maintainWaitForPop: buildings of unittype %hs keep a finished Maintain unit until there is "
-      L"population room%ls (multiplayer unverified)",
+      L"population room%ls (every player needs the same line)",
       typeName.c_str(), log ? L", holds and releases logged" : L"");
   return Outcome::kApplied;
 }

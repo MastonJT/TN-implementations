@@ -29,7 +29,7 @@ Contents:
 
 Contract: [showGatherRate](../porting-to-another-dll.md#showgatherrate).
 
-Besides the core helpers, it needs: [`unitinfo.h`](helpers.md#unit-info-for-the-panels), [`unitpanel.h`](helpers.md#unit-panel-row-the-minimized-interface), [`unittypes.h`](helpers.md#extra-abstract-unit-types).
+Besides the core helpers, it needs: [`unitinfo.h`](helpers.md#unit-info-for-the-panels), [`unitpanel.h`](helpers.md#unit-panel-row-the-minimized-interface), [`unittypes.h`](helpers.md#extra-abstract-unit-types), [`worldref.h`](helpers.md#which-match-it-is).
 
 Sites: `BStringFree` `0x4010CA` (31 B), `BStringAssign` `0x443BB8` (15 B), `BStringFormat` `0x444EFB` (20 B), `DataRefStringEval` `0x44A635` (100 B), `IsAbstractIndex` `0x44CAC4` (70 B), `IsA` `0x44D7FA` (105 B), `IsBuilt` `0x44DDB4` (31 B), `ProtoFlag` `0x45EE02` (53 B), `StatPanelAutoGatherGate` `0x4D76FF` (309 B), `StatPanelAfterAutoGather` `0x4D7834` (11 B), `GatherTickHead` `0x4ECD87` (20 B), `GatherTickPushEbp` `0x4ECDCC` (7 B), `GatherTickPushEbx` `0x4ECE16` (10 B), `GatherTickGatherer` `0x4ECE6D` (21 B), `GatherTickRate` `0x4ED02A` (38 B), `GatherTickPlayerRate` `0x4ED130` (42 B), `GatherTickPlayerBlock` `0x4ED1A4` (20 B), `GatherTickAddResource` `0x4ED1E1` (18 B), `BStringFromId` `0x58EA52` (25 B), `GatherRateStringRef` `0x5D2D38` (8 B), `DataRefStub` `0x5FDE49` (5 B), `ResourceNameId` `0x60782A` (34 B), `StatPanelRowWriter` `0x69AF7C` (100 B), `StatPanelAgLoop` `0x69AFE0` (74 B), `StatPanelRowFormat` `0x69B02A` (349 B), `CurrentUnitRef` `0x6F49B1` (65 B), `ResourceIconText` `0x706EFB` (16 B).
 
@@ -78,6 +78,7 @@ Sites: `BStringFree` `0x4010CA` (31 B), `BStringAssign` `0x443BB8` (15 B), `BStr
 #include "../log.h"
 #include "../patch.h"
 #include "../unittypes.h"
+#include "../worldref.h"
 
 extern "C" {
 // One record per gatherer, written by the tick hook (REC_* in hooks/gatherrate_hooks.asm).
@@ -350,7 +351,7 @@ std::wstring ResourceName(const char* database, std::int32_t resource) {
 // Logged (unit ID, resource, where) triples, for the world and game time they were logged in.
 enum Where : std::uint64_t { kStatPanel = 0, kDataRef = 1 };
 std::unordered_set<std::uint64_t> g_logged;
-const char* g_logWorld = nullptr;
+uhc::WorldRef g_logWorld;
 std::uint32_t g_logTime = 0;
 
 // With "log": one line the first time a unit's rate for a resource is shown in the stat panel,
@@ -847,7 +848,7 @@ END
 
 Contract: [displayedRange](../porting-to-another-dll.md#displayedrange).
 
-Besides the core helpers, it needs: [`ghostobservers.h`](helpers.md#placement-ghost-observers), [`prototags.h`](helpers.md#proto-tags), [`unitmodels.h`](helpers.md#models-on-a-unit), [`unittypes.h`](helpers.md#extra-abstract-unit-types), [`worldtick.h`](helpers.md#world-tick).
+Besides the core helpers, it needs: [`ghostobservers.h`](helpers.md#placement-ghost-observers), [`prototags.h`](helpers.md#proto-tags), [`unitmodels.h`](helpers.md#models-on-a-unit), [`unittypes.h`](helpers.md#extra-abstract-unit-types), [`worldref.h`](helpers.md#which-match-it-is), [`worldtick.h`](helpers.md#world-tick).
 
 Sites: `PlayerById` `0x44CB21` (30 B), `UnitById` `0x44CC6D` (58 B), `IsA` `0x44D7FA` (105 B), `AltQuery` `0x452EA0` (24 B), `PlayerProtoEntry` `0x45311B` (8 B), `CurrentSelectionGroup` `0x453B28` (33 B), `ActionRangeByKey` `0x4946D6` (10 B), `ProtoFlagLastCompare` `0x5F7269` (26 B).
 
@@ -921,6 +922,7 @@ Sites: `PlayerById` `0x44CB21` (30 B), `UnitById` `0x44CC6D` (58 B), `IsA` `0x44
 #include "../prototags.h"
 #include "../unitmodels.h"
 #include "../unittypes.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 
 extern "C" {
@@ -996,7 +998,7 @@ std::int32_t g_buildingType = -1;                     // the unittype Building
 std::int32_t g_unitType = -1;                         // the unittype Unit
 std::map<std::int32_t, std::vector<std::int32_t>> g_hung;  // by unit ID: the models on it
 std::int32_t g_bone = -2;
-const char* g_world = nullptr;
+uhc::WorldRef g_world;
 std::uint32_t g_nextTick = 0;
 bool g_lastAlt = false;
 bool g_log = false;
@@ -1827,7 +1829,7 @@ Outcome ApplyWorkRateByAbstractType(const Config& config) {
     return Outcome::kFailed;
   }
   Log(L"workRateByAbstractType: WorkRate effects on %hs also change the rates units have for the protos of "
-      L"those types%ls (multiplayer unverified)",
+      L"those types%ls (every player needs the same line)",
       list.c_str(), log ? L", each change logged" : L"");
   return Outcome::kApplied;
 }
@@ -2181,7 +2183,7 @@ Outcome ApplyAutoGatherScaleByContained(const Config& config) {
     return Outcome::kFailed;
   }
   Log(L"autoGatherScaleByContained: AutoGather actions with ScaleByContainedUnits multiply their rate by the units "
-      L"inside (multiplayer unverified)");
+      L"inside (every player needs the same line)");
   return Outcome::kApplied;
 }
 
@@ -2334,7 +2336,7 @@ END
 
 Contract: [nurseryFactor](../porting-to-another-dll.md#nurseryfactor).
 
-Besides the core helpers, it needs: [`datarefs.h`](helpers.md#data-refs), [`garrisonobservers.h`](helpers.md#garrison-entries), [`progresspie.h`](helpers.md#progress-pie), [`prototags.h`](helpers.md#proto-tags), [`savedmarkers.h`](helpers.md#state-kept-for-a-saved-game), [`statpanelrows.h`](helpers.md#stat-panel-rows-the-normal-interface), [`techsubtypes.h`](helpers.md#tech-subtypes), [`unitinfo.h`](helpers.md#unit-info-for-the-panels), [`unitpanel.h`](helpers.md#unit-panel-row-the-minimized-interface), [`unittypes.h`](helpers.md#extra-abstract-unit-types), [`worldtick.h`](helpers.md#world-tick).
+Besides the core helpers, it needs: [`datarefs.h`](helpers.md#data-refs), [`garrisonobservers.h`](helpers.md#garrison-entries), [`progresspie.h`](helpers.md#progress-pie), [`prototags.h`](helpers.md#proto-tags), [`savedmarkers.h`](helpers.md#state-kept-for-a-saved-game), [`statpanelrows.h`](helpers.md#stat-panel-rows-the-normal-interface), [`techsubtypes.h`](helpers.md#tech-subtypes), [`unitinfo.h`](helpers.md#unit-info-for-the-panels), [`unitpanel.h`](helpers.md#unit-panel-row-the-minimized-interface), [`unittypes.h`](helpers.md#extra-abstract-unit-types), [`worldref.h`](helpers.md#which-match-it-is), [`worldtick.h`](helpers.md#world-tick).
 
 Sites: `BStringAppend` `0x443960` (16 B), `BStringAssign` `0x443BB8` (15 B), `ResourceByName` `0x44709C` (16 B), `PlayerById` `0x44CB21` (30 B), `IsBuilt` `0x44DDB4` (31 B), `ResListGet` `0x44EFFF` (61 B), `PlayerProtoEntry` `0x45311B` (8 B), `CurrentSelectionGroup` `0x453B28` (33 B), `PlayerPopulation` `0x45805C` (6 B), `PlayerPopCap` `0x4581A1` (6 B), `ProtoFlag` `0x45EE02` (53 B), `UnitRemoveHead` `0x4726B2` (6 B), `UnitCreate` `0x498ACC` (9 B), `ResListFill` `0x4E2617` (11 B), `KillSpawnPlace` `0x50703D` (12 B), `NetCommandPlayers` `0x5683B9` (8 B), `NetCommandQueue` `0x568A1A` (8 B), `NetCommandCreate` `0x5695FC` (8 B), `NetCommandUnits` `0x5696E1` (8 B), `ResListSet` `0x58EF83` (10 B), `ProtoByName` `0x5A2346` (32 B), `NurseryCmdExecute` `0x7D64F7` (22 B), `PayAffordCheck` `0x8D6BAE` (30 B), `PaySharedAffordCheck` `0x8D6C1B` (26 B), `UnitAliveSlot` `0xB9355C` (4 B).
 
@@ -2444,6 +2446,7 @@ Sites: `BStringAppend` `0x443960` (16 B), `BStringAssign` `0x443BB8` (15 B), `Re
 #include "../unitinfo.h"
 #include "../unitpanel.h"
 #include "../unittypes.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 
 extern "C" void UhcNurseryCmdHook();
@@ -2634,7 +2637,7 @@ struct Entry {
   std::int32_t unit;
 };
 std::vector<Entry> g_entries;  // garrison entries into a tagged building, for the next world tick
-const char* g_entriesWorld = nullptr;
+uhc::WorldRef g_entriesWorld;
 
 struct Shipment {
   std::int32_t shipped;  // the proto FreeHomeCityUnit ships
@@ -2645,7 +2648,7 @@ std::vector<Shipment> g_shipments;  // the effects' field +10h is an index; each
 // It is never cleared: a loaded game reads the protos again (ForgetOnDataLoad) but not the techtree, whose effects
 // keep their indices (as garrisonConvert's g_effects).
 
-const char* g_world = nullptr;
+uhc::WorldRef g_world;
 std::uint32_t g_lastTime = 0;
 std::uint32_t g_lastStep = 0;
 std::int32_t g_cursor = 0;
@@ -4164,7 +4167,7 @@ Outcome ApplyNurseryFactor(const Config& config) {
                              &sites::kResListSet, &sites::kResListFill, &sites::kUnitCreate, &sites::kKillSpawnPlace,
                              &sites::kUnitRemoveHead, &sites::kPlayerProtoEntry, &sites::kProtoFlag,
                              &sites::kPlayerPopulation, &sites::kPlayerPopCap}) &&
-                  InstallSyscallHooks("nurseryFactor") &&
+                  InstallUiSyscallHook("nurseryFactor") &&
                   WriteJmp(sites::kNurseryCmdExecute.va, reinterpret_cast<const void*>(&UhcNurseryCmdHook), 5);
   if (commands) {
     SyscallDef def;
@@ -4206,7 +4209,7 @@ Outcome ApplyNurseryFactor(const Config& config) {
   }
   Log(L"nurseryFactor: the proto tags NurseryFactor*, the Data subtypes NurseryFactor, NurseryFactorMax, "
       L"NurseryFactorInterval, NurseryFactorStep, NurseryFactorGrowthBase and FreeHomeCityUnitByNurseryFactor, the "
-      L"AutoGather rate x the factor, %ls%lsthe panel rows and {uhcNurseryFactor} are on%ls (multiplayer unverified)",
+      L"AutoGather rate x the factor, %ls%lsthe panel rows and {uhcNurseryFactor} are on%ls (every player needs the same line)",
       garrison ? L"the garrison rule, " : L"", commands ? L"the UI syscall nurseryFactorCommand, " : L"",
       g_log ? L"; logged" : L"");
   return Outcome::kApplied;
@@ -4281,7 +4284,7 @@ END
 
 Contract: [unitResourceAuras](../porting-to-another-dll.md#unitresourceauras).
 
-Besides the core helpers, it needs: [`actiontags.h`](helpers.md#action-tags), [`modifytypes.h`](helpers.md#modify-types), [`prototags.h`](helpers.md#proto-tags), [`techsubtypes.h`](helpers.md#tech-subtypes), [`unitinfo.h`](helpers.md#unit-info-for-the-panels), [`unitmodels.h`](helpers.md#models-on-a-unit), [`unitpanel.h`](helpers.md#unit-panel-row-the-minimized-interface), [`unittypes.h`](helpers.md#extra-abstract-unit-types), [`worldtick.h`](helpers.md#world-tick).
+Besides the core helpers, it needs: [`actiontags.h`](helpers.md#action-tags), [`modifytypes.h`](helpers.md#modify-types), [`prototags.h`](helpers.md#proto-tags), [`techsubtypes.h`](helpers.md#tech-subtypes), [`unitinfo.h`](helpers.md#unit-info-for-the-panels), [`unitmodels.h`](helpers.md#models-on-a-unit), [`unitpanel.h`](helpers.md#unit-panel-row-the-minimized-interface), [`unittypes.h`](helpers.md#extra-abstract-unit-types), [`worldref.h`](helpers.md#which-match-it-is), [`worldtick.h`](helpers.md#world-tick).
 
 Sites: `ModelById` `0x405E83` (6 B), `IsAbstractIndex` `0x44CAC4` (70 B), `UnitById` `0x44CC6D` (58 B), `IsA` `0x44D7FA` (105 B), `IsBuilt` `0x44DDB4` (31 B), `ResListGet` `0x44EFFF` (61 B), `ProtoFlag` `0x45EE02` (53 B), `UnitIsDead` `0x4802C6` (16 B), `CheckState` `0x482152` (16 B), `InventoryAdd` `0x49A5E6` (16 B), `PlayerAddResource` `0x49A98A` (16 B), `MainResource` `0x4DBEC1` (16 B), `UnitAttachModel` `0x9C04F3` (8 B), `UnitRemoveModel` `0x9C2885` (8 B), `UnitHasModel` `0x9C28DE` (8 B), `AuraScan` `0x9CFF9A` (16 B), `UnitResourceAuraEntry` `0x9D033E` (8 B), `AuraModelBlock` `0x9D053F` (9 B), `UnitAliveSlot` `0xB9355C` (4 B).
 
@@ -4345,6 +4348,7 @@ Sites: `ModelById` `0x405E83` (6 B), `IsAbstractIndex` `0x44CAC4` (70 B), `UnitB
 #include "../unitpanel.h"
 #include "../unitmodels.h"
 #include "../unittypes.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 
 extern "C" {
@@ -4481,7 +4485,7 @@ struct RingUser {
 std::map<AuraKey, Rings> g_rings;           // by aura
 std::map<RingUser, std::int32_t> g_ringUsers;  // the auras holding a model on a unit
 std::vector<std::int32_t> g_ringTargets;        // the targets of the update that is running
-const char* g_ringWorld = nullptr;
+uhc::WorldRef g_ringWorld;
 std::uint32_t g_ringTime = 0;
 std::uint32_t g_nextRingSweep = 0;
 bool g_ringModelWarned = false;
@@ -4939,7 +4943,7 @@ Outcome ApplyUnitResourceAuras(const Config& config) {
     return Outcome::kFailed;
   }
   Log(L"unitResourceAuras: AutoRangedModify actions with ModifyType UnitResource gather from units in range%ls "
-      L"(multiplayer unverified)",
+      L"(every player needs the same line)",
       log ? L", the first takes logged" : L"");
   g_unitInfoOn = true;
   return Outcome::kApplied;
@@ -5044,7 +5048,7 @@ END
 
 Contract: [linkedResource](../porting-to-another-dll.md#linkedresource).
 
-Besides the core helpers, it needs: [`actiontags.h`](helpers.md#action-tags), [`prototags.h`](helpers.md#proto-tags), [`unittypes.h`](helpers.md#extra-abstract-unit-types), [`worldtick.h`](helpers.md#world-tick).
+Besides the core helpers, it needs: [`actiontags.h`](helpers.md#action-tags), [`prototags.h`](helpers.md#proto-tags), [`unittypes.h`](helpers.md#extra-abstract-unit-types), [`worldref.h`](helpers.md#which-match-it-is), [`worldtick.h`](helpers.md#world-tick).
 
 Sites: `UnitById` `0x44CC6D` (58 B), `IsA` `0x44D7FA` (105 B), `IsBuilt` `0x44DDB4` (31 B), `ResListGet` `0x44EFFF` (61 B), `CheckState` `0x482152` (16 B), `InventoryAddHead` `0x49A5E6` (5 B), `UnitsNearPoint` `0x4A1C55` (248 B), `AutoGatherPayPoint` `0x4C378A` (7 B), `MainResource` `0x4DBEC1` (16 B), `ResListSet` `0x58EF83` (10 B), `InventoryRecreateHead` `0x9BFE5A` (9 B), `UnitAliveSlot` `0xB9355C` (4 B).
 
@@ -5086,6 +5090,7 @@ Sites: `UnitById` `0x44CC6D` (58 B), `IsA` `0x44D7FA` (105 B), `IsBuilt` `0x44DD
 #include "../patch.h"
 #include "../prototags.h"
 #include "../unittypes.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 
 extern "C" {
@@ -5158,7 +5163,7 @@ struct Link {
 std::unordered_map<std::int32_t, ProtoLink> g_protos;  // by proto ID; the load fills it
 std::set<ActionKey> g_gatherActions;                   // AutoGather actions with the tag
 std::map<std::int32_t, Link> g_links;                  // by the building's unit ID
-const char* g_world = nullptr;
+uhc::WorldRef g_world;
 std::uint32_t g_lastTime = 0;
 std::uint32_t g_nextMirror = 0;
 IdList g_found = {};
@@ -5471,7 +5476,7 @@ Outcome ApplyLinkedResource(const Config& config) {
     return Outcome::kFailed;
   }
   Log(L"linkedResource: the proto tags LinkedResourceType and LinkedResourceRange and the action tag GatherLinkedResource "
-      L"are on (multiplayer unverified)");
+      L"are on (every player needs the same line)");
   return Outcome::kApplied;
 }
 
@@ -5882,7 +5887,7 @@ Outcome ApplyResourceGatherAuras(const Config& config) {
     return Outcome::kFailed;
   }
   Log(L"resourceGatherAuras: modifiers can change the gather rate of one kind of target or one resource%ls "
-      L"(multiplayer unverified)",
+      L"(every player needs the same line)",
       log ? L", the first factors logged" : L"");
   g_unitInfoOn = true;
   return Outcome::kApplied;
@@ -6094,7 +6099,7 @@ Outcome ApplyResourceDebt(const Config& config) {
       !WriteJmp(sites::kDebtGatherGate.va, reinterpret_cast<const void*>(&UhcDebtGatherGateHook), 6)) {
     return Outcome::kFailed;
   }
-  Log(L"resourceDebt: trickles and unit rates may take %hs below 0 (multiplayer unverified)", list.c_str());
+  Log(L"resourceDebt: trickles and unit rates may take %hs below 0 (every player needs the same line)", list.c_str());
   return Outcome::kApplied;
 }
 
@@ -6360,7 +6365,7 @@ Outcome ApplyTruckAttackResourceFix(const Config& config) {
   if (!WriteJmp(sites::kTruckAttackInventoryReset.va, reinterpret_cast<const void*>(&UhcTruckInventoryHook), 6)) {
     return Outcome::kFailed;
   }
-  Log(L"truckAttackResourceFix: a TruckAttack no longer empties the buildings it hits (multiplayer unverified)");
+  Log(L"truckAttackResourceFix: a TruckAttack no longer empties the buildings it hits (every player needs the same line)");
   return Outcome::kApplied;
 }
 
@@ -6408,7 +6413,7 @@ END
 
 Contract: [autoGatherFrom](../porting-to-another-dll.md#autogatherfrom).
 
-Besides the core helpers, it needs: [`actiontags.h`](helpers.md#action-tags), [`unittypes.h`](helpers.md#extra-abstract-unit-types), [`worldtick.h`](helpers.md#world-tick).
+Besides the core helpers, it needs: [`actiontags.h`](helpers.md#action-tags), [`unittypes.h`](helpers.md#extra-abstract-unit-types), [`worldref.h`](helpers.md#which-match-it-is), [`worldtick.h`](helpers.md#world-tick).
 
 Sites: `XmlText` `0x402733` (9 B), `UnitById` `0x44CC6D` (58 B), `IsA` `0x44D7FA` (105 B), `IsBuilt` `0x44DDB4` (31 B), `AutoScoutIdle` `0x44F1A7` (8 B), `PlayerIsEnemy` `0x484D2D` (32 B), `UnitIsSeeable` `0x48A9EF` (59 B), `UnitsNearPoint` `0x4A1C55` (248 B), `MainResource` `0x4DBEC1` (16 B), `HeldAmount` `0x4E5979` (20 B), `GatherWorkOrder` `0x4EFCB2` (14 B), `XmlAttribute` `0x598F37` (16 B), `UnitAliveSlot` `0xB9355C` (4 B).
 
@@ -6466,6 +6471,7 @@ Sites: `XmlText` `0x402733` (9 B), `UnitById` `0x44CC6D` (58 B), `IsA` `0x44D7FA
 #include "../log.h"
 #include "../patch.h"
 #include "../unittypes.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 
 namespace {
@@ -6555,7 +6561,7 @@ int g_logLines = 0;
 std::set<std::string> g_badNames;  // bad values already logged since the data load
 std::uint32_t g_lastScan = 0;
 std::uint32_t g_lastTime = 0;
-const char* g_lastWorld = nullptr;
+uhc::WorldRef g_lastWorld;
 IdList g_found = {nullptr, 0, 0};
 
 }  // namespace
@@ -6883,6 +6889,7 @@ void Tick(char* world, std::int32_t) {
     g_units.clear();
     g_lastScan = 0;
     g_lastWorld = world;
+    Note(L"autoGatherFrom: another match (load %u of the data): starts anew at %u ms", uhc::DatabaseLoads(), now);
   }
   g_lastTime = now;
   if (g_lastScan != 0 && now - g_lastScan < kScanMs) {
@@ -6933,7 +6940,7 @@ Outcome ApplyAutoGatherFrom(const Config& config) {
       !AddActionTagHandler(&ActionTagRead) || !OnDatabaseLoad(&NewDatabase) || !AddWorldTick(&Tick)) {
     return Outcome::kFailed;
   }
-  Log(L"autoGatherFrom: units with an <AutogatherFrom> action tag gather on their own once idle (multiplayer unverified)");
+  Log(L"autoGatherFrom: units with an <AutogatherFrom> action tag gather on their own once idle (every player needs the same line)");
   return Outcome::kApplied;
 }
 
@@ -7070,7 +7077,7 @@ Outcome ApplyBuildingGather(const Config& config) {
   }
   g_uhcBuildingGather = true;
   Log(L"buildingGather: a building with a Gather action gathers from a target within the action's range%ls "
-      L"(multiplayer unverified)",
+      L"(every player needs the same line)",
       g_log ? L"; each start logged" : L"");
   return Outcome::kApplied;
 }
@@ -8058,7 +8065,7 @@ Outcome ApplyGatherBoth(const Config& config) {
 
   g_applied = true;
   Log(L"gatherBoth: units of unittype %hs let gatherers collect all held resources at once%ls "
-      L"(multiplayer unverified)",
+      L"(every player needs the same line)",
       g_markerName.c_str(), log ? L", first ticks logged" : L"");
   return Outcome::kApplied;
 }
@@ -8420,7 +8427,7 @@ Outcome ApplyFaithResource(const Config& config) {
   }
   Log(L"faithResource: resource 4 (SkillPoints) is a plain resource: no home city skill points in its reads, "
       L"not banked into the home city; a faith Gather action plays its own <anim>%ls "
-      L"(multiplayer unverified)",
+      L"(every player needs the same line)",
       log ? L" (each skipped bank logged)" : L"");
   return Outcome::kApplied;
 }
@@ -8674,7 +8681,7 @@ Outcome ApplyDeadReplacementAtZeroInventory(const Config& config) {
     return Outcome::kFailed;
   }
   Log(L"deadReplacementAtZeroInventory: a unit with DoNotDieAtZeroHitpoints and DieAtZeroResources leaves its "
-      L"DeadReplacement when its body is used up, not when it falls%ls (multiplayer unverified)",
+      L"DeadReplacement when its body is used up, not when it falls%ls (every player needs the same line)",
       g_log ? L"; each case logged" : L"");
   return Outcome::kApplied;
 }

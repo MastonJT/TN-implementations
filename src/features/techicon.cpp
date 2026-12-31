@@ -199,7 +199,7 @@ Outcome ApplyTechIcon(const Config& config) {
     return Outcome::kFailed;
   }
   Log(L"%hs: the Data subtype TechIcon (icon='...') on a Tech target changes that tech's icon for the player it "
-      L"reaches (the owner and every player viewing the owner's home city see it)%ls (multiplayer unverified)",
+      L"reaches (the owner and every player viewing the owner's home city see it)%ls (every player needs the same line)",
       key, g_log ? L", every change logged" : L"");
   return Outcome::kApplied;
 }

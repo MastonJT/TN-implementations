@@ -84,7 +84,7 @@ Outcome ApplyTruckAttackResourceFix(const Config& config) {
   if (!WriteJmp(sites::kTruckAttackInventoryReset.va, reinterpret_cast<const void*>(&UhcTruckInventoryHook), 6)) {
     return Outcome::kFailed;
   }
-  Log(L"truckAttackResourceFix: a TruckAttack no longer empties the buildings it hits (multiplayer unverified)");
+  Log(L"truckAttackResourceFix: a TruckAttack no longer empties the buildings it hits (every player needs the same line)");
   return Outcome::kApplied;
 }
 

@@ -35,6 +35,7 @@
 #include "../namelists.h"
 #include "../patch.h"
 #include "../unittypes.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 #include "../xmllist.h"
 
@@ -98,7 +99,11 @@ std::wstring g_dataFile;
 int g_generation = 0;       // bumped by each data load: the stage techs are looked up again
 int g_techGeneration = -1;  // the generation the tech IDs belong to
 std::vector<std::int32_t> g_table;
-const char* g_hudWorld = nullptr;  // the world the last HUD build was for
+uhc::WorldRef g_hudWorld;  // the world the last HUD build was for
+// A multiplayer match builds its HUD for a first world, which runs one update at time 0, and then makes the world again
+// without another HUD: a world that comes while the HUD's own has hardly run is the same match.
+std::int32_t g_hudRan = 0;  // game time the HUD's world has run
+constexpr std::int32_t kHudWorldMadeAgainMs = 1000;
 std::int32_t g_elapsed = 0;
 int g_style = -1;  // what the table holds now: style index, level (-1: no table)
 int g_level = -1;
@@ -479,9 +484,19 @@ void Evaluate() {
 }
 
 void Tick(char* world, std::int32_t deltaMs) {
-  if (world == nullptr || world != g_hudWorld) {
-    return;  // the scenario editor's world, or a game whose HUD was not built yet
+  if (world == nullptr) {
+    return;
   }
+  if (world != g_hudWorld) {
+    const char* game = Game();
+    if (g_hudWorld == nullptr || g_hudRan >= kHudWorldMadeAgainMs || game == nullptr ||
+        world != Field<const char*>(game, 0x13C)) {
+      return;  // the scenario editor's world, or a game whose HUD was not built yet
+    }
+    g_hudWorld = world;
+    g_elapsed = kTickMs;  // looked at in this update: the bind hook has switched the table off
+  }
+  g_hudRan = std::min(g_hudRan + deltaMs, kHudWorldMadeAgainMs);
   g_elapsed += deltaMs;
   if (g_elapsed < kTickMs) {
     return;
@@ -495,6 +510,7 @@ void Tick(char* world, std::int32_t deltaMs) {
 extern "C" void __stdcall UhcCultureUiHudBuild() {
   const char* game = Game();
   g_hudWorld = game == nullptr ? nullptr : Field<const char*>(game, 0x13C);
+  g_hudRan = 0;
   g_elapsed = 0;
   g_style = -1;
   g_level = -1;

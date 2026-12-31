@@ -29,6 +29,7 @@
 #include "../modifiers.h"
 #include "../patch.h"
 #include "../transformcalls.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 
 namespace {
@@ -65,7 +66,7 @@ std::unordered_map<const void*, std::int32_t> g_spans;  // effect -> ms; written
 std::vector<Pending> g_pending;                         // in the order the effects ran
 std::int32_t g_runningSpan = 0;                         // of the effect in its apply
 std::uint32_t g_nextEnd = 0;
-const char* g_world = nullptr;
+uhc::WorldRef g_world;
 std::uint32_t g_lastTime = 0;
 std::uint32_t g_lastStep = 0;
 bool g_log = false;

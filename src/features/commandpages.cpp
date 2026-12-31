@@ -46,6 +46,7 @@
 #include "../patch.h"
 #include "../syscalls.h"
 #include "../uigadgets.h"
+#include "../worldref.h"
 
 extern "C" void UhcPagesModesHook();
 extern "C" void UhcPagesModeCellHook();
@@ -128,7 +129,7 @@ bool g_modesLost = false;
 std::int32_t g_abilitiesKnown = 0;
 std::vector<std::pair<std::int32_t, std::int32_t>> g_abilities;  // (cell, ability ID)
 
-const char* g_world = nullptr;
+uhc::WorldRef g_world;
 std::vector<std::int32_t> g_selected;
 std::int32_t g_page = 0;
 std::int32_t g_pages = 1;

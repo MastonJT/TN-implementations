@@ -28,6 +28,7 @@
 #include "../log.h"
 #include "../patch.h"
 #include "../unittypes.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 
 extern "C" {
@@ -79,7 +80,7 @@ float g_amount[kBuckets][kPlayers][kResources] = {};
 int g_current = 0;
 std::int32_t g_currentMs = 0;
 int g_full = 0;
-const char* g_world = nullptr;
+uhc::WorldRef g_world;
 std::int32_t g_logMs = 0;
 
 int g_generation = 0;

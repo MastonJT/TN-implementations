@@ -495,7 +495,7 @@ Outcome ApplyRetargetInAction(const Config& config) {
     return Outcome::kFailed;
   }
   Log(L"retargetInAction: an attack with <RetargetInAction>1 whose target is lost during its attack animation fires "
-      L"the rest of its shots at a new target in range%ls (multiplayer unverified)",
+      L"the rest of its shots at a new target in range%ls (every player needs the same line)",
       g_log ? L"; tags, shots and retargets logged" : L"");
   return Outcome::kApplied;
 }

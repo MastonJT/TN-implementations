@@ -39,6 +39,7 @@
 #include "../modifiers.h"
 #include "../patch.h"
 #include "../unittypes.h"
+#include "../worldref.h"
 
 namespace {
 
@@ -85,7 +86,7 @@ struct Claim {
 
 std::map<ActionKey, Aura> g_auras;  // filled while the data loads, read-only after, but for the IDs
 std::unordered_map<std::uint64_t, Claim> g_claims;
-const char* g_claimWorld = nullptr;
+uhc::WorldRef g_claimWorld;
 bool g_log = false;
 int g_refusalLines = 0;
 int g_retiredLines = 0;

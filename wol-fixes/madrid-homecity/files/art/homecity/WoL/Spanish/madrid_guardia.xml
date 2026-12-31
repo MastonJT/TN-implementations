@@ -7,7 +7,7 @@
   <attachment>halberd
     <component>halberd
       <assetreference type="GrannyModel">
-        <file>units\infantry\halberdier\halberdier_1age_halberd</file>
+        <file>3d_models\Weapons\halberd</file>
       </assetreference>
     </component>
     <anim>Idle
@@ -17,7 +17,15 @@
   <attachment>hat
     <component>hat
       <assetreference type="GrannyModel">
-        <file>WoL\units\infantry\halberdier\hat_1</file>
+        <file>homecity\WoL\Spanish\madrid_guardia_sombrero</file>
+        <replacetexture>
+          <from>WoL\units\attachments\SpanishTricorneGala</from>
+          <to>homecity\WoL\Spanish\madrid_guardia_sombrero</to>
+        </replacetexture>
+        <replacetexture>
+          <from>WoL\units\attachments\SpanishTricorneGala_b</from>
+          <to>homecity\WoL\Spanish\madrid_guardia_sombrero_b</to>
+        </replacetexture>
       </assetreference>
     </component>
     <anim>Idle
@@ -26,10 +34,14 @@
   </attachment>
   <component>guardia
     <assetreference type="GrannyModel">
-      <file>WoL\units\infantry\halberdier\halberdier_age3</file>
+      <file>homecity\WoL\Spanish\madrid_guardia</file>
       <replacetexture>
-        <from>WoL\units\infantry\halberdier\halberdier_age3</from>
+        <from>WoL\units\infantry\alabardero\alabardero_4age</from>
         <to>homecity\WoL\Spanish\madrid_guardia</to>
+      </replacetexture>
+      <replacetexture>
+        <from>WoL\units\infantry\alabardero\alabardero_4age_b</from>
+        <to>homecity\WoL\Spanish\madrid_guardia_b</to>
       </replacetexture>
     </assetreference>
     <attach a="hat" frombone="bone_hat" tobone="HEAD" syncanims="0"/>

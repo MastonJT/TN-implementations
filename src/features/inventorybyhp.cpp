@@ -96,7 +96,7 @@ Outcome ApplyInventoryByHitpoints(const Config& config) {
     return Outcome::kFailed;
   }
   Log(L"inventoryByHitpoints: a unit of a proto with the tag InventoryByHitpoints, made by the transform command, "
-      L"holds its resources times the hit points left (multiplayer unverified)");
+      L"holds its resources times the hit points left (every player needs the same line)");
   return Outcome::kApplied;
 }
 

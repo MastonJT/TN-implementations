@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<animfile>
+  <definebone>bone_attach_passenger_1</definebone>
+  <definebone>bone_attach_passenger_2</definebone>
+  <definebone>bone_attach_passenger_4</definebone>
+  <definebone>bone_attach_passenger_6</definebone>
+  <definebone>bone_attach_driver</definebone>
+  <definebone>bone_attach_horse_a</definebone>
+  <definebone>bone_attach_horse_b</definebone>
+  <attachment>western_passenger_1
+    <component>western_passenger_1</component>
+    <include>homecity\WoL\western\western_passenger_1.xml</include>
+  </attachment>
+  <attachment>western_passenger_2
+    <component>western_passenger_2</component>
+    <include>homecity\WoL\western\western_passenger_2.xml</include>
+  </attachment>
+  <attachment>western_passenger_4
+    <component>western_passenger_4</component>
+    <include>homecity\WoL\western\western_passenger_4.xml</include>
+  </attachment>
+  <attachment>western_passenger_6
+    <component>western_passenger_6</component>
+    <include>homecity\WoL\western\western_passenger_6.xml</include>
+  </attachment>
+  <attachment>western_coachman_standing
+    <component>western_coachman_standing</component>
+    <include>homecity\WoL\western\western_coachman_standing.xml</include>
+  </attachment>
+  <attachment>western_horse_reins
+    <component>western_horse_reins</component>
+    <include>homecity\WoL\western\western_horse_reins.xml</include>
+  </attachment>
+  <component>tram_horse
+    <assetreference type="GrannyModel">
+      <file>homecity\WoL\western\tram_horse</file>
+    </assetreference>
+  </component>
+  <anim>Idle
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\tram_horse_idle</file>
+    </assetreference>
+    <component>tram_horse</component>
+    <attach a="western_passenger_1" frombone="" tobone="bone_attach_passenger_1" syncanims="1"/>
+    <attach a="western_passenger_2" frombone="" tobone="bone_attach_passenger_2" syncanims="1"/>
+    <attach a="western_passenger_4" frombone="" tobone="bone_attach_passenger_4" syncanims="1"/>
+    <attach a="western_passenger_6" frombone="" tobone="bone_attach_passenger_6" syncanims="1"/>
+    <attach a="western_coachman_standing" frombone="" tobone="bone_attach_driver" syncanims="1"/>
+    <attach a="western_horse_reins" frombone="" tobone="bone_attach_horse_a" syncanims="1"/>
+    <attach a="western_horse_reins" frombone="" tobone="bone_attach_horse_b" syncanims="1"/>
+  </anim>
+  <anim>Bored
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\tram_horse_idle</file>
+    </assetreference>
+    <component>tram_horse</component>
+    <attach a="western_passenger_1" frombone="" tobone="bone_attach_passenger_1" syncanims="1"/>
+    <attach a="western_passenger_2" frombone="" tobone="bone_attach_passenger_2" syncanims="1"/>
+    <attach a="western_passenger_4" frombone="" tobone="bone_attach_passenger_4" syncanims="1"/>
+    <attach a="western_passenger_6" frombone="" tobone="bone_attach_passenger_6" syncanims="1"/>
+    <attach a="western_coachman_standing" frombone="" tobone="bone_attach_driver" syncanims="1"/>
+    <attach a="western_horse_reins" frombone="" tobone="bone_attach_horse_a" syncanims="1"/>
+    <attach a="western_horse_reins" frombone="" tobone="bone_attach_horse_b" syncanims="1"/>
+  </anim>
+  <anim>Walk
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\tram_horse_walk</file>
+    </assetreference>
+    <component>tram_horse</component>
+    <attach a="western_passenger_1" frombone="" tobone="bone_attach_passenger_1" syncanims="1"/>
+    <attach a="western_passenger_2" frombone="" tobone="bone_attach_passenger_2" syncanims="1"/>
+    <attach a="western_passenger_4" frombone="" tobone="bone_attach_passenger_4" syncanims="1"/>
+    <attach a="western_passenger_6" frombone="" tobone="bone_attach_passenger_6" syncanims="1"/>
+    <attach a="western_coachman_standing" frombone="" tobone="bone_attach_driver" syncanims="1"/>
+    <attach a="western_horse_reins" frombone="" tobone="bone_attach_horse_a" syncanims="1"/>
+    <attach a="western_horse_reins" frombone="" tobone="bone_attach_horse_b" syncanims="1"/>
+  </anim>
+</animfile>

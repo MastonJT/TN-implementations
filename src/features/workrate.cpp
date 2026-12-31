@@ -30,6 +30,7 @@
 #include "../log.h"
 #include "../patch.h"
 #include "../trainqueue.h"
+#include "../worldref.h"
 
 namespace {
 
@@ -44,7 +45,7 @@ T Field(const char* base, std::uint32_t offset) {
 std::unordered_map<std::int32_t, std::uint64_t> g_logged;
 // (unit ID, trained proto ID) -> the (cached, current) points last logged for that pair.
 std::unordered_map<std::uint64_t, std::uint64_t> g_loggedPoints;
-const char* g_logWorld = nullptr;
+uhc::WorldRef g_logWorld;
 std::uint32_t g_logStep = 0;
 
 using PlayerProtoFn = const char*(__thiscall*)(const char* player, std::int32_t protoId);
@@ -243,7 +244,7 @@ Outcome ApplyLiveBuildingWorkRate(const Config& config) {
   }
   Log(L"liveBuildingWorkRate: train, research and Maintain speed follow the proto's current "
       L"BuildingWorkRate, and queued, training and Maintain units their current TrainPoints%ls "
-      L"(multiplayer unverified)",
+      L"(every player needs the same line)",
       log ? L", every building and unit it changes logged" : L"");
   return Outcome::kApplied;
 }

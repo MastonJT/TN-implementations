@@ -55,6 +55,7 @@
 #include "../transformcalls.h"
 #include "../unitinfo.h"
 #include "../unittypes.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 
 extern "C" float UhcOverhealReferenceOf(const char* unit);  // overheal_hooks.asm, cdecl
@@ -107,7 +108,7 @@ bool g_applied = false;
 std::vector<std::array<std::uint32_t, 3>> g_kept;  // the markers of the units inside a transform, innermost last
 std::set<std::int32_t> g_noted;  // unit IDs to look at after the step
 bool g_walk = false;             // look at every unit after the step: a tech turned the ability on
-const char* g_world = nullptr;
+uhc::WorldRef g_world;
 std::uint32_t g_lastTime = 0;
 std::uint32_t g_lastStep = 0;
 bool g_log = false;
@@ -568,7 +569,7 @@ Outcome ApplyLowHitpointHeal(const Config& config) {
     return Outcome::kFailed;
   }
   Log(L"lowHitpointHeal: units with <LowHitpointHeal> heal when their hit points get low (Data subtypes "
-      L"LowHitpointHeal, LowHitpointHealBelow, LowHitpointHealTo and LowHitpointHealCooldown; multiplayer unverified)");
+      L"LowHitpointHeal, LowHitpointHealBelow, LowHitpointHealTo and LowHitpointHealCooldown; every player needs the same line)");
   g_applied = true;
   return Outcome::kApplied;
 }

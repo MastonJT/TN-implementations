@@ -182,7 +182,9 @@ struct Track {
   bool inRange = false;
   float distance = 0.0f;  // handChargeRetarget: the engine distance to the target at the start of the window
 };
-std::unordered_map<const char*, Track> g_tracks;
+// By unit ID, never by the address of its action: a freed action's memory goes to the next one on one PC and not on another,
+// and then a rider ordered again within a second would keep its old record in one game alone.
+std::unordered_map<std::int32_t, Track> g_tracks;
 std::int32_t g_lastPrune = 0;
 IdList g_found = {nullptr, 0, 0};
 
@@ -198,10 +200,10 @@ void Prune(std::int32_t now) {
 
 // True when the unit made less than minProgress metres in the last window (the window then starts again). A new
 // target, a change between in range and out of range, or a gap of more than a second starts a new record.
-bool Stalled(const char* unitAction, const char* unit, std::int32_t target, bool inRange, std::int32_t now,
+bool Stalled(const char* unit, std::int32_t target, bool inRange, std::int32_t now,
              std::int32_t windowMs, float minProgress) {
-  Track& t = g_tracks[unitAction];
   const std::int32_t unitId = Field<std::int32_t>(unit, 0x10);
+  Track& t = g_tracks[unitId];
   const float x = Field<float>(unit, 0x14);
   const float z = Field<float>(unit, 0x1C);
   if (t.unit != unitId || t.target != target || t.inRange != inRange || now - t.last > 1000 || now < t.last) {
@@ -222,10 +224,10 @@ bool Stalled(const char* unitAction, const char* unit, std::int32_t target, bool
 // handChargeRetarget: true when the rider got less than minProgress metres closer to its target (whichever target it
 // has at each end: the game itself switches a blocked rider's target every second or so) over the last window. Only a
 // new unit, a change between in range and out of range, or a gap of more than a second starts a new record.
-bool NotCloser(const char* unitAction, const char* unit, bool inRange, float distance, std::int32_t now,
+bool NotCloser(const char* unit, bool inRange, float distance, std::int32_t now,
                std::int32_t windowMs, float minProgress) {
-  Track& t = g_tracks[unitAction];
   const std::int32_t unitId = Field<std::int32_t>(unit, 0x10);
+  Track& t = g_tracks[unitId];
   if (t.unit != unitId || t.inRange != inRange || now - t.last > 1000 || now < t.last) {
     t = Track{};
     t.unit = unitId;
@@ -408,7 +410,7 @@ std::int32_t __stdcall UhcHandStateZero(char* unitAction, std::int32_t inRange) 
     if (distance <= approach + 0.05f) {
       return 0;  // walked in: strike (stock)
     }
-    if (!Stalled(unitAction, unit, target, true, now, kReachWindowMs, kReachMinProgress)) {
+    if (!Stalled(unit, target, true, now, kReachWindowMs, kReachMinProgress)) {
       return 2;  // inside the max range, still walking in
     }
     ++g_blockedStrikes;
@@ -418,14 +420,14 @@ std::int32_t __stdcall UhcHandStateZero(char* unitAction, std::int32_t inRange) 
               static_cast<double>(distance), target, static_cast<double>(approach),
               static_cast<double>(Field<float>(unitAction, 0x24)), g_blockedStrikes);
     }
-    g_tracks.erase(unitAction);
+    g_tracks.erase(Field<std::int32_t>(unit, 0x10));
     return 1;
   }
   if (!g_retarget) {
     return 0;
   }
   const float currentDistance = Virtual<DistanceFn>(unit, 0xBC)(unit, targetUnit);
-  if (!NotCloser(unitAction, unit, false, currentDistance, now, kRetargetWindowMs, kRetargetMinProgress)) {
+  if (!NotCloser(unit, false, currentDistance, now, kRetargetWindowMs, kRetargetMinProgress)) {
     return 0;
   }
   bool currentHasRoom = false;
@@ -442,7 +444,7 @@ std::int32_t __stdcall UhcHandStateZero(char* unitAction, std::int32_t inRange) 
     return 0;  // the current target is nearer and has room: keep it
   }
   *reinterpret_cast<std::int32_t*>(unitAction + 0x14) = found;
-  g_tracks.erase(unitAction);
+  g_tracks.erase(Field<std::int32_t>(unit, 0x10));
   ++g_retargets;
   if (g_retargetLog) {
     LogLine(L"handChargeRetarget: %d ms, unit %d (%hs) blocked %.2f m from target %d (%ls): new target %d (%hs) at "
@@ -515,7 +517,7 @@ Outcome ApplyHandReachCharge(const Config& config) {
   g_uhcHandReachOn = 1;
   g_uhcHandStateZeroOn = 1;
   Log(L"handReachCharge: a hand attack with a max range above %.2f m walks in to its min range, or to %.2f m, and "
-      L"strikes from where it stands when blocked inside its max range%ls (multiplayer unverified)",
+      L"strikes from where it stands when blocked inside its max range%ls (every player needs the same line)",
       static_cast<double>(g_threshold), static_cast<double>(g_approach), g_reachLog ? L"; logged" : L"");
   return Outcome::kApplied;
 }
@@ -538,7 +540,7 @@ Outcome ApplyHandChargeRetarget(const Config& config) {
   g_retarget = true;
   g_uhcHandStateZeroOn = 1;
   Log(L"handChargeRetarget: a hand attacker out of range that has not advanced for 1 s switches to the nearest enemy "
-      L"with room around it%ls (multiplayer unverified)", g_retargetLog ? L"; logged" : L"");
+      L"with room around it%ls (every player needs the same line)", g_retargetLog ? L"; logged" : L"");
   return Outcome::kApplied;
 }
 

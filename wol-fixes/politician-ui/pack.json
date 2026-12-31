@@ -28,9 +28,9 @@
  ],
  "hashes": {
   "apply_fix.py": "33d75461c4ecef362438691dd91174cf59f6d5646086c5392789c57de0ae961b",
-  "README.txt": "b74c4b11299cd3ef7b281b34760c7eb870d9445b285a78be9e8ce80568bf0989"
+  "README.txt": "3a1be04cd3419a9c77973e00fceeb57ea23f238522f56b5dc67945d462a369d1"
  },
- "size": 23249,
+ "size": 23440,
  "edits": [
   "data/stringtabley.xml",
   "data/techtreey.xml",

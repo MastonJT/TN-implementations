@@ -279,7 +279,7 @@ Outcome ApplySnareOnlyHitUnit(const Config& config) {
     return Outcome::kFailed;
   }
   Log(L"snareOnlyHitUnit: a snared unit (TargetSpeedBoost) no longer slows its group; the group neither paces at "
-      L"nor waits for it while the snare lasts%ls (multiplayer unverified)",
+      L"nor waits for it while the snare lasts%ls (every player needs the same line)",
       g_log ? L", every snared member logged" : L"");
   return Outcome::kApplied;
 }

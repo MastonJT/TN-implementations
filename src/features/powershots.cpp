@@ -190,7 +190,7 @@ Outcome ApplyPowerShots(const Config& config) {
     return Outcome::kFailed;
   }
   Log(L"powerShots: an attack launched by a power whose action has <PowerShots>N fires a shot at each Attack tag of "
-      L"its animation, up to N a use%ls (multiplayer unverified)",
+      L"its animation, up to N a use%ls (every player needs the same line)",
       g_log ? L"; tags and shots logged" : L"");
   return Outcome::kApplied;
 }

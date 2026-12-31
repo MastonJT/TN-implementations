@@ -108,7 +108,7 @@ Outcome ApplyResearchOnTheMove(const Config& config) {
     return Outcome::kFailed;
   }
   Log(L"researchOnTheMove: a unit of the abstract type ResearchOnTheMove takes orders while it researches "
-      L"(multiplayer unverified)");
+      L"(every player needs the same line)");
   return Outcome::kApplied;
 }
 

@@ -62,6 +62,7 @@
 #include "../generated/sites.h"
 #include "../log.h"
 #include "../patch.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 
 extern "C" void UhcAutoScoutCmdHook();
@@ -295,7 +296,7 @@ std::int32_t ReturnIndex(const char* unit) {
 enum Move { kLand = 0, kWater = 1, kAir = 2 };
 
 struct Map {
-  const char* world = nullptr;
+  uhc::WorldRef world;
   std::int32_t w = 0, h = 0;  // cells: x < w, z < h, index x * h + z
   float inv = 0.0f;           // cells per world unit, [terrain+1Ch]
   std::int32_t bw = 0, bh = 0;
@@ -346,7 +347,7 @@ struct Scout {
 std::map<std::int32_t, Scout> g_scouts;
 std::uint32_t g_lastScan = 0;
 std::uint32_t g_lastTime = 0;
-const char* g_lastWorld = nullptr;
+uhc::WorldRef g_lastWorld;
 
 std::int32_t BlockOf(std::int32_t cell) {
   const std::int32_t x = cell / g_map.h;
@@ -1194,7 +1195,7 @@ Outcome ApplyAutoScout(const Config& config) {
   if (!AddWorldTick(&Tick)) {
     return Outcome::kFailed;
   }
-  Log(L"autoScout: units in tactic '%ls' explore the map on their own%ls (multiplayer unverified)", g_scoutName.c_str(),
+  Log(L"autoScout: units in tactic '%ls' explore the map on their own%ls (every player needs the same line)", g_scoutName.c_str(),
       g_returnName.empty() ? L"" : (std::wstring(L"; they go back to '") + g_returnName + L"'").c_str());
   Log(L"autoScout: %ls enemy buildings that shoot; %ls", g_avoid ? L"keeps away from" : L"does not avoid",
       g_back ? L"backs off when hit" : L"does not back off when hit");

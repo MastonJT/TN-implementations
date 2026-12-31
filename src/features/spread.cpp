@@ -42,6 +42,7 @@
 #include "../log.h"
 #include "../patch.h"
 #include "../unittypes.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 
 namespace {
@@ -185,7 +186,7 @@ const float* g_aim = nullptr;    // its offset point, for the log
 // read by key and trimmed from its lowest ID, so it stays in step. A shot whose arrival never comes
 // (its target died first) is trimmed once more than kMaxPendingInstant are pending.
 std::set<std::int32_t> g_instantShots;
-const char* g_tickWorld = nullptr;  // the world tick's last world, step and time
+uhc::WorldRef g_tickWorld;  // the world tick's last world, step and time
 std::uint32_t g_tickStep = 0;
 std::uint32_t g_tickTime = 0;
 std::int32_t g_resourceType = -1;  // Gaia units of this type (trees, mines, hunts) do not stop a stray shot
@@ -671,7 +672,7 @@ Outcome ApplySpreadAnyAccuracy(const Config& config) {
   }
   Log(L"spreadAnyAccuracy: <MaxSpread> and <SpreadFactor> are read per action (stock 5.0 and 0.25) and every "
       L"miss uses them; units of unittype %hs scatter every precalculated and InstantBallistics shot, and a "
-      L"stray shot hits what it lands on%ls (multiplayer unverified)",
+      L"stray shot hits what it lands on%ls (every player needs the same line)",
       g_markerName.c_str(), g_log ? L"; values and shots logged" : L"");
   return Outcome::kApplied;
 }

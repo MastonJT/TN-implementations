@@ -202,7 +202,7 @@ Outcome ApplyStartingTc(const Config& config) {
     return Outcome::kFailed;
   }
   Log(L"startingTC: units of unittype %hs can be a player's first town center (FirstTC) like TownCenter, and "
-      L"replace one that is gone, dead or has a pending lifespan%ls (multiplayer unverified)",
+      L"replace one that is gone, dead or has a pending lifespan%ls (every player needs the same line)",
       typeName.c_str(), log ? L", every new FirstTC logged" : L"");
   return Outcome::kApplied;
 }

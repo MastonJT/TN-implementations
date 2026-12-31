@@ -23,12 +23,13 @@
  "hashes": {
   "apply_fix.py": "be463bffbff267094e6044a88a621f5a57140a6219316a8740edae5704149192",
   "originals.json": "31bbae05d614a9c2f2d0c19ac22e81e071512c01078a1f45a681d65c975467ea",
-  "README.md": "b09e432a250d46d0dee4c3f5b4a61050202d1cd48971b927aef7beeb7c1d2b1b",
+  "README.md": "557cfa9c3554d64ea9071e3d280c69380fb2f7f70369e542d12e40eef4a0d9f4",
   "moved-files.txt": "4bd4a295d7320abc0ac9b2ed9c8b38acbcfeb37cc2ff2c75d3c5307ec6f8f2d6",
-  "WoL-homecity-models-fix.zip": "da38135d68cf0388b09dea7468cd4dc86afe371100800197d378b4c0c20a0da3"
+  "WoL-homecity-models-fix.zip": "0c69efa301640f23d8c62c5347d124dc5c2aa6a91ff74709746e9b1da44116ec"
  },
- "size": 60493101,
+ "size": 60494822,
  "replaces_whole_files": [
+  "art/War of the Triple Alliance/Units/African Slave/africanslave.xml",
   "data/homecityabyssinian.xml",
   "data/homecityafghans.xml",
   "data/homecityargentineans.xml",

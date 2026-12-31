@@ -18,4 +18,9 @@ bool RequestAbstractUnitType(const char* name, std::int32_t* id);
 // are read. Installs the hook on first use; false if the host bytes do not match.
 bool OnDatabaseLoad(void (*callback)(char* database));
 
+// How many times the data has been loaded: once for every world, so it tells one match from the next (worldref.h).
+// Counts from CountDatabaseLoads, which installs the hook; false if the host bytes do not match.
+std::uint32_t DatabaseLoads();
+bool CountDatabaseLoads();
+
 }  // namespace uhc

@@ -33,6 +33,7 @@
 #include "../generated/sites.h"
 #include "../log.h"
 #include "../patch.h"
+#include "../worldref.h"
 
 namespace {
 
@@ -101,7 +102,7 @@ std::vector<std::wstring> g_tipContexts;  // AddTooltipKeyContext's names, searc
 bool g_tipListHooked = false;             // the jmp at 0x8F9696 is written
 std::int32_t g_lastUnit = -1;        // "log": the last unit and context logged
 std::int32_t g_lastContext = -1;
-const void* g_lastWorld = nullptr;   // "log": the game those two belong to
+uhc::WorldRef g_lastWorld;   // "log": the game those two belong to
 std::uint32_t g_lastStep = 0;
 
 template <typename T>

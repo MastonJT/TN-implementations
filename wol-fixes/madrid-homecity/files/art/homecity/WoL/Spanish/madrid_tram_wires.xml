@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<animfile>
+  <component>ModelComp
+    <assetreference type="GrannyModel">
+      <file>homecity\WoL\Spanish\madrid_tram_wires</file>
+    </assetreference>
+  </component>
+  <anim>Idle
+    <component>ModelComp</component>
+  </anim>
+</animfile>

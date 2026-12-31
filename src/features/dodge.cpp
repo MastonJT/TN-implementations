@@ -530,7 +530,7 @@ Outcome ApplyDodge(const Config& config) {
     }
     for (std::size_t i = 0; i < g_chanceRules.size(); ++i) {
       const ChanceRule& rule = g_chanceRules[i];
-      Log(L"dodgeChance: rule %u: units of %hs dodge %.1f %% of %hs hits%hs%hs (multiplayer unverified)",
+      Log(L"dodgeChance: rule %u: units of %hs dodge %.1f %% of %hs hits%hs%hs (every player needs the same line)",
           static_cast<unsigned>(i + 1), rule.type.c_str(), rule.permille / 10.0,
           rule.damage.empty() ? "all" : rule.damage == "Hand" ? "melee" : "ranged",
           rule.tech.empty() ? ", no tech needed" : ", with tech ", rule.tech.c_str());
@@ -548,7 +548,7 @@ Outcome ApplyDodge(const Config& config) {
       return Outcome::kFailed;
     }
     Log(L"dodgeAnyUnit: units of unittype %hs can dodge like ypMonkJapanese (tech ypDodge, 15 %%)%ls "
-        L"(multiplayer unverified)",
+        L"(every player needs the same line)",
         typeName.c_str(), log ? L", every dodge logged" : L"");
   }
   if (!g_dodgeSounds.empty()) {

@@ -19,6 +19,7 @@
 #include "../grannyhooks.h"
 #include "../log.h"
 #include "../patch.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 #include "towbend.h"
 
@@ -78,7 +79,7 @@ struct Actor {
 };
 
 struct PendingMove {
-  char* world;
+  uhc::WorldRef world;
   void* queue;
   char* command;
   std::int32_t a;
@@ -90,7 +91,7 @@ struct PendingMove {
 };
 
 struct Arrival {
-  char* world;
+  uhc::WorldRef world;
   std::int32_t player;
   std::int32_t id;
   std::int32_t time;
@@ -953,7 +954,7 @@ void Update(Turn& t, char* unit, int now, const char* db) {
 }
 
 void Tick(char* world, int now) {
-  static char* previous = nullptr;
+  static uhc::WorldRef previous;
   static int scan = -1;
   const double wall = Wall();
   if (tickGame >= 0 && now > tickGame && now-tickGame <= 250 && wall > tickWall) {
@@ -1305,7 +1306,7 @@ Outcome ApplyMoveStart(const Config& config) {
     return Outcome::kFailed;
   }
   for (const auto& motion : g_motions) {
-    Log(L"moveStartAnimation: %hs in %ls uses %ls before beginning a move (multiplayer unverified)",
+    Log(L"moveStartAnimation: %hs in %ls uses %ls before beginning a move (every player needs the same line)",
         motion.proto.c_str(), motion.tactic.c_str(), motion.start.c_str());
   }
   return Outcome::kApplied;

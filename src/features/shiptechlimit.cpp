@@ -45,6 +45,7 @@
 #include "../researchpay.h"
 #include "../savedmarkers.h"
 #include "../techrollover.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 
 namespace {
@@ -79,7 +80,7 @@ int g_lines = 0;
 std::int32_t g_count[kPlayers] = {};
 bool g_dirty[kPlayers] = {};
 std::int32_t g_carrier[kPlayers];  // the unit that holds the player's marker, -1 none
-const char* g_world = nullptr;
+uhc::WorldRef g_world;
 std::uint32_t g_lastTime = 0;
 std::uint32_t g_lastStep = 0;
 
@@ -458,7 +459,7 @@ Outcome ApplyShipTechLimit(const Config& config) {
       !AddWorldTick(&Tick) || (g_text && !AddTechRolloverLine("shipTechLimit", &RolloverLine))) {
     return Outcome::kFailed;
   }
-  Log(L"shipTechLimit: the civ tag <ShipTechLimit> is on%ls%ls (multiplayer unverified)",
+  Log(L"shipTechLimit: the civ tag <ShipTechLimit> is on%ls%ls (every player needs the same line)",
       g_text ? L"; the tech rollover shows the count" : L"", g_log ? L"; logged" : L"");
   return Outcome::kApplied;
 }

@@ -35,6 +35,7 @@
 #include "../patch.h"
 
 #include "../civtags.h"
+#include "../worldref.h"
 
 namespace uhc {
 bool FirstTcProtoHookInstalled();  // features/startingtc.cpp
@@ -133,7 +134,7 @@ bool g_log = false;
 
 // Log lines that a state repeats every update are written once per game.
 std::set<std::tuple<int, std::int32_t, std::int32_t>> g_logged;  // kind, player, unit or civ
-const char* g_logWorld = nullptr;
+uhc::WorldRef g_logWorld;
 std::uint32_t g_logStep = 0;
 
 bool FirstTime(int kind, std::int32_t player, std::int32_t what) {
@@ -415,7 +416,7 @@ Outcome ApplyCivFirstTc(const Config& config) {
     return Outcome::kFailed;
   }
   Log(L"civFirstTC: a civ's <firstTC> proto in civs.xml replaces the TownCenter random maps place for its players "
-      L"(not in a Nomad start) and is their first town center (FirstTC)%ls (multiplayer unverified)",
+      L"(not in a Nomad start) and is their first town center (FirstTC)%ls (every player needs the same line)",
       log ? L", every substitution logged" : L"");
   return Outcome::kApplied;
 }

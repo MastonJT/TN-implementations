@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<animfile>
+  <definebone>bone_attach_rider_1</definebone>
+  <definebone>bone_attach_rider_2</definebone>
+  <definebone>bone_attach_rider_3</definebone>
+  <definebone>bone_attach_rider_4</definebone>
+  <definebone>bone_attach_rider_5</definebone>
+  <definebone>bone_attach_rider_6</definebone>
+  <definebone>bone_attach_motorman</definebone>
+  <attachment>western_rider_1
+    <component>western_rider_1</component>
+    <include>homecity\WoL\western\western_rider_1.xml</include>
+  </attachment>
+  <attachment>western_rider_2
+    <component>western_rider_2</component>
+    <include>homecity\WoL\western\western_rider_2.xml</include>
+  </attachment>
+  <attachment>western_rider_3
+    <component>western_rider_3</component>
+    <include>homecity\WoL\western\western_rider_3.xml</include>
+  </attachment>
+  <attachment>western_rider_4
+    <component>western_rider_4</component>
+    <include>homecity\WoL\western\western_rider_4.xml</include>
+  </attachment>
+  <attachment>western_rider_5
+    <component>western_rider_5</component>
+    <include>homecity\WoL\western\western_rider_5.xml</include>
+  </attachment>
+  <attachment>western_rider_6
+    <component>western_rider_6</component>
+    <include>homecity\WoL\western\western_rider_6.xml</include>
+  </attachment>
+  <attachment>western_motorman
+    <component>western_motorman</component>
+    <include>homecity\WoL\western\western_motorman.xml</include>
+  </attachment>
+  <component>tram_electric
+    <assetreference type="GrannyModel">
+      <file>homecity\WoL\western\tram_electric</file>
+    </assetreference>
+  </component>
+  <anim>Idle
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\tram_electric_idle</file>
+    </assetreference>
+    <component>tram_electric</component>
+    <attach a="western_rider_1" frombone="" tobone="bone_attach_rider_1" syncanims="1"/>
+    <attach a="western_rider_2" frombone="" tobone="bone_attach_rider_2" syncanims="1"/>
+    <attach a="western_rider_3" frombone="" tobone="bone_attach_rider_3" syncanims="1"/>
+    <attach a="western_rider_4" frombone="" tobone="bone_attach_rider_4" syncanims="1"/>
+    <attach a="western_rider_5" frombone="" tobone="bone_attach_rider_5" syncanims="1"/>
+    <attach a="western_rider_6" frombone="" tobone="bone_attach_rider_6" syncanims="1"/>
+    <attach a="western_motorman" frombone="" tobone="bone_attach_motorman" syncanims="1"/>
+  </anim>
+  <anim>Bored
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\tram_electric_idle</file>
+    </assetreference>
+    <component>tram_electric</component>
+    <attach a="western_rider_1" frombone="" tobone="bone_attach_rider_1" syncanims="1"/>
+    <attach a="western_rider_2" frombone="" tobone="bone_attach_rider_2" syncanims="1"/>
+    <attach a="western_rider_3" frombone="" tobone="bone_attach_rider_3" syncanims="1"/>
+    <attach a="western_rider_4" frombone="" tobone="bone_attach_rider_4" syncanims="1"/>
+    <attach a="western_rider_5" frombone="" tobone="bone_attach_rider_5" syncanims="1"/>
+    <attach a="western_rider_6" frombone="" tobone="bone_attach_rider_6" syncanims="1"/>
+    <attach a="western_motorman" frombone="" tobone="bone_attach_motorman" syncanims="1"/>
+  </anim>
+  <anim>Walk
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\tram_electric_walk</file>
+    </assetreference>
+    <component>tram_electric</component>
+    <attach a="western_rider_1" frombone="" tobone="bone_attach_rider_1" syncanims="1"/>
+    <attach a="western_rider_2" frombone="" tobone="bone_attach_rider_2" syncanims="1"/>
+    <attach a="western_rider_3" frombone="" tobone="bone_attach_rider_3" syncanims="1"/>
+    <attach a="western_rider_4" frombone="" tobone="bone_attach_rider_4" syncanims="1"/>
+    <attach a="western_rider_5" frombone="" tobone="bone_attach_rider_5" syncanims="1"/>
+    <attach a="western_rider_6" frombone="" tobone="bone_attach_rider_6" syncanims="1"/>
+    <attach a="western_motorman" frombone="" tobone="bone_attach_motorman" syncanims="1"/>
+  </anim>
+</animfile>

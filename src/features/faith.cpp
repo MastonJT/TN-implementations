@@ -77,7 +77,7 @@ Outcome ApplyFaithResource(const Config& config) {
   }
   Log(L"faithResource: resource 4 (SkillPoints) is a plain resource: no home city skill points in its reads, "
       L"not banked into the home city; a faith Gather action plays its own <anim>%ls "
-      L"(multiplayer unverified)",
+      L"(every player needs the same line)",
       log ? L" (each skipped bank logged)" : L"");
   return Outcome::kApplied;
 }

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<animfile>
+  <component>ModelComp
+    <assetreference type="GrannyModel">
+      <file>homecity\WoL\western\western_sailor_kid</file>
+    </assetreference>
+    <decal>
+      <effecttype>default</effecttype>
+      <texture isfakeshadow="1">shadows_selections\shadow_circle_32x32</texture>
+      <selectedtexture>shadows_selections\selection_circle_32x32</selectedtexture>
+      <width>1.0</width>
+      <height>1.0</height>
+    </decal>
+  </component>
+  <anim>Idle
+    <assetreference type="GrannyAnim">
+      <file>animation_library\homecity\peasant_class_child_male\peasant_class_child_male_idleA</file>
+    </assetreference>
+    <component>ModelComp</component>
+  </anim>
+  <anim>Bored
+    <assetreference type="GrannyAnim">
+      <file>animation_library\homecity\peasant_class_child_male\peasant_class_child_male_boredA</file>
+    </assetreference>
+    <component>ModelComp</component>
+  </anim>
+  <anim>Walk
+    <assetreference type="GrannyAnim">
+      <file>animation_library\homecity\peasant_class_child_male\peasant_class_child_male_walkA</file>
+    </assetreference>
+    <component>ModelComp</component>
+  </anim>
+  <anim>Applause_A
+    <assetreference type="GrannyAnim">
+      <file>animation_library\homecity\2_leg_applause\human_child_applause_a</file>
+    </assetreference>
+    <component>ModelComp</component>
+  </anim>
+  <anim>Applause_B
+    <assetreference type="GrannyAnim">
+      <file>animation_library\homecity\2_leg_applause\human_child_applause_b</file>
+    </assetreference>
+    <component>ModelComp</component>
+  </anim>
+  <anim>Applause_C
+    <assetreference type="GrannyAnim">
+      <file>animation_library\homecity\2_leg_applause\human_child_applause_c</file>
+    </assetreference>
+    <component>ModelComp</component>
+  </anim>
+  <anim>Applause_D
+    <assetreference type="GrannyAnim">
+      <file>animation_library\homecity\2_leg_applause\human_child_applause_d</file>
+    </assetreference>
+    <component>ModelComp</component>
+  </anim>
+  <anim>Applause_E
+    <assetreference type="GrannyAnim">
+      <file>animation_library\homecity\2_leg_applause\human_child_applause_e</file>
+    </assetreference>
+    <component>ModelComp</component>
+  </anim>
+</animfile>

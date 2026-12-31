@@ -142,7 +142,7 @@ Outcome ApplyKothTimer(const Config& config) {
   for (const auto& [count, value] : seconds) {
     table += L" " + std::to_wstring(count) + L"=" + std::to_wstring(value);
   }
-  Log(L"kothTimer: the King of the Hill time by the number of %ls:%ls s (multiplayer unverified)",
+  Log(L"kothTimer: the King of the Hill time by the number of %ls:%ls s (every player needs the same line)",
       teams ? L"teams" : L"players", table.c_str());
   return Outcome::kApplied;
 }

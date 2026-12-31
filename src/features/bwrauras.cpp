@@ -297,7 +297,7 @@ Outcome ApplyBuildingWorkRateAuras(const Config& config) {
         sites::kBwrTrainCall.va);
   }
   Log(L"buildingWorkRateAuras: modifiers with ModifyType BuildingWorkRate (stat 0x%02X) scale train, research, "
-      L"Maintain, heal and build speed%ls (multiplayer unverified)",
+      L"Maintain, heal and build speed%ls (every player needs the same line)",
       kStatBuildingWorkRate, log ? L", every change of a unit's factor logged" : L"");
   g_unitInfoOn = true;
   return Outcome::kApplied;

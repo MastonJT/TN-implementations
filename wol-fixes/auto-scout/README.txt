@@ -111,7 +111,7 @@ The key
 Good to know
 ------------
 - The scouting tactic and everything the key does are game state: every player of a game needs the same DLL
-  and data. Multiplayer has not been tested.
+  and data. Played between two players on 2026-12-30, in step.
 - A saved game keeps the units' tactics, so a loaded game goes on scouting.
 - A scout that cannot reach a place (an island, a cliff) gives it up and goes elsewhere.
 - A scout that is attacked flees as usual (or backs off on its own), and goes back to scouting when it is idle

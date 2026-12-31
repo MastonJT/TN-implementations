@@ -17,6 +17,7 @@ struct Request {
 std::vector<Request> g_requests;
 std::vector<void (*)(char*)> g_loadCallbacks;
 bool g_hooked = false;
+std::uint32_t g_loads = 0;
 
 }  // namespace
 
@@ -51,6 +52,7 @@ void __stdcall UhcRegisterAbstractUnitTypes(char* database) {
     uhc::Log(L"unit types: %hs -> %d (bit %d of %d)%ls", name, id, id - protoCount, *count - protoCount,
              existed ? L", already defined" : L", added");
   }
+  ++g_loads;
   for (void (*callback)(char*) : g_loadCallbacks) {
     callback(database);
   }
@@ -85,6 +87,10 @@ bool RequestAbstractUnitType(const char* name, std::int32_t* id) {
   g_requests.push_back({name, id});
   return true;
 }
+
+std::uint32_t DatabaseLoads() { return g_loads; }
+
+bool CountDatabaseLoads() { return InstallHook(); }
 
 bool OnDatabaseLoad(void (*callback)(char* database)) {
   if (!InstallHook()) {

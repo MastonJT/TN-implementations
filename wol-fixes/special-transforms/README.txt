@@ -20,7 +20,7 @@ sends it to every machine (network command type 17h) and, for each selected unit
 Tested on 2026-11-20 (see final\): a youth 6 m and 18 m from a Gunpowder Kraal became an Askari maturing, ones 28 m
 and 32 m away stayed youths; the same for the Horse Kraal (10 m yes, 28 m no); the cost was charged; a group of
 fishing boats transformed together. The click goes through the game's own network command, so it is the same on
-every machine (multiplayer itself was not tested).
+every machine (played between two players on 2026-12-30, in step).
 
 One data change was needed besides the buttons: the five maturing protos get <Flag>NonCollideable</Flag>, as the
 six WOL*Maturing protos already have. Without it the unit that transforms stands on the spot where its maturing unit

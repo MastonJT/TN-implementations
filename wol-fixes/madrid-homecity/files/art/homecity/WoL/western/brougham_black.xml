@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<animfile>
+  <definebone>bone_attach_driver</definebone>
+  <definebone>bone_attach_horse_a</definebone>
+  <attachment>western_coachman
+    <component>western_coachman</component>
+    <include>homecity\WoL\western\western_coachman.xml</include>
+  </attachment>
+  <attachment>western_horse_reins
+    <component>western_horse_reins</component>
+    <include>homecity\WoL\western\western_horse_reins.xml</include>
+  </attachment>
+  <component>brougham
+    <assetreference type="GrannyModel">
+      <file>homecity\WoL\western\brougham</file>
+      <replacetexture>
+        <from>homecity\WoL\western\brougham_red</from>
+        <to>homecity\WoL\western\brougham_black</to>
+      </replacetexture>
+    </assetreference>
+  </component>
+  <anim>Idle
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\brougham_idle</file>
+    </assetreference>
+    <component>brougham</component>
+    <attach a="western_coachman" frombone="" tobone="bone_attach_driver" syncanims="1"/>
+    <attach a="western_horse_reins" frombone="" tobone="bone_attach_horse_a" syncanims="1"/>
+  </anim>
+  <anim>Bored
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\brougham_idle</file>
+    </assetreference>
+    <component>brougham</component>
+    <attach a="western_coachman" frombone="" tobone="bone_attach_driver" syncanims="1"/>
+    <attach a="western_horse_reins" frombone="" tobone="bone_attach_horse_a" syncanims="1"/>
+  </anim>
+  <anim>Walk
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\brougham_walk</file>
+    </assetreference>
+    <component>brougham</component>
+    <attach a="western_coachman" frombone="" tobone="bone_attach_driver" syncanims="1"/>
+    <attach a="western_horse_reins" frombone="" tobone="bone_attach_horse_a" syncanims="1"/>
+  </anim>
+</animfile>

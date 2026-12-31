@@ -52,7 +52,7 @@ Tested (2026-12-21, a LAN game hosted alone, minimized interface)
   AI scripts compile.
 - A copy with WoL's own uhc.dll and our dinput8.dll: the key is applied and its hooks are written; the lobby itself
   was not reached there (that copy's profile has no home city the game accepts).
-- Not seen in game: multiplayer with other people (another player's side, the file transfer at launch).
+- Played on 2026-12-30 with a second player in the lobby, in step. Not tested with people on other PCs.
 
 ESPAÑOL
 -------

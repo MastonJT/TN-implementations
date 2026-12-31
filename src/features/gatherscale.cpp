@@ -60,7 +60,7 @@ Outcome ApplyAutoGatherScaleByContained(const Config& config) {
     return Outcome::kFailed;
   }
   Log(L"autoGatherScaleByContained: AutoGather actions with ScaleByContainedUnits multiply their rate by the units "
-      L"inside (multiplayer unverified)");
+      L"inside (every player needs the same line)");
   return Outcome::kApplied;
 }
 

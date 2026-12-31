@@ -293,7 +293,7 @@ Outcome ApplyTrainTimeIncrease(const Config& config) {
   AddTrainPointsFilter(&PointsFilter);
   AddMaintainPointsFilter(&MaintainFilter);
   Log(L"trainTimeIncrease: units with <TrainTimeIncrease> train and spawn (Maintain) slower the more of them the player has%ls "
-      L"(multiplayer unverified)",
+      L"(every player needs the same line)",
       g_log ? L", logged" : L"");
   return Outcome::kApplied;
 }

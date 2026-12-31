@@ -297,7 +297,7 @@ Outcome ApplyNoCorpseDopples(const Config& config) {
               !WriteJmp(sites::kNoCorpseFogFlags.va + 0x37, reinterpret_cast<const void*>(&UhcNoCorpseFogFlagsHook), 6))) {
     return Outcome::kFailed;
   }
-  Log(L"noCorpseDopples: dead units of unittype %hs leave no dopple%ls in the fog of war%ls (multiplayer unverified)",
+  Log(L"noCorpseDopples: dead units of unittype %hs leave no dopple%ls in the fog of war%ls (every player needs the same line)",
       typeName.c_str(), fog ? L" and are not drawn" : L"", log ? L", every skipped dopple logged" : L"");
   return Outcome::kApplied;
 }

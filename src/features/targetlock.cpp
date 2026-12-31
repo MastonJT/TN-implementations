@@ -262,7 +262,7 @@ Outcome ApplyAttackTargetLock(const Config& config) {
     return Outcome::kFailed;
   }
   Log(L"attackTargetLock: an attack whose action has <TargetLock>M keeps its target up to M metres past its range "
-      L"while it waits for its next shot and prepares it%ls (multiplayer unverified)",
+      L"while it waits for its next shot and prepares it%ls (every player needs the same line)",
       g_log ? L"; tags and locks logged" : L"");
   return Outcome::kApplied;
 }

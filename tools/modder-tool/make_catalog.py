@@ -37,7 +37,7 @@ OUT = pathlib.Path(__file__).resolve().parent / "modder_tool" / "catalog.json"
 INDEX = pathlib.Path(__file__).resolve().parent / "packs-index.json"
 
 # Keys for measuring, documented only in docs/performance.md: never offered.
-EXCLUDED = {"perfstats", "perfautoexec", "perfexecfile", "perffilelog", "progresspiedemo"}
+EXCLUDED = {"perfstats", "perfautoexec", "perfexecfile", "perfhomecityspeed", "perffilelog", "progresspiedemo"}
 # Second names of a key: read by the DLL, offered under the main name.
 ALIASES = {"enabletechrenameeffect": "techRenameEffect"}
 # The Options tab's "Recommended" button: local performance keys that change no game rule.
@@ -166,7 +166,6 @@ NEEDS = {
                        _pack("armoured-cannon", optional=True, why="a unit that uses it"),
                        _pack("shoulder-rockets", optional=True, why="two units that use it"),
                        _pack("cuetero-fire-lance", optional=True, why="two units that use it"),
-                       _pack("plasencia-cannon", optional=True, why="a unit that uses it"),
                        _pack("leather-cannon", optional=True, why="a unit that uses it"),
                        _pack("carreta-blindada", optional=True, why="a unit that uses it")],
     "keepModeChange": [_pack("armoured-cannon", optional=True, why="a unit that uses it"),
@@ -194,7 +193,6 @@ NEEDS = {
                     {"kind": "manual", "link": "docs",
                      "why": "for other units, a tactic named Limber and a <speedmodifier> of 0 in the deployed one"}],
     "towTurn": [_pack("armoured-cannon", optional=True, why="the Armoured Cannon, whose horse turns in a curve"),
-                _pack("plasencia-cannon", optional=True, why="the Plasencia Mountain Gun, whose mule turns in a curve"),
                 _pack("carreta-blindada", optional=True, why="the armoured cart, whose horse turns in a curve"),
                 {"kind": "manual", "link": "docs",
                  "why": "for other units, how far ahead of the unit its team stands, and the two clips if you want them"}],

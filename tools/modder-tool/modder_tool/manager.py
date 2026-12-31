@@ -464,8 +464,8 @@ class Manager:
             p = self.packs[n]
             out = [d for d in p.requires_applied + p.depends if d in chosen]
             if not p.replaces_whole:  # a pack that edits files in place goes after one that replaces them whole
-                mine = set(p.edits)
-                out += [w for w in chosen if w != n and set(self.packs[w].replaces_whole) & mine]
+                mine = {f.lower() for f in p.edits}
+                out += [w for w in chosen if w != n and mine & {f.lower() for f in self.packs[w].replaces_whole}]
             return out
 
         order = []

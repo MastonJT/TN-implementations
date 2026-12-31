@@ -299,7 +299,7 @@ Outcome ApplyDesperateFight(const Config& config) {
     return Outcome::kFailed;
   }
   Log(L"desperateFight: units with <DesperateFight> attack faster under its shares of their hit points (Data subtypes "
-      L"DesperateFight, DesperateFightFactor and DesperateFightBelow; multiplayer unverified)");
+      L"DesperateFight, DesperateFightFactor and DesperateFightBelow; every player needs the same line)");
   g_applied = true;
   return Outcome::kApplied;
 }

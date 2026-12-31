@@ -56,6 +56,7 @@
 #include "../techsubtypes.h"
 #include "../unitinfo.h"
 #include "../unittypes.h"
+#include "../worldref.h"
 
 extern "C" void UhcShieldScanHook();  // hooks/shieldauras_hooks.asm
 
@@ -155,7 +156,7 @@ int g_logLines = 0;
 std::vector<Shield> g_shields;  // reused by every hit; only the simulation touches it
 // (unit ID, modifier ID) -> the carrier's unit ID, for g_world. Checked at each use.
 std::unordered_map<std::uint64_t, std::int32_t> g_carriers;
-const char* g_world = nullptr;
+uhc::WorldRef g_world;
 TechValues g_reflects;
 TechValues g_allies;
 std::map<ActionKey, Rules> g_rules;  // filled while the data loads, read-only after, but for the masks

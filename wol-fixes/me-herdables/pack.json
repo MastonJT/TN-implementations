@@ -19,9 +19,9 @@
  ],
  "hashes": {
   "apply_fix.py": "94d2661314cf9b25d7d9a24b09bd71a5f7984607695155cfe36198241dde7f7a",
-  "README.txt": "4ff0234437ebc6913d66baeb35c18c223c48c4679310669c6d1f4ebf84ca028b"
+  "README.txt": "df52d355078eaa793e36c5e18ac459298b1a5605a59623e7a895de91edf5ac67"
  },
- "size": 22113,
+ "size": 22096,
  "edits": [
   "data/protoy.xml",
   "data/tactics/herd.tactics",

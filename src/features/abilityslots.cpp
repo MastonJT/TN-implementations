@@ -26,6 +26,7 @@
 #include "../generated/sites.h"
 #include "../log.h"
 #include "../patch.h"
+#include "../worldref.h"
 
 namespace {
 
@@ -36,7 +37,7 @@ constexpr int kMaxSlots = 36;   // the 6x6 button grid at [commandpanel2+1B4h]
 // Read and written only from the game thread, by the hook. Unit IDs start again in every game: a
 // new world, or a step count [world+F8h] that went back, clears it.
 std::set<std::pair<std::int32_t, std::int32_t>> g_logged;
-const char* g_logWorld = nullptr;
+uhc::WorldRef g_logWorld;
 std::uint32_t g_logStep = 0;
 
 template <typename T>

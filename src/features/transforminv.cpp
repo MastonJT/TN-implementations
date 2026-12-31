@@ -329,7 +329,7 @@ Outcome ApplyTransformInventory(const Config& config) {
     Log(L"transformInventory: no inventory= on effects; the key works from the cfg");
   }
   Log(L"transformInventory: units transformed in place (TransformUnit, revolution)%hs%hs take their new proto's "
-      L"InitialResource %ls%ls%ls (multiplayer unverified)",
+      L"InitialResource %ls%ls%ls (every player needs the same line)",
       typeGiven ? " into protos of unittype " : "", typeGiven ? typeName.c_str() : "",
       all ? L"always, and lose their inventory when it has none" : L"when the resource types differ",
       scale ? L", scaled by the fraction left" : L"", log ? L", every transform logged" : L"");

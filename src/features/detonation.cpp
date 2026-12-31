@@ -85,6 +85,7 @@
 #include "../takedamage.h"
 #include "../techtags.h"
 #include "../unittypes.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 
 namespace {
@@ -170,7 +171,7 @@ std::set<std::int32_t> g_triggerKills;  // the same for a trigger's Kill
 std::set<std::int32_t> g_byTech;      // unit IDs whose kill a tech of their own asked
 std::set<std::int32_t> g_asked;       // unit IDs whose kill the threshold asked, until the handler runs
 std::map<std::int32_t, Decay> g_decay;  // by unit ID
-const char* g_world = nullptr;
+uhc::WorldRef g_world;
 std::uint32_t g_lastTime = 0;
 std::uint32_t g_lastStep = 0;
 
@@ -760,7 +761,7 @@ Outcome ApplyDetonationDeath(const Config& config) {
     return Outcome::kFailed;
   }
   Log(L"detonationDeath: the proto tags DetonationProtoAction, DetonationCommand, DetonationHitpointThreshold, "
-      L"DetonationHitpointDecay, DetonationImpactEffect and DetonationOnKnockout and the tech tag DetonateBuilding are on (multiplayer unverified)");
+      L"DetonationHitpointDecay, DetonationImpactEffect and DetonationOnKnockout and the tech tag DetonateBuilding are on (every player needs the same line)");
   return Outcome::kApplied;
 }
 

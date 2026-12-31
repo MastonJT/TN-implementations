@@ -50,7 +50,8 @@ What stays as before
 - Only the first research of the queue advances; the next starts when it finishes.
 - Saved games keep the queue and its progress.
 
-Every player needs the same key and data (it changes the simulation). Not tested in multiplayer.
+Every player needs the same key and data (it changes the simulation). Played between two players
+on 2026-12-30, in step.
 
 Beside WoL's own uhc.dll (tested 2026-11-27)
 --------------------------------------------

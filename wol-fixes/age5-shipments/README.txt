@@ -78,7 +78,7 @@ shipmentCounts; "Build a Deck" shows it.
   and 2 shipped those two cards (the log names each card);
 - in "Build a Deck", clicks removed the card under the cursor, and the others moved right (3, 2, 1, 0 Age V cards);
 - the full row (9 + 3) and the key off, as in the pictures.
-Not tested: the AI with an Age V card in its deck, multiplayer, other resolutions than 1920 x 1080 (the panels'
+Not tested: the AI with an Age V card in its deck, other resolutions than 1920 x 1080 (the panels'
 own buttons are used, so no difference is expected).
 
 Beside WoL's own uhc.dll (tested 2026-11-27)

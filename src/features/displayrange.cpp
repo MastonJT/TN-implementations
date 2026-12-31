@@ -65,6 +65,7 @@
 #include "../prototags.h"
 #include "../unitmodels.h"
 #include "../unittypes.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 
 extern "C" {
@@ -140,7 +141,7 @@ std::int32_t g_buildingType = -1;                     // the unittype Building
 std::int32_t g_unitType = -1;                         // the unittype Unit
 std::map<std::int32_t, std::vector<std::int32_t>> g_hung;  // by unit ID: the models on it
 std::int32_t g_bone = -2;
-const char* g_world = nullptr;
+uhc::WorldRef g_world;
 std::uint32_t g_nextTick = 0;
 bool g_lastAlt = false;
 bool g_log = false;

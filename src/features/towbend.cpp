@@ -14,6 +14,7 @@
 #include "../generated/sites.h"
 #include "../log.h"
 #include "../patch.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 
 namespace {
@@ -179,7 +180,7 @@ void TakeBack(State& t, const char* mgr) {
 
 // The number of the tactic name Limber, -1 if no tactics file has it. The names are read again in each game.
 int LimberName() {
-  static const char* previous = nullptr;
+  static uhc::WorldRef previous;
   static int seen = -1, limber = -1;
   const auto* game = *reinterpret_cast<const char* const*>(kGame);
   const auto* world = game ? Field<const char*>(game, 0x13C) : nullptr;
@@ -230,7 +231,7 @@ bool Bends(const char* unit) {
 }
 
 void Tick(char* world, std::int32_t) {
-  static char* previous = nullptr;
+  static uhc::WorldRef previous;
   static int scan = -1;
   const int now = Field<std::int32_t>(world, 0x108);
   const bool fresh = previous != world || now < scan;

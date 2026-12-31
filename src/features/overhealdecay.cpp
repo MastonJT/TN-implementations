@@ -51,6 +51,7 @@
 #include "../savedmarkers.h"
 #include "../techsubtypes.h"
 #include "../unittypes.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 
 extern "C" {
@@ -144,7 +145,7 @@ constexpr int kMaxHoldLines = 200;
 // last gain above the reference.
 std::map<std::int32_t, std::uint32_t> g_units;
 std::vector<std::int32_t> g_changed;  // units whose marker the next tick writes
-const char* g_world = nullptr;
+uhc::WorldRef g_world;
 std::uint32_t g_lastTime = 0;
 std::uint32_t g_lastStep = 0;
 std::set<std::string, std::less<>> g_loggedStart;  // proto names, "log" only
@@ -621,7 +622,7 @@ Outcome ApplyOverhealDecay(const Config& config) {
   }
   Log(L"overhealDecay: marked units above their 100 %% lose their <OverhealDecay> (%% of it per second, after its "
       L"delay; Data subtypes OverhealDecay and OverhealDecayDelay), or %.2f %ls per second of game time %.1f s after "
-      L"their last gain, down to it%hs%hs%ls (multiplayer unverified)",
+      L"their last gain, down to it%hs%hs%ls (every player needs the same line)",
       static_cast<double>(g_default.rate), g_default.percent ? L"% of it" : L"HP", g_default.delayMs / 1000.0,
       names.empty() ? "" : (" (units of" + names.substr(1) + " only)").c_str(), holds.c_str(),
       g_log ? L"; logged" : L"");

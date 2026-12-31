@@ -61,6 +61,7 @@
 #include "../uigadgets.h"
 #include "../unitinfo.h"
 #include "../unittypes.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 
 extern "C" {
@@ -177,7 +178,7 @@ bool g_bars = false;            // the shipments' bar, the age bar's pictures an
 DWORD g_lastBars = 0;
 std::int32_t g_ageShown = -1;    // the age whose picture the age-up bar has
 
-const char* g_world = nullptr;  // the world the populations belong to
+uhc::WorldRef g_world;  // the world the populations belong to
 std::int32_t g_player = -1;
 std::int32_t g_elapsed = 0;
 std::int32_t g_villagerType = -1;

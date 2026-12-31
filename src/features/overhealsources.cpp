@@ -570,7 +570,7 @@ Outcome ApplyOverhealSources(const Config& config) {
     }
   }
   Log(L"overhealSources: only heal actions with <CanOverheal>1</CanOverheal> (Data subtypes CanOverheal and "
-      L"OverhealCap) heal marked units above their 100 %%%hs; every other heal stops there%ls (multiplayer unverified)",
+      L"OverhealCap) heal marked units above their 100 %%%hs; every other heal stops there%ls (every player needs the same line)",
       names.c_str(), g_log ? L"; the tags, techs, first cap and overheal of each proto logged" : L"");
   return Outcome::kApplied;
 }

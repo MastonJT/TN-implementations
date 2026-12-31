@@ -13,6 +13,7 @@ Contents:
 - [Cfg reader](#cfg-reader)
 - [Results](#results)
 - [Extra abstract unit types](#extra-abstract-unit-types)
+- [Which match it is](#which-match-it-is)
 - [World tick](#world-tick)
 - [Even pace](#even-pace)
 - [Action tags](#action-tags)
@@ -633,7 +634,7 @@ inline constexpr Site kOrQtyEvalTrue{"OrQtyEvalTrue", 0x0067C412, kOrQtyEvalTrue
 inline constexpr std::uint8_t kOrQtyVtableThunkBytes[] = {0xFF, 0xE0};
 inline constexpr Site kOrQtyVtableThunk{"OrQtyVtableThunk", 0x004C5F02, kOrQtyVtableThunkBytes, sizeof(kOrQtyVtableThunkBytes)};
 
-inline constexpr std::uint8_t kOrQtyFlagHandlerBytes[] = {0x56, 0x8B, 0x74, 0x24, 0x08, 0x83, 0xC6, 0x14, 0x8B, 0xCE, 0x8B, 0x01, 0x85, 0xC0, 0x74, 0x0B, 0x66, 0x83, 0x38, 0x00, 0x74, 0x05, 0x8B, 0x40, 0xF0, 0xEB, 0x02, 0x33, 0xC0, 0x85, 0xC0, 0x0F, 0x84, 0xEB, 0x07, 0x09, 0x00, 0x8B, 0xCE, 0xE8, 0x16, 0x1B, 0xDE, 0xFF, 0x50, 0x8B, 0x44, 0x24, 0x10, 0x50, 0xE8, 0x07, 0x00, 0x00, 0x00, 0x83, 0xC4, 0x08, 0xB0, 0x01, 0x5E, 0xC3};
+inline constexpr std::uint8_t kOrQtyFlagHandlerBytes[] = {0x56, 0x8B, 0x74, 0x24, 0x08, 0x83, 0xC6, 0x14, 0x8B, 0xCE, 0x8B, 0x01, 0x85, 0xC0, 0x74, 0x0B, 0x66, 0x83, 0x38, 0x00, 0x74, 0x05, 0x8B, 0x40, 0xF0, 0xEB, 0x02, 0x33, 0xC0, 0x85, 0xC0, 0x0F, 0x84, 0xEB, 0x07, 0x09, 0x00, 0x8B, 0xCE, 0xE8, 0x16, 0x1B, 0xDE, 0xFF, 0x50, 0x8B, 0x44, 0x24, 0x10, 0x50};
 inline constexpr Site kOrQtyFlagHandler{"OrQtyFlagHandler", 0x00620BF1, kOrQtyFlagHandlerBytes, sizeof(kOrQtyFlagHandlerBytes)};
 
 inline constexpr std::uint8_t kOrQtyFlagRegisterBytes[] = {0xC7, 0x44, 0x24, 0x10, 0xF1, 0x0B, 0x62, 0x00};
@@ -4254,6 +4255,9 @@ inline constexpr Site kHcRenameNamePool{"HcRenameNamePool", 0x0090F4B0, kHcRenam
 inline constexpr std::uint8_t kHcRenameNamePoolEntryBytes[] = {0x8B, 0x54, 0x24, 0x10, 0x8B, 0x4A, 0x08, 0x8D, 0x14, 0xC5, 0x00, 0x00, 0x00, 0x00, 0x2B, 0xD0, 0x03, 0xD2, 0x2B, 0xD0, 0x8B, 0x44, 0x24, 0x14, 0x8B, 0x4C, 0x08, 0x04, 0x8D, 0x34, 0x91, 0x8B, 0x16};
 inline constexpr Site kHcRenameNamePoolEntry{"HcRenameNamePoolEntry", 0x0090F5D1, kHcRenameNamePoolEntryBytes, sizeof(kHcRenameNamePoolEntryBytes)};
 
+inline constexpr std::uint8_t kGameClockUpdateBytes[] = {0x80, 0xBE, 0x84, 0x01, 0x00, 0x00, 0x01, 0x8B, 0xF8, 0x0F, 0x84, 0x85, 0x97, 0x1B, 0x00, 0x8B, 0xC7, 0x2B, 0x86, 0x88, 0x01, 0x00, 0x00, 0x85, 0xC0, 0x89, 0x44, 0x24, 0x10, 0xDB, 0x44, 0x24, 0x10, 0x89, 0x86, 0x9C, 0x01, 0x00, 0x00, 0x0F, 0x8C, 0x0B, 0xBC, 0x25, 0x00, 0xD8, 0x0D, 0xC8, 0xA5, 0xB9, 0x00, 0x8B, 0xC7, 0x2B, 0x86, 0x8C, 0x01, 0x00, 0x00, 0x89, 0xBE, 0x88, 0x01, 0x00, 0x00, 0x3D, 0xE8, 0x03, 0x00, 0x00, 0xD9, 0x9E, 0xA0, 0x01, 0x00, 0x00};
+inline constexpr Site kGameClockUpdate{"GameClockUpdate", 0x00405F65, kGameClockUpdateBytes, sizeof(kGameClockUpdateBytes)};
+
 }  // namespace uhc::sites
 ```
 
@@ -4830,6 +4834,9 @@ Outcome ApplyFastLastInLine(const Config& config);
 Outcome ApplyXsErrorLog(const Config& config);
 Outcome ApplyMultipleInstances(const Config& config);
 Outcome ApplyLanAutoStart(const Config& config);
+bool LanAutoStartAgain(const char* saved);  // tests only, through perfExecFile
+Outcome ApplyHomeCitySpeed(const Config& config);
+bool SetHomeCitySpeed(float factor);  // tests only, through perfExecFile; false when perfHomeCitySpeed is off
 Outcome ApplyEditorSearch(const Config& config);
 Outcome ApplyEditorAutosave(const Config& config);
 Outcome ApplyPlayerIcon(const Config& config);
@@ -5249,6 +5256,8 @@ inline constexpr Feature kFeatures[] = {
     // Before perfStats: it replaces the Direct3DCreate9 the game gets (d3d9hooks.h), which perfStats then observes.
     {"rendererOption", ApplyRendererOption},
     {"perfStats/perfAutoExec", ApplyPerfStats},
+    // No order constraint: the game's clock update, 0x405F65.
+    {"perfHomeCitySpeed", ApplyHomeCitySpeed},
     {"bufferedFileReads/perfFileLog", ApplyFileIo},
     {"fastVertexFill", ApplyFastVertexFill},
     {"fastLastInLine", ApplyFastLastInLine},
@@ -5317,7 +5326,7 @@ inline constexpr const char* kHandledKeys[] = {
     "gaiasocketsonly", "customhotkeycontexts", "snareonlyhitunit", "techrenameeffect", "techagerequirement", "cardage", "techicon",
     "displayedrange", "linkedresource", "aurastacking", "enabletechrenameeffect", "nocorpsedopples", "dancebonuscivs", "startingtc", "civfirsttc", "firsttc", "scenariocivs",
     "transforminventory", "notrainnearenemytc", "overhealhitpointbars", "overhealsources", "overhealdecay", "steadyhitpointbars", "healhitpointbars", "inventorybars", "showgatherrate", "multiplierdecimals", "attacktypeicons", "minuistats", "minuilayout", "legacyminui",
-    "buildingworkrateauras", "xserrorlog", "datalint", "menuoptions", "rendereroption", "perfstats", "perfautoexec", "perfexecfile", "bufferedfilereads", "fastvertexfill", "fastlastinline",
+    "buildingworkrateauras", "xserrorlog", "datalint", "menuoptions", "rendereroption", "perfstats", "perfautoexec", "perfexecfile", "perfhomecityspeed", "bufferedfilereads", "fastvertexfill", "fastlastinline",
     "perffilelog", "multipleinstances", "lanautostart", "playericon", "matchportraitfix", "randommappick", "cardcountbadges", "sliderart", "wheelscrollstext", "randomcivlobby", "lobbydecks", "homecityrename", "civlessplayerguard", "editorsearch", "preloaddll", "customsyscalls", "customcheats", "asiancivs", "twoscoutcivs", "marketunits", "explorerunits", "nativecivs", "bigbuttoncivs", "nobigbuttonblds", "ageupbuildings", "politicianplacesfix", "politicianenablestech", "enablefarmanim", "enablerectfarmanim", "farmingradius", "wondercivunittype", "trainsingleabstracttype", "selectionlimit", "loadingscreencount", "enableallteams", "kbunitsyscalls", "customprotounitcommands", "multiarmor", "betterfreedynamicunit", "iftechobtainableoverlimit", "nowalkfarm", "repairwallglobal", "compatmode", "gatherfix", "roffix", "stunmovingtargetfix", "nodamageonunbuiltfoundations", "truckattackresourcefix", "fallenherotacticsfix", "impactbonefix", "customimpacttypes", "deadreplacementatzeroinventory", "modelcachelimit", "dmgpartbonefix", "faithresource",
     "techgadgets", "incomerates", "gatherboth", "editorautosave", "selectfattened", "overlappinggroups", "filleddecals", "nurseryfactor", "movestartanimation", "towbend", "towturn", "hitchtomove", "hitchbehind", "keepmodechange", "modecheer", "hideinactivemode", "fadeattached", "groupkeepspace", "progresspiedemo",
     "garrisonconvert", "cultureui", "commandpages", "ageuptitles", "showbuttonhotkeys", "civspecifictechtext", "roundrobintrain",
@@ -5352,6 +5361,11 @@ bool RequestAbstractUnitType(const char* name, std::int32_t* id);
 // are read. Installs the hook on first use; false if the host bytes do not match.
 bool OnDatabaseLoad(void (*callback)(char* database));
 
+// How many times the data has been loaded: once for every world, so it tells one match from the next (worldref.h).
+// Counts from CountDatabaseLoads, which installs the hook; false if the host bytes do not match.
+std::uint32_t DatabaseLoads();
+bool CountDatabaseLoads();
+
 }  // namespace uhc
 ```
 
@@ -5377,6 +5391,7 @@ struct Request {
 std::vector<Request> g_requests;
 std::vector<void (*)(char*)> g_loadCallbacks;
 bool g_hooked = false;
+std::uint32_t g_loads = 0;
 
 }  // namespace
 
@@ -5411,6 +5426,7 @@ void __stdcall UhcRegisterAbstractUnitTypes(char* database) {
     uhc::Log(L"unit types: %hs -> %d (bit %d of %d)%ls", name, id, id - protoCount, *count - protoCount,
              existed ? L", already defined" : L", added");
   }
+  ++g_loads;
   for (void (*callback)(char*) : g_loadCallbacks) {
     callback(database);
   }
@@ -5445,6 +5461,10 @@ bool RequestAbstractUnitType(const char* name, std::int32_t* id) {
   g_requests.push_back({name, id});
   return true;
 }
+
+std::uint32_t DatabaseLoads() { return g_loads; }
+
+bool CountDatabaseLoads() { return InstallHook(); }
 
 bool OnDatabaseLoad(void (*callback)(char* database)) {
   if (!InstallHook()) {
@@ -5491,6 +5511,45 @@ UhcAbstractUnitTypesHook PROC
 UhcAbstractUnitTypesHook ENDP
 
 END
+```
+
+## Which match it is
+
+### src/worldref.h
+
+```cpp
+// Which match a feature's memory belongs to: `uhc::WorldRef g_world;`, compared with and assigned from the world's
+// pointer as a plain `const char*` would be.
+//
+// The pointer alone does not tell two matches apart. A multiplayer match starts with a world that is updated once at
+// time 0 and is then built again: the second one lands at the first one's address on one PC and somewhere else on
+// another, by chance of the heap. A feature that forgot what it knew only when the pointer changed did so on one PC
+// and not on the other, so its scans ran at different steps and the match went out of sync. A match loaded over
+// another has the same problem. The data is loaded for every world, on every PC, so the number of loads tells.
+// startup.cpp calls CountDatabaseLoads() once, after the features: without it the number stays at 0.
+#pragma once
+
+#include <cstdint>
+
+#include "unittypes.h"
+
+namespace uhc {
+
+class WorldRef {
+ public:
+  WorldRef() = default;
+  WorldRef(const void* world) : world_(world), load_(DatabaseLoads()) {}  // NOLINT: assigned as a pointer is
+
+  friend bool operator==(const WorldRef& ref, const void* world) {
+    return ref.world_ == world && (world == nullptr || ref.load_ == DatabaseLoads());
+  }
+
+ private:
+  const void* world_ = nullptr;
+  std::uint32_t load_ = 0;
+};
+
+}  // namespace uhc
 ```
 
 ## World tick
@@ -11692,7 +11751,7 @@ Outcome ApplyOverhealSources(const Config& config) {
     }
   }
   Log(L"overhealSources: only heal actions with <CanOverheal>1</CanOverheal> (Data subtypes CanOverheal and "
-      L"OverhealCap) heal marked units above their 100 %%%hs; every other heal stops there%ls (multiplayer unverified)",
+      L"OverhealCap) heal marked units above their 100 %%%hs; every other heal stops there%ls (every player needs the same line)",
       names.c_str(), g_log ? L"; the tags, techs, first cap and overheal of each proto logged" : L"");
   return Outcome::kApplied;
 }

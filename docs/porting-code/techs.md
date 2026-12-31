@@ -542,7 +542,7 @@ Outcome ApplyPerCivEffects(const Config& config) {
   g_counts = VerifyAll("perCivEffects (unit counts)", {&sites::kPerCivPopSum, &sites::kPerCivBuildLimit}) &&
              WriteJmp(sites::kPerCivPopSum.va, reinterpret_cast<const void*>(&UhcPerCivPopHook), 7) &&
              WriteJmp(sites::kPerCivBuildLimit.va, reinterpret_cast<const void*>(&UhcPerCivLimitHook), 7);
-  Log(L"perCivEffects: the Effect attribute onlyciv is on (multiplayer unverified); rollover lines %ls; unit counts "
+  Log(L"perCivEffects: the Effect attribute onlyciv is on (every player needs the same line); rollover lines %ls; unit counts "
       L"%ls",
       !g_lines ? L"NOT filtered (every civ's lines show)"
                : homeCity ? L"by the rollover's civ (a home city's, else the local player's)"
@@ -1048,11 +1048,11 @@ Outcome ApplyTechPrereqRecheck(const Config& config) {
   }
   if (full) {
     Log(L"techPrereqRecheck: full: the stock re-check of every tech runs every %u world update(s) for each player%ls "
-        L"(multiplayer unverified)",
+        L"(every player needs the same line)",
         every, log ? L"; a summary is logged every game minute" : L"");
   } else {
     Log(L"techPrereqRecheck: techs with TypeCount prerequisites are re-checked every %u world update(s); a change "
-        L"starts the stock re-check%ls (multiplayer unverified)",
+        L"starts the stock re-check%ls (every player needs the same line)",
         every, log ? L"; every re-check and a summary every game minute are logged" : L"");
   }
   return Outcome::kApplied;
@@ -1108,7 +1108,7 @@ END
 
 Contract: [orPrereqsQty](../porting-to-another-dll.md#orprereqsqty).
 
-Sites: `OrQtyVtableThunk` `0x4C5F02` (2 B), `TechPrereqListLoop` `0x50946A` (74 B), `OrQtyEvalHead` `0x5094B4` (10 B), `TechPrereqEntryUpdate` `0x5094EB` (81 B), `OrQtyTechSetup` `0x620277` (60 B), `OrQtyFlagHandler` `0x620BF1` (62 B), `OrQtyFlagBit` `0x62237E` (10 B), `OrQtyFlagRegister` `0x6237E4` (8 B), `OrQtyEvalTrue` `0x67C412` (9 B).
+Sites: `OrQtyVtableThunk` `0x4C5F02` (2 B), `TechPrereqListLoop` `0x50946A` (74 B), `OrQtyEvalHead` `0x5094B4` (10 B), `TechPrereqEntryUpdate` `0x5094EB` (81 B), `OrQtyTechSetup` `0x620277` (60 B), `OrQtyFlagHandler` `0x620BF1` (50 B), `OrQtyFlagBit` `0x62237E` (10 B), `OrQtyFlagRegister` `0x6237E4` (8 B), `OrQtyEvalTrue` `0x67C412` (9 B).
 
 ### src/features/orprereqs.cpp
 
@@ -1422,7 +1422,7 @@ END
 
 Contract: [shipmentCounts](../porting-to-another-dll.md#shipmentcounts).
 
-Besides the core helpers, it needs: [`savedmarkers.h`](helpers.md#state-kept-for-a-saved-game), [`techsubtypes.h`](helpers.md#tech-subtypes), [`unitinfo.h`](helpers.md#unit-info-for-the-panels), [`worldtick.h`](helpers.md#world-tick).
+Besides the core helpers, it needs: [`savedmarkers.h`](helpers.md#state-kept-for-a-saved-game), [`techsubtypes.h`](helpers.md#tech-subtypes), [`unitinfo.h`](helpers.md#unit-info-for-the-panels), [`worldref.h`](helpers.md#which-match-it-is), [`worldtick.h`](helpers.md#world-tick).
 
 Sites: `ShipQueueCaller` `0x66AEA0` (5 B), `ShipActivateCall` `0x8584E7` (36 B), `ShipEntryArg` `0x85856A` (10 B), `ShipCardLookup` `0x85FFCE` (30 B), `FreeHomeCityUnitHcTest` `0x8D8C62` (13 B), `FreeHomeCityUnitCall` `0x8D8CBD` (112 B).
 
@@ -1473,6 +1473,7 @@ Sites: `ShipQueueCaller` `0x66AEA0` (5 B), `ShipActivateCall` `0x8584E7` (36 B),
 #include "../savedmarkers.h"
 #include "../syscalls.h"
 #include "../techsubtypes.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 
 namespace {
@@ -1532,7 +1533,7 @@ struct PlayerState {
 
 bool g_log = false;
 int g_lines = 0;
-const char* g_world = nullptr;  // the world the counts belong to
+uhc::WorldRef g_world;  // the world the counts belong to
 std::uint32_t g_lastTime = 0;
 std::uint32_t g_lastStep = 0;
 PlayerState g_state[kPlayers];
@@ -2075,7 +2076,7 @@ Outcome ApplyShipmentCounts(const Config& config) {
     return Outcome::kFailed;
   }
   Log(L"shipmentCounts: shipments are counted per player and the age of each card (its <age>; none: Age I), and "
-      L"kept in saved games; the Data subtype FreeHomeCityUnitByShipmentCount%ls reads them%ls (multiplayer unverified)",
+      L"kept in saved games; the Data subtype FreeHomeCityUnitByShipmentCount%ls reads them%ls (every player needs the same line)",
       syscalls ? L" and the XS syscalls xsGetShipmentCount and xsGetShipmentCountRange" : L"",
       log ? L"; each shipment and effect is logged" : L"");
   g_unitInfoOn = true;
@@ -2652,7 +2653,7 @@ Outcome ApplyAgeFiveShipments(const Config& config) {
   }
   Log(L"ageFiveShipments: cards of the fifth age (<age>4</age>) are in the game's deck, shown at the right of the "
       L"fourth age's row of the shipment panel and the deck panels (the Age IV cards at the left), and sendable in "
-      L"the fifth age (multiplayer unverified)");
+      L"the fifth age (every player needs the same line)");
   return Outcome::kApplied;
 }
 
@@ -3343,7 +3344,7 @@ Outcome ApplyResendableCards(const Config& config) {
     return Outcome::kFailed;
   }
   Log(L"resendableCards: a card with <resendeveryage>1</resendeveryage> gets its sends back (its maxcount) each time "
-      L"its player reaches a new age%ls (multiplayer unverified)",
+      L"its player reaches a new age%ls (every player needs the same line)",
       log ? L"; each card read and each reset is logged" : L"");
   return Outcome::kApplied;
 }
@@ -3934,7 +3935,7 @@ END
 
 Contract: [researchLimit](../porting-to-another-dll.md#researchlimit).
 
-Besides the core helpers, it needs: [`buttoncorners.h`](helpers.md#button-corner-texts), [`canresearch.h`](helpers.md#can-research-test), [`researchpay.h`](helpers.md#research-payment), [`techdefcopy.h`](helpers.md#per-player-tech-definitions), [`techrollover.h`](helpers.md#tech-rollover), [`techsubtypes.h`](helpers.md#tech-subtypes), [`worldtick.h`](helpers.md#world-tick).
+Besides the core helpers, it needs: [`buttoncorners.h`](helpers.md#button-corner-texts), [`canresearch.h`](helpers.md#can-research-test), [`researchpay.h`](helpers.md#research-payment), [`techdefcopy.h`](helpers.md#per-player-tech-definitions), [`techrollover.h`](helpers.md#tech-rollover), [`techsubtypes.h`](helpers.md#tech-subtypes), [`worldref.h`](helpers.md#which-match-it-is), [`worldtick.h`](helpers.md#world-tick).
 
 Sites: `TechTreeSetDirty` `0x506A41` (30 B), `ResearchLimitCheck` `0x68FDD4` (14 B), `TechEntryLookup` `0x94ADAA` (35 B), `ResearchLimitActivate` `0x94CF80` (14 B).
 
@@ -4001,6 +4002,7 @@ Sites: `TechTreeSetDirty` `0x506A41` (30 B), `ResearchLimitCheck` `0x68FDD4` (14
 #include "../techflags.h"
 #include "../techrollover.h"
 #include "../techsubtypes.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 
 namespace {
@@ -4053,7 +4055,7 @@ struct Pending {
   std::int32_t lastCount = 0;  // the count byte when `pending` was last brought up to date
 };
 std::map<std::pair<std::int32_t, std::int32_t>, Pending> g_pending;
-const char* g_world = nullptr;
+uhc::WorldRef g_world;
 std::uint32_t g_lastTime = 0;
 std::uint32_t g_lastStep = 0;
 
@@ -4489,7 +4491,7 @@ Outcome ApplyResearchLimit(const Config& config) {
     return Outcome::kFailed;
   }
   Log(L"%hs: the Data subtype ResearchLimit on a Tech target gives uses of that tech; <Flag>ShowResearchLimit</Flag> "
-      L"shows them on its button%ls%ls (multiplayer unverified)",
+      L"shows them on its button%ls%ls (every player needs the same line)",
       key, g_text ? L" and in its rollover" : L"", g_log ? L"; logged" : L"");
   return Outcome::kApplied;
 }
@@ -4650,7 +4652,7 @@ Outcome ApplyKothTimer(const Config& config) {
   for (const auto& [count, value] : seconds) {
     table += L" " + std::to_wstring(count) + L"=" + std::to_wstring(value);
   }
-  Log(L"kothTimer: the King of the Hill time by the number of %ls:%ls s (multiplayer unverified)",
+  Log(L"kothTimer: the King of the Hill time by the number of %ls:%ls s (every player needs the same line)",
       teams ? L"teams" : L"players", table.c_str());
   return Outcome::kApplied;
 }
@@ -4700,6 +4702,8 @@ END
 
 Contract: [kothBaseProtection](../porting-to-another-dll.md#kothbaseprotection).
 
+Besides the core helpers, it needs: [`worldref.h`](helpers.md#which-match-it-is).
+
 Sites: `UnitById` `0x44CC6D` (58 B), `IsA` `0x44D7FA` (105 B), `IsBuilt` `0x44DDB4` (31 B), `PlayerIsEnemy` `0x484D2D` (32 B), `FirstTcSet` `0x67ABD4` (14 B), `KothHillProto` `0x6A7AF2` (32 B).
 
 ### src/features/kothbaseprotection.cpp
@@ -4731,6 +4735,7 @@ Sites: `UnitById` `0x44CC6D` (58 B), `IsA` `0x44D7FA` (105 B), `IsBuilt` `0x44DD
 #include "../log.h"
 #include "../patch.h"
 #include "../takedamage.h"
+#include "../worldref.h"
 
 namespace {
 
@@ -4769,10 +4774,10 @@ float g_radiusSquared = 2500.0f;
 std::uint32_t g_endMs = 0;  // 0: the whole match
 bool g_log = false;
 int g_logged = 0;
-const char* g_loggedWorld = nullptr;
+uhc::WorldRef g_loggedWorld;
 const char* g_typesTable = nullptr;
 std::int32_t g_building = -1;
-const char* g_hillWorld = nullptr;
+uhc::WorldRef g_hillWorld;
 std::uint32_t g_hillSecond = 0;
 bool g_hill = false;
 
@@ -4922,11 +4927,11 @@ Outcome ApplyKothBaseProtection(const Config& config) {
   }
   if (seconds > 0) {
     Log(L"kothBaseProtection: in King of the Hill, no enemy damage within %d m of a player's first Town Center for the "
-        L"first %d s (multiplayer unverified)",
+        L"first %d s (every player needs the same line)",
         radius, seconds);
   } else {
     Log(L"kothBaseProtection: in King of the Hill, no enemy damage within %d m of a player's first Town Center "
-        L"(multiplayer unverified)",
+        L"(every player needs the same line)",
         radius);
   }
   return Outcome::kApplied;
@@ -5050,7 +5055,7 @@ Outcome ApplyTransformUpdatesLos(const Config& config) {
     return Outcome::kFailed;
   }
   Log(L"transformUpdatesLOS: units transformed in place (TransformUnit, revolution) take their new proto's "
-      L"LOS%ls (multiplayer unverified)",
+      L"LOS%ls (every player needs the same line)",
       log ? L", every transform logged" : L"");
   return Outcome::kApplied;
 }
@@ -5102,7 +5107,7 @@ END
 
 Contract: [transformSpan](../porting-to-another-dll.md#transformspan).
 
-Besides the core helpers, it needs: [`modifiers.h`](helpers.md#modifier-walk), [`transformcalls.h`](helpers.md#transform-calls), [`worldtick.h`](helpers.md#world-tick).
+Besides the core helpers, it needs: [`modifiers.h`](helpers.md#modifier-walk), [`transformcalls.h`](helpers.md#transform-calls), [`worldref.h`](helpers.md#which-match-it-is), [`worldtick.h`](helpers.md#world-tick).
 
 Sites: `XmlText` `0x402733` (9 B), `SnareApply` `0x4DD22D` (130 B), `XmlAttribute` `0x598F37` (16 B), `TransformProtoLookup` `0x9C754C` (22 B).
 
@@ -5140,6 +5145,7 @@ Sites: `XmlText` `0x402733` (9 B), `SnareApply` `0x4DD22D` (130 B), `XmlAttribut
 #include "../modifiers.h"
 #include "../patch.h"
 #include "../transformcalls.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 
 namespace {
@@ -5176,7 +5182,7 @@ std::unordered_map<const void*, std::int32_t> g_spans;  // effect -> ms; written
 std::vector<Pending> g_pending;                         // in the order the effects ran
 std::int32_t g_runningSpan = 0;                         // of the effect in its apply
 std::uint32_t g_nextEnd = 0;
-const char* g_world = nullptr;
+uhc::WorldRef g_world;
 std::uint32_t g_lastTime = 0;
 std::uint32_t g_lastStep = 0;
 bool g_log = false;
@@ -5777,7 +5783,7 @@ Outcome ApplyTransformInventory(const Config& config) {
     Log(L"transformInventory: no inventory= on effects; the key works from the cfg");
   }
   Log(L"transformInventory: units transformed in place (TransformUnit, revolution)%hs%hs take their new proto's "
-      L"InitialResource %ls%ls%ls (multiplayer unverified)",
+      L"InitialResource %ls%ls%ls (every player needs the same line)",
       typeGiven ? " into protos of unittype " : "", typeGiven ? typeName.c_str() : "",
       all ? L"always, and lose their inventory when it has none" : L"when the resource types differ",
       scale ? L", scaled by the fraction left" : L"", log ? L", every transform logged" : L"");
@@ -5835,7 +5841,7 @@ END
 
 Contract: [garrisonConvert](../porting-to-another-dll.md#garrisonconvert).
 
-Besides the core helpers, it needs: [`garrisonobservers.h`](helpers.md#garrison-entries), [`progresspie.h`](helpers.md#progress-pie), [`prototags.h`](helpers.md#proto-tags), [`savedmarkers.h`](helpers.md#state-kept-for-a-saved-game), [`techsubtypes.h`](helpers.md#tech-subtypes), [`transformcalls.h`](helpers.md#transform-calls), [`unittypes.h`](helpers.md#extra-abstract-unit-types), [`worldtick.h`](helpers.md#world-tick).
+Besides the core helpers, it needs: [`garrisonobservers.h`](helpers.md#garrison-entries), [`progresspie.h`](helpers.md#progress-pie), [`prototags.h`](helpers.md#proto-tags), [`savedmarkers.h`](helpers.md#state-kept-for-a-saved-game), [`techsubtypes.h`](helpers.md#tech-subtypes), [`transformcalls.h`](helpers.md#transform-calls), [`unittypes.h`](helpers.md#extra-abstract-unit-types), [`worldref.h`](helpers.md#which-match-it-is), [`worldtick.h`](helpers.md#world-tick).
 
 Sites: `BStringFree` `0x4010CA` (31 B), `IsA` `0x44D7FA` (105 B), `PlayerProtoEntry` `0x45311B` (8 B), `PlayerPopHead` `0x45805C` (13 B), `PlayerPopCapHead` `0x4581A1` (18 B), `ProtoFlag` `0x45EE02` (53 B), `BStringFromId` `0x58EA52` (25 B), `XmlAttribute` `0x598F37` (16 B), `ProtoByName` `0x5A2346` (32 B), `EffectValueApply` `0x7F892A` (16 B), `GarrisonLoadHead` `0x9C24B5` (16 B), `GarrisonEnterTail` `0x9C26E1` (31 B), `GarrisonUnloadHead` `0x9C68C3` (30 B), `PopCapToast` `0x9EB0D6` (51 B), `PopCapToastSound` `0x9EB137` (15 B), `UnitAliveSlot` `0xB9355C` (4 B).
 
@@ -5899,6 +5905,7 @@ Sites: `BStringFree` `0x4010CA` (31 B), `IsA` `0x44D7FA` (105 B), `PlayerProtoEn
 #include "../techsubtypes.h"
 #include "../transformcalls.h"
 #include "../unittypes.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 
 namespace {
@@ -6001,7 +6008,7 @@ struct State {
 };
 std::map<std::int32_t, State> g_active;  // by building ID, in ID order: the same walk on every machine
 
-const char* g_world = nullptr;
+uhc::WorldRef g_world;
 std::uint32_t g_lastTime = 0;
 std::uint32_t g_lastStep = 0;
 bool g_rescan = false;  // a tech changed some tags: look again for buildings with units inside
@@ -6825,7 +6832,7 @@ bool GarrisonConvertProgress(const char* building, float* fraction, std::int32_t
     return false;
   }
   std::int32_t count = 0;
-  const char* head = Head(g_world, building, *tags, &count);
+  const char* head = Head(MainWorld(), building, *tags, &count);
   if (head == nullptr) {
     return false;
   }
@@ -6859,7 +6866,7 @@ bool __stdcall PieSource(const char* unit, float* fraction, std::uint32_t*) {
   if (tags == nullptr) {
     return false;
   }
-  const char* head = Head(g_world, unit, *tags, nullptr);
+  const char* head = Head(MainWorld(), unit, *tags, nullptr);
   if (head == nullptr) {
     return false;
   }

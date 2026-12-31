@@ -32,13 +32,13 @@
  ],
  "hashes": {
   "apply_fix.py": "ce0b825b45e51ddf768ba7c669318bd29fc0dbbb08e643e08ddbdaa3d00d0474",
-  "README.txt": "ef13e49683cd09078715d0a2f7b3975f7c4022ece28d9b5c4f3d49051bce7d2d",
+  "README.txt": "6d95c1bf9c02cad864c7effd7814a71a777644006fce07ba222095d9074ff905",
   "files/art/ui/command/uhc_autoscout_start.ddt": "256c4db4051e057d3415e67c55df7957b9697cc7223b4d2518e0f9e76714609a",
   "files/art/ui/command/uhc_autoscout_stop.ddt": "b984618ab8f33680da88c2604e0f81b8b3e91c7eed97bb9d9ea48a43af725949",
   "files/data/tactics/wolautoscoutflyer.tactics": "8d6a7e5d6a669dcbca704620bc67113bd25aad2fbceace2342e9f58b48d32d63",
   "files/data/tactics/wolenvoyautoscout.tactics": "cb19ca8cb40d6bd004b859a131b88481464e9776a6ec18b2289c2df7fd37a4b4"
  },
- "size": 41672,
+ "size": 41690,
  "edits": [
   "data/protounitcommands.xml",
   "data/protoy.xml",

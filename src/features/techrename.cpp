@@ -391,7 +391,7 @@ Outcome ApplyTechRenameEffect(const Config& config) {
     return Outcome::kFailed;
   }
   Log(L"%hs: the tech effect SetTechName (tech, newName, newRolloverTextID, newLongRolloverTextID) renames a "
-      L"tech for the players it reaches%ls (multiplayer unverified)",
+      L"tech for the players it reaches%ls (every player needs the same line)",
       key, g_log ? L", every rename logged" : L"");
   return Outcome::kApplied;
 }

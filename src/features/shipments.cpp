@@ -20,6 +20,7 @@
 #include "../log.h"
 #include "../patch.h"
 #include "../unittypes.h"
+#include "../worldref.h"
 
 namespace {
 
@@ -70,7 +71,7 @@ std::vector<std::string> g_typeNames;
 
 // Log only: the FirstTC unit last logged per player ID, and the world it was logged in. The game
 // never reads them, so they cannot make two machines disagree.
-const char* g_loggedWorld = nullptr;
+uhc::WorldRef g_loggedWorld;
 std::int32_t g_loggedFirstTc[kMaxLoggedPlayers];
 std::int32_t g_loggedLastResort[kMaxLoggedPlayers];
 
@@ -398,7 +399,7 @@ Outcome ApplyHcShipmentPointFallback(const Config& config) {
     return Outcome::kFailed;
   }
   g_installed = true;
-  Log(L"hcShipmentPointFallback: %d extra types %ls%ls%ls%ls (multiplayer unverified)", g_uhcGatherFallbackCount,
+  Log(L"hcShipmentPointFallback: %d extra types %ls%ls%ls%ls (every player needs the same line)", g_uhcGatherFallbackCount,
       replace ? L"instead of the stock list" : L"after the stock list",
       firstTc ? L", including each player's first town center (FirstTC)" : L"", lastResort ? L", and a last resort" : L"",
       g_warn ? L", with a warning" : L"");

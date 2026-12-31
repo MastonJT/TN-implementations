@@ -24,6 +24,7 @@
 #include "../log.h"
 #include "../patch.h"
 #include "../takedamage.h"
+#include "../worldref.h"
 
 namespace {
 
@@ -62,10 +63,10 @@ float g_radiusSquared = 2500.0f;
 std::uint32_t g_endMs = 0;  // 0: the whole match
 bool g_log = false;
 int g_logged = 0;
-const char* g_loggedWorld = nullptr;
+uhc::WorldRef g_loggedWorld;
 const char* g_typesTable = nullptr;
 std::int32_t g_building = -1;
-const char* g_hillWorld = nullptr;
+uhc::WorldRef g_hillWorld;
 std::uint32_t g_hillSecond = 0;
 bool g_hill = false;
 
@@ -215,11 +216,11 @@ Outcome ApplyKothBaseProtection(const Config& config) {
   }
   if (seconds > 0) {
     Log(L"kothBaseProtection: in King of the Hill, no enemy damage within %d m of a player's first Town Center for the "
-        L"first %d s (multiplayer unverified)",
+        L"first %d s (every player needs the same line)",
         radius, seconds);
   } else {
     Log(L"kothBaseProtection: in King of the Hill, no enemy damage within %d m of a player's first Town Center "
-        L"(multiplayer unverified)",
+        L"(every player needs the same line)",
         radius);
   }
   return Outcome::kApplied;

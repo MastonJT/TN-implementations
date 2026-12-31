@@ -42,6 +42,7 @@
 #include "../savedmarkers.h"
 #include "../syscalls.h"
 #include "../techsubtypes.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 
 namespace {
@@ -101,7 +102,7 @@ struct PlayerState {
 
 bool g_log = false;
 int g_lines = 0;
-const char* g_world = nullptr;  // the world the counts belong to
+uhc::WorldRef g_world;  // the world the counts belong to
 std::uint32_t g_lastTime = 0;
 std::uint32_t g_lastStep = 0;
 PlayerState g_state[kPlayers];
@@ -644,7 +645,7 @@ Outcome ApplyShipmentCounts(const Config& config) {
     return Outcome::kFailed;
   }
   Log(L"shipmentCounts: shipments are counted per player and the age of each card (its <age>; none: Age I), and "
-      L"kept in saved games; the Data subtype FreeHomeCityUnitByShipmentCount%ls reads them%ls (multiplayer unverified)",
+      L"kept in saved games; the Data subtype FreeHomeCityUnitByShipmentCount%ls reads them%ls (every player needs the same line)",
       syscalls ? L" and the XS syscalls xsGetShipmentCount and xsGetShipmentCountRange" : L"",
       log ? L"; each shipment and effect is logged" : L"");
   g_unitInfoOn = true;

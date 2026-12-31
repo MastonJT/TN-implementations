@@ -952,14 +952,14 @@
    "key": "selectionLimit",
    "group": "Population, decks and limits",
    "summary": "One selection holds up to this many units (1 to 200; stock 50).",
-   "description": "One selection holds up to this many units (1 to 200; stock 50). Local only.",
+   "description": "One selection holds up to this many units (1 to 200; stock 50). It is also the size of the groups an order makes: every player needs the same number.",
    "example": [
     "75"
    ],
    "recommended": false,
    "recommended_args": null,
    "dinput8_only": false,
-   "simulation": false,
+   "simulation": true,
    "guide": "modding-guide.md#selectionlimit",
    "perf": "",
    "needs": [],
@@ -1446,14 +1446,14 @@
    "key": "overhealHitpointBars",
    "group": "Healing and hit points",
    "summary": "Units whose proto lists this unit type (a new marker, a stock type or a proto name; several may be listed) show InitialHitpoints as 100 % of their HP, not MaxHitpoints...",
-   "description": "Units whose proto lists this unit type (a new marker, a stock type or a proto name; several may be listed) show InitialHitpoints as 100 % of their HP, not MaxHitpoints: a fresh unit has a full bar and 150/150, and a unit healed above it (MaxHitpoints 165) a full bar and 165/150. For a mod whose MaxHitpoints is above InitialHitpoints (overheal). The floating bars, the selection group bar, Group Health and the HP texts change; healing, AI and triggers still use MaxHitpoints, so it does not change the simulation and players may set it differently. The name is registered as a new abstract unit type if the data does not define it. Add \"log\" to log the first unit of each proto it applies to. Add \"segment\" to show the HP above 100 % Overwatch style: an orange segment over the right end of the full floating bar and an orange HP text in the unit panel; \"segment=RRGGBB\" picks another colour (hex). With \"segment\", the bar under the portrait shows it too: orange when art\\ui\\uhc\\health_overheal.ddt (from the release zip) is in the game folder, else the game's yellow bar texture; \"bar=<texture>\" picks another. Add \"stat\" for an \"Overheal 15/15\" row in the unit information panel; \"stat=<Label>\" names it (one word, \"_\" for a space) or takes a string table ID (\"stat=90001\"). With this key, the tech Data subtype MaxHPOnly changes only MaxHitpoints: the units keep their HP, and the room above InitialHitpoints grows. The stock subtype Hitpoints raises HP and InitialHitpoints too.",
+   "description": "Units whose proto lists this unit type (a new marker, a stock type or a proto name; several may be listed) show InitialHitpoints as 100 % of their HP, not MaxHitpoints: a fresh unit has a full bar and 150/150, and a unit healed above it (MaxHitpoints 165) a full bar and 165/150. For a mod whose MaxHitpoints is above InitialHitpoints (overheal). The floating bars, the selection group bar, Group Health and the HP texts change; healing, AI and triggers still use MaxHitpoints. A Hitpoints tech applies to InitialHitpoints, so every player needs the same line. The name is registered as a new abstract unit type if the data does not define it. Add \"log\" to log the first unit of each proto it applies to. Add \"segment\" to show the HP above 100 % Overwatch style: an orange segment over the right end of the full floating bar and an orange HP text in the unit panel; \"segment=RRGGBB\" picks another colour (hex). With \"segment\", the bar under the portrait shows it too: orange when art\\ui\\uhc\\health_overheal.ddt (from the release zip) is in the game folder, else the game's yellow bar texture; \"bar=<texture>\" picks another. Add \"stat\" for an \"Overheal 15/15\" row in the unit information panel; \"stat=<Label>\" names it (one word, \"_\" for a space) or takes a string table ID (\"stat=90001\"). With this key, the tech Data subtype MaxHPOnly changes only MaxHitpoints: the units keep their HP, and the room above InitialHitpoints grows. The stock subtype Hitpoints raises HP and InitialHitpoints too.",
    "example": [
     "AbstractOverheal"
    ],
    "recommended": false,
    "recommended_args": null,
    "dinput8_only": false,
-   "simulation": false,
+   "simulation": true,
    "guide": "modding-guide.md#overhealhitpointbars",
    "perf": "",
    "needs": [
@@ -2401,10 +2401,9 @@
    "key": "groupKeepsPace",
    "group": "Combat",
    "summary": "A group made only of the listed units walks on at its own pace after an order instead of forming up again first: each unit takes the place near it, and after a sharp...",
-   "description": "A group made only of the listed units walks on at its own pace after an order instead of forming up again first: each unit takes the place near it, and after a sharp turn a line walks on as a column (stock: the line walks round itself, at five sixths of its pace), and when two of them cross, one waits only until the way is free (stock: half a second). For units with a large obstruction radius, which take long to line up. A group with any other unit moves as before. The listed units are also shown at an even pace: the game goes back and forth between the walk and the run and starts the clip again. A group with a unit of towTurn whose horse stands ahead of it keeps its rows farther apart, so that no horse walks through the piece before it; for a team that is one model with its piece, inTow and two numbers at the end of the line do the same: how many metres the model reaches ahead of the unit and behind it. A unit with a tactic Limber counts only while it is in it: deployed, it moves in a group as the game's own cannons do. A listed AbstractArtillery unit with a single tactic also starts its attack on a far target 2 m before its range, as infantry does. The game waits until it is 0.1 m inside, and one whose walk ends a little short of that stands there and never fires. Changes the simulation: every player needs the same line.",
+   "description": "A group made only of the listed units walks on at its own pace after an order instead of forming up again first: each unit takes the place near it, and after a sharp turn a line walks on as a column (stock: the line walks round itself, at five sixths of its pace), and when two of them cross, one waits only until the way is free (stock: half a second). For units with a large obstruction radius, which take long to line up. A group with any other unit moves as before. The listed units are also shown at an even pace: the game goes back and forth between the walk and the run and starts the clip again. A group with a unit of towTurn whose horse stands ahead of it keeps its rows farther apart, so that no horse walks through the piece before it; for a team that is one model with its piece, inTow and two numbers at the end of the line do the same: how many metres the model reaches ahead of the unit and behind it (inTow 2.5 2.1). A unit with a tactic Limber counts only while it is in it: deployed, it moves in a group as the game's own cannons do. A listed AbstractArtillery unit with a single tactic also starts its attack on a far target 2 m before its range, as infantry does. The game waits until it is 0.1 m inside, and one whose walk ends a little short of that stands there and never fires. Changes the simulation: every player needs the same line.",
    "example": [
-    "GatlingCamel GatlingCamelDeployed MEZamburak",
-    "IMPlasenciaCannon inTow 2.5 2.1"
+    "GatlingCamel GatlingCamelDeployed MEZamburak"
    ],
    "recommended": false,
    "recommended_args": null,
@@ -2442,12 +2441,6 @@
      "pack": "cuetero-fire-lance",
      "optional": true,
      "why": "two units that use it"
-    },
-    {
-     "kind": "pack",
-     "pack": "plasencia-cannon",
-     "optional": true,
-     "why": "a unit that uses it"
     },
     {
      "kind": "pack",
@@ -3964,14 +3957,14 @@
    "key": "towBend",
    "group": "Interface",
    "summary": "Make a towed piece roll behind its hitch when the unit turns, as a real trailer does, bent by up to 65 degrees at any frame rate, and keep the team walking until the...",
-   "description": "Make a towed piece roll behind its hitch when the unit turns, as a real trailer does, bent by up to 65 degrees at any frame rate, and keep the team walking until the turn ends. List the protos (artillery in tow, carts). Their anim files need the <linksection> entries that split the model at the hitch, as the stock falconet's has. If the model also has the bones bone_hold and bone_dome, the carriage stays as it stopped while its turret aims. Changes only what is drawn. A unit whose moveStartAnimation line has \"blend\" bends without it; listed here, it bends in this way instead.",
+   "description": "Make a towed piece roll behind its hitch when the unit turns, as a real trailer does, bent by up to 65 degrees at any frame rate, and keep the team walking until the turn ends. List the protos (artillery in tow, carts). Their anim files need the <linksection> entries that split the model at the hitch, as the stock falconet's has. If the model also has the bones bone_hold and bone_dome, the carriage stays as it stopped while its turret aims. The unit goes where it went, but every player needs the same line: how often it changes its walk takes part in the match. A unit whose moveStartAnimation line has \"blend\" bends without it; listed here, it bends in this way instead.",
    "example": [
     "Fahrpanzer"
    ],
    "recommended": false,
    "recommended_args": null,
    "dinput8_only": false,
-   "simulation": null,
+   "simulation": true,
    "guide": "modding-guide.md#towbend",
    "perf": "",
    "needs": [
@@ -4021,12 +4014,6 @@
      "pack": "armoured-cannon",
      "optional": true,
      "why": "the Armoured Cannon, whose horse turns in a curve"
-    },
-    {
-     "kind": "pack",
-     "pack": "plasencia-cannon",
-     "optional": true,
-     "why": "the Plasencia Mountain Gun, whose mule turns in a curve"
     },
     {
      "kind": "pack",
@@ -4177,12 +4164,13 @@
   }
  ],
  "stats": {
-  "handled_keys": 236,
+  "handled_keys": 237,
   "in_catalog": 230,
   "excluded": [
    "perfautoexec",
    "perfexecfile",
    "perffilelog",
+   "perfhomecityspeed",
    "perfstats",
    "progresspiedemo"
   ],
@@ -4201,7 +4189,6 @@
   "repeated": [
    "dodgeChance",
    "fadeAttached",
-   "groupKeepsPace",
    "moveStartAnimation"
   ],
   "titles": [

@@ -535,7 +535,7 @@ The worked example is `healNonIdle` (`src/features/heal.cpp`, `src/hooks/heal_ho
 5. **Write the feature** in `src/features/<area>.cpp`:
    - parse its arguments;
    - `VerifyAll(feature, {&sites::kYourSite, …})`, then `WriteJmp`;
-   - log what it did, including `(multiplayer unverified)` for simulation changes.
+   - log what it did, including `(every player needs the same line)` for simulation changes.
 
    Share values with the hook through `extern "C"` globals.
 6. **Register it** in `src/features.h`: declare `Apply…`, then add it to `kFeatures` and its
@@ -600,7 +600,8 @@ where it is explained; the rules written nowhere else are spelled out here.
   [damageOverTime](how-it-works.md#damageovertime).
 - [ ] **Lifecycle:** a new game, a loaded game, a scenario, a data reload. The DLL's state is
   cleared ([data-load callbacks](how-it-works.md#3-hook-conventions)) and never leaks from one
-  game into the next; what saved games do not keep is documented
+  game into the next: what belongs to a match is kept with a `uhc::WorldRef` (`src/worldref.h`), not a
+  world pointer; what saved games do not keep is documented
   ([modding guide, section 7](modding-guide.md#7-multiplayer-saved-games-and-replays)).
 - [ ] **Performance:** a hook on a hot path (per unit, per tick, data load, script syscalls,
   per-frame UI) is O(1) or close: no allocation per tick, no walk over every unit of the world.

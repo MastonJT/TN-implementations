@@ -27,7 +27,7 @@
  "hashes": {
   "apply_fix.py": "3d3339f450adcd89122251f7f0ee9e3fcd908fcd595d2cd90c0f04eb58d0f62e",
   "pictures.txt": "4a7694b5b06f54e1fed905aa2cc77d9d12e2aaa28debd1775f048f90977ecf6c",
-  "README.txt": "edbfad5354d01ea550e23bf7a081153a8f9dae74979606c2d17d1addb2aa9b5a",
+  "README.txt": "24d6bda140490609eba9fa5932e01f8339569b98e2bdc6b6194b7ff516b86bc8",
   "files/art/effects/chiefpower/icon_warchief_filled.ddt": "1a604d2ee9a560ebdb8983dd6f3da32fc5c4ab8a6af7b3da769fcbc25cf2f3a1",
   "files/art/shadows_selections/selection_circle_128x128_filled.ddt": "41842b5962b7295a378a52325a8a6ead17ac2c27a3f34ff00be9ba1c628b0c0c",
   "files/art/shadows_selections/selection_circle_16x16_filled.ddt": "2dcbb1461c75ab6209b7da7de4436fa14fbd6db623b3f51e9f2365a941c7d7a2",
@@ -70,5 +70,5 @@
   "files/art/wol/shadows_selections/selection_sapa_inca_filled.ddt": "554bf04f6354f4314f8723dce0074865ebb1a7d95b15252f657cb5fbb71faaea",
   "files/art/wol/units/explorers/chieftain/selection_filled.ddt": "8467da7a908d995841f429db88ef42eecae023f1739f68809d7e7d843fd8680a"
  },
- "size": 3338129
+ "size": 3338158
 }

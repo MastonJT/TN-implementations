@@ -48,6 +48,8 @@ Contents:
 
 Contract: [abilitySlots](../porting-to-another-dll.md#abilityslots).
 
+Besides the core helpers, it needs: [`worldref.h`](helpers.md#which-match-it-is).
+
 Sites: `AbilityPage11Branch` `0x4C5AEB` (16 B), `AbilitySlotCopies` `0x695BB6` (76 B), `AbilityNthCall` `0x696C0B` (101 B), `AbilityButtonCost` `0x696C70` (11 B).
 
 ### src/features/abilityslots.cpp
@@ -81,6 +83,7 @@ Sites: `AbilityPage11Branch` `0x4C5AEB` (16 B), `AbilitySlotCopies` `0x695BB6` (
 #include "../generated/sites.h"
 #include "../log.h"
 #include "../patch.h"
+#include "../worldref.h"
 
 namespace {
 
@@ -91,7 +94,7 @@ constexpr int kMaxSlots = 36;   // the 6x6 button grid at [commandpanel2+1B4h]
 // Read and written only from the game thread, by the hook. Unit IDs start again in every game: a
 // new world, or a step count [world+F8h] that went back, clears it.
 std::set<std::pair<std::int32_t, std::int32_t>> g_logged;
-const char* g_logWorld = nullptr;
+uhc::WorldRef g_logWorld;
 std::uint32_t g_logStep = 0;
 
 template <typename T>
@@ -232,6 +235,8 @@ END
 
 Contract: [wonderPanelSkipAuras](../porting-to-another-dll.md#wonderpanelskipauras).
 
+Besides the core helpers, it needs: [`worldref.h`](helpers.md#which-match-it-is).
+
 Sites: `AbilityByIndex` `0x44E702` (29 B), `WonderPanelAbilityArgs` `0x69EE37` (38 B), `WonderPanelAbilityCall` `0x69EE5D` (45 B), `NthVisibleAbility` `0x6EE5CC` (20 B).
 
 ### src/features/wonderpanel.cpp
@@ -264,6 +269,7 @@ Sites: `AbilityByIndex` `0x44E702` (29 B), `WonderPanelAbilityArgs` `0x69EE37` (
 #include "../generated/sites.h"
 #include "../log.h"
 #include "../patch.h"
+#include "../worldref.h"
 
 namespace {
 
@@ -282,7 +288,7 @@ const char* ProtoName(const char* unit) {
 // record is logged once per game (a new world, or a step count [world+F8h] that went back,
 // clears it). Used only by the hook, on the game thread.
 std::vector<std::int32_t> g_loggedRecords;
-const char* g_logWorld = nullptr;
+uhc::WorldRef g_logWorld;
 std::uint32_t g_logStep = 0;
 
 void ForgetOtherGames() {
@@ -442,7 +448,7 @@ END
 
 Contract: [nativePreview](../porting-to-another-dll.md#nativepreview).
 
-Besides the core helpers, it needs: [`prototags.h`](helpers.md#proto-tags), [`unittypes.h`](helpers.md#extra-abstract-unit-types).
+Besides the core helpers, it needs: [`prototags.h`](helpers.md#proto-tags), [`unittypes.h`](helpers.md#extra-abstract-unit-types), [`worldref.h`](helpers.md#which-match-it-is).
 
 Sites: `IsA` `0x44D7FA` (105 B), `PlayerProtoEntry` `0x45311B` (8 B), `NpSocketPanelSkip` `0x454354` (4 B), `NpGate` `0x46193E` (15 B), `NpProto` `0x461BBD` (11 B), `NpCollectSkip` `0x461C3F` (4 B), `NpTechLayout` `0x4620B9` (12 B), `NpTechBuild` `0x462172` (3 B), `NpLayoutNext` `0x46268A` (4 B), `NpCollect` `0x4C58AD` (12 B), `NpCollectAppend` `0x4C59F5` (7 B), `NpTechPrereqAge` `0x4C5DDA` (8 B), `NpTechNoPrereq` `0x4C7330` (6 B), `ProtoByName` `0x5A2346` (32 B), `NpSocketPanel` `0x645FE7` (15 B), `NpSubCiv` `0x646124` (9 B), `NpSubCivSkip` `0x646163` (5 B), `SocketOccupant` `0xA01A20` (14 B).
 
@@ -496,6 +502,7 @@ Sites: `IsA` `0x44D7FA` (105 B), `PlayerProtoEntry` `0x45311B` (8 B), `NpSocketP
 #include "../patch.h"
 #include "../prototags.h"
 #include "../unittypes.h"
+#include "../worldref.h"
 
 extern "C" {
 std::int32_t g_uhcNpActive = 0;        // 1 while the current refresh builds a preview
@@ -546,7 +553,7 @@ std::int32_t g_buildingId = -2;  // -2: not looked up for this database
 const NativeSets* g_current = nullptr;
 
 std::int32_t g_loggedSocket = -1;  // the socket last logged with "log"
-const char* g_logWorld = nullptr;
+uhc::WorldRef g_logWorld;
 
 void ForgetData(char*) {
   g_taggedProtos.clear();
@@ -764,7 +771,7 @@ bool __stdcall UhcNpChooserPreview(const char* unit) {
   static const char* cachedUnit = nullptr;
   static std::int32_t cachedId = -1;
   static std::uint32_t cachedStep = 0;
-  static const char* cachedWorld = nullptr;
+  static uhc::WorldRef cachedWorld;
   static bool cached = false;
   const char* game = *reinterpret_cast<const char* const*>(0x00C66234);
   const char* world = game == nullptr ? nullptr : Field<const char*>(game, 0x13C);
@@ -1357,7 +1364,7 @@ Outcome ApplyNoCorpseDopples(const Config& config) {
               !WriteJmp(sites::kNoCorpseFogFlags.va + 0x37, reinterpret_cast<const void*>(&UhcNoCorpseFogFlagsHook), 6))) {
     return Outcome::kFailed;
   }
-  Log(L"noCorpseDopples: dead units of unittype %hs leave no dopple%ls in the fog of war%ls (multiplayer unverified)",
+  Log(L"noCorpseDopples: dead units of unittype %hs leave no dopple%ls in the fog of war%ls (every player needs the same line)",
       typeName.c_str(), fog ? L" and are not drawn" : L"", log ? L", every skipped dopple logged" : L"");
   return Outcome::kApplied;
 }
@@ -1510,7 +1517,7 @@ END
 
 Contract: [steadyHitpointBars](../porting-to-another-dll.md#steadyhitpointbars).
 
-Besides the core helpers, it needs: [`unittypes.h`](helpers.md#extra-abstract-unit-types).
+Besides the core helpers, it needs: [`unittypes.h`](helpers.md#extra-abstract-unit-types), [`worldref.h`](helpers.md#which-match-it-is).
 
 Sites: `IsA` `0x44D7FA` (105 B), `BoneLocalPosition` `0x45F22D` (95 B), `SteadyBarBone` `0x45FAE2` (93 B), `SteadyBarFallback` `0x460633` (73 B).
 
@@ -1553,6 +1560,7 @@ Sites: `IsA` `0x44D7FA` (105 B), `BoneLocalPosition` `0x45F22D` (95 B), `SteadyB
 #include "../log.h"
 #include "../patch.h"
 #include "../unittypes.h"
+#include "../worldref.h"
 
 extern "C" void UhcSteadyBarHook();
 
@@ -1611,7 +1619,7 @@ std::int32_t g_types[kMaxTypes] = {-1, -1, -1, -1, -1, -1, -1, -1};
 std::size_t g_typeCount = 0;
 bool g_log = false;
 std::unordered_map<const char*, Steady> g_units;
-const char* g_world = nullptr;
+uhc::WorldRef g_world;
 DWORD g_lastPurge = 0;
 std::set<std::string> g_loggedProtos;
 
@@ -7304,7 +7312,7 @@ END
 
 Contract: [minUILayout](../porting-to-another-dll.md#minuilayout).
 
-Besides the core helpers, it needs: [`datarefs.h`](helpers.md#data-refs), [`unitinfo.h`](helpers.md#unit-info-for-the-panels), [`unittypes.h`](helpers.md#extra-abstract-unit-types), [`worldtick.h`](helpers.md#world-tick).
+Besides the core helpers, it needs: [`datarefs.h`](helpers.md#data-refs), [`unitinfo.h`](helpers.md#unit-info-for-the-panels), [`unittypes.h`](helpers.md#extra-abstract-unit-types), [`worldref.h`](helpers.md#which-match-it-is), [`worldtick.h`](helpers.md#world-tick).
 
 Sites: `BStringFree` `0x4010CA` (31 B), `BStringFromWide` `0x401A12` (40 B), `SelectionOfGame` `0x4051B6` (14 B), `UiFindAnywhere` `0x433A2C` (14 B), `BStringAssign` `0x443BB8` (15 B), `DrawableSetTexture` `0x445060` (47 B), `GadgetSetRect` `0x4481BC` (46 B), `GadgetMove` `0x44B7D0` (47 B), `PlayerById` `0x44CB21` (30 B), `UnitById` `0x44CC6D` (58 B), `IsA` `0x44D7FA` (105 B), `MapViewInset` `0x44FBEA` (48 B), `CommandPanelShow` `0x454394` (18 B), `GadgetUpdate` `0x460D60` (56 B), `ShipmentShare` `0x465A33` (97 B), `AgeBarCut` `0x465DEE` (122 B), `SelectionPanelShow` `0x4D6EDA` (18 B), `ButtonSetStates` `0x5BE665` (87 B), `DrawableSetPath` `0x6388D6` (54 B), `SelectionPanelShowReplay` `0x76002C` (18 B), `SelectionPanelShowScreen` `0x76325F` (18 B), `NoticePlace` `0x8C1BB8` (65 B).
 
@@ -7374,6 +7382,7 @@ Sites: `BStringFree` `0x4010CA` (31 B), `BStringFromWide` `0x401A12` (40 B), `Se
 #include "../uigadgets.h"
 #include "../unitinfo.h"
 #include "../unittypes.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 
 extern "C" {
@@ -7490,7 +7499,7 @@ bool g_bars = false;            // the shipments' bar, the age bar's pictures an
 DWORD g_lastBars = 0;
 std::int32_t g_ageShown = -1;    // the age whose picture the age-up bar has
 
-const char* g_world = nullptr;  // the world the populations belong to
+uhc::WorldRef g_world;  // the world the populations belong to
 std::int32_t g_player = -1;
 std::int32_t g_elapsed = 0;
 std::int32_t g_villagerType = -1;
@@ -8408,7 +8417,7 @@ END
 
 Contract: [legacyMinUI](../porting-to-another-dll.md#legacyminui).
 
-Besides the core helpers, it needs: [`datarefs.h`](helpers.md#data-refs), [`unitinfo.h`](helpers.md#unit-info-for-the-panels), [`unittypes.h`](helpers.md#extra-abstract-unit-types), [`worldtick.h`](helpers.md#world-tick).
+Besides the core helpers, it needs: [`datarefs.h`](helpers.md#data-refs), [`unitinfo.h`](helpers.md#unit-info-for-the-panels), [`unittypes.h`](helpers.md#extra-abstract-unit-types), [`worldref.h`](helpers.md#which-match-it-is), [`worldtick.h`](helpers.md#world-tick).
 
 Sites: `BStringFree` `0x4010CA` (31 B), `BStringFromWide` `0x401A12` (40 B), `SelectionOfGame` `0x4051B6` (14 B), `UiFindAnywhere` `0x433A2C` (14 B), `BStringAssign` `0x443BB8` (15 B), `DrawableSetTexture` `0x445060` (47 B), `GadgetSetRect` `0x4481BC` (46 B), `GadgetMove` `0x44B7D0` (47 B), `PlayerById` `0x44CB21` (30 B), `UnitById` `0x44CC6D` (58 B), `IsA` `0x44D7FA` (105 B), `MapViewInset` `0x44FBEA` (48 B), `CommandPanelShow` `0x454394` (18 B), `GadgetUpdate` `0x460D60` (56 B), `ShipmentShare` `0x465A33` (97 B), `AgeBarCut` `0x465DEE` (122 B), `SelectionPanelShow` `0x4D6EDA` (18 B), `ButtonSetStates` `0x5BE665` (87 B), `DrawableSetPath` `0x6388D6` (54 B), `SelectionPanelShowReplay` `0x76002C` (18 B), `SelectionPanelShowScreen` `0x76325F` (18 B), `NoticePlace` `0x8C1BB8` (65 B).
 
@@ -8478,6 +8487,7 @@ Sites: `BStringFree` `0x4010CA` (31 B), `BStringFromWide` `0x401A12` (40 B), `Se
 #include "../uigadgets.h"
 #include "../unitinfo.h"
 #include "../unittypes.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 
 extern "C" {
@@ -8594,7 +8604,7 @@ bool g_bars = false;            // the shipments' bar, the age bar's pictures an
 DWORD g_lastBars = 0;
 std::int32_t g_ageShown = -1;    // the age whose picture the age-up bar has
 
-const char* g_world = nullptr;  // the world the populations belong to
+uhc::WorldRef g_world;  // the world the populations belong to
 std::int32_t g_player = -1;
 std::int32_t g_elapsed = 0;
 std::int32_t g_villagerType = -1;
@@ -11864,7 +11874,7 @@ Outcome ApplyLobbyDecks(const Config& config) {
     return Outcome::kFailed;
   }
   Log(L"lobbyDecks: a Decks button in the player's own slot of the LAN lobby opens the deck builder of the chosen "
-      L"home city (multiplayer unverified)");
+      L"home city");
   return Outcome::kApplied;
 }
 
@@ -12814,7 +12824,7 @@ END
 
 Contract: [autoScout](../porting-to-another-dll.md#autoscout).
 
-Besides the core helpers, it needs: [`worldtick.h`](helpers.md#world-tick).
+Besides the core helpers, it needs: [`worldref.h`](helpers.md#which-match-it-is), [`worldtick.h`](helpers.md#world-tick).
 
 Sites: `IsAbstractIndex` `0x44CAC4` (70 B), `UnitById` `0x44CC6D` (58 B), `IsBuilt` `0x44DDB4` (31 B), `AutoScoutIdle` `0x44F1A7` (8 B), `PlayerIsEnemy` `0x484D2D` (32 B), `UnitsNearPoint` `0x4A1C55` (248 B), `AutoScoutSetTactic` `0x4F7ECD` (10 B), `AutoScoutDoMove` `0x50E36A` (10 B), `AutoScoutCmdExecute` `0x7C8E49` (10 B), `AutoScoutTacticIndex` `0x948161` (8 B).
 
@@ -12885,6 +12895,7 @@ Sites: `IsAbstractIndex` `0x44CAC4` (70 B), `UnitById` `0x44CC6D` (58 B), `IsBui
 #include "../generated/sites.h"
 #include "../log.h"
 #include "../patch.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 
 extern "C" void UhcAutoScoutCmdHook();
@@ -13118,7 +13129,7 @@ std::int32_t ReturnIndex(const char* unit) {
 enum Move { kLand = 0, kWater = 1, kAir = 2 };
 
 struct Map {
-  const char* world = nullptr;
+  uhc::WorldRef world;
   std::int32_t w = 0, h = 0;  // cells: x < w, z < h, index x * h + z
   float inv = 0.0f;           // cells per world unit, [terrain+1Ch]
   std::int32_t bw = 0, bh = 0;
@@ -13169,7 +13180,7 @@ struct Scout {
 std::map<std::int32_t, Scout> g_scouts;
 std::uint32_t g_lastScan = 0;
 std::uint32_t g_lastTime = 0;
-const char* g_lastWorld = nullptr;
+uhc::WorldRef g_lastWorld;
 
 std::int32_t BlockOf(std::int32_t cell) {
   const std::int32_t x = cell / g_map.h;
@@ -14017,7 +14028,7 @@ Outcome ApplyAutoScout(const Config& config) {
   if (!AddWorldTick(&Tick)) {
     return Outcome::kFailed;
   }
-  Log(L"autoScout: units in tactic '%ls' explore the map on their own%ls (multiplayer unverified)", g_scoutName.c_str(),
+  Log(L"autoScout: units in tactic '%ls' explore the map on their own%ls (every player needs the same line)", g_scoutName.c_str(),
       g_returnName.empty() ? L"" : (std::wstring(L"; they go back to '") + g_returnName + L"'").c_str());
   Log(L"autoScout: %ls enemy buildings that shoot; %ls", g_avoid ? L"keeps away from" : L"does not avoid",
       g_back ? L"backs off when hit" : L"does not back off when hit");
@@ -14080,7 +14091,7 @@ END
 
 Contract: [moveStartAnimation](../porting-to-another-dll.md#movestartanimation).
 
-Besides the core helpers, it needs: [`worldtick.h`](helpers.md#world-tick).
+Besides the core helpers, it needs: [`worldref.h`](helpers.md#which-match-it-is), [`worldtick.h`](helpers.md#world-tick).
 
 Sites: `BStringFree` `0x4010CA` (31 B), `BStringFromWide` `0x401A12` (40 B), `UnitById` `0x44CC6D` (58 B), `MoveStartShowAnim` `0x486E40` (13 B), `MoveStartWalkAnim` `0x4888D2` (12 B), `MoveStartResolveAnim` `0x49DCD4` (19 B), `NetCommandQueue` `0x568A1A` (8 B), `MoveStartSendAnim` `0x82F689` (24 B), `MoveStartQueueCall` `0x83366B` (5 B), `MoveStartUiQueueCall` `0x8461B7` (5 B).
 
@@ -14206,6 +14217,7 @@ bool AddGrannySampleObserver(GrannySampleObserver observer, const char* who) {
 #include "../grannyhooks.h"
 #include "../log.h"
 #include "../patch.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 #include "towbend.h"
 
@@ -14265,7 +14277,7 @@ struct Actor {
 };
 
 struct PendingMove {
-  char* world;
+  uhc::WorldRef world;
   void* queue;
   char* command;
   std::int32_t a;
@@ -14277,7 +14289,7 @@ struct PendingMove {
 };
 
 struct Arrival {
-  char* world;
+  uhc::WorldRef world;
   std::int32_t player;
   std::int32_t id;
   std::int32_t time;
@@ -15140,7 +15152,7 @@ void Update(Turn& t, char* unit, int now, const char* db) {
 }
 
 void Tick(char* world, int now) {
-  static char* previous = nullptr;
+  static uhc::WorldRef previous;
   static int scan = -1;
   const double wall = Wall();
   if (tickGame >= 0 && now > tickGame && now-tickGame <= 250 && wall > tickWall) {
@@ -15492,7 +15504,7 @@ Outcome ApplyMoveStart(const Config& config) {
     return Outcome::kFailed;
   }
   for (const auto& motion : g_motions) {
-    Log(L"moveStartAnimation: %hs in %ls uses %ls before beginning a move (multiplayer unverified)",
+    Log(L"moveStartAnimation: %hs in %ls uses %ls before beginning a move (every player needs the same line)",
         motion.proto.c_str(), motion.tactic.c_str(), motion.start.c_str());
   }
   return Outcome::kApplied;
@@ -15598,6 +15610,7 @@ bool Listed(const char* unit);
 #include "../generated/sites.h"
 #include "../log.h"
 #include "../patch.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 
 namespace {
@@ -15763,7 +15776,7 @@ void TakeBack(State& t, const char* mgr) {
 
 // The number of the tactic name Limber, -1 if no tactics file has it. The names are read again in each game.
 int LimberName() {
-  static const char* previous = nullptr;
+  static uhc::WorldRef previous;
   static int seen = -1, limber = -1;
   const auto* game = *reinterpret_cast<const char* const*>(kGame);
   const auto* world = game ? Field<const char*>(game, 0x13C) : nullptr;
@@ -15814,7 +15827,7 @@ bool Bends(const char* unit) {
 }
 
 void Tick(char* world, std::int32_t) {
-  static char* previous = nullptr;
+  static uhc::WorldRef previous;
   static int scan = -1;
   const int now = Field<std::int32_t>(world, 0x108);
   const bool fresh = previous != world || now < scan;
@@ -16077,7 +16090,7 @@ float Hold(Stand& s, char* unit, const Doing* doing) {
 
 Contract: [towBend](../porting-to-another-dll.md#towbend).
 
-Besides the core helpers, it needs: [`worldtick.h`](helpers.md#world-tick).
+Besides the core helpers, it needs: [`worldref.h`](helpers.md#which-match-it-is), [`worldtick.h`](helpers.md#world-tick).
 
 Sites: `UnitById` `0x44CC6D` (58 B), `MoveStartShowAnim` `0x486E40` (13 B), `MoveStartWalkAnim` `0x4888D2` (12 B).
 
@@ -16243,6 +16256,7 @@ bool Listed(const char* unit);
 #include "../generated/sites.h"
 #include "../log.h"
 #include "../patch.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 
 namespace {
@@ -16408,7 +16422,7 @@ void TakeBack(State& t, const char* mgr) {
 
 // The number of the tactic name Limber, -1 if no tactics file has it. The names are read again in each game.
 int LimberName() {
-  static const char* previous = nullptr;
+  static uhc::WorldRef previous;
   static int seen = -1, limber = -1;
   const auto* game = *reinterpret_cast<const char* const*>(kGame);
   const auto* world = game ? Field<const char*>(game, 0x13C) : nullptr;
@@ -16459,7 +16473,7 @@ bool Bends(const char* unit) {
 }
 
 void Tick(char* world, std::int32_t) {
-  static char* previous = nullptr;
+  static uhc::WorldRef previous;
   static int scan = -1;
   const int now = Field<std::int32_t>(world, 0x108);
   const bool fresh = previous != world || now < scan;
@@ -16722,7 +16736,7 @@ float Hold(Stand& s, char* unit, const Doing* doing) {
 
 Contract: [towTurn](../porting-to-another-dll.md#towturn).
 
-Besides the core helpers, it needs: [`worldtick.h`](helpers.md#world-tick).
+Besides the core helpers, it needs: [`worldref.h`](helpers.md#which-match-it-is), [`worldtick.h`](helpers.md#world-tick).
 
 Sites: `BStringFree` `0x4010CA` (31 B), `BStringFromWide` `0x401A12` (40 B), `TowTurnShowPart` `0x4264C3` (12 B), `UnitById` `0x44CC6D` (58 B), `TowTurnGroupWay` `0x480FC2` (32 B), `MoveStartShowAnim` `0x486E40` (13 B), `MoveStartWalkAnim` `0x4888D2` (12 B), `MoveStartResolveAnim` `0x49DCD4` (19 B), `TowTurnMemberPace` `0x4F9BCB` (12 B), `TowTurnPace` `0x4FA335` (10 B), `TowTurnWayLeft` `0x4FA8F8` (26 B), `TowTurnHold` `0x4FAAB5` (7 B), `TowTurnAheadPace` `0x6A9DC5` (12 B).
 
@@ -16762,6 +16776,7 @@ Sites: `BStringFree` `0x4010CA` (31 B), `BStringFromWide` `0x401A12` (40 B), `To
 #include "../log.h"
 #include "../memberstep.h"
 #include "../patch.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 #include "hitchbehind.h"
 #include "towbend.h"
@@ -17006,7 +17021,7 @@ void Follow(State& s, Team& team, char* unit, const char* mgr, int now) {
 }
 
 void Tick(char* world, std::int32_t) {
-  static const char* previous = nullptr;
+  static uhc::WorldRef previous;
   static int scan = -1;
   const int now = Field<int>(world, 0x108);
   if (previous != world || now < scan) {
@@ -17373,6 +17388,7 @@ bool Listed(const char* unit);
 #include "../generated/sites.h"
 #include "../log.h"
 #include "../patch.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 
 namespace {
@@ -17538,7 +17554,7 @@ void TakeBack(State& t, const char* mgr) {
 
 // The number of the tactic name Limber, -1 if no tactics file has it. The names are read again in each game.
 int LimberName() {
-  static const char* previous = nullptr;
+  static uhc::WorldRef previous;
   static int seen = -1, limber = -1;
   const auto* game = *reinterpret_cast<const char* const*>(kGame);
   const auto* world = game ? Field<const char*>(game, 0x13C) : nullptr;
@@ -17589,7 +17605,7 @@ bool Bends(const char* unit) {
 }
 
 void Tick(char* world, std::int32_t) {
-  static char* previous = nullptr;
+  static uhc::WorldRef previous;
   static int scan = -1;
   const int now = Field<std::int32_t>(world, 0x108);
   const bool fresh = previous != world || now < scan;
@@ -18081,7 +18097,7 @@ Outcome ApplyTransformChecks(const Config& config) {
         L"are");
   }
   Log(L"transformChecks: uiTransformSelectedUnit buttons grey out with the reason, and a transform respects the "
-      L"target's build limit%ls (multiplayer unverified)",
+      L"target's build limit%ls (every player needs the same line)",
       log ? L", refusals logged" : L"");
   return Outcome::kApplied;
 }
@@ -19443,7 +19459,7 @@ Outcome ApplyEditorAutosave(const Config& config) {
 
 Contract: [techGadgets](../porting-to-another-dll.md#techgadgets).
 
-Besides the core helpers, it needs: [`unittypes.h`](helpers.md#extra-abstract-unit-types), [`worldtick.h`](helpers.md#world-tick).
+Besides the core helpers, it needs: [`unittypes.h`](helpers.md#extra-abstract-unit-types), [`worldref.h`](helpers.md#which-match-it-is), [`worldtick.h`](helpers.md#world-tick).
 
 Sites: `UiFindAnywhere` `0x433A2C` (14 B), `TechByName` `0x600BE1` (16 B), `TechActive` `0x94AF27` (51 B).
 
@@ -19476,6 +19492,7 @@ Sites: `UiFindAnywhere` `0x433A2C` (14 B), `TechByName` `0x600BE1` (16 B), `Tech
 #include "../patch.h"
 #include "../uigadgets.h"
 #include "../unittypes.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 
 namespace {
@@ -19517,7 +19534,7 @@ int g_generation = 0;
 bool g_log = false;
 int g_logLines = 0;
 bool g_present = false;
-const char* g_world = nullptr;  // the world the rules' states belong to
+uhc::WorldRef g_world;  // the world the rules' states belong to
 std::int32_t g_player = -1;
 std::int32_t g_elapsed = kTickMs;
 
@@ -19720,7 +19737,7 @@ Outcome ApplyTechGadgets(const Config& config) {
 
 Contract: [incomeRates](../porting-to-another-dll.md#incomerates).
 
-Besides the core helpers, it needs: [`datarefs.h`](helpers.md#data-refs), [`unittypes.h`](helpers.md#extra-abstract-unit-types), [`worldtick.h`](helpers.md#world-tick).
+Besides the core helpers, it needs: [`datarefs.h`](helpers.md#data-refs), [`unittypes.h`](helpers.md#extra-abstract-unit-types), [`worldref.h`](helpers.md#which-match-it-is), [`worldtick.h`](helpers.md#world-tick).
 
 Sites: `BStringAssign` `0x443BB8` (15 B), `ResourceByName` `0x44709C` (16 B), `PlayerIsAllyOrSelf` `0x4707EC` (25 B), `PlayerAddResource` `0x49A98A` (16 B), `IncomeAutoGatherCall` `0x4C3796` (7 B), `IncomeTrickleCall` `0x4E0CF8` (6 B), `GatherTickAddResource` `0x4ED1E1` (18 B).
 
@@ -19757,6 +19774,7 @@ Sites: `BStringAssign` `0x443BB8` (15 B), `ResourceByName` `0x44709C` (16 B), `P
 #include "../log.h"
 #include "../patch.h"
 #include "../unittypes.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 
 extern "C" {
@@ -19808,7 +19826,7 @@ float g_amount[kBuckets][kPlayers][kResources] = {};
 int g_current = 0;
 std::int32_t g_currentMs = 0;
 int g_full = 0;
-const char* g_world = nullptr;
+uhc::WorldRef g_world;
 std::int32_t g_logMs = 0;
 
 int g_generation = 0;
@@ -20183,7 +20201,7 @@ void CountIncome(const char* player, std::int32_t resource, float amount);
 
 Contract: [selectFattened](../porting-to-another-dll.md#selectfattened).
 
-Besides the core helpers, it needs: [`datarefs.h`](helpers.md#data-refs), [`worldtick.h`](helpers.md#world-tick).
+Besides the core helpers, it needs: [`datarefs.h`](helpers.md#data-refs), [`worldref.h`](helpers.md#which-match-it-is), [`worldtick.h`](helpers.md#world-tick).
 
 Sites: `SelectionOfGame` `0x4051B6` (14 B), `UiFindAnywhere` `0x433A2C` (14 B), `BStringAssign` `0x443BB8` (15 B), `IsAbstractIndex` `0x44CAC4` (70 B), `PlayerById` `0x44CB21` (30 B), `UnitById` `0x44CC6D` (58 B), `InventoryIsFull` `0x4DC520` (61 B), `SelectionAdd` `0x79F534` (13 B), `FindAllOfTypeLoop` `0x7E7B63` (114 B), `SelectionClear` `0x9301D3` (10 B), `SelectionAddCapped` `0x930245` (29 B).
 
@@ -20224,6 +20242,7 @@ Sites: `SelectionOfGame` `0x4051B6` (14 B), `UiFindAnywhere` `0x433A2C` (14 B), 
 #include "../patch.h"
 #include "../syscalls.h"
 #include "../uigadgets.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 
 namespace {
@@ -20279,7 +20298,7 @@ std::vector<Slot> g_slots;
 bool g_log = false;
 int g_logLines = 0;
 bool g_present = false;
-const char* g_world = nullptr;  // the world g_count belongs to
+uhc::WorldRef g_world;  // the world g_count belongs to
 std::int32_t g_player = -1;
 std::int32_t g_count = -1;  // -1: not counted yet in this world
 std::int32_t g_elapsed = kTickMs;
@@ -20580,7 +20599,7 @@ Outcome ApplySelectFattened(const Config& config) {
                                     &sites::kInventoryIsFull, &sites::kBStringAssign, &sites::kUiFindAnywhere})) {
     return Outcome::kFailed;
   }
-  if (!InstallSyscallHooks("selectFattened")) {
+  if (!InstallUiSyscallHook("selectFattened")) {
     return Outcome::kFailed;
   }
   SyscallDef def;
@@ -21183,7 +21202,7 @@ END
 
 Contract: [cultureUI](../porting-to-another-dll.md#cultureui).
 
-Besides the core helpers, it needs: [`config.h`](helpers.md#cfg-reader), [`namelists.h`](helpers.md#name-lists), [`unittypes.h`](helpers.md#extra-abstract-unit-types), [`worldtick.h`](helpers.md#world-tick).
+Besides the core helpers, it needs: [`config.h`](helpers.md#cfg-reader), [`namelists.h`](helpers.md#name-lists), [`unittypes.h`](helpers.md#extra-abstract-unit-types), [`worldref.h`](helpers.md#which-match-it-is), [`worldtick.h`](helpers.md#world-tick).
 
 Sites: `SettingsByName` `0x402C76` (19 B), `OptionBoolGetter` `0x402CE9` (58 B), `TextureBindHead` `0x407D27` (14 B), `PlayerById` `0x44CB21` (30 B), `TextureByName` `0x58E3EB` (11 B), `TechByName` `0x600BE1` (16 B), `HudBuildHead` `0x76166A` (8 B), `PlayerTeam` `0x88396E` (43 B), `TriggerByName` `0x90DFB0` (43 B), `TechActive` `0x94AF27` (51 B).
 
@@ -21227,6 +21246,7 @@ Sites: `SettingsByName` `0x402C76` (19 B), `OptionBoolGetter` `0x402CE9` (58 B),
 #include "../namelists.h"
 #include "../patch.h"
 #include "../unittypes.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 #include "../xmllist.h"
 
@@ -21290,7 +21310,11 @@ std::wstring g_dataFile;
 int g_generation = 0;       // bumped by each data load: the stage techs are looked up again
 int g_techGeneration = -1;  // the generation the tech IDs belong to
 std::vector<std::int32_t> g_table;
-const char* g_hudWorld = nullptr;  // the world the last HUD build was for
+uhc::WorldRef g_hudWorld;  // the world the last HUD build was for
+// A multiplayer match builds its HUD for a first world, which runs one update at time 0, and then makes the world again
+// without another HUD: a world that comes while the HUD's own has hardly run is the same match.
+std::int32_t g_hudRan = 0;  // game time the HUD's world has run
+constexpr std::int32_t kHudWorldMadeAgainMs = 1000;
 std::int32_t g_elapsed = 0;
 int g_style = -1;  // what the table holds now: style index, level (-1: no table)
 int g_level = -1;
@@ -21671,9 +21695,19 @@ void Evaluate() {
 }
 
 void Tick(char* world, std::int32_t deltaMs) {
-  if (world == nullptr || world != g_hudWorld) {
-    return;  // the scenario editor's world, or a game whose HUD was not built yet
+  if (world == nullptr) {
+    return;
   }
+  if (world != g_hudWorld) {
+    const char* game = Game();
+    if (g_hudWorld == nullptr || g_hudRan >= kHudWorldMadeAgainMs || game == nullptr ||
+        world != Field<const char*>(game, 0x13C)) {
+      return;  // the scenario editor's world, or a game whose HUD was not built yet
+    }
+    g_hudWorld = world;
+    g_elapsed = kTickMs;  // looked at in this update: the bind hook has switched the table off
+  }
+  g_hudRan = std::min(g_hudRan + deltaMs, kHudWorldMadeAgainMs);
   g_elapsed += deltaMs;
   if (g_elapsed < kTickMs) {
     return;
@@ -21687,6 +21721,7 @@ void Tick(char* world, std::int32_t deltaMs) {
 extern "C" void __stdcall UhcCultureUiHudBuild() {
   const char* game = Game();
   g_hudWorld = game == nullptr ? nullptr : Field<const char*>(game, 0x13C);
+  g_hudRan = 0;
   g_elapsed = 0;
   g_style = -1;
   g_level = -1;
@@ -21821,6 +21856,8 @@ END
 
 Contract: [commandPages](../porting-to-another-dll.md#commandpages).
 
+Besides the core helpers, it needs: [`worldref.h`](helpers.md#which-match-it-is).
+
 Sites: `GadgetLookup` `0x40423C` (16 B), `UnitPanelsByHandle` `0x40439A` (12 B), `UiFindChild` `0x433812` (10 B), `BStringClear` `0x443910` (29 B), `BStringAppend` `0x443960` (16 B), `UiGadgetShowFlags` `0x447BBF` (20 B), `UiGadgetHideFlags` `0x447CFF` (10 B), `GadgetShow` `0x447F7B` (70 B), `GadgetSetRect` `0x4481BC` (46 B), `GadgetHide` `0x448F13` (57 B), `CurrentSelectionGroup` `0x453B28` (33 B), `PanelPeriod` `0x4545FD` (16 B), `PanelRefreshCall` `0x4614D9` (5 B), `PanelHideGrid` `0x46163F` (16 B), `PanelRefreshHead` `0x46188E` (12 B), `PanelGroupPage` `0x461DF6` (23 B), `NpButton` `0x462317` (13 B), `PanelNextEntry` `0x46268A` (23 B), `TextureByName` `0x58E3EB` (11 B), `UiEditBoxText` `0x5C2C54` (6 B), `UiFieldEditBox` `0x62BDD2` (9 B), `PanelAbilityCell` `0x696D04` (71 B), `PanelModesHead` `0x996A04` (6 B), `PanelModeCell` `0x996D0B` (7 B), `PanelModeNext` `0x996F67` (44 B), `UnitPanelsForced` `0x9BB269` (42 B).
 
 ### src/features/commandpages.cpp
@@ -21874,6 +21911,7 @@ Sites: `GadgetLookup` `0x40423C` (16 B), `UnitPanelsByHandle` `0x40439A` (12 B),
 #include "../patch.h"
 #include "../syscalls.h"
 #include "../uigadgets.h"
+#include "../worldref.h"
 
 extern "C" void UhcPagesModesHook();
 extern "C" void UhcPagesModeCellHook();
@@ -21956,7 +21994,7 @@ bool g_modesLost = false;
 std::int32_t g_abilitiesKnown = 0;
 std::vector<std::pair<std::int32_t, std::int32_t>> g_abilities;  // (cell, ability ID)
 
-const char* g_world = nullptr;
+uhc::WorldRef g_world;
 std::vector<std::int32_t> g_selected;
 std::int32_t g_page = 0;
 std::int32_t g_pages = 1;

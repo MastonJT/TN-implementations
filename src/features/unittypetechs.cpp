@@ -19,6 +19,7 @@
 #include "../log.h"
 #include "../techsubtypes.h"
 #include "../unittypes.h"
+#include "../worldref.h"
 
 namespace {
 
@@ -42,7 +43,7 @@ struct Count {
 };
 
 std::map<Key, Count> g_counts;  // by the player's copy
-const char* g_world = nullptr;
+uhc::WorldRef g_world;
 bool g_log = false;
 int g_logLines = 0;
 

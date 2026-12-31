@@ -46,6 +46,7 @@
 #include "../log.h"
 #include "../patch.h"
 #include "../unittypes.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 
 namespace {
@@ -216,7 +217,7 @@ struct Shot {
 std::map<std::int32_t, Shot> g_shots;  // by projectile unit ID
 std::int32_t g_resourceType = -1;
 IdList g_found = {nullptr, 0, 0};
-const char* g_tickWorld = nullptr;
+uhc::WorldRef g_tickWorld;
 std::uint32_t g_tickStep = 0;
 std::uint32_t g_tickTime = 0;
 
@@ -613,7 +614,7 @@ Outcome ApplyDirectionalAttack(const Config& config) {
     return Outcome::kFailed;
   }
   Log(L"directionalAttack: actions with <DirectionalAttack> or <DirectionalFiringRange> fly past their target and "
-      L"hit what they fly over%ls (multiplayer unverified)",
+      L"hit what they fly over%ls (every player needs the same line)",
       g_log ? L"; shots and hits logged" : L"");
   return Outcome::kApplied;
 }

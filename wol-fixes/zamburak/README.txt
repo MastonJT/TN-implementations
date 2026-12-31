@@ -212,7 +212,8 @@ TESTED (2026-11-26, a test copy of Wars of Liberty, single player, the DLL of 20
   every animation in both modes but the cheer in Limber, which did not come up; the reload seen frame by frame from two
   sides. By the game's clock, 5.92 to 5.99 s between shots and 3.97 s of reload.
 - Not tested: an attack order (right click) unlimbering it. The bed could not aim a real click; the tactics are the
-  stock pattern (GatlingCamel, falconet). Also not tested: multiplayer, and the AI with the pack.
+  stock pattern (GatlingCamel, falconet). Also not tested: the AI with the pack.
+- Played between two players on 2026-12-30, in step.
 
 Beside WoL's own uhc.dll (tested 2026-11-27)
 --------------------------------------------

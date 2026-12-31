@@ -24,6 +24,7 @@ PAGES = {
         "Cfg reader": ["src/config.h", "src/config.cpp"],
         "Results": ["src/features.h"],
         "Extra abstract unit types": ["src/unittypes.h", "src/unittypes.cpp", "src/hooks/unittype_hooks.asm"],
+        "Which match it is": ["src/worldref.h"],
         "World tick": ["src/worldtick.h", "src/worldtick.cpp", "src/hooks/worldtick_hooks.asm"],
         "Even pace": ["src/evenpace.h", "src/evenpace.cpp", "src/hooks/evenpace_hooks.asm"],
         "Action tags": ["src/actiontags.h", "src/actiontags.cpp", "src/hooks/actiontag_hooks.asm"],
@@ -293,7 +294,7 @@ PAGES = {
 HELPER_OF = {
     "generated/sites.h": "site-table", "site.h": "site-table", "patch.h": "patching", "log.h": "log",
     "config.h": "cfg-reader", "features.h": "results", "unittypes.h": "extra-abstract-unit-types",
-    "worldtick.h": "world-tick", "actiontags.h": "action-tags", "modifytypes.h": "modify-types", "techsubtypes.h": "tech-subtypes", "techdefcopy.h": "per-player-tech-definitions", "prototags.h": "proto-tags", "techtags.h": "tech-tags", "civtags.h": "civ-tags", "transformcalls.h": "transform-calls", "floatingtext.h": "floating-text",
+    "worldtick.h": "world-tick", "worldref.h": "which-match-it-is", "actiontags.h": "action-tags", "modifytypes.h": "modify-types", "techsubtypes.h": "tech-subtypes", "techdefcopy.h": "per-player-tech-definitions", "prototags.h": "proto-tags", "techtags.h": "tech-tags", "civtags.h": "civ-tags", "transformcalls.h": "transform-calls", "floatingtext.h": "floating-text",
     "deathobservers.h": "death-observers", "killobservers.h": "kill-observers", "ghostobservers.h": "placement-ghost-observers",
     "modifiers.h": "modifier-walk", "unitpanel.h": "unit-panel-row-the-minimized-interface", "datarefs.h": "data-refs", "unitinfo.h": "unit-info-for-the-panels",
     "namelists.h": "name-lists", "unitmodels.h": "models-on-a-unit",

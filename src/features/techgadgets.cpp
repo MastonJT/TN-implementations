@@ -24,6 +24,7 @@
 #include "../patch.h"
 #include "../uigadgets.h"
 #include "../unittypes.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 
 namespace {
@@ -65,7 +66,7 @@ int g_generation = 0;
 bool g_log = false;
 int g_logLines = 0;
 bool g_present = false;
-const char* g_world = nullptr;  // the world the rules' states belong to
+uhc::WorldRef g_world;  // the world the rules' states belong to
 std::int32_t g_player = -1;
 std::int32_t g_elapsed = kTickMs;
 

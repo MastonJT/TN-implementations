@@ -1,0 +1,315 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<animfile>
+  <component>western_coachman
+    <assetreference type="GrannyModel">
+      <file>homecity\WoL\western\western_coachman</file>
+    </assetreference>
+  </component>
+  <anim>Idle
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\western_coachman_drive</file>
+    </assetreference>
+    <component>western_coachman</component>
+  </anim>
+  <anim>Bored
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\western_coachman_drive</file>
+    </assetreference>
+    <component>western_coachman</component>
+  </anim>
+  <anim>Walk
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\western_coachman_whip</file>
+    </assetreference>
+    <component>western_coachman</component>
+  </anim>
+  <anim>Go1
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\western_coachman_whip</file>
+    </assetreference>
+    <component>western_coachman</component>
+  </anim>
+  <anim>Go2
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\western_coachman_whip</file>
+    </assetreference>
+    <component>western_coachman</component>
+  </anim>
+  <anim>Go3
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\western_coachman_whip</file>
+    </assetreference>
+    <component>western_coachman</component>
+  </anim>
+  <anim>Go4
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\western_coachman_whip</file>
+    </assetreference>
+    <component>western_coachman</component>
+  </anim>
+  <anim>Go5
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\western_coachman_whip</file>
+    </assetreference>
+    <component>western_coachman</component>
+  </anim>
+  <anim>Go6
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\western_coachman_whip</file>
+    </assetreference>
+    <component>western_coachman</component>
+  </anim>
+  <anim>Go7
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\western_coachman_whip</file>
+    </assetreference>
+    <component>western_coachman</component>
+  </anim>
+  <anim>Go8
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\western_coachman_whip</file>
+    </assetreference>
+    <component>western_coachman</component>
+  </anim>
+  <anim>Go9
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\western_coachman_whip</file>
+    </assetreference>
+    <component>western_coachman</component>
+  </anim>
+  <anim>Go10
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\western_coachman_whip</file>
+    </assetreference>
+    <component>western_coachman</component>
+  </anim>
+  <anim>Go11
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\western_coachman_whip</file>
+    </assetreference>
+    <component>western_coachman</component>
+  </anim>
+  <anim>Go12
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\western_coachman_whip</file>
+    </assetreference>
+    <component>western_coachman</component>
+  </anim>
+  <anim>Go13
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\western_coachman_whip</file>
+    </assetreference>
+    <component>western_coachman</component>
+  </anim>
+  <anim>Go14
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\western_coachman_whip</file>
+    </assetreference>
+    <component>western_coachman</component>
+  </anim>
+  <anim>Go15
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\western_coachman_whip</file>
+    </assetreference>
+    <component>western_coachman</component>
+  </anim>
+  <anim>Go16
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\western_coachman_whip</file>
+    </assetreference>
+    <component>western_coachman</component>
+  </anim>
+  <anim>Go17
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\western_coachman_whip</file>
+    </assetreference>
+    <component>western_coachman</component>
+  </anim>
+  <anim>Go18
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\western_coachman_whip</file>
+    </assetreference>
+    <component>western_coachman</component>
+  </anim>
+  <anim>Go19
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\western_coachman_whip</file>
+    </assetreference>
+    <component>western_coachman</component>
+  </anim>
+  <anim>Go20
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\western_coachman_whip</file>
+    </assetreference>
+    <component>western_coachman</component>
+  </anim>
+  <anim>Go21
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\western_coachman_whip</file>
+    </assetreference>
+    <component>western_coachman</component>
+  </anim>
+  <anim>Go22
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\western_coachman_whip</file>
+    </assetreference>
+    <component>western_coachman</component>
+  </anim>
+  <anim>Go23
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\western_coachman_whip</file>
+    </assetreference>
+    <component>western_coachman</component>
+  </anim>
+  <anim>Go24
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\western_coachman_whip</file>
+    </assetreference>
+    <component>western_coachman</component>
+  </anim>
+  <anim>Stand1
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\western_coachman_drive</file>
+    </assetreference>
+    <component>western_coachman</component>
+  </anim>
+  <anim>Stand2
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\western_coachman_drive</file>
+    </assetreference>
+    <component>western_coachman</component>
+  </anim>
+  <anim>Stand3
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\western_coachman_drive</file>
+    </assetreference>
+    <component>western_coachman</component>
+  </anim>
+  <anim>Stand4
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\western_coachman_drive</file>
+    </assetreference>
+    <component>western_coachman</component>
+  </anim>
+  <anim>Stand5
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\western_coachman_drive</file>
+    </assetreference>
+    <component>western_coachman</component>
+  </anim>
+  <anim>Stand6
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\western_coachman_drive</file>
+    </assetreference>
+    <component>western_coachman</component>
+  </anim>
+  <anim>Stand7
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\western_coachman_drive</file>
+    </assetreference>
+    <component>western_coachman</component>
+  </anim>
+  <anim>Stand8
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\western_coachman_drive</file>
+    </assetreference>
+    <component>western_coachman</component>
+  </anim>
+  <anim>Stand9
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\western_coachman_drive</file>
+    </assetreference>
+    <component>western_coachman</component>
+  </anim>
+  <anim>Stand10
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\western_coachman_drive</file>
+    </assetreference>
+    <component>western_coachman</component>
+  </anim>
+  <anim>Stand11
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\western_coachman_drive</file>
+    </assetreference>
+    <component>western_coachman</component>
+  </anim>
+  <anim>Stand12
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\western_coachman_drive</file>
+    </assetreference>
+    <component>western_coachman</component>
+  </anim>
+  <anim>Stand13
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\western_coachman_drive</file>
+    </assetreference>
+    <component>western_coachman</component>
+  </anim>
+  <anim>Stand14
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\western_coachman_drive</file>
+    </assetreference>
+    <component>western_coachman</component>
+  </anim>
+  <anim>Stand15
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\western_coachman_drive</file>
+    </assetreference>
+    <component>western_coachman</component>
+  </anim>
+  <anim>Stand16
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\western_coachman_drive</file>
+    </assetreference>
+    <component>western_coachman</component>
+  </anim>
+  <anim>Stand17
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\western_coachman_drive</file>
+    </assetreference>
+    <component>western_coachman</component>
+  </anim>
+  <anim>Stand18
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\western_coachman_drive</file>
+    </assetreference>
+    <component>western_coachman</component>
+  </anim>
+  <anim>Stand19
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\western_coachman_drive</file>
+    </assetreference>
+    <component>western_coachman</component>
+  </anim>
+  <anim>Stand20
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\western_coachman_drive</file>
+    </assetreference>
+    <component>western_coachman</component>
+  </anim>
+  <anim>Stand21
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\western_coachman_drive</file>
+    </assetreference>
+    <component>western_coachman</component>
+  </anim>
+  <anim>Stand22
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\western_coachman_drive</file>
+    </assetreference>
+    <component>western_coachman</component>
+  </anim>
+  <anim>Stand23
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\western_coachman_drive</file>
+    </assetreference>
+    <component>western_coachman</component>
+  </anim>
+  <anim>Stand24
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\western\western_coachman_drive</file>
+    </assetreference>
+    <component>western_coachman</component>
+  </anim>
+</animfile>

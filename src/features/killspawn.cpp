@@ -40,6 +40,7 @@
 #include "../techsubtypes.h"
 #include "../unittypes.h"
 #include "../worldtick.h"
+#include "../worldref.h"
 
 namespace {
 
@@ -195,7 +196,7 @@ struct Pending {
   float forward[3];
   float right[3];
   std::int32_t updates;  // world updates waited
-  const char* world;      // the world and its game time [world+108h] at the kill: a new or loaded game drops it
+  uhc::WorldRef world;    // the world and its game time [world+108h] at the kill: a new or loaded game drops it
   std::uint32_t time;
 };
 std::vector<Pending> g_pending;  // filled by the kills, emptied by the ticks after them
@@ -521,8 +522,9 @@ void OnKill(char* attacker, char* attackerPlayer, std::int32_t attackerProto, ch
     pending.forward[i] = Field<float>(victim, 0x20 + 4 * i);
     pending.right[i] = Field<float>(victim, 0x38 + 4 * i);
   }
-  pending.world = GameField(0x13C);
-  pending.time = pending.world == nullptr ? 0 : Field<std::uint32_t>(pending.world, 0x108);
+  const char* world = GameField(0x13C);
+  pending.world = world;
+  pending.time = world == nullptr ? 0 : Field<std::uint32_t>(world, 0x108);
   g_pending.push_back(pending);
   LogLine(L"killSpawn: unit %d (%hs) of player %d killed unit %d (%hs): chance %d %%, roll %d, pick %d of %d: %hs",
           killer, ProtoName(copy), pending.player, victimId, ProtoName(victimProto), percent, roll, pickRoll,
@@ -620,7 +622,7 @@ Outcome ApplyKillSpawn(const Config& config) {
   }
   Log(L"killSpawn: the civ tags killSpawn, killSpawnChance, killSpawnVictims and killSpawnKillers and the Data subtype "
       L"KillSpawnChance "
-      L"are on%ls (multiplayer unverified)",
+      L"are on%ls (every player needs the same line)",
       g_log ? L", every kill and animal logged" : L"");
   return Outcome::kApplied;
 }

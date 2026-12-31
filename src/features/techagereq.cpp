@@ -280,7 +280,7 @@ Outcome ApplyTechAgeRequirement(const Config& config) {
     return Outcome::kFailed;
   }
   Log(L"%hs: the Data subtype AgeRequirement (and AllowedAge) on a Tech target changes that tech's age for the "
-      L"player it reaches%ls (multiplayer unverified)",
+      L"player it reaches%ls (every player needs the same line)",
       key, g_log ? L", every change logged" : L"");
   return Outcome::kApplied;
 }

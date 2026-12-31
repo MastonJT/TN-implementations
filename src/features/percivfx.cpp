@@ -289,7 +289,7 @@ Outcome ApplyPerCivEffects(const Config& config) {
   g_counts = VerifyAll("perCivEffects (unit counts)", {&sites::kPerCivPopSum, &sites::kPerCivBuildLimit}) &&
              WriteJmp(sites::kPerCivPopSum.va, reinterpret_cast<const void*>(&UhcPerCivPopHook), 7) &&
              WriteJmp(sites::kPerCivBuildLimit.va, reinterpret_cast<const void*>(&UhcPerCivLimitHook), 7);
-  Log(L"perCivEffects: the Effect attribute onlyciv is on (multiplayer unverified); rollover lines %ls; unit counts "
+  Log(L"perCivEffects: the Effect attribute onlyciv is on (every player needs the same line); rollover lines %ls; unit counts "
       L"%ls",
       !g_lines ? L"NOT filtered (every civ's lines show)"
                : homeCity ? L"by the rollover's civ (a home city's, else the local player's)"

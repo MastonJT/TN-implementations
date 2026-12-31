@@ -33,6 +33,7 @@
 #include "../patch.h"
 #include "../prototags.h"
 #include "../unittypes.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 
 extern "C" {
@@ -105,7 +106,7 @@ struct Link {
 std::unordered_map<std::int32_t, ProtoLink> g_protos;  // by proto ID; the load fills it
 std::set<ActionKey> g_gatherActions;                   // AutoGather actions with the tag
 std::map<std::int32_t, Link> g_links;                  // by the building's unit ID
-const char* g_world = nullptr;
+uhc::WorldRef g_world;
 std::uint32_t g_lastTime = 0;
 std::uint32_t g_nextMirror = 0;
 IdList g_found = {};
@@ -418,7 +419,7 @@ Outcome ApplyLinkedResource(const Config& config) {
     return Outcome::kFailed;
   }
   Log(L"linkedResource: the proto tags LinkedResourceType and LinkedResourceRange and the action tag GatherLinkedResource "
-      L"are on (multiplayer unverified)");
+      L"are on (every player needs the same line)");
   return Outcome::kApplied;
 }
 

@@ -113,7 +113,7 @@ Outcome ApplyHomeCityTechsInUnits(const Config& config) {
       !WriteJmp(sites::kResearchGatherFlagTest.va, reinterpret_cast<const void*>(&UhcHcTechGatherHook), 9)) {
     return Outcome::kFailed;
   }
-  Log(L"homeCityTechsInUnits: HomeCity techs listed in a proto are researched there%ls%ls (multiplayer unverified)",
+  Log(L"homeCityTechsInUnits: HomeCity techs listed in a proto are researched there%ls%ls (every player needs the same line)",
       g_uhcHcGatherCheck != 0 ? L"; they wait for a land gather point" : L"", g_log ? L"; logged" : L"");
   return Outcome::kApplied;
 }

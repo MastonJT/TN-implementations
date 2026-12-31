@@ -204,7 +204,7 @@ Tested (2026-11-23, test copy of Wars of Liberty 1.0.15c, single player)
   check_anim.py: 0 failures. In game (a test copy, single player): every animation in Bombard, killed lying, walking and
   in the middle of a turn, a turn ordered as it stops and a move ordered in the middle of a turn, seen frame by frame.
   Known: the game moves it from the moment of the order, so it slides a little in the 0.6 s it takes to rise.
-- Not seen in game: multiplayer.
+- Played between two players on 2026-12-30, in step.
 - Fixed on 2026-11-23 after the first films: the camel's left legs were drawn lifted (the stock clips' leg
   mirrors were copied in the clips' own axes); on death the gun stayed in the air, then turned on itself
   while the corpse faded out. The dead unit is now a model of its own, the camel with the gun built into

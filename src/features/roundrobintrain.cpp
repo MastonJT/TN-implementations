@@ -59,6 +59,7 @@
 #include "../patch.h"
 #include "../savedmarkers.h"
 #include "../trainqueue.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 
 extern "C" {
@@ -408,7 +409,7 @@ struct ActionInfo {
 
 PlayerState g_players[kPlayers];
 std::map<char*, ActionInfo> g_actions;
-const char* g_world = nullptr;
+uhc::WorldRef g_world;
 std::uint32_t g_lastTime = 0;
 std::uint32_t g_lastStep = 0;
 bool g_dirty = false;

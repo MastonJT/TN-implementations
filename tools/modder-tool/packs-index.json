@@ -2,7 +2,7 @@
  "contract": 1,
  "catalog": {
   "path": "tools/modder-tool/modder_tool/catalog.json",
-  "sha256": "891dceb0b6a9bf66c572b5ec04365d090565cc17fe11de8040577ac2eedff996"
+  "sha256": "3baab0da092a19750ed53b4dcdffe400fde254fe21102e56cb16757a6c88a099"
  },
  "packs": {
   "_common": {
@@ -23,7 +23,7 @@
   },
   "auto-scout": {
    "path": "wol-fixes/auto-scout/pack.json",
-   "sha256": "bc04ea03016d78f51b720a422e4290a5882b5a78f1343aadba1b507c2c7c2cf0"
+   "sha256": "ad76c4643d614f46b2515a403f48e0827e38a5bf6021e871aa6bba44d64e0f58"
   },
   "boomerang": {
    "path": "wol-fixes/boomerang/pack.json",
@@ -43,7 +43,7 @@
   },
   "carreta-blindada": {
    "path": "wol-fixes/carreta-blindada/pack.json",
-   "sha256": "08207f3fcb68e2dfacbad6ee79ec1bf60b79a0af62846e51cf3b8db08c0aae07"
+   "sha256": "00ff90fef29298306c1a714fa0d4a198fd43a326eb2af08f3a907079550c81ad"
   },
   "changelog-box": {
    "path": "wol-fixes/changelog-box/pack.json",
@@ -55,7 +55,7 @@
   },
   "control-groups": {
    "path": "wol-fixes/control-groups/pack.json",
-   "sha256": "6f777a10718c75dd9fa9e0b3ae3a65655f44f4c4a95b6c486a08de3941854363"
+   "sha256": "6d0b6cbaaecd5bbac9b089e289325ba9d9a77f7f27d934dc1978bcd3a13dbd7d"
   },
   "cuban-tents": {
    "path": "wol-fixes/cuban-tents/pack.json",
@@ -71,7 +71,7 @@
   },
   "dismount": {
    "path": "wol-fixes/dismount/pack.json",
-   "sha256": "240b39cd9828e2dcc4f2d1dc1b03531196b58ce53aa629ad13d07b1411d3815c"
+   "sha256": "45008b2ee6f4f0f3d4dca7329d0f1f4358fb17ce44cb2c35617e939f3ea63ca8"
   },
   "editor": {
    "path": "wol-fixes/editor/pack.json",
@@ -79,7 +79,7 @@
   },
   "faith": {
    "path": "wol-fixes/faith/pack.json",
-   "sha256": "275812acfd59f4b2224ac6f49d21808f00d4264dbd210d168fadcda5f1371099"
+   "sha256": "3df0bc5923307842f244399f0e9c0be5551c1d605d88de5261ddcae27ab0e2dd"
   },
   "faith-panel": {
    "path": "wol-fixes/faith-panel/pack.json",
@@ -87,7 +87,7 @@
   },
   "filled-decals": {
    "path": "wol-fixes/filled-decals/pack.json",
-   "sha256": "a75b12ac4ebe20af609e147af636cae2da96bc3e7d8da4e3203afba58b05440c"
+   "sha256": "4237e529d8f3940ef7f891fcdd20ef62f5162ae194bb496e609eec02c8ed911b"
   },
   "fonts": {
    "path": "wol-fixes/fonts/pack.json",
@@ -95,7 +95,7 @@
   },
   "gatling-camel": {
    "path": "wol-fixes/gatling-camel/pack.json",
-   "sha256": "6bcee9eeb94318a166f8c04afef6e9f7de7ca4249674cf97abe2c3a29e72cb32"
+   "sha256": "d83864082455fe46196d2bef125aa0e8318e2a08d0be1fd24cb5fce3549748aa"
   },
   "guerrilla": {
    "path": "wol-fixes/guerrilla/pack.json",
@@ -107,7 +107,7 @@
   },
   "homecity-models": {
    "path": "wol-fixes/homecity-models/pack.json",
-   "sha256": "49e08458616581757a5f448ff0793666beeefc5399d075d3702bf10218515637"
+   "sha256": "79acd183f06e0e254bc56fbd93f3105fc9fd1fc8f16196375f6e07b95a8a093a"
   },
   "homecity-rename": {
    "path": "wol-fixes/homecity-rename/pack.json",
@@ -123,11 +123,11 @@
   },
   "lobby-decks": {
    "path": "wol-fixes/lobby-decks/pack.json",
-   "sha256": "98395abd9f98491529b4b9a9c6657cf1419e86f28172ec6704b91d4921b019ca"
+   "sha256": "4cf41e029833e5f30dbf9aa89d56f0d63ee83a8f4c3080e0d270b80009f07f88"
   },
   "madrid-homecity": {
    "path": "wol-fixes/madrid-homecity/pack.json",
-   "sha256": "1e8ba0abb314f843acf412b421fc606b843690c5af086a79455cd71c731407c9"
+   "sha256": "bec1176f0ff66c6faa80c1905bd9be31c160932b0c85bbc9b048fd50db9a3cb7"
   },
   "map-descriptions": {
    "path": "wol-fixes/map-descriptions/pack.json",
@@ -143,11 +143,11 @@
   },
   "mapuche": {
    "path": "wol-fixes/mapuche/pack.json",
-   "sha256": "49cfa194f24e5a39e0788ec18901c43ac756421663c5e927fd324c0d05a5f354"
+   "sha256": "085679b8888c0a12e27d86ae9e9fe584d6d8d7ef8776eb0505eae77f496d6038"
   },
   "me-herdables": {
    "path": "wol-fixes/me-herdables/pack.json",
-   "sha256": "84914a185faf408ca5608305a372d1ea3764ad4484ab78dd31528110f2b2d67a"
+   "sha256": "f870dbf387f19e9d9d22ae21b72048966d27a1ccded274f8afbc731be020d635"
   },
   "min-ui": {
    "path": "wol-fixes/min-ui/pack.json",
@@ -171,11 +171,11 @@
   },
   "plasencia-cannon": {
    "path": "wol-fixes/plasencia-cannon/pack.json",
-   "sha256": "94e53282c1078f360815a76a490cce6d0a07fce30bbd3a3e6fc0ee462a4b18e4"
+   "sha256": "ae130563b0bf4c8a6fad6e1f24dd42729d60558a81bf7ae4e8c053b5fa33fb96"
   },
   "politician-ui": {
    "path": "wol-fixes/politician-ui/pack.json",
-   "sha256": "de31211c999c9f0072976851fc544de37a187c4b41f1b6d1a00358d6e4e4359c"
+   "sha256": "3b25832929ee0d8127d777676cdd8d6d8b50394ec02cfa6998d641948ffbe829"
   },
   "redbeach-terrain": {
    "path": "wol-fixes/redbeach-terrain/pack.json",
@@ -183,15 +183,15 @@
   },
   "research-on-the-move": {
    "path": "wol-fixes/research-on-the-move/pack.json",
-   "sha256": "36642edc87788904076dfdd34973f3224f81fcc954d65646745a35caddd45704"
+   "sha256": "678fc2c52d65c96d53faaa0889fdaeeaccc65d8954511a5b483a672ff019959d"
   },
   "select-fattened": {
    "path": "wol-fixes/select-fattened/pack.json",
-   "sha256": "197adffaee6448e3ea1b17a3c2a1e5827c06332f9aa46a1b704ddd3b298bc97a"
+   "sha256": "5a31352075bf492be2dd7a0b3c4b76b9163706fc1cdbd0e04a48d8ab56dcfdc2"
   },
   "shoulder-rockets": {
    "path": "wol-fixes/shoulder-rockets/pack.json",
-   "sha256": "4659f89e818c1e4a2dd1e9a2121317d88380428c93b135e6bd899e0ff844073e"
+   "sha256": "5331afe88473feafa7fa84e6699500a4c0b4402c29e95e08358b14f9266984fa"
   },
   "slinger-anims": {
    "path": "wol-fixes/slinger-anims/pack.json",
@@ -199,7 +199,7 @@
   },
   "special-transforms": {
    "path": "wol-fixes/special-transforms/pack.json",
-   "sha256": "dab2b1a75af2e0bda62ac8953e2a38455ad3fdaf3986546aaea252c8eec5dc4f"
+   "sha256": "c0820ca38e2094f35553590da5a8539eae61e1b97b9a6b41d373a437a9b956a9"
   },
   "trigger-names": {
    "path": "wol-fixes/trigger-names/pack.json",
@@ -207,7 +207,7 @@
   },
   "zamburak": {
    "path": "wol-fixes/zamburak/pack.json",
-   "sha256": "bf21c88e587ca04dba7d3ff536f2cc37296160eee32174f22dec6a1867c96e31"
+   "sha256": "aee80794fb22692d0cbea6e0dc884def62b7887caeacc0ffa14deaa7fd6977de"
   }
  }
 }

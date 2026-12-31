@@ -100,7 +100,7 @@ Outcome ApplyStealthTargeting(const Config& config) {
     return Outcome::kFailed;
   }
   Log(L"stealthTargeting: stealthed units, large ones too, are hidden from enemies and no target for a player that "
-      L"does not see them (multiplayer unverified)");
+      L"does not see them (every player needs the same line)");
   return Outcome::kApplied;
 }
 

@@ -80,6 +80,7 @@
 #include "../unitmodels.h"
 #include "../unitpanel.h"
 #include "../unittypes.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 #include "../xmllist.h"
 
@@ -205,7 +206,7 @@ bool g_log = false;
 bool g_text = true;  // notext: no floating text at a new rank; the mark and the panel row stay
 bool g_anyTechRows = false;  // some row names a tech: the tech tick has work
 std::map<std::pair<std::int32_t, std::int32_t>, bool> g_techSeen;  // (player, tech ID): active at the last look
-const char* g_techWorld = nullptr;
+uhc::WorldRef g_techWorld;
 std::uint32_t g_nextTechLook = 0;
 int g_logLines = 0;
 
@@ -216,7 +217,7 @@ std::map<std::int32_t, std::int32_t> g_marked;  // by unit ID: the rank it shows
 std::vector<std::int32_t> g_pending;            // unit IDs whose mark may have changed
 bool g_noArt = false;
 bool g_scan = true;
-const char* g_world = nullptr;
+uhc::WorldRef g_world;
 std::uint32_t g_lastTime = 0;
 std::uint32_t g_nextMark = 0;
 

@@ -99,7 +99,7 @@
   <attachment>spanish_churches
     <component>spanish_churches
       <assetreference type="GrannyModel">
-        <file>homecity\spanish\spanish_churches</file>
+        <file>homecity\WoL\Spanish\madrid_churches</file>
       </assetreference>
     </component>
     <anim>Idle
@@ -109,7 +109,7 @@
   <attachment>spanish_colony_house_01
     <component>spanish_colony_house_01
       <assetreference type="GrannyModel">
-        <file>homecity\spanish\spanish_colony_house_01</file>
+        <file>homecity\WoL\Spanish\madrid_colony_houses</file>
       </assetreference>
     </component>
     <anim>Idle

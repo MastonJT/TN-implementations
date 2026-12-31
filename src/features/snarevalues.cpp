@@ -206,7 +206,7 @@ Outcome ApplySnareValues(const Config& config) {
       (strongest && !WriteCall(sites::kSnareStatsSumCall.va, reinterpret_cast<const void*>(&StrongestSnare)))) {
     return Outcome::kFailed;
   }
-  Log(L"snareValues: <SnareFactor>, <SnareDuration> and their Data subtypes are on%ls (multiplayer unverified)",
+  Log(L"snareValues: <SnareFactor>, <SnareDuration> and their Data subtypes are on%ls (every player needs the same line)",
       strongest ? L", and the strongest snare counts" : L"");
   return Outcome::kApplied;
 }

@@ -183,7 +183,7 @@ Outcome ApplyResendableCards(const Config& config) {
     return Outcome::kFailed;
   }
   Log(L"resendableCards: a card with <resendeveryage>1</resendeveryage> gets its sends back (its maxcount) each time "
-      L"its player reaches a new age%ls (multiplayer unverified)",
+      L"its player reaches a new age%ls (every player needs the same line)",
       log ? L"; each card read and each reset is logged" : L"");
   return Outcome::kApplied;
 }

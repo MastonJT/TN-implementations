@@ -43,6 +43,7 @@
 #include "../techtags.h"
 #include "../unitpanel.h"
 #include "../unittypes.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 
 extern "C" std::int32_t g_uhcPopScale;  // features/limits.cpp: decimalPopulation's K, 1 without it
@@ -99,7 +100,7 @@ struct Room {
 };
 std::map<std::pair<std::int32_t, std::int32_t>, Room> g_rooms;  // (unit ID, tech ID): the markers in the world
 
-const char* g_world = nullptr;
+uhc::WorldRef g_world;
 std::uint32_t g_lastTime = 0;
 std::uint32_t g_lastStep = 0;
 

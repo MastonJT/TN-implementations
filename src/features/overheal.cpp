@@ -714,7 +714,7 @@ Outcome ApplyOverhealHitpointBars(const Config& config) {
     Log(L"overhealHitpointBars: no Data subtype MaxHPOnly; the bars work as before");
   }
   Log(L"overhealHitpointBars: HP bars and HP texts of units of unittype %hs take InitialHitpoints as 100 %%%ls%ls%ls "
-      L"(display only); their Hitpoints techs apply to InitialHitpoints (multiplayer unverified)",
+      L"(display only); their Hitpoints techs apply to InitialHitpoints (every player needs this key)",
       names.c_str(), segmentText, statText, log ? L", the first unit of each proto logged" : L"");
   g_unitInfoOn = true;
   return Outcome::kApplied;

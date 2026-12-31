@@ -55,6 +55,7 @@
 #include "../techsubtypes.h"
 #include "../transformcalls.h"
 #include "../unittypes.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 
 namespace {
@@ -157,7 +158,7 @@ struct State {
 };
 std::map<std::int32_t, State> g_active;  // by building ID, in ID order: the same walk on every machine
 
-const char* g_world = nullptr;
+uhc::WorldRef g_world;
 std::uint32_t g_lastTime = 0;
 std::uint32_t g_lastStep = 0;
 bool g_rescan = false;  // a tech changed some tags: look again for buildings with units inside
@@ -981,7 +982,7 @@ bool GarrisonConvertProgress(const char* building, float* fraction, std::int32_t
     return false;
   }
   std::int32_t count = 0;
-  const char* head = Head(g_world, building, *tags, &count);
+  const char* head = Head(MainWorld(), building, *tags, &count);
   if (head == nullptr) {
     return false;
   }
@@ -1015,7 +1016,7 @@ bool __stdcall PieSource(const char* unit, float* fraction, std::uint32_t*) {
   if (tags == nullptr) {
     return false;
   }
-  const char* head = Head(g_world, unit, *tags, nullptr);
+  const char* head = Head(MainWorld(), unit, *tags, nullptr);
   if (head == nullptr) {
     return false;
   }

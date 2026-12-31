@@ -69,9 +69,9 @@ class Watch:
     """The text on the film, and the record of what each picture shows."""
 
     def __init__(self, reader, ids):
-        self.r, self.ids, self.rows, self.bottom, self.perf, self.left = reader, ids, [], [], None, None
+        self.r, self.ids, self.rows, self.at, self.bottom, self.perf, self.left = reader, ids, [], [], [], None, None
 
-    def text(self, _now):
+    def text(self, real):
         p, r = self.r.p, self.r
         now = (T.game_time(p) or 0) / 1000
         units = {p.u32(u + 0x10): u for u in D.units(p)}
@@ -89,6 +89,7 @@ class Watch:
         self.left = sum(1 for u in units.values() if D.unit_player(p, u) == 2 and p.f32(u + 0x64) > 0
                         and D.proto_name(p, p.u32(u + 0x5C)) == self.foe)
         self.rows.append((now, row, self.left))
+        self.at.append(real)
         return [f"{now:.1f} s, {self.left} enemies", *lines]
 
 
@@ -217,23 +218,27 @@ def sweep(bed, proto, out=None, foe="Halberdier", friend="Skirmisher"):
     orders.start()
     film = out / "states.mp4"
     try:
-        T.record(film, END, FPS, until=lambda: clock() >= END, overlay=watch, crop=(960, 640, *T.CROP_CENTRE), background=T.bed_has_background())
+        # On a busy PC the game's clock runs slower than the real one: twice the time, or the deaths of the end are cut off.
+        T.record(film, 2 * END, FPS, until=lambda: clock() >= END, overlay=watch, crop=(960, 640, *T.CROP_CENTRE), background=T.bed_has_background())
     finally:
         stop.set()
     orders.join(30)
-    return report(proto, out, film, watch.rows)
+    return report(proto, out, film, watch.rows, watch.at)
 
 
-def report(proto, out, film, rows):
+def report(proto, out, film, rows, at):
     seen = spans(rows)
+    # a picture that takes long to capture is repeated in the film: a row's frame goes by its time, not by its number
+    frame = [round((t - at[0]) * FPS) for t in at]
     (out / "states.json").write_text(json.dumps(rows), encoding="utf-8")
     print(f"states: {len(rows)} pictures, {rows[0][0]:.1f} to {rows[-1][0]:.1f} s")
     pool, jobs = concurrent.futures.ThreadPoolExecutor(4), []
     for (mode, name), found in sorted(seen.items(), key=lambda kv: kv[1][0][1]):
         # the longest showing, up to 5 s of it, with half a second before and after
-        k, a, b = max(found, key=lambda f: (min(f[2] - f[1], 5 * FPS), -f[1]))
+        k, a, b = max(found, key=lambda f: (min(frame[f[2]] - frame[f[1]], 5 * FPS), -f[1]))
         path = out / f"{mode}-{re.sub(r'[^A-Za-z0-9_]+', '_', name)}.jpg"
-        jobs.append(pool.submit(sheet, film, path, max(0, a - FPS // 2), min(len(rows) - 1, min(b, a + 5 * FPS) + FPS // 2)))
+        jobs.append(pool.submit(sheet, film, path, max(0, frame[a] - FPS // 2),
+                                min(frame[-1], min(frame[b], frame[a] + 5 * FPS) + FPS // 2)))
         # a hung model that shows another animation for more than half a second did not follow
         apart = {}
         for i in range(a, b + 1):

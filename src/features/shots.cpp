@@ -523,7 +523,7 @@ Outcome ApplyNumberOfShots(const Config& config) {
   }
   g_combat = true;  // before the data loads, which runs after every key is applied
   Log(L"numberOfShots: attacks read <NumberOfShots>, <ShotInterval> (default %.2f s) and <BurstPose> (default hold: "
-      L"the firing pose between a burst's shots)%ls%ls (multiplayer unverified)",
+      L"the firing pose between a burst's shots)%ls%ls (every player needs the same line)",
       kDefaultIntervalMs / 1000.0,
       g_projectiles ? L", and <NumberProjectiles> projectiles per shot" : L"",
       g_log ? L"; tags and the first shots logged" : L"");

@@ -113,7 +113,7 @@ Tested (2026-12-21, single player, minimized interface)
   move, 115.3 and 116.1 (119.2 and 118.3). 12 carts fighting: about 0.03 ms more a frame.
 - The final pack with its eight keys beside WoL's own uhc.dll, with our dinput8.dll, in a short skirmish against an AI: all applied,
   the carts turned and fought, no script error.
-- Not seen in game: multiplayer.
+- Played between two players on 2026-12-30, in step.
 
 ESPAÑOL
 -------

@@ -62,7 +62,7 @@
  ],
  "hashes": {
   "apply_fix.py": "02c467cb72d13e9d5dadb96ca8b0f42e1d6426d7f2c4dcf2673ea3ccbf994a73",
-  "README.txt": "4def6baa1a388d803f24032b04c1ff844bb1f38549fd7ff433dadb43b7aba096",
+  "README.txt": "154143ae38960d7e4d9057dc407aef1c122eb2460a7c6f2cd792822a4377b5d6",
   "files/art/WoL/units/cavalry_ranged/gatling_camel/flash_gun_0_flame.particle": "80c319090c2cfe95ead5c8d1c7ad71e6b27373cebe4437dad56429634eebb41b",
   "files/art/WoL/units/cavalry_ranged/gatling_camel/flash_gun_0_glow.particle": "dae92b86a21eae516ed75a81333091b6eb6784bcd85860ccd8d297c3649e6a56",
   "files/art/WoL/units/cavalry_ranged/gatling_camel/flash_gun_0_smoke.particle": "e2b16d895e06e8055283abd1f91fddcecf712e6a09d9456389dad0ea71b94cee",
@@ -199,7 +199,7 @@
   "files/data/tactics/GatlingCamelDeployed.tactics": "54d772d55b4c66c7cf6262ab69aefcf1510dff27712d2c15026b3550cfbccef6",
   "files/data/tactics/GatlingCamelSaddle.tactics": "efe2deaff34208a9bf9443d6a3f8f82bddcba3f5494aa0c051271c2c8ed86cb5"
  },
- "size": 9796508,
+ "size": 9796528,
  "edits": [
   "data/protoy.xml",
   "data/stringtabley.xml"

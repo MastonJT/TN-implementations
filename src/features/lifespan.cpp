@@ -22,6 +22,7 @@
 #include "../patch.h"
 #include "../unitpanel.h"
 #include "../unittypes.h"
+#include "../worldref.h"
 
 extern "C" {
 std::int32_t g_uhcLifespanType = -1;      // marker unittype ID, set on each database load
@@ -99,7 +100,7 @@ bool Dying(const char* unit) {
 // again, so each hold and each start is one line.
 std::set<std::int32_t> g_held;
 std::set<std::int32_t> g_fadeHeld;
-const char* g_logWorld = nullptr;
+uhc::WorldRef g_logWorld;
 std::uint32_t g_logStep = 0;
 
 void Forget() {
@@ -225,7 +226,7 @@ Outcome ApplyLifespanAfterConstruction(const Config& config) {
     Log(L"lifespanAfterConstruction: no countdown in the unit panel");
   }
   Log(L"lifespanAfterConstruction: units of unittype %hs keep their Lifespan and its fade-out until their "
-      L"construction is finished%ls (multiplayer unverified)",
+      L"construction is finished%ls (every player needs the same line)",
       typeName.c_str(), log ? L", every hold and start logged" : L"");
   return Outcome::kApplied;
 }

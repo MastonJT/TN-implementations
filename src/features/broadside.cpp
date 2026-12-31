@@ -268,12 +268,12 @@ Outcome ApplyBroadsideMuzzleLimit(const Config& config) {
   if (typeName.empty()) {
     Log(L"broadsideMuzzleLimit: every ship uses up to %d muzzles per side in a broadside (stock 6; "
         L"SingleUsePlayer attacks keep 1), and <NumberProjectiles> fires that many per side over its muzzles%ls "
-        L"(multiplayer unverified)",
+        L"(every player needs the same line)",
         limit, log ? L", every set-up logged" : L"");
   } else {
     Log(L"broadsideMuzzleLimit: ships of unittype %hs use up to %d muzzles per side in a broadside (stock 6; "
         L"SingleUsePlayer attacks keep 1), and <NumberProjectiles> fires that many per side over its muzzles%ls "
-        L"(multiplayer unverified)",
+        L"(every player needs the same line)",
         typeName.c_str(), limit, log ? L", every set-up logged" : L"");
   }
   return Outcome::kApplied;

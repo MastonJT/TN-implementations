@@ -38,6 +38,7 @@
 #include "../modechange.h"
 #include "../patch.h"
 #include "../worldtick.h"
+#include "../worldref.h"
 #include "towbend.h"
 
 namespace {
@@ -58,7 +59,7 @@ struct Transform {
 
 std::vector<Gun> g_guns;
 struct Turned {
-  const char* world;
+  uhc::WorldRef world;
   std::int32_t at;       // game time
   float ahead[3];        // the way it will look
   bool there = false;    // and it does

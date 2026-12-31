@@ -57,6 +57,7 @@
 #include "../transformcalls.h"
 #include "../unitinfo.h"
 #include "../unittypes.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 
 extern "C" float UhcOverhealReferenceOf(const char* unit);  // overheal_hooks.asm, cdecl
@@ -212,7 +213,7 @@ std::set<std::int32_t> g_mourners;      // unit IDs with an on="allyDeath" abili
 // times: the end is looked for then, not at every step.
 std::map<std::int32_t, std::uint32_t> g_spread;
 std::uint32_t g_spreadNext = 0xFFFFFFFF;
-const char* g_world = nullptr;
+uhc::WorldRef g_world;
 std::uint32_t g_lastTime = 0;
 std::uint32_t g_lastStep = 0;
 std::uint32_t g_nextSlice = 0;
@@ -1162,7 +1163,7 @@ Outcome ApplyPassiveAbilities(const Config& config) {
   }
   g_applied = true;
   Log(L"passiveAbilities: units have the abilities of their <PassiveAbility> tags (Data subtype PassiveAbility; "
-      L"multiplayer unverified)");
+      L"every player needs the same line)");
   return Outcome::kApplied;
 }
 

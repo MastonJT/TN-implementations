@@ -601,6 +601,16 @@ bool TurretOfTactic(const char* tactic, Turret* out) {
   return false;
 }
 
+// The tactic the unit is in: the simulation's, whatever its screen shows.
+const char* CurrentTacticOf(const char* unit) {
+  const char* manager = Field<const char*>(unit, 0x58);
+  const char* tactics = Field<const char*>(Field<const char*>(unit, 0x5C), 0x44);
+  const std::int32_t index = manager == nullptr ? -1 : Field<std::int32_t>(manager, 0xA8);
+  return tactics == nullptr || index < 0 || index >= Field<std::int32_t>(tactics, 0x14)
+             ? nullptr
+             : Field<const char* const*>(tactics, 0x10)[index];
+}
+
 // The attack unit action `ua` is one with a turret.
 bool TurretAction(const char* ua, Turret* out) {
   if (!TurretOfTactics(Field<const char*>(ua, 0x04), out)) {
@@ -835,7 +845,8 @@ struct Walk {
   float dist = 0.0f;            // the way gone since its step began (model units)
   float shown = 0.0f;           // the heading the model shows while deployed (degrees)
   bool shownSet = false;
-  bool deployed = false;        // the body last sampled one of the walk's clips
+  bool deployed = false;        // it is in a tactic with the turret: from the simulation, never from the clip shown, since
+                                // `shown` is where a turn before deploying starts, and a unit off one player's screen shows none
   bool logged = false;          // for the log: this walk's start told
   bool down = false;            // it stopped while it stepped: it settles from that point of its step (DOWN)
   bool over = false;            // it began to walk during a shown turn: the walk shows, not the turn
@@ -1829,9 +1840,6 @@ void AfterSample(void* instance, int first, int count, void* pose) {
         auto w = g_walks.find(sh.unitId);
         float clock = 0.0f;
         const char* clip = PlayingClip(instance, &clock);
-        if (w != g_walks.end()) {
-          w->second.deployed = IsWalkClip(a, clip);
-        }
         if (walks(clip)) {
           if (carry != nullptr) {
             PoseCarry(pose, first, end, a, m, Role::kBody, *carry, m.walkBody, share);
@@ -2057,7 +2065,8 @@ void TickCourses(char* world, std::int32_t now) {
   }
 }
 
-// The deployed walk's state of each unit of a type with a WALK section, from its position (display only).
+// The deployed walk's state of each unit of a type with a WALK section, from its position and its tactic. Display, but for
+// `shown`, which a turn before deploying starts from: nothing here may come from what a screen draws.
 constexpr float kWalksOff = 0.25f;          // metres gone during a shown turn: the unit was ordered off
 constexpr float kMountedRate = 360.0f;      // degrees a second the shown heading follows a mounted unit's
 constexpr std::int32_t kWalkScanMs = 1000;  // new units of those types are found this often (game time)
@@ -2108,6 +2117,8 @@ void TickWalks(char* world, std::int32_t now) {
       ++it;
       continue;
     }
+    Turret turret;
+    w.deployed = TurretOfTactic(CurrentTacticOf(unit), &turret);
     w.moving = d > 1e-4f && d < 5.0f && w.deployed;  // a jump (a teleport) is not a walk
     const Turn* turn = TurnOf(it->first);
     const bool turning = turn != nullptr && Turning(*turn, now);
@@ -2565,19 +2576,6 @@ void __stdcall UhcTurretLaunch(const char* unitAction, const char* unit, float* 
 
 namespace uhc {
 
-namespace {
-
-const char* CurrentTacticOf(const char* unit) {
-  const char* manager = Field<const char*>(unit, 0x58);
-  const char* tactics = Field<const char*>(Field<const char*>(unit, 0x5C), 0x44);
-  const std::int32_t index = manager == nullptr ? -1 : Field<std::int32_t>(manager, 0xA8);
-  return tactics == nullptr || index < 0 || index >= Field<std::int32_t>(tactics, 0x14)
-             ? nullptr
-             : Field<const char* const*>(tactics, 0x10)[index];
-}
-
-}  // namespace
-
 TurretStance TurretStanceOf(const char* unit) {
   const int aim = g_uhcTurretOn == 0 || unit == nullptr ? -1 : AimOf(unit);
   if (aim < 0 || !g_aims[aim].hasStand) {
@@ -2694,7 +2692,7 @@ Outcome ApplyTurretArc(const Config& config) {
   }
   g_uhcTurretOn = 1;
   Log(L"turretArc: %u unit type(s): an attack with <Turret tracking=\"always\"> turns the gun, not the unit, toward a "
-      L"target inside its arc%ls (multiplayer unverified)", static_cast<unsigned>(g_aims.size()),
+      L"target inside its arc%ls (every player needs the same line)", static_cast<unsigned>(g_aims.size()),
       g_log ? L"; aims and shots logged" : L"");
   return Outcome::kApplied;
 }

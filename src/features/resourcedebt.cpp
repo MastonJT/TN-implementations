@@ -115,7 +115,7 @@ Outcome ApplyResourceDebt(const Config& config) {
       !WriteJmp(sites::kDebtGatherGate.va, reinterpret_cast<const void*>(&UhcDebtGatherGateHook), 6)) {
     return Outcome::kFailed;
   }
-  Log(L"resourceDebt: trickles and unit rates may take %hs below 0 (multiplayer unverified)", list.c_str());
+  Log(L"resourceDebt: trickles and unit rates may take %hs below 0 (every player needs the same line)", list.c_str());
   return Outcome::kApplied;
 }
 

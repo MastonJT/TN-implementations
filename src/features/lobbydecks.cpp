@@ -368,7 +368,7 @@ Outcome ApplyLobbyDecks(const Config& config) {
     return Outcome::kFailed;
   }
   Log(L"lobbyDecks: a Decks button in the player's own slot of the LAN lobby opens the deck builder of the chosen "
-      L"home city (multiplayer unverified)");
+      L"home city");
   return Outcome::kApplied;
 }
 

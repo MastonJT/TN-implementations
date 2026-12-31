@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<animfile>
+  <definebone>bone_attach_driver</definebone>
+  <definebone>bone_attach_horse_a</definebone>
+  <attachment>western_coachman
+    <component>western_coachman</component>
+    <include>homecity\WoL\western\western_coachman.xml</include>
+  </attachment>
+  <attachment>western_horse_reins
+    <component>western_horse_reins</component>
+    <include>homecity\WoL\western\western_horse_reins.xml</include>
+  </attachment>
+  <component>hansom
+    <assetreference type="GrannyModel">
+      <file>homecity\WoL\western\hansom</file>
+    </assetreference>
+  </component>
+  <anim>Idle
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\Spanish\madrid_hansom_go4</file>
+    </assetreference>
+    <component>hansom</component>
+    <attach a="western_coachman" frombone="" tobone="bone_attach_driver" syncanims="1"/>
+    <attach a="western_horse_reins" frombone="" tobone="bone_attach_horse_a" syncanims="1"/>
+  </anim>
+  <anim>Bored
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\Spanish\madrid_hansom_go4</file>
+    </assetreference>
+    <component>hansom</component>
+    <attach a="western_coachman" frombone="" tobone="bone_attach_driver" syncanims="1"/>
+    <attach a="western_horse_reins" frombone="" tobone="bone_attach_horse_a" syncanims="1"/>
+  </anim>
+  <anim>Go1
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\Spanish\madrid_hansom_go1</file>
+    </assetreference>
+    <component>hansom</component>
+    <attach a="western_coachman" frombone="" tobone="bone_attach_driver" syncanims="1"/>
+    <attach a="western_horse_reins" frombone="" tobone="bone_attach_horse_a" syncanims="1"/>
+  </anim>
+  <anim>Stand1
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\Spanish\madrid_hansom_stand1</file>
+    </assetreference>
+    <component>hansom</component>
+    <attach a="western_coachman" frombone="" tobone="bone_attach_driver" syncanims="1"/>
+    <attach a="western_horse_reins" frombone="" tobone="bone_attach_horse_a" syncanims="1"/>
+  </anim>
+  <anim>Go2
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\Spanish\madrid_hansom_go2</file>
+    </assetreference>
+    <component>hansom</component>
+    <attach a="western_coachman" frombone="" tobone="bone_attach_driver" syncanims="1"/>
+    <attach a="western_horse_reins" frombone="" tobone="bone_attach_horse_a" syncanims="1"/>
+  </anim>
+  <anim>Stand2
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\Spanish\madrid_hansom_stand2</file>
+    </assetreference>
+    <component>hansom</component>
+    <attach a="western_coachman" frombone="" tobone="bone_attach_driver" syncanims="1"/>
+    <attach a="western_horse_reins" frombone="" tobone="bone_attach_horse_a" syncanims="1"/>
+  </anim>
+  <anim>Go3
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\Spanish\madrid_hansom_go3</file>
+    </assetreference>
+    <component>hansom</component>
+    <attach a="western_coachman" frombone="" tobone="bone_attach_driver" syncanims="1"/>
+    <attach a="western_horse_reins" frombone="" tobone="bone_attach_horse_a" syncanims="1"/>
+  </anim>
+  <anim>Stand3
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\Spanish\madrid_hansom_stand3</file>
+    </assetreference>
+    <component>hansom</component>
+    <attach a="western_coachman" frombone="" tobone="bone_attach_driver" syncanims="1"/>
+    <attach a="western_horse_reins" frombone="" tobone="bone_attach_horse_a" syncanims="1"/>
+  </anim>
+  <anim>Go4
+    <assetreference type="GrannyAnim">
+      <file>homecity\WoL\Spanish\madrid_hansom_go4</file>
+    </assetreference>
+    <component>hansom</component>
+    <attach a="western_coachman" frombone="" tobone="bone_attach_driver" syncanims="1"/>
+    <attach a="western_horse_reins" frombone="" tobone="bone_attach_horse_a" syncanims="1"/>
+  </anim>
+</animfile>

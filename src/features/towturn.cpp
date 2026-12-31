@@ -31,6 +31,7 @@
 #include "../log.h"
 #include "../memberstep.h"
 #include "../patch.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 #include "hitchbehind.h"
 #include "towbend.h"
@@ -275,7 +276,7 @@ void Follow(State& s, Team& team, char* unit, const char* mgr, int now) {
 }
 
 void Tick(char* world, std::int32_t) {
-  static const char* previous = nullptr;
+  static uhc::WorldRef previous;
   static int scan = -1;
   const int now = Field<int>(world, 0x108);
   if (previous != world || now < scan) {

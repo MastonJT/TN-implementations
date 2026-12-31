@@ -28,19 +28,11 @@
    "mode": "multi"
   },
   {
-   "line": "groupKeepsPace IMPlasenciaCannon inTow 2.5 2.1",
-   "mode": "multi"
-  },
-  {
    "line": "keepModeChange IMPlasenciaCannon",
    "mode": "multi"
   },
   {
    "line": "hitchBehind IMPlasenciaCannon 1.74 Bombard_lay",
-   "mode": "multi"
-  },
-  {
-   "line": "towTurn IMPlasenciaCannon 70 1.2",
    "mode": "multi"
   },
   {
@@ -76,11 +68,17 @@
  "version": "0.14.0",
  "readme": "README.txt",
  "hashes": {
-  "apply_fix.py": "9f4beedaa5c61e2bbb0742042a28b5192bbc5ec82ae25570ef532ee08885ae10",
-  "README.txt": "6019ce974167e28aa957da30729a372c5e874c90d7a4fdd72304c294cbd1c3bc",
-  "MANUAL.md": "5ce3f12e06906ff5bcff6ce91cc661cb44813d4413407e42ad3e55f5fc786849",
-  "files/art/WoL/units/immigrants/plasencia/cannon.xml": "73baee3a7dc32cef77597693f5aafdae6cdeefa523493011b59323d9f98a8de6",
+  "apply_fix.py": "ab7e229d158539d9fff126ce5a69b7febf1d6cd658a91840a3b7bd5e59eb5bb9",
+  "README.txt": "9b47de8c52046af40fad192bbc6648be07378fb56d09c620956434e990a8ea06",
+  "MANUAL.md": "a98fdd93a14e65f6ba82b0f9dffeb9ecd6506b916aded0ea3a4838cda5bd60b9",
+  "files/art/WoL/units/immigrants/plasencia/cannon.xml": "eae8e4d1a81a3f5be44a7cd3fa72b6c0f3f119b2967985882a30593fe7991df2",
   "files/art/WoL/units/immigrants/plasencia/mule.xml": "6585101d873a8541e1ade6fcb248c31da7ededdcd410e77010e41dc3e388e7aa",
+  "files/art/WoL/units/immigrants/plasencia/muzzle_barrel_explosion.particle": "2b0d999fc9dad0f26b18806bf9d443c54b1bb70eeee9788e0624d4c9fce4bf52",
+  "files/art/WoL/units/immigrants/plasencia/muzzle_smoke_puff_a.particle": "fe74d9b5937b34a384184c8475a219eb5d0933b6fb48d7b3510f2c9523d7d5e3",
+  "files/art/WoL/units/immigrants/plasencia/muzzle_smoke_puff_b.particle": "76b129171088fda36087aa1b9b4f8985d656558692441391c6862b177adb8f76",
+  "files/art/WoL/units/immigrants/plasencia/muzzle_smoke_puff_ring.particle": "f9bba885db2fc64ae73e66d036bc0ab43a6fb21d967e64410121460b80416f50",
+  "files/art/WoL/units/immigrants/plasencia/muzzle_smoking_barrel.particle": "cffab509c31785f49e938e0067167daf4eeb75346b96bec80ce78b81bb9db700",
+  "files/art/WoL/units/immigrants/plasencia/muzzle_sparks.particle": "e385bdadd77d1d97634d0b5379b2aebc9fb2bf42de6cfdb50707e10692c5e90e",
   "files/art/WoL/units/immigrants/plasencia/p500_harness.ddt": "6cf3789437ce0a9f6b5f52a4c86ea40484352cd764996d07350bd20976dbacef",
   "files/art/WoL/units/immigrants/plasencia/p500_harness_b.ddt": "d45571617a203f47b37f9f0422278d26f1937eb189c9ec33c7617072a8765605",
   "files/art/WoL/units/immigrants/plasencia/p500_hat.ddt": "448a51a47e2ba83d7137490eed6f9d1af3be20d06b39da43ab363a32cf4bb01e",
@@ -118,5 +116,5 @@
   "files/data/tactics/plasencia500.tactics": "45d3f263a75ca9e7ec33a052ee61b2b88069ac93658820440b89986ecd0d4122"
  },
  "manual": "MANUAL.md",
- "size": 4570709
+ "size": 4619378
 }

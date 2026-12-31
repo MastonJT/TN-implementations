@@ -150,6 +150,7 @@ KNOWN_EXES = {
     "0a277f14": "Wars of Liberty (loader, LAA, AI4/RM4, Startup\\wol.cfg)",
 }
 LISTING = pathlib.Path(os.environ.get("TEMP", ".")) / "uhc-steam-listing.tsv"
+GAME_ARGS = ""  # more of the command line, as typed: tools/mptest.py gives each copy its address here
 WORKER_JOBS = 0xC692E4  # the skinning worker's done count; it moves while the menu animates
 
 user32 = ctypes.WinDLL("user32", use_last_error=True)
@@ -892,7 +893,7 @@ def start_game(bed):
         sys.exit("testbed: a game is already running: " + ", ".join(f"pid {p} {path}" for p, path in running))
     if running:
         print("testbed: another copy is running; this one starts beside it (multipleInstances)")
-    subprocess.Popen([str(bed / "age3y.exe"), "+noIntroCinematics"], cwd=str(bed))
+    subprocess.Popen(f'"{bed / "age3y.exe"}" +noIntroCinematics {GAME_ARGS}'.rstrip(), cwd=str(bed))
 
     def main_window():
         hwnd = window(required=False)

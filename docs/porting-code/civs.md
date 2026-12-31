@@ -19,7 +19,7 @@ Contents:
 
 Contract: [danceBonusCivs](../porting-to-another-dll.md#dancebonuscivs).
 
-Besides the core helpers, it needs: [`prototags.h`](helpers.md#proto-tags), [`transformcalls.h`](helpers.md#transform-calls), [`unittypes.h`](helpers.md#extra-abstract-unit-types).
+Besides the core helpers, it needs: [`prototags.h`](helpers.md#proto-tags), [`transformcalls.h`](helpers.md#transform-calls), [`unittypes.h`](helpers.md#extra-abstract-unit-types), [`worldref.h`](helpers.md#which-match-it-is).
 
 Sites: `UnitOfTypeLookup` `0x48195C` (12 B), `FirePitHead` `0x4819EF` (5 B), `DanceRegenGate` `0x490486` (17 B), `DanceXpGate` `0x4E0DFA` (13 B), `DanceXpBranch` `0x4E0E29` (10 B), `DanceGatherGate` `0x4ECD4E` (13 B), `DanceGatherBranch` `0x4ECD7D` (10 B), `DanceRegenBranch` `0x679E66` (13 B), `DanceTrainGate` `0x8D47A6` (13 B), `DanceTrainBranch` `0x8D47CF` (13 B), `DancerProtoRead` `0x9C1604` (7 B).
 
@@ -68,6 +68,7 @@ Sites: `UnitOfTypeLookup` `0x48195C` (12 B), `FirePitHead` `0x4819EF` (5 B), `Da
 #include "../prototags.h"
 #include "../unittypes.h"
 #include "../transformcalls.h"
+#include "../worldref.h"
 
 namespace {
 
@@ -154,7 +155,7 @@ const auto kUnitOfType = reinterpret_cast<UnitOfTypeFn>(0x0048195C);
 constexpr std::int32_t kFirePitType = 0x52;  // AbstractFirePit, after the protos
 
 struct PitMemory {
-  const char* world = nullptr;
+  uhc::WorldRef world;
   std::uint32_t generation = 0;
   std::int32_t count = -1;
   std::int32_t last = -1;
@@ -182,7 +183,7 @@ const char* UnitById(const char* world, std::int32_t id) {
 
 std::unordered_map<std::int32_t, std::int32_t> g_weights;  // by proto ID
 std::uint8_t g_loggedKinds[kMaxPlayers] = {};
-const char* g_logWorld = nullptr;
+uhc::WorldRef g_logWorld;
 std::uint32_t g_logTime = 0;
 
 void ResetLogged() {
@@ -439,7 +440,7 @@ Outcome ApplyDanceBonusCivs(const Config& config) {
     return Outcome::kFailed;
   }
   Log(L"danceBonusCivs: civs %hs get the fire pit's Training, XPTrickle, Gathering and Regeneration dances like "
-      L"the native civs%ls (multiplayer unverified)",
+      L"the native civs%ls (every player needs the same line)",
       listed.c_str(), log ? L", each player's first use of each kind logged" : L"");
   return Outcome::kApplied;
 }
@@ -829,7 +830,7 @@ Outcome ApplyStartingTc(const Config& config) {
     return Outcome::kFailed;
   }
   Log(L"startingTC: units of unittype %hs can be a player's first town center (FirstTC) like TownCenter, and "
-      L"replace one that is gone, dead or has a pending lifespan%ls (multiplayer unverified)",
+      L"replace one that is gone, dead or has a pending lifespan%ls (every player needs the same line)",
       typeName.c_str(), log ? L", every new FirstTC logged" : L"");
   return Outcome::kApplied;
 }
@@ -942,7 +943,7 @@ END
 
 Contract: [civFirstTC](../porting-to-another-dll.md#civfirsttc).
 
-Besides the core helpers, it needs: [`civtags.h`](helpers.md#civ-tags).
+Besides the core helpers, it needs: [`civtags.h`](helpers.md#civ-tags), [`worldref.h`](helpers.md#which-match-it-is).
 
 Sites: `CivById` `0x405C2E` (24 B), `PlayerById` `0x44CB21` (30 B), `UnitById` `0x44CC6D` (58 B), `ProtoById` `0x45316E` (30 B), `CivOfPlayer` `0x4539D3` (16 B), `ProtoFlag` `0x45EE02` (53 B), `FirstTcChunk` `0x506B2A` (17 B), `FirstTcProtoCheck` `0x506B3B` (17 B), `ProtoByName` `0x5A2346` (32 B), `TownStartQuery` `0x679AC1` (21 B), `TownStartSpawn` `0x679B50` (26 B), `FirstTcSet` `0x67ABD4` (14 B), `StartColonyFlagRead` `0x6A2130` (6 B), `TownStartColonyLoop` `0x7C2407` (49 B), `RmNomadStart` `0x90B683` (25 B), `RmItemFootprint` `0x924B1D` (158 B), `RmPlace` `0x925936` (111 B), `RmPlaceCall` `0x925F45` (14 B), `UnitAliveSlot` `0xB9355C` (4 B).
 
@@ -986,6 +987,7 @@ Sites: `CivById` `0x405C2E` (24 B), `PlayerById` `0x44CB21` (30 B), `UnitById` `
 #include "../patch.h"
 
 #include "../civtags.h"
+#include "../worldref.h"
 
 namespace uhc {
 bool FirstTcProtoHookInstalled();  // features/startingtc.cpp
@@ -1084,7 +1086,7 @@ bool g_log = false;
 
 // Log lines that a state repeats every update are written once per game.
 std::set<std::tuple<int, std::int32_t, std::int32_t>> g_logged;  // kind, player, unit or civ
-const char* g_logWorld = nullptr;
+uhc::WorldRef g_logWorld;
 std::uint32_t g_logStep = 0;
 
 bool FirstTime(int kind, std::int32_t player, std::int32_t what) {
@@ -1366,7 +1368,7 @@ Outcome ApplyCivFirstTc(const Config& config) {
     return Outcome::kFailed;
   }
   Log(L"civFirstTC: a civ's <firstTC> proto in civs.xml replaces the TownCenter random maps place for its players "
-      L"(not in a Nomad start) and is their first town center (FirstTC)%ls (multiplayer unverified)",
+      L"(not in a Nomad start) and is their first town center (FirstTC)%ls (every player needs the same line)",
       log ? L", every substitution logged" : L"");
   return Outcome::kApplied;
 }

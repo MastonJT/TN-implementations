@@ -409,7 +409,7 @@ Outcome ApplyTransformChecks(const Config& config) {
         L"are");
   }
   Log(L"transformChecks: uiTransformSelectedUnit buttons grey out with the reason, and a transform respects the "
-      L"target's build limit%ls (multiplayer unverified)",
+      L"target's build limit%ls (every player needs the same line)",
       log ? L", refusals logged" : L"");
   return Outcome::kApplied;
 }

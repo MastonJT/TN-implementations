@@ -10,7 +10,8 @@
 // The roll. Price n of a player's proto is hash(game seed, player, proto ID, n, resource) in [min, max], n being the
 // number of that player's purchases of that proto that were not refunded. Nothing else changes it: no randomness at
 // the time of the call, no local state, so every machine and every call gets the same price. The game seed is the
-// state of the synced random streams at the first world update of the game (a read, not a draw).
+// state of the synced random stream (2) at the first world update of the game (a read, not a draw). Never streams 0
+// and 1: the game seeds them with the same number, then each PC draws from them for what only it shows.
 //
 // Stock changes on top of the rolled price. A tech that changes the cost (the player's copy of the proto, [+70h])
 // scales it by the copy's cost over the base proto's cost for that resource (or adds the difference when the base
@@ -47,6 +48,7 @@
 #include "../prototags.h"
 #include "../savedmarkers.h"
 #include "../unittypes.h"
+#include "../worldref.h"
 #include "../worldtick.h"
 
 extern "C" {
@@ -63,7 +65,7 @@ namespace {
 
 constexpr std::uint32_t kGameGlobal = 0x00C66234;  // game; +13Ch world, +140h database
 constexpr std::uint32_t kSyncRng = 0x00C66588;     // the synced random: [+4] streams of 12 bytes, word 0 the state
-constexpr int kSeedStreams = 3;                    // streams 0..2 (stream 2 is the combat one)
+constexpr int kSeedStream = 2;                     // the simulation's; 0 and 1 are each PC's own
 constexpr int kPlayers = 16;
 constexpr std::size_t kProtoCost = 0x70;  // a proto's cost list
 constexpr int kMaxLines = 400;
@@ -127,7 +129,7 @@ std::vector<Tagged> g_tagged;
 std::vector<std::int32_t> g_slotOf;  // by proto ID: the index in g_tagged, or -1
 
 // The game the counts belong to.
-const char* g_world = nullptr;
+uhc::WorldRef g_world;
 std::uint32_t g_lastTime = 0;
 std::uint32_t g_lastStep = 0;
 std::uint32_t g_seed = 0;
@@ -391,17 +393,14 @@ void Sync() {
   g_lastStep = step;
 }
 
-// The seed: the synced streams' states at the game's first world update. A read: the draws stay stock.
+// The seed: the synced stream's state at the game's first world update. A read: the draws stay stock.
 std::uint32_t ReadSeed() {
   const char* rng = reinterpret_cast<const char*>(kSyncRng);
   const char* streams = Field<const char*>(rng, 4);
   if (streams == nullptr) {
     return 0;
   }
-  std::uint64_t h = 0;
-  for (int s = 0; s < kSeedStreams; ++s) {
-    h = Mix(h ^ Field<std::uint32_t>(streams, 12 * s));
-  }
+  const std::uint64_t h = Mix(Field<std::uint32_t>(streams, 12 * kSeedStream));
   return static_cast<std::uint32_t>(h ^ (h >> 32));
 }
 

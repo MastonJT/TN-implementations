@@ -68,17 +68,12 @@ de comida y los selecciona al pulsarlo, en todo el mapa; si pasan del límite de
 de la pantalla. Se oculta cuando no hay ninguno. Mayús+Ctrl+F hace lo mismo. Solo cambia tu selección.
 Con --hotkey-only se instala solo la tecla (Mayús+Ctrl+F), sin el botón ni su icono.
 
-Beside WoL's own uhc.dll (tested 2026-11-27)
+Beside WoL's own uhc.dll (tested 2026-12-30)
 --------------------------------------------
-WoL's uhc.dll (c070d138, WoL.dll loaded by preloadDll), our dinput8.dll 0.6.0, the packs applied with their
-apply_fix.py (the scripts that write a key put it in engine-ext\engine-ext.cfg by themselves; the other lines were
-added there by hand), at the main menu, engine-ext\engine-ext.log (24 keys applied, 1 FAILED of all the packs'
-keys):
-  selectFattened             FAILED: its command uhcSelectFattened is a UI syscall, and our
-                             syscalls need the syscall table site SyscallAi (0x7294F4), which
-                             WoL's DLL holds (the same reason kbUnitSyscalls fails there). Beside
-                             WoL's uhc.dll this pack does nothing: the button and the hotkey
-                             need our UHC.dll in place of WoL's (Startup\wol.cfg), or the
-                             feature ported into WoL's own DLL.
+It works beside WoL's uhc.dll with our dinput8.dll of 2026-12-30 or later: 5 of 5 fattened goats selected and none of
+the 2 thin sheep, in a multiplayer match, with the key in both games and in one alone. With an older dinput8.dll the
+key says FAILED in engine-ext\engine-ext.log and the pack does nothing.
 
-Junto al uhc.dll de WoL (probado el 2026-11-27, nuestro dinput8.dll, la línea en engine-ext\engine-ext.cfg): selectFattened FALLA (FAILED): su comando es un syscall de la interfaz, y nuestros syscalls necesitan el sitio SyscallAi (0x7294F4), que ocupa el DLL de WoL. Junto al uhc.dll de WoL este paquete no hace nada: el botón y la tecla necesitan nuestro UHC.dll en lugar del de WoL.
+Junto al uhc.dll de WoL (probado el 2026-12-30): funciona con nuestro dinput8.dll de esa fecha o posterior: seleccionó
+las 5 cabras engordadas de 5 y ninguna de las 2 ovejas flacas, en una partida multijugador, con la clave en los dos
+juegos y en uno solo. Con un dinput8.dll anterior la clave dice FAILED en engine-ext\engine-ext.log y el paquete no hace nada.

@@ -40,6 +40,7 @@
 #include "../log.h"
 #include "../patch.h"
 #include "../unittypes.h"
+#include "../worldref.h"
 
 extern "C" {
 // One record per gatherer, written by the tick hook (REC_* in hooks/gatherrate_hooks.asm).
@@ -312,7 +313,7 @@ std::wstring ResourceName(const char* database, std::int32_t resource) {
 // Logged (unit ID, resource, where) triples, for the world and game time they were logged in.
 enum Where : std::uint64_t { kStatPanel = 0, kDataRef = 1 };
 std::unordered_set<std::uint64_t> g_logged;
-const char* g_logWorld = nullptr;
+uhc::WorldRef g_logWorld;
 std::uint32_t g_logTime = 0;
 
 // With "log": one line the first time a unit's rate for a resource is shown in the stat panel,

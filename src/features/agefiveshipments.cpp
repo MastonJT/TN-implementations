@@ -207,7 +207,7 @@ Outcome ApplyAgeFiveShipments(const Config& config) {
   }
   Log(L"ageFiveShipments: cards of the fifth age (<age>4</age>) are in the game's deck, shown at the right of the "
       L"fourth age's row of the shipment panel and the deck panels (the Age IV cards at the left), and sendable in "
-      L"the fifth age (multiplayer unverified)");
+      L"the fifth age (every player needs the same line)");
   return Outcome::kApplied;
 }
 
