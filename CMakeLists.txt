@@ -267,6 +267,7 @@ set(UHC_SOURCES
   src/features/shieldauras.cpp
   src/features/resourcedebt.cpp
   src/hooks/abilityslot_hooks.asm
+  src/hooks/abstracttypes_hooks.asm
   src/hooks/cultureui_hooks.asm
   src/hooks/ageuptitles_hooks.asm
   src/hooks/commandpages_hooks.asm

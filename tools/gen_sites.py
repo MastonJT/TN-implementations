@@ -2468,6 +2468,10 @@ SITES = [
     ("MultiplierTipStat", 0x4D7FB6, 0x0A),
     ("MultiplierTipMin", 0x699E95, 0x0A),
     ("BStringLoadId", 0x447719, 0x13),
+    # customAbstractTypes: the end of the unit type names' list FUN_0070420C (bool thiscall(game, int type,
+    # BString* out), ret 8; the slot +158h of the game's vtable 0xB88628). mov ecx,esi / jne 704948h, the last
+    # type's branch, and the type without a name: push 4EE2h (replaced, 5 B) / call 0x447719 / xor al,al / pop esi / ret 8
+    ("UnitTypeNameTail", 0x704934, 0x24),
     # attackTypeIcons: the bonus multiplier's type chain, after the stock types with icons and before the last two
     # (+11h, +54h): lea edx,[eax+11h] / cmp esi,edx / jne 69B939h in the stat panel fill's cold part (ESI = the
     # bonus's unittype, EAX = the proto count [db+19B0h]), and lea edx,[eax+11h] / cmp esi,edx / jne 699D65h in the

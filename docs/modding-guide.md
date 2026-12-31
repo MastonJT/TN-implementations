@@ -1411,16 +1411,23 @@ customAbstractTypes [file]
   </AbstractTypes>
   ```
 
-  A name is letters, digits and `_`. `stringId` is read but not used yet (a display name for the
-  type). A name the game already knows keeps its ID.
-- **Log:** `customAbstractTypes: N abstract types from <file> (M with a stringId, not used yet)`;
+  A name is letters, digits and `_`. A name the game already knows keeps its ID.
+- **`stringId`:** the type's name, a string of `data\stringtabley.xml`. The game shows it in the lines
+  that techs and cards write about their effects ("Infantry: Changes Train Points by -20.00%"). An effect
+  on a type with no `stringId` has no line, as in the original game. A type the game itself names, such as
+  `AbstractInfantry`, keeps the game's name. A rollover still shows at most 12 lines.
+- **Log:** `customAbstractTypes: N abstract types from <file> (M with a stringId, used as its name)`
+  (`names FAILED` when the game's code was not the expected one: the types work, without names);
   on each data load, one `unit types: <Name> -> <ID> (bit …), added` line per name;
   `customAbstractTypes: cannot read <file>`; `<Name> is listed twice`.
 - **Simulation:** changes the data every player loads: everyone needs the same file.
 - **Status:** confirmed (2026-11-02, single player, on WoL): WoL's 47 names registered (IDs 3837–3883),
   carried by the protos that list them (668 protos for the most used one), and WoL's AI scripts, which
   use `cUnitType<Name>` constants, compiled. Before it, `aiLoaderStandard.xs` failed on
-  `cUnitTypeAbstractWoLHandCavalry`.
+  `cUnitTypeAbstractWoLHandCavalry`. The names (2026-12-31, single player, on
+  WoL): the cards Real Ordenanza, Maestranzas and Fencing School, whose first effect is on `AbstractWoLInfantry`
+  or `AbstractWoLCavalry`, start with "Infantry: Changes Train Points by -20.00%" and the like; with the DLL
+  before it they had no such line.
 
 #### customProtoUnitCommands
 

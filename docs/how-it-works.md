@@ -378,6 +378,20 @@ the hook at the end of FUN_0051A5DC (`0x51BA31`) registers them before the per-p
 sized, so `<UnitType>` entries, tech targets and XS `cUnitType<Name>` constants see them. The IDs
 live in a `std::deque`, which never moves an element (the registration keeps a pointer to each).
 
+**Names (`stringId`).** The exe has a fixed list of names of unit types too: FUN_0070420C, `bool
+thiscall(game, int type, BString* out)`, compares the type with each stock type and loads its string
+(`0x447719`). A type on none of the compares gets string 4EE2h and a 0, and the effect lines
+(`0x7F9912` in the Data effect's line `0x7F972E`, and its siblings) then return no line. The hook replaces
+the `push 4EE2h` at `0x704948`, where the function gives up.
+
+- **Why it is safe:** the only way in is the `jne` at `0x704936`; EAX is still the type and ECX = ESI =
+  `out`, emptied at the head. With a name the hook returns 1 as each stock branch does (`mov al,1 / pop esi /
+  ret 8`); without one it runs the push and goes on at `0x70494D`. The stock names come first. An ID below 0
+  (a type the data does not define) never matches the entries that have no ID yet.
+- **Scope:** interface text only, no simulation. The function has one reference, the slot `+158h` of the
+  game's vtable `0xB88628`; the calls seen are in the effects' line functions (`0x7F9912`..`0x7FB4E6`).
+- A failed check of the site leaves the types without names and does not fail the key.
+
 ### rofFix, stunMovingTargetFix, noDamageOnUnbuiltFoundations and fallenHeroTacticsFix
 
 - **rofFix:** FUN_009CEB5C (an ability or command order on a unit) stores 0 to the unit AI's
