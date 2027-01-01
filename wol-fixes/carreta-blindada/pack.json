@@ -56,8 +56,8 @@
  ],
  "readme": "README.txt",
  "hashes": {
-  "apply_fix.py": "41be00e9fe9335ab73f176637a8199083ed9cd85d053e3dff1fefe8c6ce25299",
-  "README.txt": "6155887966c05a0b8b224a90eddf6a72e0eb33dde74e9134fca1801b436b01d4",
+  "apply_fix.py": "179f50712c9e97d45398db64b6bd15de16c759980562f85941e1776d7908ac92",
+  "README.txt": "9bbf9fd6f5233f2ea66b8710964f6b1af6d783fed1a91864bbcca79775c1618b",
   "files/art/WoL/units/carreta_blindada/carreta_blindada.dmg": "8b8077d308b70274693fbb549b46e7e88110c541dc30654149c1325878e04970",
   "files/art/WoL/units/carreta_blindada/carreta_blindada.xml": "95feb8e067216b62407bc223bc01ed0579b32c4ec436baef919d3397a401abfd",
   "files/art/WoL/units/carreta_blindada/carreta_blindada_age1.gr2": "66dbd567da8d95107aee92f65472f0954dd4d131f24e51a2337157b355e19a8b",
@@ -74,6 +74,14 @@
   "files/art/WoL/units/carreta_blindada/carreta_blindada_idle_110.gr2": "b361b643bb394ce7d46b44657f1e7c37fbc26090c27d4600bb5774485c87ed70",
   "files/art/WoL/units/carreta_blindada/carreta_blindada_idle_120.gr2": "8a97f6b9859346e75466c43c1f410933dce5c63f171b8b625ac6d69b5911625e",
   "files/art/WoL/units/carreta_blindada/carreta_blindada_idle_130.gr2": "38227f9df9ce7c4a26bdaf63fc3d2c63082cdcf242bd33dea645e54c53f64f15",
+  "files/art/WoL/units/carreta_blindada/carreta_blindada_left_pistol_fire_A.particle": "d5e721b2a9370fef89b90fcfffbf17bc1809f43010a1b291649058b6683bc602",
+  "files/art/WoL/units/carreta_blindada/carreta_blindada_left_pistol_flair_A.particle": "781d327edc38ba6684a13b23ab503ebef30dd3bdc3a746e52c94ac6fa1af60d9",
+  "files/art/WoL/units/carreta_blindada/carreta_blindada_left_pistol_smoke_A.particle": "d4b86b177395b198373a24def10738786277fd791e268d3a7ad27a52b1cf78cb",
+  "files/art/WoL/units/carreta_blindada/carreta_blindada_left_pistol_spark_A.particle": "36b926bace058c4750a6903247b2e65f4f5cc0ce271b1a34f878bd0d894d71fd",
+  "files/art/WoL/units/carreta_blindada/carreta_blindada_right_pistol_fire_A.particle": "fe6e584502f7b1e3b04c11f3a94aaf129c3ed8803aa3ee9f25c5e88fd318659f",
+  "files/art/WoL/units/carreta_blindada/carreta_blindada_right_pistol_flair_A.particle": "9fa76dfcbc4f6ee8dae93f89f1254965ef8456d156e7a63f082f562d4d90db7b",
+  "files/art/WoL/units/carreta_blindada/carreta_blindada_right_pistol_smoke_A.particle": "0d1c7702f17d5cf88c85d930d094fb2e6e4de10481adef593c141bafe10af2da",
+  "files/art/WoL/units/carreta_blindada/carreta_blindada_right_pistol_spark_A.particle": "8407bbbc200257903deddcd6f5e321dd8c66b432b5069e544d02e61ce0e58c21",
   "files/art/WoL/units/carreta_blindada/carreta_blindada_sheet_age1.ddt": "cb984717e3d44b1cc7d4b79f68d31bbf4c7f8ddd3376d889cf99c7bcc7870981",
   "files/art/WoL/units/carreta_blindada/carreta_blindada_sheet_age1_b.ddt": "90f1acb49950c0672c49cbd10ee27fb6e8688e34953f274e5ca4245a12d1bc2b",
   "files/art/WoL/units/carreta_blindada/carreta_blindada_sheet_age2.ddt": "bc70db102d9a3d7b71572a1556d856c47ffac923bb1e25611a3ad89ebf5bccb5",
@@ -90,5 +98,5 @@
   "files/art/WoL/units/carreta_blindada/carreta_blindada_wreck_sheet_age3.ddt": "95fefe03f493d2b4b5a83194b3b374bd031f608944e1f265097592f3358adb05",
   "files/data/tactics/carretablindada.tactics": "2cb2100bae3f1ad378f8000f055690584dd1041149b151aa16496966c6fb6523"
  },
- "size": 7065690
+ "size": 7131761
 }

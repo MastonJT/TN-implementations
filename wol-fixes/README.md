@@ -107,3 +107,33 @@ its files byte for byte and GitHub serves the bytes that were hashed and tested.
 | `requires_external` | What a console-only pack needs (fonts). |
 | `notes`, `check_skip` | A note for the Packs tab; a reason to skip the round trip in `check.py`. |
 | `check_needs` | `{"file", "text", "why"}`: `check.py` skips the round trip, and says the pack was not tested, while that file of its WoL folder lacks the text. For a pack that needs newer WoL data. |
+
+## The card
+
+`CARD.md`, in the pack's folder: what the unit, the building or the city already does well, so that nobody takes it away while
+changing something else ([the rule](../AGENTS.md#before-a-change-and-after-it)). It is read before the work starts and written when
+it ends; a pack gets its first one the next time it is changed. It is not shipped: leave it out of `files`.
+
+```
+# Armoured cannon
+
+## What it does
+
+| What | It depends on | See it |
+|---|---|---|
+| In tow, the horse bends its body into a turn | key `towTurn Fahrpanzer`; clips `Trot_left`, `Trot_right` | `armouredCannon-turn-wol` |
+| The gunner goes inside to fire | clip `Bombard_unlimber` | `armouredCannon-wol` |
+
+## How it was made
+
+The tools and the clips it was made with, and what the next one can take from it.
+
+## Changes
+
+- 2026-12-31: what changed, what was checked again, and what went, with the day the user agreed.
+```
+
+- One row per thing that a player would miss. What no file says goes in too, such as a hat that sits low because the user likes it so.
+- In "It depends on", a line or a clip that does two things is in two rows. That is what was missed on 2026-12-31.
+- `tools/check.py` fails when a pack's `files/`, scripts, zips or `keys` changed since `main` and its card did not. It reads only that:
+  whether the card is true is for who writes it. A change that leaves everything as it was still gets its line in "Changes".

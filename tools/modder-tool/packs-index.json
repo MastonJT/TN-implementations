@@ -43,7 +43,7 @@
   },
   "carreta-blindada": {
    "path": "wol-fixes/carreta-blindada/pack.json",
-   "sha256": "00ff90fef29298306c1a714fa0d4a198fd43a326eb2af08f3a907079550c81ad"
+   "sha256": "bfe1f6fffcdd843987d2d88e31d852a4e5d038a73ef93c8a9978b41a82acc8ee"
   },
   "changelog-box": {
    "path": "wol-fixes/changelog-box/pack.json",
@@ -127,7 +127,7 @@
   },
   "madrid-homecity": {
    "path": "wol-fixes/madrid-homecity/pack.json",
-   "sha256": "bec1176f0ff66c6faa80c1905bd9be31c160932b0c85bbc9b048fd50db9a3cb7"
+   "sha256": "32362154e686280bdcd4f966a69713d8a29949cf02e3784d88ec73e063c044cc"
   },
   "map-descriptions": {
    "path": "wol-fixes/map-descriptions/pack.json",

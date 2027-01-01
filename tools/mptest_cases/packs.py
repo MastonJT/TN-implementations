@@ -73,6 +73,15 @@ def cities(pack, what):
     return check
 
 
+def city_picture(second):
+    """An order: a picture of the copy's home city, without the panels below."""
+    def take(run, copy):
+        copy.exec(*(f'gadgetUnreal("{g}")' for g in ("homeCityPanel-customizationPanel", "hcTabPanel", "homeCityPanelMain")))
+        copy.shot(run.folder / f"city-{second:03}-{copy.letter}.png")
+        return []
+    return take
+
+
 def screen(pack, pattern, who="both"):
     """For a pack of one player's screen whose key writes a line when it draws."""
     return lambda run: f"{there(run, pack)}; {run.seen(pattern, who)}"
@@ -348,9 +357,11 @@ CASES = [
     Case("packs-carreta-blindada", {"carreta-blindada": cfg("carreta-blindada")},
          ["size=120", "p{me}=WoLWarWagon*1@0.5,0.5", "p{op}=Envoy*1@0.43,0.43", "p{op}=Envoy*1@0.57,0.57",
           "p{op}=WOLLineInfantry*6@0.28,0.72", "go{me}=16@0.36,0.64"],
-         {"carreta-blindada": both_sides}, packs=("carreta-blindada",), snaps=(10, 22), secs=40,
+         {"carreta-blindada": both_sides}, packs=("carreta-blindada",), snaps=(10, 22), secs=46,
+         orders=[(28, "me", [own("WoLWarWagon", 'unitSetTactic("Melee")')])],
          note="Its broadside is a volley per side from muzzle points of the model: an art file with other points fires differently, so "
-              "every player needs the same art too. From 16 s it goes to six infantry, to turn, walk and take damage."),
+              "every player needs the same art too. From 16 s it goes to six infantry, to turn, walk and take damage, and at 28 s it "
+              "takes the Melee stance, which fires through a clip with another flash."),
 
     Case("packs-boomerang", {"boomerang": cfg("boomerang")},
          ["size=120", "p{me}=WOLBoomerang*4@0.45,0.55", "p{op}=CoveredWagon*1@0.52,0.48", "p{op}=WOLRegular*3@0.6,0.4",
@@ -418,6 +429,14 @@ CASES = [
          orders=[(7, "me", research("HCNativeLore", "MapucheWiseWoman")), (25, "both", ["toggleHomeCityView()"])],
          note="mapuche: both players. The two home city packs also change homecity*.xml, which holds the cards as well as the buildings: "
               "until a `mixed` match proves otherwise, both players need them. Both look at their home city from 25 s."),
+
+    Case("packs-madrid-homecity", {"madrid-homecity": cfg("madrid-homecity")}, ["size=120", "p{op}=Hussar*2@0.7,0.3"],
+         {"madrid-homecity": cities("madrid-homecity", "Madrid, with what each has unlocked in it")},
+         packs=("madrid-homecity",), secs=75, civs=("Spanish", "Spanish"),
+         unlocked={"me": ["Western_BroughamWood", "Western_Hansom"], "op": ["Western_ElectricTram"]},
+         orders=[(4, "both", ["toggleHomeCityView()"]), *[(s, "both", [city_picture(s)]) for s in range(10, 75, 8)]],
+         note="Each looks at their own Madrid from 4 s. In the pictures `city-…`: \"me\" has the lacquered brougham beside the black one and the "
+              "hansom, \"op\" the black one alone and the electric tram; no other carriage in either."),
 
     Case("packs-guerrilla", {"guerrilla": cfg("guerrilla"), "building-bones": cfg("building-bones"),
                              "art-dmg-bones-20261123": cfg("art-dmg-bones-20261123")},

@@ -1,4 +1,4 @@
-// The streets of Madrid: the trams on their rails, the broughams and the hansom, and the people who let them pass.
+// The streets of Madrid: the trams on their rails, the black brougham, the lacquered one and the hansom to unlock, and the people who let them pass.
 // Written by a tool; do not edit the numbers by hand. Every vehicle stands at the middle of the city and its clips carry it along
 // the streets, so that it goes round the bends instead of straight from point to point. The clips follow one timetable of
 // 300 seconds, which repeats: no vehicle meets another. This script starts each clip when its time comes.
@@ -7,8 +7,8 @@
 //   The clock of the scripts stands still in a home city, and showing or hiding a unit empties its queue, so the time is kept by
 //   units that nobody sees and that only wait: one for the clips of each vehicle and one for its rounds. A round begins while the
 //   vehicle is out of sight, so that what is lost from clip to clip never adds up.
-//   nose, tail: where the vehicle is at each second of the round, for the walkers. y of the nose: the side with room to step to (0 both,
-//   1 left, 2 right, 3 none), -1 when it is not on the streets. y of the tail: how far the coupling between the car and its horses is from
+//   nose, tail: where the vehicle is at each second of the round, for the walkers. y of the nose: -1 when it is not on the streets, else
+//   0 to 3 (once the side with room; no longer used). y of the tail: how far the coupling between the car and its horses is from
 //   the straight line tail - nose, to its left (+) or right (-): the tram stands at the palace with its horses already in the bend.
 //   longOf: from the tail to the coupling.
 extern const int cWaits = 13;                 // what hcUnitGetActionType says of a unit that waits
@@ -17,24 +17,14 @@ bool gTicking = false;
 float gNow = 0.0;                             // the second of the round: put right whenever a clip starts
 float gAge = 0.0;                             // seconds since the city opened, for the walkers
 bool gModern = false;
-bool gCab = false;
+bool gCab = false;                            // the hansom and the lacquered brougham: unlocked by the player
+bool gLacquered = false;
 int gWires = -1;                              // the electric tram's poles and wires: seen only with it
+int gHere = -1;                               // the middle of the city, where a vehicle's clips begin, and a place far behind the houses
+int gAway = -1;
 int gLook = 0;                                // the vehicle to look at now
 float begins_0(int i = 0)
 {
-   if (i == 0) return(0.00);
-   if (i == 1) return(54.05);
-   if (i == 2) return(111.15);
-   if (i == 3) return(180.30);
-   if (i == 4) return(204.25);
-   if (i == 5) return(212.85);
-   if (i == 6) return(247.95);
-   if (i == 7) return(54.05);
-   if (i == 8) return(111.15);
-   if (i == 9) return(180.30);
-   if (i == 10) return(204.25);
-   if (i == 11) return(212.85);
-   if (i == 12) return(247.95);
    if (i == 13) return(0.00);
    if (i == 14) return(1.85);
    if (i == 15) return(14.45);
@@ -53,18 +43,6 @@ float begins_1(int i = 0)
    if (i == 24) return(1.85);
    if (i == 25) return(14.45);
    if (i == 26) return(70.15);
-   if (i == 27) return(0.00);
-   if (i == 28) return(1.45);
-   if (i == 29) return(13.05);
-   if (i == 30) return(62.70);
-   if (i == 31) return(114.05);
-   if (i == 32) return(168.70);
-   if (i == 33) return(255.55);
-   if (i == 34) return(1.45);
-   if (i == 35) return(13.05);
-   if (i == 36) return(62.70);
-   if (i == 37) return(114.05);
-   if (i == 38) return(168.70);
    if (i == 39) return(0.00);
    return(0.0);
 }
@@ -137,19 +115,6 @@ float begins(int i = 0)
 }
 float lasts_0(int i = 0)
 {
-   if (i == 0) return(54.05);
-   if (i == 1) return(57.10);
-   if (i == 2) return(69.15);
-   if (i == 3) return(23.95);
-   if (i == 4) return(8.60);
-   if (i == 5) return(35.10);
-   if (i == 6) return(0.00);
-   if (i == 7) return(57.10);
-   if (i == 8) return(69.15);
-   if (i == 9) return(23.95);
-   if (i == 10) return(8.60);
-   if (i == 11) return(35.10);
-   if (i == 12) return(0.00);
    if (i == 13) return(1.85);
    if (i == 14) return(12.60);
    if (i == 15) return(55.70);
@@ -168,18 +133,6 @@ float lasts_1(int i = 0)
    if (i == 24) return(12.60);
    if (i == 25) return(55.70);
    if (i == 26) return(0.00);
-   if (i == 27) return(1.45);
-   if (i == 28) return(11.60);
-   if (i == 29) return(49.65);
-   if (i == 30) return(51.35);
-   if (i == 31) return(54.65);
-   if (i == 32) return(0.00);
-   if (i == 33) return(45.90);
-   if (i == 34) return(11.60);
-   if (i == 35) return(49.65);
-   if (i == 36) return(51.35);
-   if (i == 37) return(54.65);
-   if (i == 38) return(0.00);
    if (i == 39) return(1.00);
    return(0.0);
 }
@@ -252,19 +205,6 @@ float lasts(int i = 0)
 }
 string what_0(int i = 0)
 {
-   if (i == 0) return("Stand2");
-   if (i == 1) return("Go3");
-   if (i == 2) return("Stand3");
-   if (i == 3) return("Go1");
-   if (i == 4) return("Stand1");
-   if (i == 5) return("Go2");
-   if (i == 6) return("Stand2");
-   if (i == 7) return("Go3");
-   if (i == 8) return("Stand3");
-   if (i == 9) return("Go1");
-   if (i == 10) return("Stand1");
-   if (i == 11) return("Go2");
-   if (i == 12) return("Stand2");
    if (i == 13) return("Go6");
    if (i == 14) return("Stand3");
    if (i == 15) return("Go4");
@@ -283,18 +223,6 @@ string what_1(int i = 0)
    if (i == 24) return("Stand3");
    if (i == 25) return("Go4");
    if (i == 26) return("Stand4");
-   if (i == 27) return("Go4");
-   if (i == 28) return("Stand1");
-   if (i == 29) return("Go2");
-   if (i == 30) return("Stand2");
-   if (i == 31) return("Go3");
-   if (i == 32) return("Stand3");
-   if (i == 33) return("Go1");
-   if (i == 34) return("Stand1");
-   if (i == 35) return("Go2");
-   if (i == 36) return("Stand2");
-   if (i == 37) return("Go3");
-   if (i == 38) return("Stand3");
    if (i == 39) return("Stand3");
    return("");
 }
@@ -367,9 +295,7 @@ string what(int i = 0)
 }
 int firstOf(int i = 0)
 {
-   if (i == 0) return(0);
    if (i == 1) return(13);
-   if (i == 2) return(27);
    if (i == 3) return(39);
    if (i == 4) return(52);
    if (i == 5) return(64);
@@ -377,9 +303,7 @@ int firstOf(int i = 0)
 }
 int loopOf(int i = 0)
 {
-   if (i == 0) return(7);
    if (i == 1) return(17);
-   if (i == 2) return(33);
    if (i == 3) return(42);
    if (i == 4) return(58);
    if (i == 5) return(74);
@@ -387,9 +311,7 @@ int loopOf(int i = 0)
 }
 float tickOf(int i = 0)
 {
-   if (i == 0) return(354.05);
    if (i == 1) return(111.05);
-   if (i == 2) return(255.55);
    if (i == 3) return(56.55);
    if (i == 4) return(248.30);
    if (i == 5) return(266.80);
@@ -397,27 +319,21 @@ float tickOf(int i = 0)
 }
 int vehicleOf(int i = 0)
 {
-   if (i == 0) return(0);
    if (i == 1) return(1);
-   if (i == 2) return(2);
    if (i == 3) return(3);
    if (i == 4) return(4);
    if (i == 5) return(5);
    if (i == 6) return(5);
-   return(0);
+   return(-1);
 }
-int gUnit0 = -1;
 int gUnit1 = -1;
-int gUnit2 = -1;
 int gUnit3 = -1;
 int gUnit4 = -1;
 int gUnit5 = -1;
 int gUnit6 = -1;
 int getUnit(int i = 0)
 {
-   if (i == 0) return(gUnit0);
    if (i == 1) return(gUnit1);
-   if (i == 2) return(gUnit2);
    if (i == 3) return(gUnit3);
    if (i == 4) return(gUnit4);
    if (i == 5) return(gUnit5);
@@ -426,25 +342,19 @@ int getUnit(int i = 0)
 }
 void setUnit(int i = 0, int v = -1)
 {
-   if (i == 0) gUnit0 = v;
    if (i == 1) gUnit1 = v;
-   if (i == 2) gUnit2 = v;
    if (i == 3) gUnit3 = v;
    if (i == 4) gUnit4 = v;
    if (i == 5) gUnit5 = v;
    if (i == 6) gUnit6 = v;
 }
-int gKeeper0 = -1;
 int gKeeper1 = -1;
-int gKeeper2 = -1;
 int gKeeper3 = -1;
 int gKeeper4 = -1;
 int gKeeper5 = -1;
 int getKeeper(int i = 0)
 {
-   if (i == 0) return(gKeeper0);
    if (i == 1) return(gKeeper1);
-   if (i == 2) return(gKeeper2);
    if (i == 3) return(gKeeper3);
    if (i == 4) return(gKeeper4);
    if (i == 5) return(gKeeper5);
@@ -452,24 +362,18 @@ int getKeeper(int i = 0)
 }
 void setKeeper(int i = 0, int v = -1)
 {
-   if (i == 0) gKeeper0 = v;
    if (i == 1) gKeeper1 = v;
-   if (i == 2) gKeeper2 = v;
    if (i == 3) gKeeper3 = v;
    if (i == 4) gKeeper4 = v;
    if (i == 5) gKeeper5 = v;
 }
-int gRound0 = -1;
 int gRound1 = -1;
-int gRound2 = -1;
 int gRound3 = -1;
 int gRound4 = -1;
 int gRound5 = -1;
 int getRound(int i = 0)
 {
-   if (i == 0) return(gRound0);
    if (i == 1) return(gRound1);
-   if (i == 2) return(gRound2);
    if (i == 3) return(gRound3);
    if (i == 4) return(gRound4);
    if (i == 5) return(gRound5);
@@ -477,24 +381,18 @@ int getRound(int i = 0)
 }
 void setRound(int i = 0, int v = -1)
 {
-   if (i == 0) gRound0 = v;
    if (i == 1) gRound1 = v;
-   if (i == 2) gRound2 = v;
    if (i == 3) gRound3 = v;
    if (i == 4) gRound4 = v;
    if (i == 5) gRound5 = v;
 }
-int gStep0 = 0;
 int gStep1 = 13;
-int gStep2 = 27;
 int gStep3 = 39;
 int gStep4 = 52;
 int gStep5 = 64;
 int getStep(int i = 0)
 {
-   if (i == 0) return(gStep0);
    if (i == 1) return(gStep1);
-   if (i == 2) return(gStep2);
    if (i == 3) return(gStep3);
    if (i == 4) return(gStep4);
    if (i == 5) return(gStep5);
@@ -502,24 +400,18 @@ int getStep(int i = 0)
 }
 void setStep(int i = 0, int v = 0)
 {
-   if (i == 0) gStep0 = v;
    if (i == 1) gStep1 = v;
-   if (i == 2) gStep2 = v;
    if (i == 3) gStep3 = v;
    if (i == 4) gStep4 = v;
    if (i == 5) gStep5 = v;
 }
-int gBusy0 = 0;
 int gBusy1 = 0;
-int gBusy2 = 0;
 int gBusy3 = 0;
 int gBusy4 = 0;
 int gBusy5 = 0;
 int getBusy(int i = 0)
 {
-   if (i == 0) return(gBusy0);
    if (i == 1) return(gBusy1);
-   if (i == 2) return(gBusy2);
    if (i == 3) return(gBusy3);
    if (i == 4) return(gBusy4);
    if (i == 5) return(gBusy5);
@@ -527,24 +419,18 @@ int getBusy(int i = 0)
 }
 void setBusy(int i = 0, int v = 0)
 {
-   if (i == 0) gBusy0 = v;
    if (i == 1) gBusy1 = v;
-   if (i == 2) gBusy2 = v;
    if (i == 3) gBusy3 = v;
    if (i == 4) gBusy4 = v;
    if (i == 5) gBusy5 = v;
 }
-int gTurning0 = 0;
 int gTurning1 = 0;
-int gTurning2 = 0;
 int gTurning3 = 0;
 int gTurning4 = 0;
 int gTurning5 = 0;
 int getTurning(int i = 0)
 {
-   if (i == 0) return(gTurning0);
    if (i == 1) return(gTurning1);
-   if (i == 2) return(gTurning2);
    if (i == 3) return(gTurning3);
    if (i == 4) return(gTurning4);
    if (i == 5) return(gTurning5);
@@ -552,18 +438,18 @@ int getTurning(int i = 0)
 }
 void setTurning(int i = 0, int v = 0)
 {
-   if (i == 0) gTurning0 = v;
    if (i == 1) gTurning1 = v;
-   if (i == 2) gTurning2 = v;
    if (i == 3) gTurning3 = v;
    if (i == 4) gTurning4 = v;
    if (i == 5) gTurning5 = v;
 }
+bool runs(int v = 0)                          // 0 and 2 were the red and the green brougham, which other cities have
+{
+   return((v != 0) && (v != 2));
+}
 float roomOf(int i = 0)
 {
-   if (i == 0) return(0.92);
    if (i == 1) return(0.92);
-   if (i == 2) return(0.92);
    if (i == 3) return(0.92);
    if (i == 4) return(0.92);
    if (i == 5) return(1.23);
@@ -571,9 +457,7 @@ float roomOf(int i = 0)
 }
 float longOf(int i = 0)
 {
-   if (i == 0) return(2.65);
    if (i == 1) return(2.65);
-   if (i == 2) return(2.65);
    if (i == 3) return(2.65);
    if (i == 4) return(0.86);
    if (i == 5) return(6.24);
@@ -1082,180 +966,6 @@ void setPusher(int i = 0, int v = -1)
    if (i == 78) gPusher78 = v;
    if (i == 79) gPusher79 = v;
 }
-vector nose_0_2(int k = 0)
-{
-   if (k == 55) return(xsVectorSet(-8.06, 0, -58.31));
-   if (k == 56) return(xsVectorSet(-5.21, 0, -59.40));
-   if (k == 57) return(xsVectorSet(-2.38, 0, -60.41));
-   if (k == 58) return(xsVectorSet(0.61, 0, -60.38));
-   if (k == 59) return(xsVectorSet(3.04, 0, -58.53));
-   return(xsVectorSet(0.0, -1.0, 0.0));
-}
-vector nose_0_3(int k = 0)
-{
-   if (k == 60) return(xsVectorSet(4.13, 0, -55.63));
-   if (k == 61) return(xsVectorSet(4.30, 0, -52.58));
-   if (k == 62) return(xsVectorSet(4.20, 1, -49.57));
-   if (k == 63) return(xsVectorSet(4.55, 0, -46.60));
-   if (k == 64) return(xsVectorSet(5.69, 0, -43.81));
-   if (k == 65) return(xsVectorSet(7.13, 0, -41.17));
-   if (k == 66) return(xsVectorSet(8.41, 0, -38.46));
-   if (k == 67) return(xsVectorSet(9.44, 0, -35.64));
-   if (k == 68) return(xsVectorSet(10.36, 0, -32.78));
-   if (k == 69) return(xsVectorSet(11.35, 0, -29.95));
-   if (k == 70) return(xsVectorSet(12.62, 0, -27.23));
-   if (k == 71) return(xsVectorSet(14.35, 0, -24.78));
-   if (k == 72) return(xsVectorSet(16.70, 0, -22.89));
-   if (k == 73) return(xsVectorSet(19.38, 0, -21.50));
-   if (k == 74) return(xsVectorSet(22.11, 0, -20.25));
-   if (k == 75) return(xsVectorSet(24.86, 1, -19.05));
-   if (k == 76) return(xsVectorSet(27.70, 0, -18.08));
-   if (k == 77) return(xsVectorSet(30.69, 0, -17.74));
-   if (k == 78) return(xsVectorSet(33.65, 0, -18.30));
-   if (k == 79) return(xsVectorSet(36.35, 0, -19.66));
-   return(xsVectorSet(0.0, -1.0, 0.0));
-}
-vector nose_0_4(int k = 0)
-{
-   if (k == 80) return(xsVectorSet(38.84, 0, -21.36));
-   if (k == 81) return(xsVectorSet(41.31, 0, -23.06));
-   if (k == 82) return(xsVectorSet(43.99, 0, -24.40));
-   if (k == 83) return(xsVectorSet(46.95, 0, -24.96));
-   if (k == 84) return(xsVectorSet(49.95, 0, -24.59));
-   if (k == 85) return(xsVectorSet(52.79, 0, -23.55));
-   if (k == 86) return(xsVectorSet(55.49, 0, -22.23));
-   if (k == 87) return(xsVectorSet(58.26, 0, -21.09));
-   if (k == 88) return(xsVectorSet(61.25, 0, -21.08));
-   if (k == 89) return(xsVectorSet(63.95, 0, -22.53));
-   if (k == 90) return(xsVectorSet(66.34, 0, -24.39));
-   if (k == 91) return(xsVectorSet(68.73, 0, -26.19));
-   if (k == 92) return(xsVectorSet(71.31, 0, -27.73));
-   if (k == 93) return(xsVectorSet(74.09, 0, -28.86));
-   if (k == 94) return(xsVectorSet(77.01, 0, -29.58));
-   if (k == 95) return(xsVectorSet(80.00, 1, -29.93));
-   if (k == 96) return(xsVectorSet(83.00, 1, -30.02));
-   if (k == 97) return(xsVectorSet(86.00, 0, -29.98));
-   if (k == 98) return(xsVectorSet(89.00, 0, -29.93));
-   if (k == 99) return(xsVectorSet(92.00, 0, -29.92));
-   return(xsVectorSet(0.0, -1.0, 0.0));
-}
-vector nose_0_5(int k = 0)
-{
-   if (k == 100) return(xsVectorSet(95.00, 0, -29.94));
-   if (k == 101) return(xsVectorSet(98.00, 0, -29.93));
-   if (k == 102) return(xsVectorSet(101.00, 0, -29.85));
-   if (k == 103) return(xsVectorSet(104.00, 0, -29.93));
-   if (k == 104) return(xsVectorSet(106.96, 0, -30.41));
-   if (k == 105) return(xsVectorSet(109.93, 3, -30.88));
-   if (k == 106) return(xsVectorSet(112.91, 3, -31.18));
-   if (k == 107) return(xsVectorSet(115.91, 3, -31.32));
-   if (k == 108) return(xsVectorSet(118.91, 3, -31.38));
-   if (k == 109) return(xsVectorSet(121.91, 3, -31.39));
-   if (k == 110) return(xsVectorSet(124.91, 3, -31.39));
-   return(xsVectorSet(0.0, -1.0, 0.0));
-}
-vector nose_0_9(int k = 0)
-{
-   if (k == 181) return(xsVectorSet(116.54, 3, -28.75));
-   if (k == 182) return(xsVectorSet(113.54, 3, -28.71));
-   if (k == 183) return(xsVectorSet(110.55, 3, -28.51));
-   if (k == 184) return(xsVectorSet(107.55, 0, -28.33));
-   if (k == 185) return(xsVectorSet(104.55, 0, -28.22));
-   if (k == 186) return(xsVectorSet(101.55, 0, -28.20));
-   if (k == 187) return(xsVectorSet(98.55, 0, -28.27));
-   if (k == 188) return(xsVectorSet(95.55, 0, -28.34));
-   if (k == 189) return(xsVectorSet(92.56, 0, -28.11));
-   if (k == 190) return(xsVectorSet(89.63, 0, -27.46));
-   if (k == 191) return(xsVectorSet(86.71, 0, -26.76));
-   if (k == 192) return(xsVectorSet(83.77, 0, -26.16));
-   if (k == 193) return(xsVectorSet(80.82, 0, -25.63));
-   if (k == 194) return(xsVectorSet(77.91, 0, -24.90));
-   if (k == 195) return(xsVectorSet(75.16, 0, -23.70));
-   if (k == 196) return(xsVectorSet(72.46, 0, -22.38));
-   if (k == 197) return(xsVectorSet(69.71, 0, -21.18));
-   if (k == 198) return(xsVectorSet(66.87, 0, -20.22));
-   if (k == 199) return(xsVectorSet(63.94, 0, -19.56));
-   return(xsVectorSet(0.0, -1.0, 0.0));
-}
-vector nose_0_10(int k = 0)
-{
-   if (k == 200) return(xsVectorSet(60.96, 0, -19.24));
-   if (k == 201) return(xsVectorSet(58.16, 0, -19.19));
-   if (k == 202) return(xsVectorSet(56.06, 0, -19.22));
-   if (k == 203) return(xsVectorSet(55.04, 0, -19.24));
-   if (k == 204) return(xsVectorSet(54.78, 0, -19.24));
-   if (k == 205) return(xsVectorSet(54.77, 0, -19.24));
-   if (k == 206) return(xsVectorSet(54.77, 0, -19.24));
-   if (k == 207) return(xsVectorSet(54.77, 0, -19.24));
-   if (k == 208) return(xsVectorSet(54.77, 0, -19.24));
-   if (k == 209) return(xsVectorSet(54.77, 0, -19.24));
-   if (k == 210) return(xsVectorSet(54.77, 0, -19.24));
-   if (k == 211) return(xsVectorSet(54.77, 0, -19.24));
-   if (k == 212) return(xsVectorSet(54.77, 0, -19.24));
-   if (k == 213) return(xsVectorSet(54.77, 0, -19.24));
-   if (k == 214) return(xsVectorSet(54.56, 0, -19.24));
-   if (k == 215) return(xsVectorSet(53.66, 0, -19.23));
-   if (k == 216) return(xsVectorSet(51.68, 0, -19.16));
-   if (k == 217) return(xsVectorSet(48.96, 0, -18.87));
-   if (k == 218) return(xsVectorSet(46.02, 0, -18.28));
-   if (k == 219) return(xsVectorSet(43.13, 0, -17.49));
-   return(xsVectorSet(0.0, -1.0, 0.0));
-}
-vector nose_0_11(int k = 0)
-{
-   if (k == 220) return(xsVectorSet(40.24, 0, -16.68));
-   if (k == 221) return(xsVectorSet(37.31, 0, -16.01));
-   if (k == 222) return(xsVectorSet(34.33, 0, -15.66));
-   if (k == 223) return(xsVectorSet(31.33, 0, -15.73));
-   if (k == 224) return(xsVectorSet(28.38, 0, -16.28));
-   if (k == 225) return(xsVectorSet(25.54, 0, -17.29));
-   if (k == 226) return(xsVectorSet(22.86, 0, -18.65));
-   if (k == 227) return(xsVectorSet(20.29, 0, -20.20));
-   if (k == 228) return(xsVectorSet(17.78, 0, -21.84));
-   if (k == 229) return(xsVectorSet(15.34, 0, -23.59));
-   if (k == 230) return(xsVectorSet(13.05, 0, -25.53));
-   if (k == 231) return(xsVectorSet(11.00, 0, -27.72));
-   if (k == 232) return(xsVectorSet(9.26, 0, -30.18));
-   if (k == 233) return(xsVectorSet(7.84, 0, -32.82));
-   if (k == 234) return(xsVectorSet(6.66, 0, -35.58));
-   if (k == 235) return(xsVectorSet(5.59, 0, -38.39));
-   if (k == 236) return(xsVectorSet(4.59, 1, -41.22));
-   if (k == 237) return(xsVectorSet(3.74, 0, -44.09));
-   if (k == 238) return(xsVectorSet(3.14, 0, -47.04));
-   if (k == 239) return(xsVectorSet(2.85, 0, -50.03));
-   return(xsVectorSet(0.0, -1.0, 0.0));
-}
-vector nose_0_12(int k = 0)
-{
-   if (k == 240) return(xsVectorSet(2.74, 0, -53.02));
-   if (k == 241) return(xsVectorSet(2.49, 0, -56.01));
-   if (k == 242) return(xsVectorSet(1.62, 0, -58.88));
-   if (k == 243) return(xsVectorSet(-0.78, 0, -60.70));
-   if (k == 244) return(xsVectorSet(-3.91, 0, -60.46));
-   if (k == 245) return(xsVectorSet(-6.75, 0, -59.31));
-   if (k == 246) return(xsVectorSet(-9.57, 0, -58.31));
-   if (k == 247) return(xsVectorSet(-12.57, 0, -58.48));
-   return(xsVectorSet(0.0, -1.0, 0.0));
-}
-vector nose_0(int k = 0)
-{
-   if (k < 20) return(xsVectorSet(0.0, -1.0, 0.0));
-   if (k < 40) return(xsVectorSet(0.0, -1.0, 0.0));
-   if (k < 60) return(nose_0_2(k));
-   if (k < 80) return(nose_0_3(k));
-   if (k < 100) return(nose_0_4(k));
-   if (k < 120) return(nose_0_5(k));
-   if (k < 140) return(xsVectorSet(0.0, -1.0, 0.0));
-   if (k < 160) return(xsVectorSet(0.0, -1.0, 0.0));
-   if (k < 180) return(xsVectorSet(0.0, -1.0, 0.0));
-   if (k < 200) return(nose_0_9(k));
-   if (k < 220) return(nose_0_10(k));
-   if (k < 240) return(nose_0_11(k));
-   if (k < 260) return(nose_0_12(k));
-   if (k < 280) return(xsVectorSet(0.0, -1.0, 0.0));
-   if (k < 300) return(xsVectorSet(0.0, -1.0, 0.0));
-   return(xsVectorSet(0.0, -1.0, 0.0));
-}
 vector nose_1_0(int k = 0)
 {
    if (k == 0) return(xsVectorSet(-8.47, 0, -4.61));
@@ -1570,230 +1280,6 @@ vector nose_1(int k = 0)
    if (k < 260) return(nose_1_12(k));
    if (k < 280) return(nose_1_13(k));
    if (k < 300) return(nose_1_14(k));
-   return(xsVectorSet(0.0, -1.0, 0.0));
-}
-vector nose_2_0(int k = 0)
-{
-   if (k == 0) return(xsVectorSet(-4.90, 0, -14.70));
-   if (k == 1) return(xsVectorSet(-4.59, 0, -14.89));
-   if (k == 2) return(xsVectorSet(-4.57, 0, -14.90));
-   if (k == 3) return(xsVectorSet(-4.57, 0, -14.90));
-   if (k == 4) return(xsVectorSet(-4.57, 0, -14.90));
-   if (k == 5) return(xsVectorSet(-4.57, 0, -14.90));
-   if (k == 6) return(xsVectorSet(-4.57, 0, -14.90));
-   if (k == 7) return(xsVectorSet(-4.57, 0, -14.90));
-   if (k == 8) return(xsVectorSet(-4.57, 0, -14.90));
-   if (k == 9) return(xsVectorSet(-4.57, 0, -14.90));
-   if (k == 10) return(xsVectorSet(-4.57, 0, -14.90));
-   if (k == 11) return(xsVectorSet(-4.57, 0, -14.90));
-   if (k == 12) return(xsVectorSet(-4.57, 0, -14.90));
-   if (k == 13) return(xsVectorSet(-4.57, 0, -14.90));
-   if (k == 14) return(xsVectorSet(-4.46, 0, -14.97));
-   if (k == 15) return(xsVectorSet(-3.83, 0, -15.35));
-   if (k == 16) return(xsVectorSet(-2.33, 0, -16.31));
-   if (k == 17) return(xsVectorSet(-0.16, 0, -17.80));
-   if (k == 18) return(xsVectorSet(2.24, 0, -19.57));
-   if (k == 19) return(xsVectorSet(4.66, 0, -21.34));
-   return(xsVectorSet(0.0, -1.0, 0.0));
-}
-vector nose_2_1(int k = 0)
-{
-   if (k == 20) return(xsVectorSet(7.18, 0, -22.97));
-   if (k == 21) return(xsVectorSet(9.91, 0, -24.22));
-   if (k == 22) return(xsVectorSet(12.86, 0, -24.82));
-   if (k == 23) return(xsVectorSet(15.87, 0, -24.58));
-   if (k == 24) return(xsVectorSet(18.71, 0, -23.55));
-   if (k == 25) return(xsVectorSet(21.28, 0, -21.97));
-   if (k == 26) return(xsVectorSet(23.68, 1, -20.16));
-   if (k == 27) return(xsVectorSet(26.17, 0, -18.50));
-   if (k == 28) return(xsVectorSet(29.04, 0, -17.61));
-   if (k == 29) return(xsVectorSet(32.06, 0, -17.82));
-   if (k == 30) return(xsVectorSet(34.90, 0, -18.87));
-   if (k == 31) return(xsVectorSet(37.48, 0, -20.44));
-   if (k == 32) return(xsVectorSet(39.94, 0, -22.16));
-   if (k == 33) return(xsVectorSet(42.49, 0, -23.74));
-   if (k == 34) return(xsVectorSet(45.31, 0, -24.77));
-   if (k == 35) return(xsVectorSet(48.32, 0, -24.90));
-   if (k == 36) return(xsVectorSet(51.26, 0, -24.18));
-   if (k == 37) return(xsVectorSet(54.02, 0, -22.96));
-   if (k == 38) return(xsVectorSet(56.72, 0, -21.65));
-   if (k == 39) return(xsVectorSet(59.61, 0, -20.86));
-   return(xsVectorSet(0.0, -1.0, 0.0));
-}
-vector nose_2_2(int k = 0)
-{
-   if (k == 40) return(xsVectorSet(62.54, 0, -21.64));
-   if (k == 41) return(xsVectorSet(65.05, 0, -23.36));
-   if (k == 42) return(xsVectorSet(67.41, 0, -25.23));
-   if (k == 43) return(xsVectorSet(69.88, 0, -26.93));
-   if (k == 44) return(xsVectorSet(72.55, 0, -28.29));
-   if (k == 45) return(xsVectorSet(75.41, 0, -29.23));
-   if (k == 46) return(xsVectorSet(78.36, 0, -29.78));
-   if (k == 47) return(xsVectorSet(81.36, 0, -30.00));
-   if (k == 48) return(xsVectorSet(84.36, 0, -30.01));
-   if (k == 49) return(xsVectorSet(87.36, 1, -29.95));
-   if (k == 50) return(xsVectorSet(90.36, 1, -29.92));
-   if (k == 51) return(xsVectorSet(93.36, 0, -29.93));
-   if (k == 52) return(xsVectorSet(96.36, 0, -29.94));
-   if (k == 53) return(xsVectorSet(99.36, 1, -29.90));
-   if (k == 54) return(xsVectorSet(102.36, 1, -29.84));
-   if (k == 55) return(xsVectorSet(105.35, 0, -30.12));
-   if (k == 56) return(xsVectorSet(108.31, 3, -30.64));
-   if (k == 57) return(xsVectorSet(111.28, 3, -31.04));
-   if (k == 58) return(xsVectorSet(114.27, 3, -31.26));
-   if (k == 59) return(xsVectorSet(117.27, 3, -31.36));
-   return(xsVectorSet(0.0, -1.0, 0.0));
-}
-vector nose_2_3(int k = 0)
-{
-   if (k == 60) return(xsVectorSet(120.27, 3, -31.39));
-   if (k == 61) return(xsVectorSet(123.27, 3, -31.39));
-   if (k == 62) return(xsVectorSet(126.27, 3, -31.39));
-   return(xsVectorSet(0.0, -1.0, 0.0));
-}
-vector nose_2_5(int k = 0)
-{
-   if (k == 115) return(xsVectorSet(115.79, 3, -28.76));
-   if (k == 116) return(xsVectorSet(112.79, 3, -28.67));
-   if (k == 117) return(xsVectorSet(109.80, 3, -28.46));
-   if (k == 118) return(xsVectorSet(106.80, 0, -28.29));
-   if (k == 119) return(xsVectorSet(103.80, 0, -28.21));
-   return(xsVectorSet(0.0, -1.0, 0.0));
-}
-vector nose_2_6(int k = 0)
-{
-   if (k == 120) return(xsVectorSet(100.80, 0, -28.21));
-   if (k == 121) return(xsVectorSet(97.80, 0, -28.29));
-   if (k == 122) return(xsVectorSet(94.80, 0, -28.33));
-   if (k == 123) return(xsVectorSet(91.82, 0, -27.97));
-   if (k == 124) return(xsVectorSet(88.90, 0, -27.28));
-   if (k == 125) return(xsVectorSet(85.98, 0, -26.60));
-   if (k == 126) return(xsVectorSet(83.03, 0, -26.03));
-   if (k == 127) return(xsVectorSet(80.08, 0, -25.49));
-   if (k == 128) return(xsVectorSet(77.21, 0, -24.63));
-   if (k == 129) return(xsVectorSet(74.48, 0, -23.36));
-   if (k == 130) return(xsVectorSet(71.78, 0, -22.06));
-   if (k == 131) return(xsVectorSet(69.01, 0, -20.92));
-   if (k == 132) return(xsVectorSet(66.14, 0, -20.02));
-   if (k == 133) return(xsVectorSet(63.20, 0, -19.45));
-   if (k == 134) return(xsVectorSet(60.20, 0, -19.21));
-   if (k == 135) return(xsVectorSet(57.20, 0, -19.20));
-   if (k == 136) return(xsVectorSet(54.20, 0, -19.24));
-   if (k == 137) return(xsVectorSet(51.20, 0, -19.13));
-   if (k == 138) return(xsVectorSet(48.22, 0, -18.75));
-   if (k == 139) return(xsVectorSet(45.29, 0, -18.10));
-   return(xsVectorSet(0.0, -1.0, 0.0));
-}
-vector nose_2_7(int k = 0)
-{
-   if (k == 140) return(xsVectorSet(42.41, 0, -17.29));
-   if (k == 141) return(xsVectorSet(39.51, 0, -16.49));
-   if (k == 142) return(xsVectorSet(36.57, 0, -15.89));
-   if (k == 143) return(xsVectorSet(33.58, 0, -15.63));
-   if (k == 144) return(xsVectorSet(30.58, 0, -15.82));
-   if (k == 145) return(xsVectorSet(27.65, 0, -16.49));
-   if (k == 146) return(xsVectorSet(24.86, 0, -17.61));
-   if (k == 147) return(xsVectorSet(22.21, 0, -19.03));
-   if (k == 148) return(xsVectorSet(19.66, 0, -20.60));
-   if (k == 149) return(xsVectorSet(17.16, 0, -22.27));
-   if (k == 150) return(xsVectorSet(14.75, 0, -24.06));
-   if (k == 151) return(xsVectorSet(12.51, 0, -26.05));
-   if (k == 152) return(xsVectorSet(10.53, 0, -28.31));
-   if (k == 153) return(xsVectorSet(8.88, 0, -30.82));
-   if (k == 154) return(xsVectorSet(7.53, 0, -33.51));
-   if (k == 155) return(xsVectorSet(6.38, 0, -36.28));
-   if (k == 156) return(xsVectorSet(5.33, 0, -39.09));
-   if (k == 157) return(xsVectorSet(4.36, 1, -41.93));
-   if (k == 158) return(xsVectorSet(3.56, 0, -44.82));
-   if (k == 159) return(xsVectorSet(3.04, 0, -47.78));
-   return(xsVectorSet(0.0, -1.0, 0.0));
-}
-vector nose_2_8(int k = 0)
-{
-   if (k == 160) return(xsVectorSet(2.82, 0, -50.78));
-   if (k == 161) return(xsVectorSet(2.71, 0, -53.77));
-   if (k == 162) return(xsVectorSet(2.36, 0, -56.75));
-   if (k == 163) return(xsVectorSet(1.20, 0, -59.51));
-   if (k == 164) return(xsVectorSet(-1.57, 0, -60.81));
-   if (k == 165) return(xsVectorSet(-4.64, 0, -60.21));
-   if (k == 166) return(xsVectorSet(-7.44, 0, -59.00));
-   if (k == 167) return(xsVectorSet(-10.32, 0, -58.20));
-   if (k == 168) return(xsVectorSet(-13.28, 0, -58.78));
-   return(xsVectorSet(0.0, -1.0, 0.0));
-}
-vector nose_2_12(int k = 0)
-{
-   if (k == 256) return(xsVectorSet(-9.58, 0, -58.13));
-   if (k == 257) return(xsVectorSet(-6.60, 0, -58.79));
-   if (k == 258) return(xsVectorSet(-3.82, 0, -59.97));
-   if (k == 259) return(xsVectorSet(-0.89, 0, -60.59));
-   return(xsVectorSet(0.0, -1.0, 0.0));
-}
-vector nose_2_13(int k = 0)
-{
-   if (k == 260) return(xsVectorSet(1.97, 0, -59.67));
-   if (k == 261) return(xsVectorSet(3.74, 0, -57.13));
-   if (k == 262) return(xsVectorSet(4.29, 0, -54.10));
-   if (k == 263) return(xsVectorSet(4.24, 1, -51.07));
-   if (k == 264) return(xsVectorSet(4.27, 0, -48.07));
-   if (k == 265) return(xsVectorSet(5.04, 0, -45.17));
-   if (k == 266) return(xsVectorSet(6.41, 0, -42.49));
-   if (k == 267) return(xsVectorSet(7.80, 0, -39.83));
-   if (k == 268) return(xsVectorSet(8.95, 0, -37.06));
-   if (k == 269) return(xsVectorSet(9.90, 0, -34.21));
-   if (k == 270) return(xsVectorSet(10.80, 0, -31.35));
-   if (k == 271) return(xsVectorSet(11.87, 0, -28.55));
-   if (k == 272) return(xsVectorSet(13.32, 0, -25.92));
-   if (k == 273) return(xsVectorSet(15.43, 0, -23.77));
-   if (k == 274) return(xsVectorSet(18.16, 0, -22.45));
-   if (k == 275) return(xsVectorSet(20.83, 0, -21.09));
-   if (k == 276) return(xsVectorSet(22.97, 0, -18.98));
-   if (k == 277) return(xsVectorSet(24.33, 0, -16.29));
-   if (k == 278) return(xsVectorSet(25.10, 0, -13.36));
-   if (k == 279) return(xsVectorSet(25.38, 0, -10.37));
-   return(xsVectorSet(0.0, -1.0, 0.0));
-}
-vector nose_2_14(int k = 0)
-{
-   if (k == 280) return(xsVectorSet(25.09, 0, -7.37));
-   if (k == 281) return(xsVectorSet(24.02, 0, -4.55));
-   if (k == 282) return(xsVectorSet(22.03, 0, -2.28));
-   if (k == 283) return(xsVectorSet(19.33, 0, -0.87));
-   if (k == 284) return(xsVectorSet(16.47, 0, 0.08));
-   if (k == 285) return(xsVectorSet(13.85, 0, 1.53));
-   if (k == 286) return(xsVectorSet(10.95, 0, 2.26));
-   if (k == 287) return(xsVectorSet(7.94, 0, 1.89));
-   if (k == 288) return(xsVectorSet(5.08, 0, 0.93));
-   if (k == 289) return(xsVectorSet(2.42, 0, -0.50));
-   if (k == 290) return(xsVectorSet(-0.04, 0, -2.22));
-   if (k == 291) return(xsVectorSet(-2.63, 0, -3.72));
-   if (k == 292) return(xsVectorSet(-5.54, 0, -4.47));
-   if (k == 293) return(xsVectorSet(-8.56, 0, -4.61));
-   if (k == 294) return(xsVectorSet(-11.54, 0, -4.86));
-   if (k == 295) return(xsVectorSet(-13.96, 0, -6.55));
-   if (k == 296) return(xsVectorSet(-13.03, 0, -9.63));
-   if (k == 297) return(xsVectorSet(-10.48, 1, -11.56));
-   if (k == 298) return(xsVectorSet(-7.95, 0, -12.99));
-   if (k == 299) return(xsVectorSet(-5.96, 0, -14.09));
-   return(xsVectorSet(0.0, -1.0, 0.0));
-}
-vector nose_2(int k = 0)
-{
-   if (k < 20) return(nose_2_0(k));
-   if (k < 40) return(nose_2_1(k));
-   if (k < 60) return(nose_2_2(k));
-   if (k < 80) return(nose_2_3(k));
-   if (k < 100) return(xsVectorSet(0.0, -1.0, 0.0));
-   if (k < 120) return(nose_2_5(k));
-   if (k < 140) return(nose_2_6(k));
-   if (k < 160) return(nose_2_7(k));
-   if (k < 180) return(nose_2_8(k));
-   if (k < 200) return(xsVectorSet(0.0, -1.0, 0.0));
-   if (k < 220) return(xsVectorSet(0.0, -1.0, 0.0));
-   if (k < 240) return(xsVectorSet(0.0, -1.0, 0.0));
-   if (k < 260) return(nose_2_12(k));
-   if (k < 280) return(nose_2_13(k));
-   if (k < 300) return(nose_2_14(k));
    return(xsVectorSet(0.0, -1.0, 0.0));
 }
 vector nose_3_0(int k = 0)
@@ -2628,186 +2114,10 @@ vector nose_5(int k = 0)
 }
 vector nose(int v = 0, int k = 0)
 {
-   if (v == 0) return(nose_0(k));
    if (v == 1) return(nose_1(k));
-   if (v == 2) return(nose_2(k));
    if (v == 3) return(nose_3(k));
    if (v == 4) return(nose_4(k));
    if (v == 5) return(nose_5(k));
-   return(xsVectorSet(0.0, -1.0, 0.0));
-}
-vector tail_0_2(int k = 0)
-{
-   if (k == 55) return(xsVectorSet(-13.05, 0.32, -59.63));
-   if (k == 56) return(xsVectorSet(-10.34, 0.29, -58.84));
-   if (k == 57) return(xsVectorSet(-7.40, 0.08, -59.07));
-   if (k == 58) return(xsVectorSet(-4.55, -0.17, -59.78));
-   if (k == 59) return(xsVectorSet(-1.84, -0.41, -60.12));
-   return(xsVectorSet(0.0, -1.0, 0.0));
-}
-vector tail_0_3(int k = 0)
-{
-   if (k == 60) return(xsVectorSet(0.69, -0.45, -59.42));
-   if (k == 61) return(xsVectorSet(2.65, -0.33, -57.47));
-   if (k == 62) return(xsVectorSet(3.67, -0.16, -54.73));
-   if (k == 63) return(xsVectorSet(4.04, 0.03, -51.77));
-   if (k == 64) return(xsVectorSet(4.35, 0.14, -48.83));
-   if (k == 65) return(xsVectorSet(5.09, 0.10, -45.95));
-   if (k == 66) return(xsVectorSet(6.23, 0.01, -43.18));
-   if (k == 67) return(xsVectorSet(7.47, -0.04, -40.45));
-   if (k == 68) return(xsVectorSet(8.61, -0.03, -37.68));
-   if (k == 69) return(xsVectorSet(9.63, 0, -34.86));
-   if (k == 70) return(xsVectorSet(10.63, 0.06, -32.03));
-   if (k == 71) return(xsVectorSet(11.77, 0.12, -29.28));
-   if (k == 72) return(xsVectorSet(13.22, 0.19, -26.73));
-   if (k == 73) return(xsVectorSet(15.17, 0.16, -24.53));
-   if (k == 74) return(xsVectorSet(17.56, 0.09, -22.76));
-   if (k == 75) return(xsVectorSet(20.17, 0.05, -21.29));
-   if (k == 76) return(xsVectorSet(22.87, 0.07, -19.99));
-   if (k == 77) return(xsVectorSet(25.62, 0.14, -18.90));
-   if (k == 78) return(xsVectorSet(28.47, 0.21, -18.23));
-   if (k == 79) return(xsVectorSet(31.37, 0.22, -18.23));
-   return(xsVectorSet(0.0, -1.0, 0.0));
-}
-vector tail_0_4(int k = 0)
-{
-   if (k == 80) return(xsVectorSet(34.22, 0.14, -18.99));
-   if (k == 81) return(xsVectorSet(36.90, 0.05, -20.32));
-   if (k == 82) return(xsVectorSet(39.45, -0.06, -21.87));
-   if (k == 83) return(xsVectorSet(42.04, -0.17, -23.30));
-   if (k == 84) return(xsVectorSet(44.78, -0.22, -24.26));
-   if (k == 85) return(xsVectorSet(47.69, -0.20, -24.50));
-   if (k == 86) return(xsVectorSet(50.61, -0.12, -24.01));
-   if (k == 87) return(xsVectorSet(53.43, 0, -23.02));
-   if (k == 88) return(xsVectorSet(56.15, 0.23, -21.96));
-   if (k == 89) return(xsVectorSet(58.91, 0.32, -21.45));
-   if (k == 90) return(xsVectorSet(61.75, 0.20, -21.98));
-   if (k == 91) return(xsVectorSet(64.42, 0.07, -23.30));
-   if (k == 92) return(xsVectorSet(66.92, -0.03, -24.94));
-   if (k == 93) return(xsVectorSet(69.45, -0.09, -26.54));
-   if (k == 94) return(xsVectorSet(72.11, -0.11, -27.88));
-   if (k == 95) return(xsVectorSet(74.91, -0.10, -28.87));
-   if (k == 96) return(xsVectorSet(77.83, -0.08, -29.50));
-   if (k == 97) return(xsVectorSet(80.81, -0.05, -29.82));
-   if (k == 98) return(xsVectorSet(83.80, -0.02, -29.93));
-   if (k == 99) return(xsVectorSet(86.80, 0, -29.94));
-   return(xsVectorSet(0.0, -1.0, 0.0));
-}
-vector tail_0_5(int k = 0)
-{
-   if (k == 100) return(xsVectorSet(89.80, 0, -29.93));
-   if (k == 101) return(xsVectorSet(92.80, 0, -29.93));
-   if (k == 102) return(xsVectorSet(95.80, -0.01, -29.93));
-   if (k == 103) return(xsVectorSet(98.80, 0.03, -29.89));
-   if (k == 104) return(xsVectorSet(101.79, 0.07, -29.92));
-   if (k == 105) return(xsVectorSet(104.78, 0.02, -30.18));
-   if (k == 106) return(xsVectorSet(107.75, -0.02, -30.57));
-   if (k == 107) return(xsVectorSet(110.73, -0.03, -30.92));
-   if (k == 108) return(xsVectorSet(113.71, -0.03, -31.16));
-   if (k == 109) return(xsVectorSet(116.71, -0.02, -31.29));
-   if (k == 110) return(xsVectorSet(119.71, -0.01, -31.35));
-   return(xsVectorSet(0.0, -1.0, 0.0));
-}
-vector tail_0_9(int k = 0)
-{
-   if (k == 181) return(xsVectorSet(121.74, 0, -28.62));
-   if (k == 182) return(xsVectorSet(118.74, 0.02, -28.69));
-   if (k == 183) return(xsVectorSet(115.74, 0.03, -28.70));
-   if (k == 184) return(xsVectorSet(112.74, 0.01, -28.60));
-   if (k == 185) return(xsVectorSet(109.75, -0.01, -28.45));
-   if (k == 186) return(xsVectorSet(106.75, -0.02, -28.32));
-   if (k == 187) return(xsVectorSet(103.75, -0.02, -28.25));
-   if (k == 188) return(xsVectorSet(100.75, 0, -28.25));
-   if (k == 189) return(xsVectorSet(97.76, 0.06, -28.30));
-   if (k == 190) return(xsVectorSet(94.77, 0.08, -28.19));
-   if (k == 191) return(xsVectorSet(91.81, 0.04, -27.79));
-   if (k == 192) return(xsVectorSet(88.86, 0, -27.21));
-   if (k == 193) return(xsVectorSet(85.92, -0.01, -26.61));
-   if (k == 194) return(xsVectorSet(82.98, 0.04, -26.04));
-   if (k == 195) return(xsVectorSet(80.07, 0.09, -25.38));
-   if (k == 196) return(xsVectorSet(77.24, 0.05, -24.43));
-   if (k == 197) return(xsVectorSet(74.47, 0, -23.26));
-   if (k == 198) return(xsVectorSet(71.72, -0.04, -22.07));
-   if (k == 199) return(xsVectorSet(68.93, -0.07, -21.00));
-   return(xsVectorSet(0.0, -1.0, 0.0));
-}
-vector tail_0_10(int k = 0)
-{
-   if (k == 200) return(xsVectorSet(66.07, -0.09, -20.16));
-   if (k == 201) return(xsVectorSet(63.34, -0.08, -19.65));
-   if (k == 202) return(xsVectorSet(61.26, -0.06, -19.42));
-   if (k == 203) return(xsVectorSet(60.24, -0.04, -19.36));
-   if (k == 204) return(xsVectorSet(59.98, -0.04, -19.35));
-   if (k == 205) return(xsVectorSet(59.97, -0.04, -19.35));
-   if (k == 206) return(xsVectorSet(59.97, -0.04, -19.35));
-   if (k == 207) return(xsVectorSet(59.97, -0.04, -19.35));
-   if (k == 208) return(xsVectorSet(59.97, -0.04, -19.35));
-   if (k == 209) return(xsVectorSet(59.97, -0.04, -19.35));
-   if (k == 210) return(xsVectorSet(59.97, -0.04, -19.35));
-   if (k == 211) return(xsVectorSet(59.97, -0.04, -19.35));
-   if (k == 212) return(xsVectorSet(59.97, -0.04, -19.35));
-   if (k == 213) return(xsVectorSet(59.96, -0.04, -19.35));
-   if (k == 214) return(xsVectorSet(59.76, -0.04, -19.34));
-   if (k == 215) return(xsVectorSet(58.86, -0.02, -19.31));
-   if (k == 216) return(xsVectorSet(56.88, 0.01, -19.27));
-   if (k == 217) return(xsVectorSet(54.14, 0.05, -19.21));
-   if (k == 218) return(xsVectorSet(51.17, 0.07, -19.02));
-   if (k == 219) return(xsVectorSet(48.20, 0.06, -18.61));
-   return(xsVectorSet(0.0, -1.0, 0.0));
-}
-vector tail_0_11(int k = 0)
-{
-   if (k == 220) return(xsVectorSet(45.27, 0.02, -17.98));
-   if (k == 221) return(xsVectorSet(42.36, -0.02, -17.24));
-   if (k == 222) return(xsVectorSet(39.46, -0.06, -16.54));
-   if (k == 223) return(xsVectorSet(36.52, -0.10, -16.03));
-   if (k == 224) return(xsVectorSet(33.55, -0.12, -15.84));
-   if (k == 225) return(xsVectorSet(30.59, -0.13, -16.07));
-   if (k == 226) return(xsVectorSet(27.69, -0.11, -16.74));
-   if (k == 227) return(xsVectorSet(24.91, -0.08, -17.82));
-   if (k == 228) return(xsVectorSet(22.24, -0.05, -19.17));
-   if (k == 229) return(xsVectorSet(19.66, -0.04, -20.70));
-   if (k == 230) return(xsVectorSet(17.17, -0.06, -22.36));
-   if (k == 231) return(xsVectorSet(14.79, -0.08, -24.18));
-   if (k == 232) return(xsVectorSet(12.61, -0.10, -26.20));
-   if (k == 233) return(xsVectorSet(10.67, -0.10, -28.47));
-   if (k == 234) return(xsVectorSet(9.03, -0.08, -30.96));
-   if (k == 235) return(xsVectorSet(7.64, -0.05, -33.61));
-   if (k == 236) return(xsVectorSet(6.44, -0.03, -36.36));
-   if (k == 237) return(xsVectorSet(5.37, -0.04, -39.16));
-   if (k == 238) return(xsVectorSet(4.43, -0.06, -42.00));
-   if (k == 239) return(xsVectorSet(3.68, -0.08, -44.90));
-   return(xsVectorSet(0.0, -1.0, 0.0));
-}
-vector tail_0_12(int k = 0)
-{
-   if (k == 240) return(xsVectorSet(3.19, -0.05, -47.85));
-   if (k == 241) return(xsVectorSet(2.91, 0.01, -50.83));
-   if (k == 242) return(xsVectorSet(2.66, 0.13, -53.79));
-   if (k == 243) return(xsVectorSet(2.14, 0.42, -56.48));
-   if (k == 244) return(xsVectorSet(0.83, 0.54, -58.61));
-   if (k == 245) return(xsVectorSet(-1.62, 0.36, -59.74));
-   if (k == 246) return(xsVectorSet(-4.55, 0.09, -59.61));
-   if (k == 247) return(xsVectorSet(-7.40, -0.19, -58.94));
-   return(xsVectorSet(0.0, -1.0, 0.0));
-}
-vector tail_0(int k = 0)
-{
-   if (k < 20) return(xsVectorSet(0.0, -1.0, 0.0));
-   if (k < 40) return(xsVectorSet(0.0, -1.0, 0.0));
-   if (k < 60) return(tail_0_2(k));
-   if (k < 80) return(tail_0_3(k));
-   if (k < 100) return(tail_0_4(k));
-   if (k < 120) return(tail_0_5(k));
-   if (k < 140) return(xsVectorSet(0.0, -1.0, 0.0));
-   if (k < 160) return(xsVectorSet(0.0, -1.0, 0.0));
-   if (k < 180) return(xsVectorSet(0.0, -1.0, 0.0));
-   if (k < 200) return(tail_0_9(k));
-   if (k < 220) return(tail_0_10(k));
-   if (k < 240) return(tail_0_11(k));
-   if (k < 260) return(tail_0_12(k));
-   if (k < 280) return(xsVectorSet(0.0, -1.0, 0.0));
-   if (k < 300) return(xsVectorSet(0.0, -1.0, 0.0));
    return(xsVectorSet(0.0, -1.0, 0.0));
 }
 vector tail_1_0(int k = 0)
@@ -3124,230 +2434,6 @@ vector tail_1(int k = 0)
    if (k < 260) return(tail_1_12(k));
    if (k < 280) return(tail_1_13(k));
    if (k < 300) return(tail_1_14(k));
-   return(xsVectorSet(0.0, -1.0, 0.0));
-}
-vector tail_2_0(int k = 0)
-{
-   if (k == 0) return(xsVectorSet(-9.22, -0.10, -11.82));
-   if (k == 1) return(xsVectorSet(-8.93, -0.09, -12.03));
-   if (k == 2) return(xsVectorSet(-8.91, -0.09, -12.05));
-   if (k == 3) return(xsVectorSet(-8.91, -0.09, -12.05));
-   if (k == 4) return(xsVectorSet(-8.91, -0.09, -12.05));
-   if (k == 5) return(xsVectorSet(-8.91, -0.09, -12.05));
-   if (k == 6) return(xsVectorSet(-8.91, -0.09, -12.05));
-   if (k == 7) return(xsVectorSet(-8.91, -0.09, -12.05));
-   if (k == 8) return(xsVectorSet(-8.91, -0.09, -12.05));
-   if (k == 9) return(xsVectorSet(-8.91, -0.09, -12.05));
-   if (k == 10) return(xsVectorSet(-8.91, -0.09, -12.05));
-   if (k == 11) return(xsVectorSet(-8.91, -0.09, -12.05));
-   if (k == 12) return(xsVectorSet(-8.91, -0.09, -12.05));
-   if (k == 13) return(xsVectorSet(-8.91, -0.09, -12.05));
-   if (k == 14) return(xsVectorSet(-8.81, -0.08, -12.13));
-   if (k == 15) return(xsVectorSet(-8.21, -0.05, -12.55));
-   if (k == 16) return(xsVectorSet(-6.72, -0.01, -13.53));
-   if (k == 17) return(xsVectorSet(-4.50, 0.02, -14.95));
-   if (k == 18) return(xsVectorSet(-2.01, 0.02, -16.58));
-   if (k == 19) return(xsVectorSet(0.45, 0.01, -18.30));
-   return(xsVectorSet(0.0, -1.0, 0.0));
-}
-vector tail_2_1(int k = 0)
-{
-   if (k == 20) return(xsVectorSet(2.88, -0.03, -20.05));
-   if (k == 21) return(xsVectorSet(5.35, -0.09, -21.72));
-   if (k == 22) return(xsVectorSet(7.94, -0.16, -23.15));
-   if (k == 23) return(xsVectorSet(10.71, -0.20, -24.11));
-   if (k == 24) return(xsVectorSet(13.60, -0.21, -24.42));
-   if (k == 25) return(xsVectorSet(16.50, -0.18, -23.98));
-   if (k == 26) return(xsVectorSet(19.25, -0.11, -22.87));
-   if (k == 27) return(xsVectorSet(21.82, 0, -21.34));
-   if (k == 28) return(xsVectorSet(24.31, 0.16, -19.74));
-   if (k == 29) return(xsVectorSet(26.94, 0.24, -18.54));
-   if (k == 30) return(xsVectorSet(29.79, 0.24, -18.08));
-   if (k == 31) return(xsVectorSet(32.68, 0.18, -18.47));
-   if (k == 32) return(xsVectorSet(35.45, 0.10, -19.55));
-   if (k == 33) return(xsVectorSet(38.06, 0, -21.03));
-   if (k == 34) return(xsVectorSet(40.61, -0.11, -22.57));
-   if (k == 35) return(xsVectorSet(43.26, -0.20, -23.82));
-   if (k == 36) return(xsVectorSet(46.09, -0.22, -24.46));
-   if (k == 37) return(xsVectorSet(49.02, -0.17, -24.35));
-   if (k == 38) return(xsVectorSet(51.91, -0.07, -23.60));
-   if (k == 39) return(xsVectorSet(54.68, 0.09, -22.51));
-   return(xsVectorSet(0.0, -1.0, 0.0));
-}
-vector tail_2_2(int k = 0)
-{
-   if (k == 40) return(xsVectorSet(57.38, 0.31, -21.62));
-   if (k == 41) return(xsVectorSet(60.21, 0.28, -21.56));
-   if (k == 42) return(xsVectorSet(62.99, 0.14, -22.51));
-   if (k == 43) return(xsVectorSet(65.57, 0.01, -24.03));
-   if (k == 44) return(xsVectorSet(68.06, -0.07, -25.69));
-   if (k == 45) return(xsVectorSet(70.64, -0.10, -27.19));
-   if (k == 46) return(xsVectorSet(73.36, -0.11, -28.38));
-   if (k == 47) return(xsVectorSet(76.23, -0.09, -29.20));
-   if (k == 48) return(xsVectorSet(79.18, -0.07, -29.68));
-   if (k == 49) return(xsVectorSet(82.17, -0.04, -29.89));
-   if (k == 50) return(xsVectorSet(85.17, -0.01, -29.94));
-   if (k == 51) return(xsVectorSet(88.17, 0, -29.93));
-   if (k == 52) return(xsVectorSet(91.17, 0, -29.93));
-   if (k == 53) return(xsVectorSet(94.17, -0.01, -29.93));
-   if (k == 54) return(xsVectorSet(97.17, 0, -29.91));
-   if (k == 55) return(xsVectorSet(100.16, 0.06, -29.88));
-   if (k == 56) return(xsVectorSet(103.15, 0.05, -30.01));
-   if (k == 57) return(xsVectorSet(106.13, 0, -30.36));
-   if (k == 58) return(xsVectorSet(109.10, -0.03, -30.74));
-   if (k == 59) return(xsVectorSet(112.08, -0.03, -31.04));
-   return(xsVectorSet(0.0, -1.0, 0.0));
-}
-vector tail_2_3(int k = 0)
-{
-   if (k == 60) return(xsVectorSet(115.08, -0.02, -31.23));
-   if (k == 61) return(xsVectorSet(118.07, -0.01, -31.33));
-   if (k == 62) return(xsVectorSet(121.07, -0.01, -31.37));
-   return(xsVectorSet(0.0, -1.0, 0.0));
-}
-vector tail_2_5(int k = 0)
-{
-   if (k == 115) return(xsVectorSet(120.99, 0, -28.64));
-   if (k == 116) return(xsVectorSet(117.99, 0.03, -28.70));
-   if (k == 117) return(xsVectorSet(114.99, 0.03, -28.69));
-   if (k == 118) return(xsVectorSet(111.99, 0, -28.56));
-   if (k == 119) return(xsVectorSet(109.00, -0.01, -28.41));
-   return(xsVectorSet(0.0, -1.0, 0.0));
-}
-vector tail_2_6(int k = 0)
-{
-   if (k == 120) return(xsVectorSet(106.00, -0.02, -28.29));
-   if (k == 121) return(xsVectorSet(103.00, -0.02, -28.24));
-   if (k == 122) return(xsVectorSet(100.00, 0.01, -28.27));
-   if (k == 123) return(xsVectorSet(97.01, 0.07, -28.29));
-   if (k == 124) return(xsVectorSet(94.03, 0.08, -28.12));
-   if (k == 125) return(xsVectorSet(91.07, 0.03, -27.66));
-   if (k == 126) return(xsVectorSet(88.13, -0.01, -27.06));
-   if (k == 127) return(xsVectorSet(85.19, 0, -26.47));
-   if (k == 128) return(xsVectorSet(82.25, 0.06, -25.89));
-   if (k == 129) return(xsVectorSet(79.36, 0.09, -25.17));
-   if (k == 130) return(xsVectorSet(76.54, 0.04, -24.15));
-   if (k == 131) return(xsVectorSet(73.79, -0.02, -22.96));
-   if (k == 132) return(xsVectorSet(71.03, -0.05, -21.79));
-   if (k == 133) return(xsVectorSet(68.22, -0.08, -20.77));
-   if (k == 134) return(xsVectorSet(65.34, -0.09, -20.00));
-   if (k == 135) return(xsVectorSet(62.39, -0.07, -19.53));
-   if (k == 136) return(xsVectorSet(59.40, -0.03, -19.32));
-   if (k == 137) return(xsVectorSet(56.40, 0.02, -19.26));
-   if (k == 138) return(xsVectorSet(53.40, 0.05, -19.18));
-   if (k == 139) return(xsVectorSet(50.42, 0.07, -18.94));
-   return(xsVectorSet(0.0, -1.0, 0.0));
-}
-vector tail_2_7(int k = 0)
-{
-   if (k == 140) return(xsVectorSet(47.47, 0.05, -18.47));
-   if (k == 141) return(xsVectorSet(44.54, 0.01, -17.80));
-   if (k == 142) return(xsVectorSet(41.64, -0.03, -17.05));
-   if (k == 143) return(xsVectorSet(38.72, -0.07, -16.38));
-   if (k == 144) return(xsVectorSet(35.78, -0.11, -15.94));
-   if (k == 145) return(xsVectorSet(32.81, -0.12, -15.86));
-   if (k == 146) return(xsVectorSet(29.86, -0.12, -16.20));
-   if (k == 147) return(xsVectorSet(26.98, -0.10, -16.98));
-   if (k == 148) return(xsVectorSet(24.23, -0.07, -18.13));
-   if (k == 149) return(xsVectorSet(21.58, -0.04, -19.54));
-   if (k == 150) return(xsVectorSet(19.03, -0.04, -21.10));
-   if (k == 151) return(xsVectorSet(16.56, -0.06, -22.80));
-   if (k == 152) return(xsVectorSet(14.23, -0.09, -24.66));
-   if (k == 153) return(xsVectorSet(12.10, -0.10, -26.75));
-   if (k == 154) return(xsVectorSet(10.23, -0.10, -29.07));
-   if (k == 155) return(xsVectorSet(8.66, -0.07, -31.61));
-   if (k == 156) return(xsVectorSet(7.33, -0.04, -34.29));
-   if (k == 157) return(xsVectorSet(6.16, -0.03, -37.06));
-   if (k == 158) return(xsVectorSet(5.12, -0.04, -39.87));
-   if (k == 159) return(xsVectorSet(4.22, -0.07, -42.72));
-   return(xsVectorSet(0.0, -1.0, 0.0));
-}
-vector tail_2_8(int k = 0)
-{
-   if (k == 160) return(xsVectorSet(3.53, -0.07, -45.63));
-   if (k == 161) return(xsVectorSet(3.10, -0.04, -48.59));
-   if (k == 162) return(xsVectorSet(2.86, 0.03, -51.58));
-   if (k == 163) return(xsVectorSet(2.57, 0.18, -54.51));
-   if (k == 164) return(xsVectorSet(1.91, 0.49, -57.07));
-   if (k == 165) return(xsVectorSet(0.31, 0.51, -59.02));
-   if (k == 166) return(xsVectorSet(-2.34, 0.29, -59.81));
-   if (k == 167) return(xsVectorSet(-5.27, 0.02, -59.45));
-   if (k == 168) return(xsVectorSet(-8.10, -0.24, -58.80));
-   return(xsVectorSet(0.0, -1.0, 0.0));
-}
-vector tail_2_12(int k = 0)
-{
-   if (k == 256) return(xsVectorSet(-14.24, 0.28, -60.38));
-   if (k == 257) return(xsVectorSet(-11.75, 0.34, -59.10));
-   if (k == 258) return(xsVectorSet(-8.88, 0.20, -58.85));
-   if (k == 259) return(xsVectorSet(-5.96, -0.04, -59.42));
-   return(xsVectorSet(0.0, -1.0, 0.0));
-}
-vector tail_2_13(int k = 0)
-{
-   if (k == 260) return(xsVectorSet(-3.17, -0.31, -60.04));
-   if (k == 261) return(xsVectorSet(-0.54, -0.46, -59.93));
-   if (k == 262) return(xsVectorSet(1.78, -0.40, -58.58));
-   if (k == 263) return(xsVectorSet(3.27, -0.24, -56.16));
-   if (k == 264) return(xsVectorSet(3.90, -0.06, -53.26));
-   if (k == 265) return(xsVectorSet(4.16, 0.11, -50.29));
-   if (k == 266) return(xsVectorSet(4.66, 0.14, -47.37));
-   if (k == 267) return(xsVectorSet(5.63, 0.05, -44.55));
-   if (k == 268) return(xsVectorSet(6.86, -0.02, -41.81));
-   if (k == 269) return(xsVectorSet(8.06, -0.04, -39.07));
-   if (k == 270) return(xsVectorSet(9.13, -0.02, -36.27));
-   if (k == 271) return(xsVectorSet(10.10, 0.03, -33.43));
-   if (k == 272) return(xsVectorSet(11.12, 0.09, -30.62));
-   if (k == 273) return(xsVectorSet(12.36, 0.19, -27.95));
-   if (k == 274) return(xsVectorSet(14.05, 0.22, -25.61));
-   if (k == 275) return(xsVectorSet(16.37, 0.06, -23.75));
-   if (k == 276) return(xsVectorSet(18.89, -0.14, -22.19));
-   if (k == 277) return(xsVectorSet(21.18, -0.21, -20.40));
-   if (k == 278) return(xsVectorSet(23.00, -0.19, -18.11));
-   if (k == 279) return(xsVectorSet(24.24, -0.16, -15.43));
-   return(xsVectorSet(0.0, -1.0, 0.0));
-}
-vector tail_2_14(int k = 0)
-{
-   if (k == 280) return(xsVectorSet(24.92, -0.16, -12.56));
-   if (k == 281) return(xsVectorSet(25.05, -0.21, -9.63));
-   if (k == 282) return(xsVectorSet(24.52, -0.27, -6.81));
-   if (k == 283) return(xsVectorSet(23.21, -0.29, -4.29));
-   if (k == 284) return(xsVectorSet(21.07, -0.17, -2.31));
-   if (k == 285) return(xsVectorSet(18.46, 0.01, -0.87));
-   if (k == 286) return(xsVectorSet(15.82, -0.15, 0.49));
-   if (k == 287) return(xsVectorSet(13.10, -0.23, 1.49));
-   if (k == 288) return(xsVectorSet(10.19, -0.19, 1.77));
-   if (k == 289) return(xsVectorSet(7.28, -0.16, 1.34));
-   if (k == 290) return(xsVectorSet(4.49, -0.11, 0.32));
-   if (k == 291) return(xsVectorSet(1.86, 0.01, -1.11));
-   if (k == 292) return(xsVectorSet(-0.71, 0.15, -2.58));
-   if (k == 293) return(xsVectorSet(-3.45, 0.15, -3.67));
-   if (k == 294) return(xsVectorSet(-6.38, 0.02, -4.25));
-   if (k == 295) return(xsVectorSet(-9.18, -0.33, -4.60));
-   if (k == 296) return(xsVectorSet(-11.08, -0.89, -5.15));
-   if (k == 297) return(xsVectorSet(-12.25, -0.70, -6.88));
-   if (k == 298) return(xsVectorSet(-11.60, -0.34, -9.36));
-   if (k == 299) return(xsVectorSet(-10.15, -0.16, -11.04));
-   return(xsVectorSet(0.0, -1.0, 0.0));
-}
-vector tail_2(int k = 0)
-{
-   if (k < 20) return(tail_2_0(k));
-   if (k < 40) return(tail_2_1(k));
-   if (k < 60) return(tail_2_2(k));
-   if (k < 80) return(tail_2_3(k));
-   if (k < 100) return(xsVectorSet(0.0, -1.0, 0.0));
-   if (k < 120) return(tail_2_5(k));
-   if (k < 140) return(tail_2_6(k));
-   if (k < 160) return(tail_2_7(k));
-   if (k < 180) return(tail_2_8(k));
-   if (k < 200) return(xsVectorSet(0.0, -1.0, 0.0));
-   if (k < 220) return(xsVectorSet(0.0, -1.0, 0.0));
-   if (k < 240) return(xsVectorSet(0.0, -1.0, 0.0));
-   if (k < 260) return(tail_2_12(k));
-   if (k < 280) return(tail_2_13(k));
-   if (k < 300) return(tail_2_14(k));
    return(xsVectorSet(0.0, -1.0, 0.0));
 }
 vector tail_3_0(int k = 0)
@@ -4182,15 +3268,18 @@ vector tail_5(int k = 0)
 }
 vector tail(int v = 0, int k = 0)
 {
-   if (v == 0) return(tail_0(k));
    if (v == 1) return(tail_1(k));
-   if (v == 2) return(tail_2(k));
    if (v == 3) return(tail_3(k));
    if (v == 4) return(tail_4(k));
    if (v == 5) return(tail_5(k));
    return(xsVectorSet(0.0, -1.0, 0.0));
 }
 
+void stand(int u = 0, bool on = false)        // a vehicle in the city, or away from it while it is locked. It keeps its clip: to hide it and
+{                                             // show it would begin the clip again, and the vehicle would jump when the next one came
+   if (on) hcUnitTeleportToWPID(getUnit(u), gHere);
+   else hcUnitTeleportToWPID(getUnit(u), gAway);
+}
 void play(int v = 0, int k = 0)              // every unit of a vehicle starts a clip, and its keeper starts to wait
 {
    int u = 0;
@@ -4210,22 +3299,25 @@ rule streets active highFrequency
    int now = 0;
    for (v = 0; < 6)
    {
-      now = hcUnitGetActionType(getRound(v));
-      if (now == cWaits) setTurning(v, 1);
-      if (now != cWaits)
+      if (runs(v))
       {
-         if (getTurning(v) == 1)
+         now = hcUnitGetActionType(getRound(v));
+         if (now == cWaits) setTurning(v, 1);
+         if (now != cWaits)
          {
-            setTurning(v, 0);
-            hcUnitWait(getRound(v), 300.0, false);
-            play(v, loopOf(v));
+            if (getTurning(v) == 1)
+            {
+               setTurning(v, 0);
+               hcUnitWait(getRound(v), 300.0, false);
+               play(v, loopOf(v));
+            }
          }
-      }
-      now = hcUnitGetActionType(getKeeper(v));
-      if (now == cWaits) setBusy(v, 1);
-      if (now != cWaits)
-      {
-         if (getBusy(v) == 1) play(v, getStep(v) + 1);
+         now = hcUnitGetActionType(getKeeper(v));
+         if (now == cWaits) setBusy(v, 1);
+         if (now != cWaits)
+         {
+            if (getBusy(v) == 1) play(v, getStep(v) + 1);
+         }
       }
    }
 }
@@ -4254,111 +3346,2900 @@ void near(vector at = cInvalidVector, vector a = cInvalidVector, vector b = cInv
       gWay = xsVectorNormalize(xsVectorSet(dx, 0.0, dz));
    }
 }
-void look(int v = 0, float now = 0.0)        // who stands in the way of a vehicle, now and in the next four seconds, steps aside
+//   People. Four times a second, for one vehicle a frame, each walker's next seconds are compared with where the vehicle will be at the same
+//   moment. Nothing on the way: nothing is done. Else they do the first of these that is safe: wait on the pavement before the street, and
+//   then go on; go across, faster if need be; go to the nearest pavement and wait there; step out of the way.
+//   pavedRow, groundRow: the pavement and all the ground people walk on, in cells of a metre, twenty-nine to a number (a constant has nine digits at most).
+int pavedRow_1(int i = 0)
 {
-   float t = now;
+   if (i == 28) return(25165824);
+   if (i == 36) return(50331648);
+   if (i == 39) return(448);
+   return(0);
+}
+int pavedRow_2(int i = 0)
+{
+   if (i == 44) return(50331648);
+   if (i == 47) return(1008);
+   if (i == 52) return(33554432);
+   if (i == 55) return(252);
+   return(0);
+}
+int pavedRow_3(int i = 0)
+{
+   if (i == 60) return(33554432);
+   if (i == 63) return(31);
+   if (i == 68) return(67108864);
+   if (i == 70) return(268435456);
+   if (i == 71) return(7);
+   if (i == 78) return(520093696);
+   if (i == 79) return(1);
+   return(0);
+}
+int pavedRow_4(int i = 0)
+{
+   if (i == 84) return(256);
+   if (i == 86) return(260046848);
+   if (i == 94) return(66060288);
+   return(0);
+}
+int pavedRow_5(int i = 0)
+{
+   if (i == 101) return(2097024);
+   if (i == 102) return(16515072);
+   if (i == 109) return(16770032);
+   if (i == 110) return(1966080);
+   if (i == 117) return(66584605);
+   if (i == 118) return(516096);
+   return(0);
+}
+int pavedRow_6(int i = 0)
+{
+   if (i == 125) return(260046848);
+   if (i == 126) return(129024);
+   if (i == 132) return(131072);
+   if (i == 133) return(520093696);
+   if (i == 134) return(31744);
+   return(0);
+}
+int pavedRow_7(int i = 0)
+{
+   if (i == 140) return(65536);
+   if (i == 141) return(469762048);
+   if (i == 142) return(8065);
+   if (i == 148) return(65536);
+   if (i == 149) return(402653184);
+   if (i == 150) return(995);
+   if (i == 156) return(49152);
+   if (i == 158) return(247);
+   if (i == 159) return(65536);
+   return(0);
+}
+int pavedRow_8(int i = 0)
+{
+   if (i == 164) return(49152);
+   if (i == 165) return(4088);
+   if (i == 166) return(62);
+   if (i == 167) return(98304);
+   if (i == 172) return(16384);
+   if (i == 173) return(32766);
+   if (i == 174) return(14);
+   if (i == 175) return(245760);
+   return(0);
+}
+int pavedRow_9(int i = 0)
+{
+   if (i == 180) return(268435456);
+   if (i == 181) return(131071);
+   if (i == 183) return(258048);
+   if (i == 188) return(402657280);
+   if (i == 189) return(262143);
+   if (i == 191) return(126976);
+   if (i == 196) return(503323648);
+   if (i == 197) return(523839);
+   if (i == 199) return(29184);
+   return(0);
+}
+int pavedRow_10(int i = 0)
+{
+   if (i == 204) return(520100864);
+   if (i == 205) return(1040391);
+   if (i == 207) return(210944);
+   if (i == 212) return(520099840);
+   if (i == 213) return(2064385);
+   if (i == 215) return(101440);
+   return(0);
+}
+int pavedRow_11(int i = 0)
+{
+   if (i == 220) return(528487168);
+   if (i == 221) return(4128768);
+   if (i == 223) return(116224);
+   if (i == 228) return(264249088);
+   if (i == 229) return(4063232);
+   if (i == 231) return(123776);
+   if (i == 236) return(130024320);
+   if (i == 237) return(8126464);
+   if (i == 239) return(63716);
+   return(0);
+}
+int pavedRow_12(int i = 0)
+{
+   if (i == 244) return(65012608);
+   if (i == 245) return(7864320);
+   if (i == 247) return(64762);
+   if (i == 252) return(65012160);
+   if (i == 253) return(16252928);
+   if (i == 255) return(7420);
+   return(0);
+}
+int pavedRow_13(int i = 0)
+{
+   if (i == 260) return(32506360);
+   if (i == 261) return(16252928);
+   if (i == 263) return(15868);
+   if (i == 267) return(3145728);
+   if (i == 268) return(32506104);
+   if (i == 269) return(15728640);
+   if (i == 270) return(33554432);
+   if (i == 271) return(14822);
+   if (i == 275) return(3670016);
+   if (i == 276) return(15728696);
+   if (i == 277) return(32505856);
+   if (i == 278) return(452984832);
+   if (i == 279) return(13249);
+   return(0);
+}
+int pavedRow_14(int i = 0)
+{
+   if (i == 283) return(3670016);
+   if (i == 284) return(15728696);
+   if (i == 285) return(32505856);
+   if (i == 286) return(528482304);
+   if (i == 287) return(1996);
+   if (i == 291) return(3145728);
+   if (i == 292) return(15728672);
+   if (i == 293) return(32505856);
+   if (i == 294) return(132120576);
+   if (i == 295) return(8094);
+   if (i == 299) return(3145728);
+   return(0);
+}
+int pavedRow_15(int i = 0)
+{
+   if (i == 300) return(15728672);
+   if (i == 301) return(32505856);
+   if (i == 302) return(334495744);
+   if (i == 303) return(3903);
+   if (i == 307) return(2097152);
+   if (i == 308) return(15728640);
+   if (i == 309) return(32505856);
+   if (i == 310) return(284950528);
+   if (i == 311) return(1663);
+   if (i == 316) return(32505856);
+   if (i == 317) return(15728640);
+   if (i == 318) return(478019584);
+   if (i == 319) return(1011);
+   return(0);
+}
+int pavedRow_16(int i = 0)
+{
+   if (i == 323) return(528482304);
+   if (i == 324) return(32505871);
+   if (i == 325) return(15728640);
+   if (i == 326) return(520519680);
+   if (i == 327) return(499);
+   if (i == 331) return(503316480);
+   if (i == 332) return(31457287);
+   if (i == 333) return(16252928);
+   if (i == 334) return(528990208);
+   if (i == 335) return(127);
+   return(0);
+}
+int pavedRow_17(int i = 0)
+{
+   if (i == 340) return(65011712);
+   if (i == 341) return(16252928);
+   if (i == 342) return(468180992);
+   if (i == 343) return(31);
+   if (i == 348) return(65011712);
+   if (i == 349) return(8126464);
+   if (i == 350) return(435173376);
+   if (i == 351) return(15);
+   if (i == 356) return(130023424);
+   if (i == 357) return(8257536);
+   if (i == 358) return(536353792);
+   if (i == 359) return(15);
+   return(0);
+}
+int pavedRow_18(int i = 0)
+{
+   if (i == 361) return(786432);
+   if (i == 364) return(264241152);
+   if (i == 365) return(4128768);
+   if (i == 366) return(536747776);
+   if (i == 367) return(7);
+   if (i == 369) return(1966080);
+   if (i == 372) return(528482304);
+   if (i == 373) return(4161536);
+   if (i == 374) return(536813440);
+   if (i == 375) return(3);
+   if (i == 377) return(16646144);
+   return(0);
+}
+int pavedRow_19(int i = 0)
+{
+   if (i == 380) return(520093696);
+   if (i == 381) return(2080771);
+   if (i == 382) return(533712768);
+   if (i == 383) return(1);
+   if (i == 385) return(536215552);
+   if (i == 388) return(503316480);
+   if (i == 389) return(1044495);
+   if (i == 390) return(535814912);
+   if (i == 393) return(534970368);
+   if (i == 394) return(3);
+   if (i == 396) return(469762048);
+   if (i == 397) return(524287);
+   if (i == 398) return(268431552);
+   return(0);
+}
+int pavedRow_20(int i = 0)
+{
+   if (i == 401) return(196608);
+   if (i == 404) return(402653184);
+   if (i == 405) return(262143);
+   if (i == 406) return(134200418);
+   if (i == 408) return(31457280);
+   if (i == 409) return(65536);
+   if (i == 413) return(65535);
+   if (i == 414) return(67059577);
+   if (i == 416) return(31457280);
+   if (i == 417) return(65536);
+   return(0);
+}
+int pavedRow_21(int i = 0)
+{
+   if (i == 420) return(1656);
+   if (i == 421) return(134234108);
+   if (i == 422) return(16760588);
+   if (i == 424) return(58720320);
+   if (i == 425) return(32771);
+   if (i == 428) return(1564);
+   if (i == 429) return(992);
+   if (i == 430) return(8388559);
+   if (i == 432) return(528482400);
+   if (i == 433) return(32775);
+   if (i == 436) return(6);
+   if (i == 437) return(285212672);
+   if (i == 438) return(2096615);
+   return(0);
+}
+int pavedRow_22(int i = 0)
+{
+   if (i == 440) return(532676704);
+   if (i == 441) return(16447);
+   if (i == 444) return(3);
+   if (i == 445) return(411041792);
+   if (i == 446) return(522727);
+   if (i == 448) return(532676704);
+   if (i == 449) return(16639);
+   if (i == 451) return(268435456);
+   if (i == 452) return(3);
+   if (i == 453) return(503316480);
+   if (i == 454) return(131055);
+   if (i == 456) return(532676640);
+   if (i == 457) return(9215);
+   if (i == 458) return(65536);
+   if (i == 459) return(268435456);
+   return(0);
+}
+int pavedRow_23(int i = 0)
+{
+   if (i == 460) return(16387);
+   if (i == 461) return(51380224);
+   if (i == 462) return(32719);
+   if (i == 464) return(534773760);
+   if (i == 465) return(3999);
+   if (i == 466) return(98304);
+   if (i == 467) return(469762048);
+   if (i == 468) return(57345);
+   if (i == 469) return(26738688);
+   if (i == 470) return(16286);
+   if (i == 472) return(535822720);
+   if (i == 473) return(31);
+   if (i == 474) return(24576);
+   if (i == 475) return(503316480);
+   if (i == 476) return(122880);
+   if (i == 477) return(209584128);
+   if (i == 478) return(3902);
+   return(0);
+}
+int pavedRow_24(int i = 0)
+{
+   if (i == 480) return(536348416);
+   if (i == 481) return(3);
+   if (i == 482) return(12288);
+   if (i == 483) return(251658240);
+   if (i == 484) return(122880);
+   if (i == 485) return(507445248);
+   if (i == 486) return(1020);
+   if (i == 488) return(66862848);
+   if (i == 490) return(4096);
+   if (i == 491) return(130023424);
+   if (i == 492) return(360448);
+   if (i == 493) return(530513920);
+   if (i == 494) return(505);
+   if (i == 496) return(1974272);
+   if (i == 498) return(4096);
+   if (i == 499) return(65011712);
+   return(0);
+}
+int pavedRow_25(int i = 0)
+{
+   if (i == 500) return(983040);
+   if (i == 501) return(398852096);
+   if (i == 502) return(251);
+   if (i == 506) return(4096);
+   if (i == 507) return(32505856);
+   if (i == 508) return(1966080);
+   if (i == 509) return(334495744);
+   if (i == 510) return(63);
+   if (i == 514) return(4096);
+   if (i == 515) return(16252928);
+   if (i == 516) return(4063232);
+   if (i == 517) return(536346624);
+   if (i == 518) return(31);
+   return(0);
+}
+int pavedRow_26(int i = 0)
+{
+   if (i == 522) return(268435456);
+   if (i == 523) return(8126464);
+   if (i == 524) return(410779648);
+   if (i == 525) return(536608768);
+   if (i == 526) return(7);
+   if (i == 530) return(402653184);
+   if (i == 531) return(1835009);
+   if (i == 532) return(486014976);
+   if (i == 533) return(530317312);
+   if (i == 534) return(3);
+   if (i == 538) return(402657280);
+   if (i == 539) return(983041);
+   return(0);
+}
+int pavedRow_27(int i = 0)
+{
+   if (i == 540) return(82837504);
+   if (i == 541) return(530317312);
+   if (i == 542) return(1);
+   if (i == 546) return(268464128);
+   if (i == 547) return(491527);
+   if (i == 548) return(232783872);
+   if (i == 549) return(536346624);
+   if (i == 550) return(1);
+   if (i == 554) return(28672);
+   if (i == 555) return(245775);
+   if (i == 556) return(130023424);
+   if (i == 557) return(536346624);
+   if (i == 558) return(1);
+   return(0);
+}
+int pavedRow_28(int i = 0)
+{
+   if (i == 563) return(61470);
+   if (i == 564) return(125829120);
+   if (i == 565) return(536346624);
+   if (i == 566) return(3);
+   if (i == 568) return(511703520);
+   if (i == 569) return(335531776);
+   if (i == 570) return(7);
+   if (i == 571) return(57404);
+   if (i == 572) return(251658240);
+   if (i == 573) return(536346624);
+   if (i == 574) return(1);
+   if (i == 576) return(536870880);
+   if (i == 577) return(536870656);
+   if (i == 578) return(7);
+   if (i == 579) return(24696);
+   return(0);
+}
+int pavedRow_29(int i = 0)
+{
+   if (i == 580) return(503316480);
+   if (i == 581) return(267386880);
+   if (i == 584) return(536870904);
+   if (i == 585) return(536870851);
+   if (i == 586) return(31);
+   if (i == 587) return(240);
+   if (i == 588) return(503316480);
+   if (i == 589) return(133169153);
+   if (i == 592) return(534781944);
+   if (i == 593) return(65475);
+   if (i == 594) return(28);
+   if (i == 597) return(267386883);
+   return(0);
+}
+int pavedRow_30(int i = 0)
+{
+   if (i == 600) return(24);
+   if (i == 601) return(195);
+   if (i == 602) return(28);
+   if (i == 605) return(535822336);
+   if (i == 608) return(31);
+   if (i == 609) return(255);
+   if (i == 613) return(535822336);
+   if (i == 616) return(31);
+   if (i == 617) return(255);
+   return(0);
+}
+int pavedRow_31(int i = 0)
+{
+   if (i == 621) return(534773760);
+   if (i == 622) return(1);
+   if (i == 624) return(31);
+   if (i == 625) return(255);
+   if (i == 629) return(534773760);
+   if (i == 630) return(1);
+   if (i == 632) return(31);
+   if (i == 633) return(255);
+   if (i == 637) return(534773760);
+   if (i == 638) return(3);
+   return(0);
+}
+int pavedRow_32(int i = 0)
+{
+   if (i == 640) return(3);
+   if (i == 641) return(255);
+   if (i == 645) return(534773760);
+   if (i == 646) return(7);
+   if (i == 649) return(255);
+   if (i == 653) return(534773760);
+   if (i == 654) return(15);
+   if (i == 657) return(255);
+   return(0);
+}
+int pavedRow_33(int i = 0)
+{
+   if (i == 661) return(532676608);
+   if (i == 662) return(63);
+   if (i == 665) return(255);
+   if (i == 669) return(532676608);
+   if (i == 670) return(63);
+   if (i == 673) return(255);
+   if (i == 677) return(331350016);
+   if (i == 678) return(127);
+   return(0);
+}
+int pavedRow_34(int i = 0)
+{
+   if (i == 681) return(255);
+   if (i == 685) return(297795584);
+   if (i == 686) return(127);
+   if (i == 693) return(8388608);
+   if (i == 694) return(127);
+   return(0);
+}
+int pavedRow_35(int i = 0)
+{
+   if (i == 702) return(126);
+   if (i == 710) return(254);
+   if (i == 718) return(240);
+   return(0);
+}
+int pavedRow_36(int i = 0)
+{
+   if (i == 726) return(240);
+   if (i == 732) return(134217728);
+   if (i == 734) return(224);
+   return(0);
+}
+int pavedRow_37(int i = 0)
+{
+   if (i == 740) return(134217728);
+   if (i == 742) return(192);
+   if (i == 750) return(448);
+   if (i == 758) return(384);
+   return(0);
+}
+int pavedRow_38(int i = 0)
+{
+   if (i == 765) return(112);
+   if (i == 766) return(256);
+   if (i == 773) return(509);
+   return(0);
+}
+int pavedRow_39(int i = 0)
+{
+   if (i == 781) return(1022);
+   if (i == 782) return(4096);
+   if (i == 789) return(2046);
+   if (i == 790) return(64512);
+   if (i == 797) return(1932);
+   if (i == 798) return(129024);
+   return(0);
+}
+int pavedRow_40(int i = 0)
+{
+   if (i == 805) return(1796);
+   if (i == 806) return(258048);
+   if (i == 813) return(1796);
+   if (i == 814) return(520192);
+   return(0);
+}
+int pavedRow_41(int i = 0)
+{
+   if (i == 821) return(1932);
+   if (i == 822) return(1040384);
+   if (i == 829) return(2012);
+   if (i == 830) return(1032192);
+   if (i == 837) return(1020);
+   if (i == 838) return(2080768);
+   return(0);
+}
+int pavedRow_42(int i = 0)
+{
+   if (i == 845) return(508);
+   if (i == 846) return(2064384);
+   if (i == 853) return(504);
+   if (i == 854) return(2031616);
+   return(0);
+}
+int pavedRow_43(int i = 0)
+{
+   if (i == 861) return(1008);
+   if (i == 862) return(4128768);
+   if (i == 869) return(1792);
+   if (i == 870) return(4063232);
+   if (i == 877) return(3840);
+   if (i == 878) return(16515072);
+   return(0);
+}
+int pavedRow_44(int i = 0)
+{
+   if (i == 885) return(8064);
+   if (i == 886) return(16515072);
+   if (i == 887) return(32);
+   if (i == 893) return(7936);
+   if (i == 894) return(33030144);
+   if (i == 895) return(56);
+   return(0);
+}
+int pavedRow_45(int i = 0)
+{
+   if (i == 901) return(7680);
+   if (i == 902) return(32505856);
+   if (i == 903) return(60);
+   if (i == 909) return(15360);
+   if (i == 910) return(66060288);
+   if (i == 911) return(63);
+   if (i == 917) return(63488);
+   if (i == 918) return(534773760);
+   if (i == 919) return(63);
+   return(0);
+}
+int pavedRow_46(int i = 0)
+{
+   if (i == 925) return(120832);
+   if (i == 926) return(532676608);
+   if (i == 927) return(31);
+   if (i == 933) return(229376);
+   if (i == 934) return(528482304);
+   if (i == 935) return(15);
+   return(0);
+}
+int pavedRow_47(int i = 0)
+{
+   if (i == 941) return(507904);
+   if (i == 942) return(528482304);
+   if (i == 943) return(3);
+   if (i == 949) return(1032192);
+   if (i == 950) return(520108032);
+   if (i == 951) return(1);
+   if (i == 957) return(1884160);
+   if (i == 958) return(503347200);
+   return(0);
+}
+int pavedRow_48(int i = 0)
+{
+   if (i == 965) return(1835008);
+   if (i == 966) return(67140608);
+   if (i == 973) return(3932160);
+   if (i == 974) return(31744);
+   return(0);
+}
+int pavedRow_49(int i = 0)
+{
+   if (i == 981) return(8257536);
+   if (i == 982) return(15872);
+   if (i == 989) return(16646144);
+   if (i == 990) return(7936);
+   if (i == 997) return(33292288);
+   if (i == 998) return(7936);
+   return(0);
+}
+int pavedRow_50(int i = 0)
+{
+   if (i == 1005) return(66584576);
+   if (i == 1006) return(3968);
+   if (i == 1013) return(124780544);
+   if (i == 1014) return(1984);
+   return(0);
+}
+int pavedRow_51(int i = 0)
+{
+   if (i == 1021) return(106954752);
+   if (i == 1022) return(960);
+   if (i == 1029) return(251658240);
+   if (i == 1030) return(480);
+   if (i == 1037) return(528482304);
+   if (i == 1038) return(224);
+   return(0);
+}
+int pavedRow_52(int i = 0)
+{
+   if (i == 1045) return(528482304);
+   if (i == 1046) return(113);
+   if (i == 1053) return(318767104);
+   if (i == 1054) return(59);
+   return(0);
+}
+int pavedRow_53(int i = 0)
+{
+   if (i == 1061) return(268435456);
+   if (i == 1062) return(63);
+   if (i == 1069) return(520093696);
+   if (i == 1070) return(31);
+   if (i == 1077) return(528482304);
+   if (i == 1078) return(15);
+   return(0);
+}
+int pavedRow_54(int i = 0)
+{
+   if (i == 1085) return(251658240);
+   if (i == 1086) return(15);
+   return(0);
+}
+int pavedRow__0(int i = 0)
+{
+   if (i < 20) return(0);
+   if (i < 40) return(pavedRow_1(i));
+   if (i < 60) return(pavedRow_2(i));
+   if (i < 80) return(pavedRow_3(i));
+   if (i < 100) return(pavedRow_4(i));
+   if (i < 120) return(pavedRow_5(i));
+   if (i < 140) return(pavedRow_6(i));
+   if (i < 160) return(pavedRow_7(i));
+   if (i < 180) return(pavedRow_8(i));
+   if (i < 200) return(pavedRow_9(i));
+   return(0);
+}
+int pavedRow__1(int i = 0)
+{
+   if (i < 220) return(pavedRow_10(i));
+   if (i < 240) return(pavedRow_11(i));
+   if (i < 260) return(pavedRow_12(i));
+   if (i < 280) return(pavedRow_13(i));
+   if (i < 300) return(pavedRow_14(i));
+   if (i < 320) return(pavedRow_15(i));
+   if (i < 340) return(pavedRow_16(i));
+   if (i < 360) return(pavedRow_17(i));
+   if (i < 380) return(pavedRow_18(i));
+   if (i < 400) return(pavedRow_19(i));
+   return(0);
+}
+int pavedRow__2(int i = 0)
+{
+   if (i < 420) return(pavedRow_20(i));
+   if (i < 440) return(pavedRow_21(i));
+   if (i < 460) return(pavedRow_22(i));
+   if (i < 480) return(pavedRow_23(i));
+   if (i < 500) return(pavedRow_24(i));
+   if (i < 520) return(pavedRow_25(i));
+   if (i < 540) return(pavedRow_26(i));
+   if (i < 560) return(pavedRow_27(i));
+   if (i < 580) return(pavedRow_28(i));
+   if (i < 600) return(pavedRow_29(i));
+   return(0);
+}
+int pavedRow__3(int i = 0)
+{
+   if (i < 620) return(pavedRow_30(i));
+   if (i < 640) return(pavedRow_31(i));
+   if (i < 660) return(pavedRow_32(i));
+   if (i < 680) return(pavedRow_33(i));
+   if (i < 700) return(pavedRow_34(i));
+   if (i < 720) return(pavedRow_35(i));
+   if (i < 740) return(pavedRow_36(i));
+   if (i < 760) return(pavedRow_37(i));
+   if (i < 780) return(pavedRow_38(i));
+   if (i < 800) return(pavedRow_39(i));
+   return(0);
+}
+int pavedRow__4(int i = 0)
+{
+   if (i < 820) return(pavedRow_40(i));
+   if (i < 840) return(pavedRow_41(i));
+   if (i < 860) return(pavedRow_42(i));
+   if (i < 880) return(pavedRow_43(i));
+   if (i < 900) return(pavedRow_44(i));
+   if (i < 920) return(pavedRow_45(i));
+   if (i < 940) return(pavedRow_46(i));
+   if (i < 960) return(pavedRow_47(i));
+   if (i < 980) return(pavedRow_48(i));
+   if (i < 1000) return(pavedRow_49(i));
+   return(0);
+}
+int pavedRow__5(int i = 0)
+{
+   if (i < 1020) return(pavedRow_50(i));
+   if (i < 1040) return(pavedRow_51(i));
+   if (i < 1060) return(pavedRow_52(i));
+   if (i < 1080) return(pavedRow_53(i));
+   if (i < 1100) return(pavedRow_54(i));
+   if (i < 1120) return(0);
+   if (i < 1140) return(0);
+   if (i < 1160) return(0);
+   if (i < 1180) return(0);
+   if (i < 1200) return(0);
+   return(0);
+}
+int pavedRow(int i = 0)
+{
+   if (i < 200) return(pavedRow__0(i));
+   if (i < 400) return(pavedRow__1(i));
+   if (i < 600) return(pavedRow__2(i));
+   if (i < 800) return(pavedRow__3(i));
+   if (i < 1000) return(pavedRow__4(i));
+   if (i < 1200) return(pavedRow__5(i));
+   return(0);
+}
+int groundRow_0(int i = 0)
+{
+   if (i == 5) return(2);
+   if (i == 12) return(402653184);
+   if (i == 13) return(7);
+   return(0);
+}
+int groundRow_1(int i = 0)
+{
+   if (i == 20) return(503316480);
+   if (i == 21) return(7);
+   if (i == 28) return(528482304);
+   if (i == 29) return(15);
+   if (i == 36) return(535822336);
+   if (i == 37) return(15);
+   if (i == 39) return(448);
+   return(0);
+}
+int groundRow_2(int i = 0)
+{
+   if (i == 44) return(536608768);
+   if (i == 45) return(31);
+   if (i == 47) return(1008);
+   if (i == 52) return(536838144);
+   if (i == 53) return(31);
+   if (i == 55) return(4092);
+   return(0);
+}
+int groundRow_3(int i = 0)
+{
+   if (i == 60) return(536862720);
+   if (i == 61) return(31);
+   if (i == 63) return(4095);
+   if (i == 68) return(536862720);
+   if (i == 69) return(63);
+   if (i == 70) return(268435456);
+   if (i == 71) return(8191);
+   if (i == 76) return(536862720);
+   if (i == 77) return(63);
+   if (i == 78) return(520093696);
+   if (i == 79) return(8191);
+   return(0);
+}
+int groundRow_4(int i = 0)
+{
+   if (i == 84) return(536838400);
+   if (i == 85) return(3);
+   if (i == 86) return(528482304);
+   if (i == 87) return(16383);
+   if (i == 92) return(536805376);
+   if (i == 94) return(535822336);
+   if (i == 95) return(16383);
+   return(0);
+}
+int groundRow_5(int i = 0)
+{
+   if (i == 100) return(536739840);
+   if (i == 101) return(2097024);
+   if (i == 102) return(536608768);
+   if (i == 103) return(16383);
+   if (i == 108) return(536608768);
+   if (i == 109) return(16777200);
+   if (i == 110) return(536739840);
+   if (i == 111) return(16383);
+   if (i == 116) return(536346624);
+   if (i == 117) return(67108863);
+   if (i == 118) return(536862720);
+   if (i == 119) return(16383);
+   return(0);
+}
+int groundRow_6(int i = 0)
+{
+   if (i == 124) return(536608768);
+   if (i == 125) return(268435455);
+   if (i == 126) return(536868864);
+   if (i == 127) return(32767);
+   if (i == 132) return(536739840);
+   if (i == 133) return(536870911);
+   if (i == 134) return(536869888);
+   if (i == 135) return(65535);
+   return(0);
+}
+int groundRow_7(int i = 0)
+{
+   if (i == 140) return(536805376);
+   if (i == 141) return(536870911);
+   if (i == 142) return(536870785);
+   if (i == 143) return(65535);
+   if (i == 148) return(536805376);
+   if (i == 149) return(536870911);
+   if (i == 150) return(536870883);
+   if (i == 151) return(131071);
+   if (i == 156) return(536854528);
+   if (i == 157) return(536870911);
+   if (i == 158) return(536870903);
+   if (i == 159) return(131071);
+   return(0);
+}
+int groundRow_8(int i = 0)
+{
+   if (i == 164) return(536854528);
+   if (i == 165) return(536870911);
+   if (i == 166) return(536870911);
+   if (i == 167) return(131071);
+   if (i == 172) return(536854528);
+   if (i == 173) return(536870911);
+   if (i == 174) return(536870911);
+   if (i == 175) return(262143);
+   return(0);
+}
+int groundRow_9(int i = 0)
+{
+   if (i == 180) return(536838144);
+   if (i == 181) return(536870911);
+   if (i == 182) return(536870911);
+   if (i == 183) return(262143);
+   if (i == 188) return(536842240);
+   if (i == 189) return(536870911);
+   if (i == 190) return(536870911);
+   if (i == 191) return(127999);
+   if (i == 196) return(536869888);
+   if (i == 197) return(536870463);
+   if (i == 198) return(536870911);
+   if (i == 199) return(29695);
+   return(0);
+}
+int groundRow_10(int i = 0)
+{
+   if (i == 204) return(536869888);
+   if (i == 205) return(536862727);
+   if (i == 206) return(536870911);
+   if (i == 207) return(211199);
+   if (i == 212) return(536868864);
+   if (i == 213) return(536838145);
+   if (i == 214) return(536870911);
+   if (i == 215) return(101503);
+   return(0);
+}
+int groundRow_11(int i = 0)
+{
+   if (i == 220) return(536867584);
+   if (i == 221) return(536805376);
+   if (i == 222) return(536870911);
+   if (i == 223) return(116255);
+   if (i == 228) return(268435200);
+   if (i == 229) return(536739840);
+   if (i == 230) return(536870911);
+   if (i == 231) return(123791);
+   if (i == 236) return(134217600);
+   if (i == 237) return(536608768);
+   if (i == 238) return(536870911);
+   if (i == 239) return(63719);
+   return(0);
+}
+int groundRow_12(int i = 0)
+{
+   if (i == 244) return(67108736);
+   if (i == 245) return(536346624);
+   if (i == 246) return(536870911);
+   if (i == 247) return(64763);
+   if (i == 252) return(67108800);
+   if (i == 253) return(536346624);
+   if (i == 254) return(134217727);
+   if (i == 255) return(7420);
+   return(0);
+}
+int groundRow_13(int i = 0)
+{
+   if (i == 260) return(33554424);
+   if (i == 261) return(536346624);
+   if (i == 262) return(134217727);
+   if (i == 263) return(15868);
+   if (i == 267) return(3670016);
+   if (i == 268) return(33554424);
+   if (i == 269) return(535822336);
+   if (i == 270) return(67108863);
+   if (i == 271) return(14822);
+   if (i == 275) return(4128768);
+   if (i == 276) return(16777144);
+   if (i == 277) return(535822336);
+   if (i == 278) return(469762047);
+   if (i == 279) return(13249);
+   return(0);
+}
+int groundRow_14(int i = 0)
+{
+   if (i == 283) return(4128768);
+   if (i == 284) return(16777016);
+   if (i == 285) return(535822336);
+   if (i == 286) return(536870911);
+   if (i == 287) return(1996);
+   if (i == 291) return(4161536);
+   if (i == 292) return(16777184);
+   if (i == 293) return(535822336);
+   if (i == 294) return(134217727);
+   if (i == 295) return(8094);
+   if (i == 299) return(4177920);
+   return(0);
+}
+int groundRow_15(int i = 0)
+{
+   if (i == 300) return(16777184);
+   if (i == 301) return(535822336);
+   if (i == 302) return(335544319);
+   if (i == 303) return(3903);
+   if (i == 307) return(4177920);
+   if (i == 308) return(16777184);
+   if (i == 309) return(535822336);
+   if (i == 310) return(285212671);
+   if (i == 311) return(1663);
+   if (i == 315) return(4186112);
+   if (i == 316) return(33554416);
+   if (i == 317) return(535822336);
+   if (i == 318) return(478085119);
+   if (i == 319) return(1011);
+   return(0);
+}
+int groundRow_16(int i = 0)
+{
+   if (i == 323) return(536862720);
+   if (i == 324) return(33554431);
+   if (i == 325) return(535822336);
+   if (i == 326) return(520552447);
+   if (i == 327) return(499);
+   if (i == 331) return(536862720);
+   if (i == 332) return(33554431);
+   if (i == 333) return(536346624);
+   if (i == 334) return(529006591);
+   if (i == 335) return(127);
+   if (i == 339) return(536866816);
+   return(0);
+}
+int groundRow_17(int i = 0)
+{
+   if (i == 340) return(67108863);
+   if (i == 341) return(536346624);
+   if (i == 342) return(468189183);
+   if (i == 343) return(31);
+   if (i == 347) return(536870400);
+   if (i == 348) return(67108863);
+   if (i == 349) return(536608768);
+   if (i == 350) return(435175423);
+   if (i == 351) return(15);
+   if (i == 355) return(536870656);
+   if (i == 356) return(134217727);
+   if (i == 357) return(536739840);
+   if (i == 358) return(536354815);
+   if (i == 359) return(15);
+   return(0);
+}
+int groundRow_18(int i = 0)
+{
+   if (i == 361) return(1835008);
+   if (i == 363) return(536870784);
+   if (i == 364) return(268435455);
+   if (i == 365) return(536805376);
+   if (i == 366) return(536748031);
+   if (i == 367) return(7);
+   if (i == 369) return(4063232);
+   if (i == 371) return(536870848);
+   if (i == 372) return(536870911);
+   if (i == 373) return(536838144);
+   if (i == 374) return(536813567);
+   if (i == 375) return(3);
+   if (i == 377) return(16646144);
+   if (i == 378) return(410517888);
+   if (i == 379) return(536870895);
+   return(0);
+}
+int groundRow_19(int i = 0)
+{
+   if (i == 380) return(536870911);
+   if (i == 381) return(536854531);
+   if (i == 382) return(533712783);
+   if (i == 383) return(1);
+   if (i == 385) return(536739840);
+   if (i == 386) return(536870880);
+   if (i == 387) return(536870911);
+   if (i == 388) return(536870911);
+   if (i == 389) return(536866831);
+   if (i == 390) return(535814919);
+   if (i == 393) return(536805376);
+   if (i == 394) return(536870911);
+   if (i == 395) return(536870911);
+   if (i == 396) return(536870911);
+   if (i == 397) return(536870911);
+   if (i == 398) return(268431559);
+   return(0);
+}
+int groundRow_20(int i = 0)
+{
+   if (i == 401) return(536805376);
+   if (i == 402) return(536870911);
+   if (i == 403) return(536870911);
+   if (i == 404) return(536870911);
+   if (i == 405) return(536870911);
+   if (i == 406) return(134200419);
+   if (i == 408) return(31457280);
+   if (i == 409) return(536805376);
+   if (i == 410) return(536870911);
+   if (i == 411) return(536870911);
+   if (i == 412) return(536870911);
+   if (i == 413) return(536870911);
+   if (i == 414) return(67059577);
+   if (i == 416) return(31457280);
+   if (i == 417) return(536805376);
+   if (i == 418) return(536870911);
+   if (i == 419) return(536870911);
+   return(0);
+}
+int groundRow_21(int i = 0)
+{
+   if (i == 420) return(536858239);
+   if (i == 421) return(268435455);
+   if (i == 422) return(16760588);
+   if (i == 424) return(58720352);
+   if (i == 425) return(536838147);
+   if (i == 426) return(536870911);
+   if (i == 427) return(536870911);
+   if (i == 428) return(536839711);
+   if (i == 429) return(67108863);
+   if (i == 430) return(8388559);
+   if (i == 432) return(528482431);
+   if (i == 433) return(536838151);
+   if (i == 434) return(536870911);
+   if (i == 435) return(536870911);
+   if (i == 436) return(536805383);
+   if (i == 437) return(301989887);
+   if (i == 438) return(2096615);
+   return(0);
+}
+int groundRow_22(int i = 0)
+{
+   if (i == 440) return(532676735);
+   if (i == 441) return(536854591);
+   if (i == 442) return(536870911);
+   if (i == 443) return(536870911);
+   if (i == 444) return(536805379);
+   if (i == 445) return(419430399);
+   if (i == 446) return(522727);
+   if (i == 448) return(532676735);
+   if (i == 449) return(536854783);
+   if (i == 450) return(536870911);
+   if (i == 451) return(402653183);
+   if (i == 452) return(536805379);
+   if (i == 453) return(505413631);
+   if (i == 454) return(131055);
+   if (i == 456) return(532676671);
+   if (i == 457) return(536863743);
+   if (i == 458) return(536870911);
+   if (i == 459) return(402653183);
+   return(0);
+}
+int groundRow_23(int i = 0)
+{
+   if (i == 460) return(536854531);
+   if (i == 461) return(52428799);
+   if (i == 462) return(32719);
+   if (i == 464) return(534773823);
+   if (i == 465) return(536870815);
+   if (i == 466) return(535953407);
+   if (i == 467) return(536870911);
+   if (i == 468) return(536862721);
+   if (i == 469) return(27262975);
+   if (i == 470) return(16286);
+   if (i == 472) return(535822847);
+   if (i == 473) return(536870815);
+   if (i == 474) return(532709375);
+   if (i == 475) return(536870911);
+   if (i == 476) return(536862720);
+   if (i == 477) return(209715199);
+   if (i == 478) return(3902);
+   return(0);
+}
+int groundRow_24(int i = 0)
+{
+   if (i == 480) return(536348671);
+   if (i == 481) return(536870911);
+   if (i == 482) return(520110079);
+   if (i == 483) return(268435455);
+   if (i == 484) return(536469504);
+   if (i == 485) return(507510783);
+   if (i == 486) return(1020);
+   if (i == 488) return(536625151);
+   if (i == 489) return(536870911);
+   if (i == 490) return(503324671);
+   if (i == 491) return(134217727);
+   if (i == 492) return(536707072);
+   if (i == 493) return(530579455);
+   if (i == 494) return(505);
+   if (i == 496) return(536756223);
+   if (i == 497) return(536870911);
+   if (i == 498) return(469770239);
+   if (i == 499) return(67108863);
+   return(0);
+}
+int groundRow_25(int i = 0)
+{
+   if (i == 500) return(536805376);
+   if (i == 501) return(398983167);
+   if (i == 502) return(251);
+   if (i == 504) return(536870911);
+   if (i == 505) return(536870911);
+   if (i == 506) return(402661375);
+   if (i == 507) return(33554431);
+   if (i == 508) return(536739840);
+   if (i == 509) return(334757884);
+   if (i == 510) return(63);
+   if (i == 512) return(536870911);
+   if (i == 513) return(536870911);
+   if (i == 514) return(268443647);
+   if (i == 515) return(16777215);
+   if (i == 516) return(536739840);
+   if (i == 517) return(536412156);
+   if (i == 518) return(31);
+   return(0);
+}
+int groundRow_26(int i = 0)
+{
+   if (i == 520) return(536870911);
+   if (i == 521) return(536870911);
+   if (i == 522) return(268439551);
+   if (i == 523) return(8388607);
+   if (i == 524) return(536608768);
+   if (i == 525) return(536674300);
+   if (i == 526) return(7);
+   if (i == 528) return(536870911);
+   if (i == 529) return(536870911);
+   if (i == 530) return(402657279);
+   if (i == 531) return(1966077);
+   if (i == 532) return(536346624);
+   if (i == 533) return(530382844);
+   if (i == 534) return(3);
+   if (i == 536) return(536870911);
+   if (i == 537) return(536870911);
+   if (i == 538) return(402661375);
+   if (i == 539) return(1048573);
+   return(0);
+}
+int groundRow_27(int i = 0)
+{
+   if (i == 540) return(133169152);
+   if (i == 541) return(530448380);
+   if (i == 542) return(1);
+   if (i == 544) return(536870911);
+   if (i == 545) return(536870911);
+   if (i == 546) return(268468223);
+   if (i == 547) return(524287);
+   if (i == 548) return(266338304);
+   if (i == 549) return(536477688);
+   if (i == 550) return(1);
+   if (i == 552) return(536870911);
+   if (i == 553) return(536870911);
+   if (i == 554) return(32767);
+   if (i == 555) return(262143);
+   if (i == 556) return(264241152);
+   if (i == 557) return(536477688);
+   if (i == 558) return(1);
+   return(0);
+}
+int groundRow_28(int i = 0)
+{
+   if (i == 560) return(528481255);
+   if (i == 561) return(536862524);
+   if (i == 562) return(4095);
+   if (i == 563) return(65534);
+   if (i == 564) return(528482304);
+   if (i == 565) return(536477689);
+   if (i == 566) return(3);
+   if (i == 568) return(511703527);
+   if (i == 569) return(335531836);
+   if (i == 570) return(2023);
+   if (i == 571) return(65532);
+   if (i == 572) return(520093696);
+   if (i == 573) return(536477689);
+   if (i == 574) return(1);
+   if (i == 576) return(536870887);
+   if (i == 577) return(536870716);
+   if (i == 578) return(999);
+   if (i == 579) return(32760);
+   return(0);
+}
+int groundRow_29(int i = 0)
+{
+   if (i == 580) return(503316480);
+   if (i == 581) return(267649009);
+   if (i == 584) return(536870911);
+   if (i == 585) return(536870911);
+   if (i == 586) return(255);
+   if (i == 587) return(2032);
+   if (i == 588) return(503316480);
+   if (i == 589) return(133431281);
+   if (i == 592) return(534781951);
+   if (i == 593) return(65535);
+   if (i == 594) return(124);
+   if (i == 597) return(267649011);
+   return(0);
+}
+int groundRow_30(int i = 0)
+{
+   if (i == 600) return(31);
+   if (i == 601) return(255);
+   if (i == 602) return(28);
+   if (i == 605) return(536084464);
+   if (i == 608) return(31);
+   if (i == 609) return(255);
+   if (i == 613) return(536084464);
+   if (i == 616) return(31);
+   if (i == 617) return(255);
+   return(0);
+}
+int groundRow_31(int i = 0)
+{
+   if (i == 621) return(535298032);
+   if (i == 622) return(1);
+   if (i == 624) return(31);
+   if (i == 625) return(255);
+   if (i == 629) return(535298016);
+   if (i == 630) return(1);
+   if (i == 632) return(31);
+   if (i == 633) return(255);
+   if (i == 637) return(535298016);
+   if (i == 638) return(3);
+   return(0);
+}
+int groundRow_32(int i = 0)
+{
+   if (i == 640) return(3);
+   if (i == 641) return(255);
+   if (i == 645) return(535298016);
+   if (i == 646) return(7);
+   if (i == 649) return(255);
+   if (i == 653) return(535822304);
+   if (i == 654) return(15);
+   if (i == 657) return(255);
+   return(0);
+}
+int groundRow_33(int i = 0)
+{
+   if (i == 661) return(533725152);
+   if (i == 662) return(63);
+   if (i == 665) return(255);
+   if (i == 669) return(533725152);
+   if (i == 670) return(63);
+   if (i == 673) return(255);
+   if (i == 677) return(332398560);
+   if (i == 678) return(127);
+   return(0);
+}
+int groundRow_34(int i = 0)
+{
+   if (i == 681) return(255);
+   if (i == 685) return(298844096);
+   if (i == 686) return(127);
+   if (i == 693) return(10485632);
+   if (i == 694) return(127);
+   return(0);
+}
+int groundRow_35(int i = 0)
+{
+   if (i == 701) return(2096128);
+   if (i == 702) return(126);
+   if (i == 709) return(2095104);
+   if (i == 710) return(254);
+   if (i == 717) return(2093056);
+   if (i == 718) return(254);
+   return(0);
+}
+int groundRow_36(int i = 0)
+{
+   if (i == 725) return(4186112);
+   if (i == 726) return(254);
+   if (i == 732) return(402653184);
+   if (i == 733) return(8380431);
+   if (i == 734) return(254);
+   return(0);
+}
+int groundRow_37(int i = 0)
+{
+   if (i == 740) return(402653184);
+   if (i == 741) return(8372351);
+   if (i == 742) return(254);
+   if (i == 748) return(268435456);
+   if (i == 749) return(8356095);
+   if (i == 750) return(508);
+   if (i == 756) return(268435456);
+   if (i == 757) return(16713727);
+   if (i == 758) return(504);
+   return(0);
+}
+int groundRow_38(int i = 0)
+{
+   if (i == 765) return(16713727);
+   if (i == 766) return(504);
+   if (i == 773) return(16715775);
+   if (i == 774) return(504);
+   return(0);
+}
+int groundRow_39(int i = 0)
+{
+   if (i == 781) return(16719870);
+   if (i == 782) return(4600);
+   if (i == 789) return(33431550);
+   if (i == 790) return(65528);
+   if (i == 797) return(33431436);
+   if (i == 798) return(131056);
+   return(0);
+}
+int groundRow_40(int i = 0)
+{
+   if (i == 805) return(33439492);
+   if (i == 806) return(262128);
+   if (i == 813) return(66993924);
+   if (i == 814) return(524272);
+   return(0);
+}
+int groundRow_41(int i = 0)
+{
+   if (i == 821) return(66862988);
+   if (i == 822) return(1048560);
+   if (i == 829) return(66994140);
+   if (i == 830) return(1048560);
+   if (i == 837) return(66994172);
+   if (i == 838) return(2097136);
+   return(0);
+}
+int groundRow_42(int i = 0)
+{
+   if (i == 845) return(66994172);
+   if (i == 846) return(2097136);
+   if (i == 853) return(66994168);
+   if (i == 854) return(2097136);
+   return(0);
+}
+int groundRow_43(int i = 0)
+{
+   if (i == 861) return(67059696);
+   if (i == 862) return(4194288);
+   if (i == 869) return(67059456);
+   if (i == 870) return(4194296);
+   if (i == 877) return(67059456);
+   if (i == 878) return(16777212);
+   return(0);
+}
+int groundRow_44(int i = 0)
+{
+   if (i == 885) return(67059584);
+   if (i == 886) return(16777214);
+   if (i == 887) return(32);
+   if (i == 893) return(33505024);
+   if (i == 894) return(33554431);
+   if (i == 895) return(56);
+   return(0);
+}
+int groundRow_45(int i = 0)
+{
+   if (i == 901) return(33496576);
+   if (i == 902) return(33554431);
+   if (i == 903) return(60);
+   if (i == 909) return(335494144);
+   if (i == 910) return(67108863);
+   if (i == 911) return(63);
+   if (i == 917) return(536868864);
+   if (i == 918) return(536870911);
+   if (i == 919) return(127);
+   return(0);
+}
+int groundRow_46(int i = 0)
+{
+   if (i == 925) return(536860672);
+   if (i == 926) return(536870911);
+   if (i == 927) return(127);
+   if (i == 933) return(536838144);
+   if (i == 934) return(536870911);
+   if (i == 935) return(127);
+   return(0);
+}
+int groundRow_47(int i = 0)
+{
+   if (i == 941) return(536854528);
+   if (i == 942) return(536870911);
+   if (i == 943) return(63);
+   if (i == 949) return(536854528);
+   if (i == 950) return(536870911);
+   if (i == 951) return(63);
+   if (i == 957) return(536657920);
+   if (i == 958) return(536608767);
+   if (i == 959) return(63);
+   return(0);
+}
+int groundRow_48(int i = 0)
+{
+   if (i == 965) return(536608768);
+   if (i == 966) return(532807679);
+   if (i == 967) return(63);
+   if (i == 973) return(536608768);
+   if (i == 974) return(532709375);
+   if (i == 975) return(63);
+   return(0);
+}
+int groundRow_49(int i = 0)
+{
+   if (i == 981) return(536739840);
+   if (i == 982) return(532692991);
+   if (i == 983) return(31);
+   if (i == 989) return(536739840);
+   if (i == 990) return(532684799);
+   if (i == 991) return(31);
+   if (i == 997) return(536608768);
+   if (i == 998) return(532684799);
+   if (i == 999) return(15);
+   return(0);
+}
+int groundRow_50(int i = 0)
+{
+   if (i == 1005) return(536346624);
+   if (i == 1006) return(532680703);
+   if (i == 1007) return(7);
+   if (i == 1013) return(527433728);
+   if (i == 1014) return(528484351);
+   if (i == 1015) return(7);
+   return(0);
+}
+int groundRow_51(int i = 0)
+{
+   if (i == 1021) return(509607936);
+   if (i == 1022) return(503317503);
+   if (i == 1023) return(3);
+   if (i == 1029) return(520093696);
+   if (i == 1030) return(511);
+   if (i == 1037) return(528482304);
+   if (i == 1038) return(255);
+   return(0);
+}
+int groundRow_52(int i = 0)
+{
+   if (i == 1045) return(528482304);
+   if (i == 1046) return(127);
+   if (i == 1053) return(318767104);
+   if (i == 1054) return(63);
+   return(0);
+}
+int groundRow_53(int i = 0)
+{
+   if (i == 1061) return(268435456);
+   if (i == 1062) return(63);
+   if (i == 1069) return(520093696);
+   if (i == 1070) return(31);
+   if (i == 1077) return(528482304);
+   if (i == 1078) return(15);
+   return(0);
+}
+int groundRow_54(int i = 0)
+{
+   if (i == 1085) return(520093696);
+   if (i == 1086) return(15);
+   return(0);
+}
+int groundRow__0(int i = 0)
+{
+   if (i < 20) return(groundRow_0(i));
+   if (i < 40) return(groundRow_1(i));
+   if (i < 60) return(groundRow_2(i));
+   if (i < 80) return(groundRow_3(i));
+   if (i < 100) return(groundRow_4(i));
+   if (i < 120) return(groundRow_5(i));
+   if (i < 140) return(groundRow_6(i));
+   if (i < 160) return(groundRow_7(i));
+   if (i < 180) return(groundRow_8(i));
+   if (i < 200) return(groundRow_9(i));
+   return(0);
+}
+int groundRow__1(int i = 0)
+{
+   if (i < 220) return(groundRow_10(i));
+   if (i < 240) return(groundRow_11(i));
+   if (i < 260) return(groundRow_12(i));
+   if (i < 280) return(groundRow_13(i));
+   if (i < 300) return(groundRow_14(i));
+   if (i < 320) return(groundRow_15(i));
+   if (i < 340) return(groundRow_16(i));
+   if (i < 360) return(groundRow_17(i));
+   if (i < 380) return(groundRow_18(i));
+   if (i < 400) return(groundRow_19(i));
+   return(0);
+}
+int groundRow__2(int i = 0)
+{
+   if (i < 420) return(groundRow_20(i));
+   if (i < 440) return(groundRow_21(i));
+   if (i < 460) return(groundRow_22(i));
+   if (i < 480) return(groundRow_23(i));
+   if (i < 500) return(groundRow_24(i));
+   if (i < 520) return(groundRow_25(i));
+   if (i < 540) return(groundRow_26(i));
+   if (i < 560) return(groundRow_27(i));
+   if (i < 580) return(groundRow_28(i));
+   if (i < 600) return(groundRow_29(i));
+   return(0);
+}
+int groundRow__3(int i = 0)
+{
+   if (i < 620) return(groundRow_30(i));
+   if (i < 640) return(groundRow_31(i));
+   if (i < 660) return(groundRow_32(i));
+   if (i < 680) return(groundRow_33(i));
+   if (i < 700) return(groundRow_34(i));
+   if (i < 720) return(groundRow_35(i));
+   if (i < 740) return(groundRow_36(i));
+   if (i < 760) return(groundRow_37(i));
+   if (i < 780) return(groundRow_38(i));
+   if (i < 800) return(groundRow_39(i));
+   return(0);
+}
+int groundRow__4(int i = 0)
+{
+   if (i < 820) return(groundRow_40(i));
+   if (i < 840) return(groundRow_41(i));
+   if (i < 860) return(groundRow_42(i));
+   if (i < 880) return(groundRow_43(i));
+   if (i < 900) return(groundRow_44(i));
+   if (i < 920) return(groundRow_45(i));
+   if (i < 940) return(groundRow_46(i));
+   if (i < 960) return(groundRow_47(i));
+   if (i < 980) return(groundRow_48(i));
+   if (i < 1000) return(groundRow_49(i));
+   return(0);
+}
+int groundRow__5(int i = 0)
+{
+   if (i < 1020) return(groundRow_50(i));
+   if (i < 1040) return(groundRow_51(i));
+   if (i < 1060) return(groundRow_52(i));
+   if (i < 1080) return(groundRow_53(i));
+   if (i < 1100) return(groundRow_54(i));
+   if (i < 1120) return(0);
+   if (i < 1140) return(0);
+   if (i < 1160) return(0);
+   if (i < 1180) return(0);
+   if (i < 1200) return(0);
+   return(0);
+}
+int groundRow(int i = 0)
+{
+   if (i < 200) return(groundRow__0(i));
+   if (i < 400) return(groundRow__1(i));
+   if (i < 600) return(groundRow__2(i));
+   if (i < 800) return(groundRow__3(i));
+   if (i < 1000) return(groundRow__4(i));
+   if (i < 1200) return(groundRow__5(i));
+   return(0);
+}
+vector gWas0 = cInvalidVector;
+vector gWas1 = cInvalidVector;
+vector gWas2 = cInvalidVector;
+vector gWas3 = cInvalidVector;
+vector gWas4 = cInvalidVector;
+vector gWas5 = cInvalidVector;
+vector gWas6 = cInvalidVector;
+vector gWas7 = cInvalidVector;
+vector gWas8 = cInvalidVector;
+vector gWas9 = cInvalidVector;
+vector gWas10 = cInvalidVector;
+vector gWas11 = cInvalidVector;
+vector gWas12 = cInvalidVector;
+vector gWas13 = cInvalidVector;
+vector gWas14 = cInvalidVector;
+vector gWas15 = cInvalidVector;
+vector gWas16 = cInvalidVector;
+vector gWas17 = cInvalidVector;
+vector gWas18 = cInvalidVector;
+vector gWas19 = cInvalidVector;
+vector gWas20 = cInvalidVector;
+vector gWas21 = cInvalidVector;
+vector gWas22 = cInvalidVector;
+vector gWas23 = cInvalidVector;
+vector gWas24 = cInvalidVector;
+vector gWas25 = cInvalidVector;
+vector gWas26 = cInvalidVector;
+vector gWas27 = cInvalidVector;
+vector gWas28 = cInvalidVector;
+vector gWas29 = cInvalidVector;
+vector gWas30 = cInvalidVector;
+vector gWas31 = cInvalidVector;
+vector gWas32 = cInvalidVector;
+vector gWas33 = cInvalidVector;
+vector gWas34 = cInvalidVector;
+vector gWas35 = cInvalidVector;
+vector gWas36 = cInvalidVector;
+vector gWas37 = cInvalidVector;
+vector gWas38 = cInvalidVector;
+vector gWas39 = cInvalidVector;
+vector gWas40 = cInvalidVector;
+vector gWas41 = cInvalidVector;
+vector gWas42 = cInvalidVector;
+vector gWas43 = cInvalidVector;
+vector gWas44 = cInvalidVector;
+vector gWas45 = cInvalidVector;
+vector gWas46 = cInvalidVector;
+vector gWas47 = cInvalidVector;
+vector gWas48 = cInvalidVector;
+vector gWas49 = cInvalidVector;
+vector gWas50 = cInvalidVector;
+vector gWas51 = cInvalidVector;
+vector gWas52 = cInvalidVector;
+vector gWas53 = cInvalidVector;
+vector gWas54 = cInvalidVector;
+vector gWas55 = cInvalidVector;
+vector gWas56 = cInvalidVector;
+vector gWas57 = cInvalidVector;
+vector gWas58 = cInvalidVector;
+vector gWas59 = cInvalidVector;
+vector gWas60 = cInvalidVector;
+vector gWas61 = cInvalidVector;
+vector gWas62 = cInvalidVector;
+vector gWas63 = cInvalidVector;
+vector gWas64 = cInvalidVector;
+vector gWas65 = cInvalidVector;
+vector gWas66 = cInvalidVector;
+vector gWas67 = cInvalidVector;
+vector gWas68 = cInvalidVector;
+vector gWas69 = cInvalidVector;
+vector gWas70 = cInvalidVector;
+vector gWas71 = cInvalidVector;
+vector gWas72 = cInvalidVector;
+vector gWas73 = cInvalidVector;
+vector gWas74 = cInvalidVector;
+vector gWas75 = cInvalidVector;
+vector gWas76 = cInvalidVector;
+vector gWas77 = cInvalidVector;
+vector gWas78 = cInvalidVector;
+vector gWas79 = cInvalidVector;
+vector getWas(int i = 0)
+{
+   if (i == 0) return(gWas0);
+   if (i == 1) return(gWas1);
+   if (i == 2) return(gWas2);
+   if (i == 3) return(gWas3);
+   if (i == 4) return(gWas4);
+   if (i == 5) return(gWas5);
+   if (i == 6) return(gWas6);
+   if (i == 7) return(gWas7);
+   if (i == 8) return(gWas8);
+   if (i == 9) return(gWas9);
+   if (i == 10) return(gWas10);
+   if (i == 11) return(gWas11);
+   if (i == 12) return(gWas12);
+   if (i == 13) return(gWas13);
+   if (i == 14) return(gWas14);
+   if (i == 15) return(gWas15);
+   if (i == 16) return(gWas16);
+   if (i == 17) return(gWas17);
+   if (i == 18) return(gWas18);
+   if (i == 19) return(gWas19);
+   if (i == 20) return(gWas20);
+   if (i == 21) return(gWas21);
+   if (i == 22) return(gWas22);
+   if (i == 23) return(gWas23);
+   if (i == 24) return(gWas24);
+   if (i == 25) return(gWas25);
+   if (i == 26) return(gWas26);
+   if (i == 27) return(gWas27);
+   if (i == 28) return(gWas28);
+   if (i == 29) return(gWas29);
+   if (i == 30) return(gWas30);
+   if (i == 31) return(gWas31);
+   if (i == 32) return(gWas32);
+   if (i == 33) return(gWas33);
+   if (i == 34) return(gWas34);
+   if (i == 35) return(gWas35);
+   if (i == 36) return(gWas36);
+   if (i == 37) return(gWas37);
+   if (i == 38) return(gWas38);
+   if (i == 39) return(gWas39);
+   if (i == 40) return(gWas40);
+   if (i == 41) return(gWas41);
+   if (i == 42) return(gWas42);
+   if (i == 43) return(gWas43);
+   if (i == 44) return(gWas44);
+   if (i == 45) return(gWas45);
+   if (i == 46) return(gWas46);
+   if (i == 47) return(gWas47);
+   if (i == 48) return(gWas48);
+   if (i == 49) return(gWas49);
+   if (i == 50) return(gWas50);
+   if (i == 51) return(gWas51);
+   if (i == 52) return(gWas52);
+   if (i == 53) return(gWas53);
+   if (i == 54) return(gWas54);
+   if (i == 55) return(gWas55);
+   if (i == 56) return(gWas56);
+   if (i == 57) return(gWas57);
+   if (i == 58) return(gWas58);
+   if (i == 59) return(gWas59);
+   if (i == 60) return(gWas60);
+   if (i == 61) return(gWas61);
+   if (i == 62) return(gWas62);
+   if (i == 63) return(gWas63);
+   if (i == 64) return(gWas64);
+   if (i == 65) return(gWas65);
+   if (i == 66) return(gWas66);
+   if (i == 67) return(gWas67);
+   if (i == 68) return(gWas68);
+   if (i == 69) return(gWas69);
+   if (i == 70) return(gWas70);
+   if (i == 71) return(gWas71);
+   if (i == 72) return(gWas72);
+   if (i == 73) return(gWas73);
+   if (i == 74) return(gWas74);
+   if (i == 75) return(gWas75);
+   if (i == 76) return(gWas76);
+   if (i == 77) return(gWas77);
+   if (i == 78) return(gWas78);
+   if (i == 79) return(gWas79);
+   return(cInvalidVector);
+}
+void setWas(int i = 0, vector v = cInvalidVector)
+{
+   if (i == 0) gWas0 = v;
+   if (i == 1) gWas1 = v;
+   if (i == 2) gWas2 = v;
+   if (i == 3) gWas3 = v;
+   if (i == 4) gWas4 = v;
+   if (i == 5) gWas5 = v;
+   if (i == 6) gWas6 = v;
+   if (i == 7) gWas7 = v;
+   if (i == 8) gWas8 = v;
+   if (i == 9) gWas9 = v;
+   if (i == 10) gWas10 = v;
+   if (i == 11) gWas11 = v;
+   if (i == 12) gWas12 = v;
+   if (i == 13) gWas13 = v;
+   if (i == 14) gWas14 = v;
+   if (i == 15) gWas15 = v;
+   if (i == 16) gWas16 = v;
+   if (i == 17) gWas17 = v;
+   if (i == 18) gWas18 = v;
+   if (i == 19) gWas19 = v;
+   if (i == 20) gWas20 = v;
+   if (i == 21) gWas21 = v;
+   if (i == 22) gWas22 = v;
+   if (i == 23) gWas23 = v;
+   if (i == 24) gWas24 = v;
+   if (i == 25) gWas25 = v;
+   if (i == 26) gWas26 = v;
+   if (i == 27) gWas27 = v;
+   if (i == 28) gWas28 = v;
+   if (i == 29) gWas29 = v;
+   if (i == 30) gWas30 = v;
+   if (i == 31) gWas31 = v;
+   if (i == 32) gWas32 = v;
+   if (i == 33) gWas33 = v;
+   if (i == 34) gWas34 = v;
+   if (i == 35) gWas35 = v;
+   if (i == 36) gWas36 = v;
+   if (i == 37) gWas37 = v;
+   if (i == 38) gWas38 = v;
+   if (i == 39) gWas39 = v;
+   if (i == 40) gWas40 = v;
+   if (i == 41) gWas41 = v;
+   if (i == 42) gWas42 = v;
+   if (i == 43) gWas43 = v;
+   if (i == 44) gWas44 = v;
+   if (i == 45) gWas45 = v;
+   if (i == 46) gWas46 = v;
+   if (i == 47) gWas47 = v;
+   if (i == 48) gWas48 = v;
+   if (i == 49) gWas49 = v;
+   if (i == 50) gWas50 = v;
+   if (i == 51) gWas51 = v;
+   if (i == 52) gWas52 = v;
+   if (i == 53) gWas53 = v;
+   if (i == 54) gWas54 = v;
+   if (i == 55) gWas55 = v;
+   if (i == 56) gWas56 = v;
+   if (i == 57) gWas57 = v;
+   if (i == 58) gWas58 = v;
+   if (i == 59) gWas59 = v;
+   if (i == 60) gWas60 = v;
+   if (i == 61) gWas61 = v;
+   if (i == 62) gWas62 = v;
+   if (i == 63) gWas63 = v;
+   if (i == 64) gWas64 = v;
+   if (i == 65) gWas65 = v;
+   if (i == 66) gWas66 = v;
+   if (i == 67) gWas67 = v;
+   if (i == 68) gWas68 = v;
+   if (i == 69) gWas69 = v;
+   if (i == 70) gWas70 = v;
+   if (i == 71) gWas71 = v;
+   if (i == 72) gWas72 = v;
+   if (i == 73) gWas73 = v;
+   if (i == 74) gWas74 = v;
+   if (i == 75) gWas75 = v;
+   if (i == 76) gWas76 = v;
+   if (i == 77) gWas77 = v;
+   if (i == 78) gWas78 = v;
+   if (i == 79) gWas79 = v;
+}
+vector gSpeed0 = cInvalidVector;
+vector gSpeed1 = cInvalidVector;
+vector gSpeed2 = cInvalidVector;
+vector gSpeed3 = cInvalidVector;
+vector gSpeed4 = cInvalidVector;
+vector gSpeed5 = cInvalidVector;
+vector gSpeed6 = cInvalidVector;
+vector gSpeed7 = cInvalidVector;
+vector gSpeed8 = cInvalidVector;
+vector gSpeed9 = cInvalidVector;
+vector gSpeed10 = cInvalidVector;
+vector gSpeed11 = cInvalidVector;
+vector gSpeed12 = cInvalidVector;
+vector gSpeed13 = cInvalidVector;
+vector gSpeed14 = cInvalidVector;
+vector gSpeed15 = cInvalidVector;
+vector gSpeed16 = cInvalidVector;
+vector gSpeed17 = cInvalidVector;
+vector gSpeed18 = cInvalidVector;
+vector gSpeed19 = cInvalidVector;
+vector gSpeed20 = cInvalidVector;
+vector gSpeed21 = cInvalidVector;
+vector gSpeed22 = cInvalidVector;
+vector gSpeed23 = cInvalidVector;
+vector gSpeed24 = cInvalidVector;
+vector gSpeed25 = cInvalidVector;
+vector gSpeed26 = cInvalidVector;
+vector gSpeed27 = cInvalidVector;
+vector gSpeed28 = cInvalidVector;
+vector gSpeed29 = cInvalidVector;
+vector gSpeed30 = cInvalidVector;
+vector gSpeed31 = cInvalidVector;
+vector gSpeed32 = cInvalidVector;
+vector gSpeed33 = cInvalidVector;
+vector gSpeed34 = cInvalidVector;
+vector gSpeed35 = cInvalidVector;
+vector gSpeed36 = cInvalidVector;
+vector gSpeed37 = cInvalidVector;
+vector gSpeed38 = cInvalidVector;
+vector gSpeed39 = cInvalidVector;
+vector gSpeed40 = cInvalidVector;
+vector gSpeed41 = cInvalidVector;
+vector gSpeed42 = cInvalidVector;
+vector gSpeed43 = cInvalidVector;
+vector gSpeed44 = cInvalidVector;
+vector gSpeed45 = cInvalidVector;
+vector gSpeed46 = cInvalidVector;
+vector gSpeed47 = cInvalidVector;
+vector gSpeed48 = cInvalidVector;
+vector gSpeed49 = cInvalidVector;
+vector gSpeed50 = cInvalidVector;
+vector gSpeed51 = cInvalidVector;
+vector gSpeed52 = cInvalidVector;
+vector gSpeed53 = cInvalidVector;
+vector gSpeed54 = cInvalidVector;
+vector gSpeed55 = cInvalidVector;
+vector gSpeed56 = cInvalidVector;
+vector gSpeed57 = cInvalidVector;
+vector gSpeed58 = cInvalidVector;
+vector gSpeed59 = cInvalidVector;
+vector gSpeed60 = cInvalidVector;
+vector gSpeed61 = cInvalidVector;
+vector gSpeed62 = cInvalidVector;
+vector gSpeed63 = cInvalidVector;
+vector gSpeed64 = cInvalidVector;
+vector gSpeed65 = cInvalidVector;
+vector gSpeed66 = cInvalidVector;
+vector gSpeed67 = cInvalidVector;
+vector gSpeed68 = cInvalidVector;
+vector gSpeed69 = cInvalidVector;
+vector gSpeed70 = cInvalidVector;
+vector gSpeed71 = cInvalidVector;
+vector gSpeed72 = cInvalidVector;
+vector gSpeed73 = cInvalidVector;
+vector gSpeed74 = cInvalidVector;
+vector gSpeed75 = cInvalidVector;
+vector gSpeed76 = cInvalidVector;
+vector gSpeed77 = cInvalidVector;
+vector gSpeed78 = cInvalidVector;
+vector gSpeed79 = cInvalidVector;
+vector getSpeed(int i = 0)
+{
+   if (i == 0) return(gSpeed0);
+   if (i == 1) return(gSpeed1);
+   if (i == 2) return(gSpeed2);
+   if (i == 3) return(gSpeed3);
+   if (i == 4) return(gSpeed4);
+   if (i == 5) return(gSpeed5);
+   if (i == 6) return(gSpeed6);
+   if (i == 7) return(gSpeed7);
+   if (i == 8) return(gSpeed8);
+   if (i == 9) return(gSpeed9);
+   if (i == 10) return(gSpeed10);
+   if (i == 11) return(gSpeed11);
+   if (i == 12) return(gSpeed12);
+   if (i == 13) return(gSpeed13);
+   if (i == 14) return(gSpeed14);
+   if (i == 15) return(gSpeed15);
+   if (i == 16) return(gSpeed16);
+   if (i == 17) return(gSpeed17);
+   if (i == 18) return(gSpeed18);
+   if (i == 19) return(gSpeed19);
+   if (i == 20) return(gSpeed20);
+   if (i == 21) return(gSpeed21);
+   if (i == 22) return(gSpeed22);
+   if (i == 23) return(gSpeed23);
+   if (i == 24) return(gSpeed24);
+   if (i == 25) return(gSpeed25);
+   if (i == 26) return(gSpeed26);
+   if (i == 27) return(gSpeed27);
+   if (i == 28) return(gSpeed28);
+   if (i == 29) return(gSpeed29);
+   if (i == 30) return(gSpeed30);
+   if (i == 31) return(gSpeed31);
+   if (i == 32) return(gSpeed32);
+   if (i == 33) return(gSpeed33);
+   if (i == 34) return(gSpeed34);
+   if (i == 35) return(gSpeed35);
+   if (i == 36) return(gSpeed36);
+   if (i == 37) return(gSpeed37);
+   if (i == 38) return(gSpeed38);
+   if (i == 39) return(gSpeed39);
+   if (i == 40) return(gSpeed40);
+   if (i == 41) return(gSpeed41);
+   if (i == 42) return(gSpeed42);
+   if (i == 43) return(gSpeed43);
+   if (i == 44) return(gSpeed44);
+   if (i == 45) return(gSpeed45);
+   if (i == 46) return(gSpeed46);
+   if (i == 47) return(gSpeed47);
+   if (i == 48) return(gSpeed48);
+   if (i == 49) return(gSpeed49);
+   if (i == 50) return(gSpeed50);
+   if (i == 51) return(gSpeed51);
+   if (i == 52) return(gSpeed52);
+   if (i == 53) return(gSpeed53);
+   if (i == 54) return(gSpeed54);
+   if (i == 55) return(gSpeed55);
+   if (i == 56) return(gSpeed56);
+   if (i == 57) return(gSpeed57);
+   if (i == 58) return(gSpeed58);
+   if (i == 59) return(gSpeed59);
+   if (i == 60) return(gSpeed60);
+   if (i == 61) return(gSpeed61);
+   if (i == 62) return(gSpeed62);
+   if (i == 63) return(gSpeed63);
+   if (i == 64) return(gSpeed64);
+   if (i == 65) return(gSpeed65);
+   if (i == 66) return(gSpeed66);
+   if (i == 67) return(gSpeed67);
+   if (i == 68) return(gSpeed68);
+   if (i == 69) return(gSpeed69);
+   if (i == 70) return(gSpeed70);
+   if (i == 71) return(gSpeed71);
+   if (i == 72) return(gSpeed72);
+   if (i == 73) return(gSpeed73);
+   if (i == 74) return(gSpeed74);
+   if (i == 75) return(gSpeed75);
+   if (i == 76) return(gSpeed76);
+   if (i == 77) return(gSpeed77);
+   if (i == 78) return(gSpeed78);
+   if (i == 79) return(gSpeed79);
+   return(cInvalidVector);
+}
+void setSpeed(int i = 0, vector v = cInvalidVector)
+{
+   if (i == 0) gSpeed0 = v;
+   if (i == 1) gSpeed1 = v;
+   if (i == 2) gSpeed2 = v;
+   if (i == 3) gSpeed3 = v;
+   if (i == 4) gSpeed4 = v;
+   if (i == 5) gSpeed5 = v;
+   if (i == 6) gSpeed6 = v;
+   if (i == 7) gSpeed7 = v;
+   if (i == 8) gSpeed8 = v;
+   if (i == 9) gSpeed9 = v;
+   if (i == 10) gSpeed10 = v;
+   if (i == 11) gSpeed11 = v;
+   if (i == 12) gSpeed12 = v;
+   if (i == 13) gSpeed13 = v;
+   if (i == 14) gSpeed14 = v;
+   if (i == 15) gSpeed15 = v;
+   if (i == 16) gSpeed16 = v;
+   if (i == 17) gSpeed17 = v;
+   if (i == 18) gSpeed18 = v;
+   if (i == 19) gSpeed19 = v;
+   if (i == 20) gSpeed20 = v;
+   if (i == 21) gSpeed21 = v;
+   if (i == 22) gSpeed22 = v;
+   if (i == 23) gSpeed23 = v;
+   if (i == 24) gSpeed24 = v;
+   if (i == 25) gSpeed25 = v;
+   if (i == 26) gSpeed26 = v;
+   if (i == 27) gSpeed27 = v;
+   if (i == 28) gSpeed28 = v;
+   if (i == 29) gSpeed29 = v;
+   if (i == 30) gSpeed30 = v;
+   if (i == 31) gSpeed31 = v;
+   if (i == 32) gSpeed32 = v;
+   if (i == 33) gSpeed33 = v;
+   if (i == 34) gSpeed34 = v;
+   if (i == 35) gSpeed35 = v;
+   if (i == 36) gSpeed36 = v;
+   if (i == 37) gSpeed37 = v;
+   if (i == 38) gSpeed38 = v;
+   if (i == 39) gSpeed39 = v;
+   if (i == 40) gSpeed40 = v;
+   if (i == 41) gSpeed41 = v;
+   if (i == 42) gSpeed42 = v;
+   if (i == 43) gSpeed43 = v;
+   if (i == 44) gSpeed44 = v;
+   if (i == 45) gSpeed45 = v;
+   if (i == 46) gSpeed46 = v;
+   if (i == 47) gSpeed47 = v;
+   if (i == 48) gSpeed48 = v;
+   if (i == 49) gSpeed49 = v;
+   if (i == 50) gSpeed50 = v;
+   if (i == 51) gSpeed51 = v;
+   if (i == 52) gSpeed52 = v;
+   if (i == 53) gSpeed53 = v;
+   if (i == 54) gSpeed54 = v;
+   if (i == 55) gSpeed55 = v;
+   if (i == 56) gSpeed56 = v;
+   if (i == 57) gSpeed57 = v;
+   if (i == 58) gSpeed58 = v;
+   if (i == 59) gSpeed59 = v;
+   if (i == 60) gSpeed60 = v;
+   if (i == 61) gSpeed61 = v;
+   if (i == 62) gSpeed62 = v;
+   if (i == 63) gSpeed63 = v;
+   if (i == 64) gSpeed64 = v;
+   if (i == 65) gSpeed65 = v;
+   if (i == 66) gSpeed66 = v;
+   if (i == 67) gSpeed67 = v;
+   if (i == 68) gSpeed68 = v;
+   if (i == 69) gSpeed69 = v;
+   if (i == 70) gSpeed70 = v;
+   if (i == 71) gSpeed71 = v;
+   if (i == 72) gSpeed72 = v;
+   if (i == 73) gSpeed73 = v;
+   if (i == 74) gSpeed74 = v;
+   if (i == 75) gSpeed75 = v;
+   if (i == 76) gSpeed76 = v;
+   if (i == 77) gSpeed77 = v;
+   if (i == 78) gSpeed78 = v;
+   if (i == 79) gSpeed79 = v;
+}
+vector gGoal0 = cInvalidVector;
+vector gGoal1 = cInvalidVector;
+vector gGoal2 = cInvalidVector;
+vector gGoal3 = cInvalidVector;
+vector gGoal4 = cInvalidVector;
+vector gGoal5 = cInvalidVector;
+vector gGoal6 = cInvalidVector;
+vector gGoal7 = cInvalidVector;
+vector gGoal8 = cInvalidVector;
+vector gGoal9 = cInvalidVector;
+vector gGoal10 = cInvalidVector;
+vector gGoal11 = cInvalidVector;
+vector gGoal12 = cInvalidVector;
+vector gGoal13 = cInvalidVector;
+vector gGoal14 = cInvalidVector;
+vector gGoal15 = cInvalidVector;
+vector gGoal16 = cInvalidVector;
+vector gGoal17 = cInvalidVector;
+vector gGoal18 = cInvalidVector;
+vector gGoal19 = cInvalidVector;
+vector gGoal20 = cInvalidVector;
+vector gGoal21 = cInvalidVector;
+vector gGoal22 = cInvalidVector;
+vector gGoal23 = cInvalidVector;
+vector gGoal24 = cInvalidVector;
+vector gGoal25 = cInvalidVector;
+vector gGoal26 = cInvalidVector;
+vector gGoal27 = cInvalidVector;
+vector gGoal28 = cInvalidVector;
+vector gGoal29 = cInvalidVector;
+vector gGoal30 = cInvalidVector;
+vector gGoal31 = cInvalidVector;
+vector gGoal32 = cInvalidVector;
+vector gGoal33 = cInvalidVector;
+vector gGoal34 = cInvalidVector;
+vector gGoal35 = cInvalidVector;
+vector gGoal36 = cInvalidVector;
+vector gGoal37 = cInvalidVector;
+vector gGoal38 = cInvalidVector;
+vector gGoal39 = cInvalidVector;
+vector gGoal40 = cInvalidVector;
+vector gGoal41 = cInvalidVector;
+vector gGoal42 = cInvalidVector;
+vector gGoal43 = cInvalidVector;
+vector gGoal44 = cInvalidVector;
+vector gGoal45 = cInvalidVector;
+vector gGoal46 = cInvalidVector;
+vector gGoal47 = cInvalidVector;
+vector gGoal48 = cInvalidVector;
+vector gGoal49 = cInvalidVector;
+vector gGoal50 = cInvalidVector;
+vector gGoal51 = cInvalidVector;
+vector gGoal52 = cInvalidVector;
+vector gGoal53 = cInvalidVector;
+vector gGoal54 = cInvalidVector;
+vector gGoal55 = cInvalidVector;
+vector gGoal56 = cInvalidVector;
+vector gGoal57 = cInvalidVector;
+vector gGoal58 = cInvalidVector;
+vector gGoal59 = cInvalidVector;
+vector gGoal60 = cInvalidVector;
+vector gGoal61 = cInvalidVector;
+vector gGoal62 = cInvalidVector;
+vector gGoal63 = cInvalidVector;
+vector gGoal64 = cInvalidVector;
+vector gGoal65 = cInvalidVector;
+vector gGoal66 = cInvalidVector;
+vector gGoal67 = cInvalidVector;
+vector gGoal68 = cInvalidVector;
+vector gGoal69 = cInvalidVector;
+vector gGoal70 = cInvalidVector;
+vector gGoal71 = cInvalidVector;
+vector gGoal72 = cInvalidVector;
+vector gGoal73 = cInvalidVector;
+vector gGoal74 = cInvalidVector;
+vector gGoal75 = cInvalidVector;
+vector gGoal76 = cInvalidVector;
+vector gGoal77 = cInvalidVector;
+vector gGoal78 = cInvalidVector;
+vector gGoal79 = cInvalidVector;
+vector getGoal(int i = 0)
+{
+   if (i == 0) return(gGoal0);
+   if (i == 1) return(gGoal1);
+   if (i == 2) return(gGoal2);
+   if (i == 3) return(gGoal3);
+   if (i == 4) return(gGoal4);
+   if (i == 5) return(gGoal5);
+   if (i == 6) return(gGoal6);
+   if (i == 7) return(gGoal7);
+   if (i == 8) return(gGoal8);
+   if (i == 9) return(gGoal9);
+   if (i == 10) return(gGoal10);
+   if (i == 11) return(gGoal11);
+   if (i == 12) return(gGoal12);
+   if (i == 13) return(gGoal13);
+   if (i == 14) return(gGoal14);
+   if (i == 15) return(gGoal15);
+   if (i == 16) return(gGoal16);
+   if (i == 17) return(gGoal17);
+   if (i == 18) return(gGoal18);
+   if (i == 19) return(gGoal19);
+   if (i == 20) return(gGoal20);
+   if (i == 21) return(gGoal21);
+   if (i == 22) return(gGoal22);
+   if (i == 23) return(gGoal23);
+   if (i == 24) return(gGoal24);
+   if (i == 25) return(gGoal25);
+   if (i == 26) return(gGoal26);
+   if (i == 27) return(gGoal27);
+   if (i == 28) return(gGoal28);
+   if (i == 29) return(gGoal29);
+   if (i == 30) return(gGoal30);
+   if (i == 31) return(gGoal31);
+   if (i == 32) return(gGoal32);
+   if (i == 33) return(gGoal33);
+   if (i == 34) return(gGoal34);
+   if (i == 35) return(gGoal35);
+   if (i == 36) return(gGoal36);
+   if (i == 37) return(gGoal37);
+   if (i == 38) return(gGoal38);
+   if (i == 39) return(gGoal39);
+   if (i == 40) return(gGoal40);
+   if (i == 41) return(gGoal41);
+   if (i == 42) return(gGoal42);
+   if (i == 43) return(gGoal43);
+   if (i == 44) return(gGoal44);
+   if (i == 45) return(gGoal45);
+   if (i == 46) return(gGoal46);
+   if (i == 47) return(gGoal47);
+   if (i == 48) return(gGoal48);
+   if (i == 49) return(gGoal49);
+   if (i == 50) return(gGoal50);
+   if (i == 51) return(gGoal51);
+   if (i == 52) return(gGoal52);
+   if (i == 53) return(gGoal53);
+   if (i == 54) return(gGoal54);
+   if (i == 55) return(gGoal55);
+   if (i == 56) return(gGoal56);
+   if (i == 57) return(gGoal57);
+   if (i == 58) return(gGoal58);
+   if (i == 59) return(gGoal59);
+   if (i == 60) return(gGoal60);
+   if (i == 61) return(gGoal61);
+   if (i == 62) return(gGoal62);
+   if (i == 63) return(gGoal63);
+   if (i == 64) return(gGoal64);
+   if (i == 65) return(gGoal65);
+   if (i == 66) return(gGoal66);
+   if (i == 67) return(gGoal67);
+   if (i == 68) return(gGoal68);
+   if (i == 69) return(gGoal69);
+   if (i == 70) return(gGoal70);
+   if (i == 71) return(gGoal71);
+   if (i == 72) return(gGoal72);
+   if (i == 73) return(gGoal73);
+   if (i == 74) return(gGoal74);
+   if (i == 75) return(gGoal75);
+   if (i == 76) return(gGoal76);
+   if (i == 77) return(gGoal77);
+   if (i == 78) return(gGoal78);
+   if (i == 79) return(gGoal79);
+   return(cInvalidVector);
+}
+void setGoal(int i = 0, vector v = cInvalidVector)
+{
+   if (i == 0) gGoal0 = v;
+   if (i == 1) gGoal1 = v;
+   if (i == 2) gGoal2 = v;
+   if (i == 3) gGoal3 = v;
+   if (i == 4) gGoal4 = v;
+   if (i == 5) gGoal5 = v;
+   if (i == 6) gGoal6 = v;
+   if (i == 7) gGoal7 = v;
+   if (i == 8) gGoal8 = v;
+   if (i == 9) gGoal9 = v;
+   if (i == 10) gGoal10 = v;
+   if (i == 11) gGoal11 = v;
+   if (i == 12) gGoal12 = v;
+   if (i == 13) gGoal13 = v;
+   if (i == 14) gGoal14 = v;
+   if (i == 15) gGoal15 = v;
+   if (i == 16) gGoal16 = v;
+   if (i == 17) gGoal17 = v;
+   if (i == 18) gGoal18 = v;
+   if (i == 19) gGoal19 = v;
+   if (i == 20) gGoal20 = v;
+   if (i == 21) gGoal21 = v;
+   if (i == 22) gGoal22 = v;
+   if (i == 23) gGoal23 = v;
+   if (i == 24) gGoal24 = v;
+   if (i == 25) gGoal25 = v;
+   if (i == 26) gGoal26 = v;
+   if (i == 27) gGoal27 = v;
+   if (i == 28) gGoal28 = v;
+   if (i == 29) gGoal29 = v;
+   if (i == 30) gGoal30 = v;
+   if (i == 31) gGoal31 = v;
+   if (i == 32) gGoal32 = v;
+   if (i == 33) gGoal33 = v;
+   if (i == 34) gGoal34 = v;
+   if (i == 35) gGoal35 = v;
+   if (i == 36) gGoal36 = v;
+   if (i == 37) gGoal37 = v;
+   if (i == 38) gGoal38 = v;
+   if (i == 39) gGoal39 = v;
+   if (i == 40) gGoal40 = v;
+   if (i == 41) gGoal41 = v;
+   if (i == 42) gGoal42 = v;
+   if (i == 43) gGoal43 = v;
+   if (i == 44) gGoal44 = v;
+   if (i == 45) gGoal45 = v;
+   if (i == 46) gGoal46 = v;
+   if (i == 47) gGoal47 = v;
+   if (i == 48) gGoal48 = v;
+   if (i == 49) gGoal49 = v;
+   if (i == 50) gGoal50 = v;
+   if (i == 51) gGoal51 = v;
+   if (i == 52) gGoal52 = v;
+   if (i == 53) gGoal53 = v;
+   if (i == 54) gGoal54 = v;
+   if (i == 55) gGoal55 = v;
+   if (i == 56) gGoal56 = v;
+   if (i == 57) gGoal57 = v;
+   if (i == 58) gGoal58 = v;
+   if (i == 59) gGoal59 = v;
+   if (i == 60) gGoal60 = v;
+   if (i == 61) gGoal61 = v;
+   if (i == 62) gGoal62 = v;
+   if (i == 63) gGoal63 = v;
+   if (i == 64) gGoal64 = v;
+   if (i == 65) gGoal65 = v;
+   if (i == 66) gGoal66 = v;
+   if (i == 67) gGoal67 = v;
+   if (i == 68) gGoal68 = v;
+   if (i == 69) gGoal69 = v;
+   if (i == 70) gGoal70 = v;
+   if (i == 71) gGoal71 = v;
+   if (i == 72) gGoal72 = v;
+   if (i == 73) gGoal73 = v;
+   if (i == 74) gGoal74 = v;
+   if (i == 75) gGoal75 = v;
+   if (i == 76) gGoal76 = v;
+   if (i == 77) gGoal77 = v;
+   if (i == 78) gGoal78 = v;
+   if (i == 79) gGoal79 = v;
+}
+vector gBack0 = cInvalidVector;
+vector gBack1 = cInvalidVector;
+vector gBack2 = cInvalidVector;
+vector gBack3 = cInvalidVector;
+vector gBack4 = cInvalidVector;
+vector gBack5 = cInvalidVector;
+vector gBack6 = cInvalidVector;
+vector gBack7 = cInvalidVector;
+vector gBack8 = cInvalidVector;
+vector gBack9 = cInvalidVector;
+vector gBack10 = cInvalidVector;
+vector gBack11 = cInvalidVector;
+vector getBack(int i = 0)
+{
+   if (i == 0) return(gBack0);
+   if (i == 1) return(gBack1);
+   if (i == 2) return(gBack2);
+   if (i == 3) return(gBack3);
+   if (i == 4) return(gBack4);
+   if (i == 5) return(gBack5);
+   if (i == 6) return(gBack6);
+   if (i == 7) return(gBack7);
+   if (i == 8) return(gBack8);
+   if (i == 9) return(gBack9);
+   if (i == 10) return(gBack10);
+   if (i == 11) return(gBack11);
+   return(cInvalidVector);
+}
+void setBack(int i = 0, vector v = cInvalidVector)
+{
+   if (i == 0) gBack0 = v;
+   if (i == 1) gBack1 = v;
+   if (i == 2) gBack2 = v;
+   if (i == 3) gBack3 = v;
+   if (i == 4) gBack4 = v;
+   if (i == 5) gBack5 = v;
+   if (i == 6) gBack6 = v;
+   if (i == 7) gBack7 = v;
+   if (i == 8) gBack8 = v;
+   if (i == 9) gBack9 = v;
+   if (i == 10) gBack10 = v;
+   if (i == 11) gBack11 = v;
+}
+vector gJoint0 = cInvalidVector;
+vector gJoint1 = cInvalidVector;
+vector gJoint2 = cInvalidVector;
+vector gJoint3 = cInvalidVector;
+vector gJoint4 = cInvalidVector;
+vector gJoint5 = cInvalidVector;
+vector gJoint6 = cInvalidVector;
+vector gJoint7 = cInvalidVector;
+vector gJoint8 = cInvalidVector;
+vector gJoint9 = cInvalidVector;
+vector gJoint10 = cInvalidVector;
+vector gJoint11 = cInvalidVector;
+vector getJoint(int i = 0)
+{
+   if (i == 0) return(gJoint0);
+   if (i == 1) return(gJoint1);
+   if (i == 2) return(gJoint2);
+   if (i == 3) return(gJoint3);
+   if (i == 4) return(gJoint4);
+   if (i == 5) return(gJoint5);
+   if (i == 6) return(gJoint6);
+   if (i == 7) return(gJoint7);
+   if (i == 8) return(gJoint8);
+   if (i == 9) return(gJoint9);
+   if (i == 10) return(gJoint10);
+   if (i == 11) return(gJoint11);
+   return(cInvalidVector);
+}
+void setJoint(int i = 0, vector v = cInvalidVector)
+{
+   if (i == 0) gJoint0 = v;
+   if (i == 1) gJoint1 = v;
+   if (i == 2) gJoint2 = v;
+   if (i == 3) gJoint3 = v;
+   if (i == 4) gJoint4 = v;
+   if (i == 5) gJoint5 = v;
+   if (i == 6) gJoint6 = v;
+   if (i == 7) gJoint7 = v;
+   if (i == 8) gJoint8 = v;
+   if (i == 9) gJoint9 = v;
+   if (i == 10) gJoint10 = v;
+   if (i == 11) gJoint11 = v;
+}
+vector gNose0 = cInvalidVector;
+vector gNose1 = cInvalidVector;
+vector gNose2 = cInvalidVector;
+vector gNose3 = cInvalidVector;
+vector gNose4 = cInvalidVector;
+vector gNose5 = cInvalidVector;
+vector gNose6 = cInvalidVector;
+vector gNose7 = cInvalidVector;
+vector gNose8 = cInvalidVector;
+vector gNose9 = cInvalidVector;
+vector gNose10 = cInvalidVector;
+vector gNose11 = cInvalidVector;
+vector getNose(int i = 0)
+{
+   if (i == 0) return(gNose0);
+   if (i == 1) return(gNose1);
+   if (i == 2) return(gNose2);
+   if (i == 3) return(gNose3);
+   if (i == 4) return(gNose4);
+   if (i == 5) return(gNose5);
+   if (i == 6) return(gNose6);
+   if (i == 7) return(gNose7);
+   if (i == 8) return(gNose8);
+   if (i == 9) return(gNose9);
+   if (i == 10) return(gNose10);
+   if (i == 11) return(gNose11);
+   return(cInvalidVector);
+}
+void setNose(int i = 0, vector v = cInvalidVector)
+{
+   if (i == 0) gNose0 = v;
+   if (i == 1) gNose1 = v;
+   if (i == 2) gNose2 = v;
+   if (i == 3) gNose3 = v;
+   if (i == 4) gNose4 = v;
+   if (i == 5) gNose5 = v;
+   if (i == 6) gNose6 = v;
+   if (i == 7) gNose7 = v;
+   if (i == 8) gNose8 = v;
+   if (i == 9) gNose9 = v;
+   if (i == 10) gNose10 = v;
+   if (i == 11) gNose11 = v;
+}
+bool gFar = false;                            // whether the vehicle's places from 6 to 10 seconds on are known
+vector gTo = cInvalidVector;                  // what tryTo() found
+float gPace = 0.0;
+bool onMap(bool pavement = false, vector p = cInvalidVector)
+{
+   float x = (0.0 - xsVectorGetX(p)) / 0.615157 - -171.0;
+   float z = (0.0 - xsVectorGetZ(p)) / 0.615157 - -20.0;
+   if ((x < 0.0) || (z < 0.0) || (x >= 221.0) || (z >= 136.0)) return(false);
+   int column = x;
+   int row = z;
+   int word = column / 29;
+   int bit = column - word * 29;
+   int n = 0;
+   if (pavement) n = pavedRow(row * 8 + word);
+   if (pavement == false) n = groundRow(row * 8 + word);
+   if (n == 0) return(false);
+   if (bit >= 16)
+   {
+      n = n / 65536;
+      bit = bit - 16;
+   }
+   if (bit >= 8)
+   {
+      n = n / 256;
+      bit = bit - 8;
+   }
+   if (bit >= 4)
+   {
+      n = n / 16;
+      bit = bit - 4;
+   }
+   if (bit >= 2)
+   {
+      n = n / 4;
+      bit = bit - 2;
+   }
+   if (bit >= 1) n = n / 2;
+   int half = n / 2;
+   if (n - half * 2 == 1) return(true);
+   return(false);
+}
+void pose(int v = 0, int i = 0)               // where the vehicle is i seconds from now
+{
+   float t = gNow + i;
    while (t >= 300.0) t = t - 300.0;
    int k = t;
    float part = t - k;
-   vector n0 = nose(v, k);
-   int room = xsVectorGetY(n0);
-   if (room < 0) return;
    int k1 = k + 1;
    if (k1 >= 300) k1 = 0;
-   int k2 = k + 3;
-   if (k2 >= 300) k2 = k2 - 300;
-   int k3 = k + 5;
-   if (k3 >= 300) k3 = k3 - 300;
-   vector n1 = nose(v, k1);
-   if (xsVectorGetY(n1) < 0.0) return;
-   vector n2 = nose(v, k2);
-   if (xsVectorGetY(n2) < 0.0) n2 = n1;
-   vector n3 = nose(v, k3);
-   if (xsVectorGetY(n3) < 0.0) n3 = n2;
-   vector here = n0 + (n1 - n0) * part;
-   vector t0 = tail(v, k);
-   vector back = t0 + (tail(v, k1) - t0) * part;
-   float bend = xsVectorGetY(back);
+   vector a = nose(v, k);
+   vector b = nose(v, k1);
+   setNose(i, xsVectorSet(0.0, -1.0, 0.0));
+   if ((xsVectorGetY(a) < 0.0) || (xsVectorGetY(b) < 0.0)) return;
+   vector h = a + (b - a) * part;
+   a = tail(v, k);
+   b = tail(v, k1);
+   vector s = a + (b - a) * part;
+   float bend = xsVectorGetY(s);
    float along = longOf(v) - bend * bend / (2.0 * longOf(v));
-   vector ahead = xsVectorNormalize(xsVectorSet(xsVectorGetX(here) - xsVectorGetX(back), 0.0, xsVectorGetZ(here) - xsVectorGetZ(back)));
-   vector joint = xsVectorSet(xsVectorGetX(back) + xsVectorGetX(ahead) * along - xsVectorGetZ(ahead) * bend, 0.0, xsVectorGetZ(back) + xsVectorGetZ(ahead) * along + xsVectorGetX(ahead) * bend);
-   float clear = roomOf(v);
-   float wide = 0.0;
-   int w = 0;
+   vector ahead = xsVectorNormalize(xsVectorSet(xsVectorGetX(h) - xsVectorGetX(s), 0.0, xsVectorGetZ(h) - xsVectorGetZ(s)));
+   setNose(i, xsVectorSet(xsVectorGetX(h), 0.0, xsVectorGetZ(h)));
+   setBack(i, xsVectorSet(xsVectorGetX(s), 0.0, xsVectorGetZ(s)));
+   setJoint(i, xsVectorSet(xsVectorGetX(s) + xsVectorGetX(ahead) * along - xsVectorGetZ(ahead) * bend, 0.0, xsVectorGetZ(s) + xsVectorGetZ(ahead) * along + xsVectorGetX(ahead) * bend));
+}
+float gapAt(vector p = cInvalidVector, float t = 0.0)    // how far p is from the vehicle, t seconds from now
+{
+   int i = t;
+   vector h = getNose(i);
+   if (xsVectorGetY(h) < 0.0) return(100.0);
+   vector b = getBack(i);
+   vector j = getJoint(i);
+   if (t - i > 0.25)
+   {
+      vector h1 = getNose(i + 1);
+      if (xsVectorGetY(h1) < 0.0) return(100.0);
+      h = (h + h1) * 0.5;
+      b = (b + getBack(i + 1)) * 0.5;
+      j = (j + getJoint(i + 1)) * 0.5;
+   }
+   gNear = 1000.0;
+   near(p, b, j);
+   near(p, j, h);
+   return(gNear);
+}
+bool clearWay(vector p = cInvalidVector, vector d = cInvalidVector, float pace = 0.0, float stop = 0.0, float need = 0.0)    // from p along d until `stop`, and there up to 5 seconds
+{
+   int j = 0;
+   float t = 0.0;
+   float m = 0.0;
+   for (j = 0; < 11)
+   {
+      t = 0.5 * j;
+      m = t;
+      if (m > stop) m = stop;
+      m = m * pace;
+      if (gapAt(p + d * m, t) <= need) return(false);
+   }
+   return(true);
+}
+bool tryTo(vector p = cInvalidVector, vector d = cInvalidVector, float far = 0.0, float pace = 1.0, bool pavement = false, float need = 0.0)
+{
+   vector e = p + d * far;
+   if (onMap(pavement, e) == false) return(false);
+   if (clearWay(p, d, pace, far / pace, need) == false) return(false);
+   gTo = e;
+   gPace = pace;
+   return(true);
+}
+vector fan(vector f = cInvalidVector, vector s = cInvalidVector, int i = 0)    // to the sides first, then aslant, then back
+{
+   if (i == 0) return(s);
+   if (i == 1) return(s * -1.0);
+   if (i == 2) return((s - f) * 0.7071);
+   if (i == 3) return((s + f) * -0.7071);
+   if (i == 4) return((s + f) * 0.7071);
+   if (i == 5) return((f - s) * 0.7071);
+   return(f * -1.0);
+}
+// what a walker at p does: 1 waits on the way and then goes on, 2 goes across, 3 goes to the side and waits, 0 nothing to be done
+int decide(vector p = cInvalidVector, vector d = cInvalidVector, float pace = 0.0, vector lane = cInvalidVector, float side = 1.0, float own = 1.8, float need = 0.0)
+{
+   int j = 0;
    int i = 0;
+   float t = 0.0;
+   float far = 0.0;
+   float first = 0.0;
+   float good = -1.0;
+   bool found = false;
+   vector s = cInvalidVector;
+   vector e = cInvalidVector;
+   if (pace > 0.0)
+   {
+      for (j = 0; < 9)                         // when it would be upon them
+      {
+         if (found == false)
+         {
+            first = 0.5 * j;
+            if (gapAt(p + d * (pace * first), first) <= need) found = true;
+         }
+      }
+      found = false;
+      for (j = 0; < 17)
+      {
+         t = first - 0.25 * j;
+         if ((found == false) && (t >= 0.0))
+         {
+            if (clearWay(p, d, pace, t, need))
+            {
+               if (good < 0.0) good = t;
+               if (onMap(true, p + d * (pace * t)))
+               {
+                  found = true;
+                  good = t;
+               }
+            }
+         }
+      }
+      if (found)
+      {
+         t = good - 0.15 * hcRandInt(4);        // a little back from the edge, each at their own distance
+         if (t > 0.0)
+         {
+            if (onMap(true, p + d * (pace * t))) good = t;
+         }
+         gTo = p + d * (pace * good);
+         gPace = pace;
+         return(1);
+      }
+      for (i = 0; < 2)
+      {
+         t = pace;
+         if (i == 1) t = 2.522;
+         found = false;                        // the end of the ground
+         for (j = 1; < 15)
+         {
+            far = 0.615 * j;
+            if (found == false)
+            {
+               if (onMap(false, p + d * far) == false) found = true;
+            }
+            if (found == false)
+            {
+               if (tryTo(p, d, far, t, false, need))
+               {
+                  if (j >= 11) return(2);
+                  if (onMap(true, gTo)) return(2);
+                  if ((j >= 6) && (hcRandInt(2) == 0)) return(2);
+               }
+            }
+         }
+      }
+      if (good >= 0.0)
+      {
+         s = xsVectorSet(0.0 - xsVectorGetZ(d), 0.0, xsVectorGetX(d));
+         for (j = 1; < 7)
+         {
+            far = 0.615 * j;
+            for (i = 0; < 7)
+            {
+               e = fan(d, s, i);
+               if (tryTo(p, e, far, own, true, need))
+               {
+                  far = far + 0.185 * hcRandInt(4);
+                  if (onMap(true, p + e * far)) gTo = p + e * far;
+                  return(3);
+               }
+            }
+         }
+         gTo = p + d * (pace * good);
+         gPace = pace;
+         return(1);
+      }
+   }
+   s = xsVectorSet(0.0 - xsVectorGetZ(lane) * side, 0.0, xsVectorGetX(lane) * side);
+   bool want = true;
+   int turn = 0;
+   int ends = 9;
+   for (turn = 0; < 4)                         // the pavement at their own pace and faster; then only out of the way
+   {
+      want = turn < 2;
+      if (turn == 2) ends = 7;
+      t = own;
+      if ((turn == 1) || (turn == 3)) t = 2.522;
+      for (j = 1; < ends)
+      {
+         far = 0.615 * j;
+         for (i = 0; < 6)
+         {
+            e = fan(lane, s, i);
+            if (tryTo(p, e, far, t, want, need))
+            {
+               far = far + 0.185 * hcRandInt(4);
+               if (onMap(want, p + e * far)) gTo = p + e * far;
+               return(3);
+            }
+         }
+      }
+   }
+   for (i = 0; < 2)                            // too late for all that: away from it
+   {
+      e = p + fan(lane, s, i) * 1.845;
+      if (onMap(false, e))
+      {
+         gTo = e;
+         gPace = 2.707;
+         return(3);
+      }
+   }
+   return(0);
+}
+void look(int v = 0)                          // who has the vehicle in their way within some seconds lets it pass
+{
+   int i = 0;
+   int w = 0;
+   int j = 0;
+   for (i = 0; < 6) pose(v, i);
+   if (xsVectorGetY(getNose(0)) < 0.0) return;
+   gFar = false;
    int many = 0;
    int who = -1;
-   bool free = true;
-   bool again = false;
-   bool beside = false;
-   bool keep = false;
+   int does = 0;
+   int looks = 0;
+   bool busy = false;
+   bool hit = false;
+   float clear = roomOf(v);
+   float need = 0.0;
+   float pace = 0.0;
+   float stop = 0.0;
+   float ahead = 0.0;
+   float t = 0.0;
+   float m = 0.0;
    float side = 1.0;
-   float cross = 0.0;
+   float own = 1.8;
+   float wait = 0.0;
    vector at = cInvalidVector;
-   vector to = cInvalidVector;
+   vector d = cInvalidVector;
+   vector lane = cInvalidVector;
+   vector on = cInvalidVector;
    for (w = 0; < 5)
    {
       many = hcGetNumberUnitsWithAI(walkers(w));
       for (i = 0; < many)
       {
          who = hcGetUnitWithAI(walkers(w), i);
-         free = gAge >= getAside(who);
-         again = (getPusher(who) >= 0) && (getPusher(who) != v);
-         if (free || (getPusher(who) >= 0))
+         if ((who >= 0) && (who < 80))
          {
             at = hcUnitGetPosition(who);
-            gNear = 1000.0;
-            near(at, back, joint);
-            near(at, joint, here);
-            if ((gNear < clear) && (gAge >= getAside(who) - 1.0)) again = true;    // it is upon them all the same: once more
-            if ((gNear < 14.0) && (free || again))
+            at = xsVectorSet(xsVectorGetX(at), 0.0, xsVectorGetZ(at));
+            busy = gAge < getAside(who);
+            if (busy)                         // they already let one pass: where they go, and there until it is over
             {
-               beside = gNear < clear + 0.31;
-               near(at, here, n1);
-               wide = clear;
-               if (gNear < clear + 0.31) wide = clear + 0.31;   // beside it, or before it in a second: they wait until it has gone by
-               if (free)                   // who has just made way for another vehicle does it for this one only when it is upon them
+               d = getGoal(who);
+               pace = xsVectorGetY(d);
+               d = xsVectorSet(xsVectorGetX(d) - xsVectorGetX(at), 0.0, xsVectorGetZ(d) - xsVectorGetZ(at));
+               stop = xsVectorLength(d) / pace;
+               if (stop > 0.05) d = xsVectorNormalize(d);
+               ahead = 3.0;
+               if (getPusher(who) == v) ahead = 1.5;
+               need = clear + 0.062;
+            }
+            else
+            {
+               d = getSpeed(who);
+               pace = xsVectorLength(d);
+               stop = 100.0;
+               if ((pace > 0.492) && (pace < 5.536))
                {
-                  near(at, n1, n2);
-                  near(at, n2, n3);
+                  d = xsVectorNormalize(d);
+                  if (pace > 2.215) pace = 2.215;
                }
-               if (gNear < wide)
+               else
                {
-                  cross = xsVectorGetX(gWay) * (xsVectorGetZ(at) - xsVectorGetZ(gPoint)) - xsVectorGetZ(gWay) * (xsVectorGetX(at) - xsVectorGetX(gPoint));
-                  side = 1.0;
-                  if (cross < 0.0) side = -1.0;
-                  keep = beside && (((room == 1) && (side < 0.0)) || ((room == 2) && (side > 0.0)));   // the other side has the room, but the way there is under the vehicle
-                  if (keep == false)
+                  d = xsVectorSet(0.0, 0.0, 0.0);
+                  pace = 0.0;
+               }
+               j = who * 7;
+               ahead = 3.0 + 0.5 * (j - (j / 5) * 5);       // some see it sooner than others
+               need = clear + 0.129;
+            }
+            gNear = 1000.0;
+            near(at, getBack(0), getJoint(0));
+            near(at, getJoint(0), getNose(0));
+            if (xsVectorGetY(getNose(1)) >= 0.0) near(at, getNose(0), getNose(1));
+            if (xsVectorGetY(getNose(3)) >= 0.0) near(at, getNose(1), getNose(3));
+            if (xsVectorGetY(getNose(5)) >= 0.0) near(at, getNose(3), getNose(5));
+            if (gNear <= need + pace * ahead)
+            {
+               lane = gWay;
+               side = 1.0;
+               if (xsVectorGetX(gWay) * (xsVectorGetZ(at) - xsVectorGetZ(gPoint)) - xsVectorGetZ(gWay) * (xsVectorGetX(at) - xsVectorGetX(gPoint)) < 0.0) side = -1.0;
+               hit = false;
+               looks = ahead * 2.0 + 1.0;
+               for (j = 0; < looks)
+               {
+                  if (hit == false)
                   {
-                     if (room == 1) side = 1.0;
-                     if (room == 2) side = -1.0;
+                     t = 0.5 * j;
+                     m = t;
+                     if (m > stop) m = stop;
+                     m = m * pace;
+                     if (gapAt(at + d * m, t) <= need) hit = true;
                   }
-                  to = xsVectorSet(xsVectorGetX(gPoint) - xsVectorGetZ(gWay) * side * (clear + 0.49), xsVectorGetY(at), xsVectorGetZ(gPoint) + xsVectorGetX(gWay) * side * (clear + 0.49));
-                  setAside(who, gAge + 1.5);
-                  setPusher(who, v);
-                  if (hcUnitMoveToPos(who, -1, to, 2.4, 0.1, false) == false)
+               }
+               if (hit)
+               {
+                  need = clear + 0.215;
+                  own = 1.802 + 0.203 * (who - (who / 3) * 3);
+                  if (busy) pace = 0.0;
+                  does = decide(at, d, pace, lane, side, own, need);
+                  if (does > 0)
                   {
-                     if (keep)
+                     if (gFar == false)
                      {
-                        to = at;              // no room: they stop where they are
+                        for (j = 6; < 11) pose(v, j);
+                        gFar = true;
                      }
-                     else
+                     m = xsVectorLength(gTo - at);
+                     wait = 0.0;
+                     if (does != 2)
                      {
-                        side = 0.0 - side;    // no way there: the other side
-                        to = xsVectorSet(xsVectorGetX(gPoint) - xsVectorGetZ(gWay) * side * (clear + 0.49), xsVectorGetY(at), xsVectorGetZ(gPoint) + xsVectorGetX(gWay) * side * (clear + 0.49));
+                        for (j = 0; < 20)
+                        {
+                           t = 0.5 * j;
+                           if (gapAt(gTo, t) < clear + 1.353) wait = t;
+                        }
+                        wait = wait - m / gPace;
+                        if (wait < 0.4) wait = 0.4;
+                        wait = wait + 0.1 * hcRandInt(15);
                      }
-                     hcUnitMoveToPos(who, -1, to, 2.4, 0.1, false);
-                  }
-                  hcUnitTurn(who, xsVectorSet(xsVectorGetZ(gWay) * side, 0.0, 0.0 - xsVectorGetX(gWay) * side), 240.0, true);
-                  hcUnitWait(who, 1.5, true);
-                  if (w == 4)              // a shipment's: then on to the ship (512: cWaypointMaskShipmentEnd, a name only a unit's script has)
-                  {
-                     hcUnitMoveToWPID(who, -1, hcGetRandomWPID(512), 0.0, 0.2, true);
-                     hcUnitExit(who, true);
+                     setGoal(who, xsVectorSet(xsVectorGetX(gTo), gPace, xsVectorGetZ(gTo)));
+                     setAside(who, gAge + m / gPace + wait);
+                     setPusher(who, v);
+                     hit = false;                               // whether the order to move stands before the ones that follow
+                     if (m > 0.1) hit = hcUnitMoveToPos(who, -1, xsVectorSet(xsVectorGetX(gTo), xsVectorGetY(hcUnitGetPosition(who)), xsVectorGetZ(gTo)), gPace, 0.1, false);
+                     if (does == 3)
+                     {
+                        j = hcRandInt(5);                       // they look at it, or over the street, or just stand
+                        if (j < 3) hcUnitTurn(who, xsVectorNormalize(getNose(0) - gTo), 240.0, hit);
+                        if (j == 3) hcUnitTurn(who, xsVectorSet(xsVectorGetZ(lane) * side, 0.0, 0.0 - xsVectorGetX(lane) * side), 240.0, hit);
+                        if (j < 4) hit = true;
+                     }
+                     if (wait > 0.0) hcUnitWait(who, wait, hit);
+                     if ((does == 1) && (w != 4))      // and on, over the street
+                     {
+                        hit = false;
+                        for (j = 4; < 16)
+                        {
+                           if (hit == false)
+                           {
+                              on = gTo + d * (0.615 * j);
+                              if ((j > 4) && onMap(true, on)) hit = true;
+                           }
+                        }
+                        if (onMap(false, on)) hcUnitMoveToPos(who, -1, xsVectorSet(xsVectorGetX(on), xsVectorGetY(hcUnitGetPosition(who)), xsVectorGetZ(on)), own, 0.3, true);
+                     }
+                     if (w == 4)              // a shipment's: then on to the ship (512: cWaypointMaskShipmentEnd, a name only a unit's script has)
+                     {
+                        hcUnitMoveToWPID(who, -1, hcGetRandomWPID(512), 0.0, 0.2, true);
+                        hcUnitExit(who, true);
+                     }
                   }
                }
             }
          }
+      }
+   }
+}
+void paces()                                  // how each walker moves: from where they were a quarter of a second ago
+{
+   int w = 0;
+   int i = 0;
+   int many = 0;
+   int who = -1;
+   vector at = cInvalidVector;
+   for (w = 0; < 5)
+   {
+      many = hcGetNumberUnitsWithAI(walkers(w));
+      for (i = 0; < many)
+      {
+         who = hcGetUnitWithAI(walkers(w), i);
+         at = hcUnitGetPosition(who);
+         at = xsVectorSet(xsVectorGetX(at), 0.0, xsVectorGetZ(at));
+         setSpeed(who, (at - getWas(who)) * 4.0);
+         setWas(who, at);
       }
    }
 }
@@ -4378,13 +6259,16 @@ rule people active highFrequency
          gAge = gAge + 0.25;
          if (gNow >= 300.0) gNow = gNow - 300.0;
          hcUnitWait(gTicker, 0.25, false);
-         gLook = -1;
+         if (gLook >= 5) gLook = -1;       // when all have been looked at
+         paces();
       }
    }
    if (gLook >= 5) return;                 // four times a second, a vehicle a frame
    gLook = gLook + 1;
+   if (runs(gLook) == false) return;
    if ((gLook == 4) && (gCab == false)) return;
-   look(gLook, gNow);
+   if ((gLook == 3) && (gLacquered == false)) return;
+   look(gLook);
 }
 rule unlocks active minInterval 1 maxInterval 1
 {
@@ -4393,15 +6277,21 @@ rule unlocks active minInterval 1 maxInterval 1
    if (on != gModern)
    {
       gModern = on;
-      hcUnitSetVisible(getUnit(6), on);
-      hcUnitSetVisible(getUnit(5), on == false);
+      stand(6, on);
+      stand(5, on == false);
       hcUnitSetVisible(gWires, on);
    }
    on = hcGetNumberUnitsWithAI("western_hansom") > 0;
    if (on != gCab)
    {
       gCab = on;
-      hcUnitSetVisible(getUnit(4), on);
+      stand(4, on);
+   }
+   on = hcGetNumberUnitsWithAI("western_brougham") > 0;
+   if (on != gLacquered)
+   {
+      gLacquered = on;
+      stand(3, on);
    }
 }
 void gameOver(int gameOverState = -1)        // as in the game's own script of a city
@@ -4411,21 +6301,29 @@ void main(void)
 {
    hcSetXSHandler("gameOver", cXSHCGameOverHandler);
    hcPopulateHomeCity();
-   setUnit(0, hcUnitCreateUsingPos(-1, "homecity\\WoL\\Spanish\\madrid_brougham_red.xml", "western_vehicle", xsVectorSet(0.0, 0.0, 0.0), xsVectorSet(0.0, 0.0, 1.0), true));
+   gHere = hcGetNearestWPID(xsVectorSet(0.0, 0.0, 0.0));
+   gAway = gHere;
+   int tries = 0;
+   for (tries = 0; < 99)                      // the other guard place (64: cWaypointMaskGuardArea, a name only a unit's script has)
+   {
+      if (gAway == gHere) gAway = hcGetRandomWPID(64);
+   }
    setUnit(1, hcUnitCreateUsingPos(-1, "homecity\\WoL\\Spanish\\madrid_brougham_black.xml", "western_vehicle", xsVectorSet(0.0, 0.0, 0.0), xsVectorSet(0.0, 0.0, 1.0), true));
-   setUnit(2, hcUnitCreateUsingPos(-1, "homecity\\WoL\\Spanish\\madrid_brougham_green.xml", "western_vehicle", xsVectorSet(0.0, 0.0, 0.0), xsVectorSet(0.0, 0.0, 1.0), true));
-   setUnit(3, hcUnitCreateUsingPos(-1, "homecity\\WoL\\Spanish\\madrid_brougham_wood.xml", "western_vehicle", xsVectorSet(0.0, 0.0, 0.0), xsVectorSet(0.0, 0.0, 1.0), true));
-   setUnit(4, hcUnitCreateUsingPos(-1, "homecity\\WoL\\Spanish\\madrid_hansom.xml", "western_vehicle", xsVectorSet(0.0, 0.0, 0.0), xsVectorSet(0.0, 0.0, 1.0), false));
+   setUnit(3, hcUnitCreateUsingPos(-1, "homecity\\WoL\\Spanish\\madrid_brougham_wood.xml", "western_vehicle", xsVectorSet(0.0, -1000.0, 0.0), xsVectorSet(0.0, 0.0, 1.0), true));
+   setUnit(4, hcUnitCreateUsingPos(-1, "homecity\\WoL\\Spanish\\madrid_hansom.xml", "western_vehicle", xsVectorSet(0.0, -1000.0, 0.0), xsVectorSet(0.0, 0.0, 1.0), true));
    setUnit(5, hcUnitCreateUsingPos(-1, "homecity\\WoL\\Spanish\\madrid_tram_horse.xml", "western_vehicle", xsVectorSet(0.0, 0.0, 0.0), xsVectorSet(0.0, 0.0, 1.0), true));
-   setUnit(6, hcUnitCreateUsingPos(-1, "homecity\\WoL\\Spanish\\madrid_tram_electric.xml", "western_vehicle", xsVectorSet(0.0, 0.0, 0.0), xsVectorSet(0.0, 0.0, 1.0), false));
+   setUnit(6, hcUnitCreateUsingPos(-1, "homecity\\WoL\\Spanish\\madrid_tram_electric.xml", "western_vehicle", xsVectorSet(0.0, -1000.0, 0.0), xsVectorSet(0.0, 0.0, 1.0), true));
    gWires = hcUnitCreateUsingPos(-1, "homecity\\WoL\\Spanish\\madrid_tram_wires.xml", "western_vehicle", xsVectorSet(0.0, 0.0, 0.0), xsVectorSet(0.0, 0.0, 1.0), false);
    int v = 0;
    for (v = 0; < 6)
    {
-      setKeeper(v, hcUnitCreateUsingPos(-1, "homecity\\WoL\\western\\western_coachman.xml", "western_vehicle", xsVectorSet(0.0, -50.0, 0.0), xsVectorSet(0.0, 0.0, 1.0), false));
-      setRound(v, hcUnitCreateUsingPos(-1, "homecity\\WoL\\western\\western_coachman.xml", "western_vehicle", xsVectorSet(0.0, -50.0, 0.0), xsVectorSet(0.0, 0.0, 1.0), false));
-      hcUnitWait(getRound(v), tickOf(v), false);
-      play(v, firstOf(v));
+      if (runs(v))
+      {
+         setKeeper(v, hcUnitCreateUsingPos(-1, "homecity\\WoL\\western\\western_coachman.xml", "western_vehicle", xsVectorSet(0.0, -50.0, 0.0), xsVectorSet(0.0, 0.0, 1.0), false));
+         setRound(v, hcUnitCreateUsingPos(-1, "homecity\\WoL\\western\\western_coachman.xml", "western_vehicle", xsVectorSet(0.0, -50.0, 0.0), xsVectorSet(0.0, 0.0, 1.0), false));
+         hcUnitWait(getRound(v), tickOf(v), false);
+         play(v, firstOf(v));
+      }
    }
    gTicker = hcUnitCreateUsingPos(-1, "homecity\\WoL\\western\\western_coachman.xml", "western_vehicle", xsVectorSet(0.0, -50.0, 0.0), xsVectorSet(0.0, 0.0, 1.0), false);
    hcUnitWait(gTicker, 0.25, false);

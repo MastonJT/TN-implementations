@@ -10,14 +10,18 @@ townspeople.
                                                   files it added
     (a folder under steamapps is refused unless --force is given)
 
+A mod that already carries an older version of this pack, with no backup folder of ours, gets this one over it: the old
+files and entries go, the new ones come, and --restore brings the older version back.
+
 Files it adds: art\\homecity\\WoL\\Spanish\\ (the models, their textures, the scene files and the cameras),
 art\\homecity\\WoL\\western\\ (trams, carriages and townspeople, which any western city can use) and data\\homecity\\ (the scripts
 that move them).
 Files it changes: data\\homecityspanish.xml (the city's scene, walkable mesh, script, buildings and cameras, and what
-the player can unlock), data\\homecityprops.xml (the new props), data\\homecityprotounits.xml (the two vehicles that
+the player can unlock), data\\homecityprops.xml (the new props), data\\homecityprotounits.xml (the three vehicles that
 are unlocked and the townspeople), data\\homecitybritish.xml (what London can unlock) and the string tables (the city's name
-and the new strings, 690970 to 690994 and 691001 to 691006, English).
+and the new strings, 690970 to 690994 and 691001 to 691008, English).
 """
+import fnmatch
 import json
 import pathlib
 import re
@@ -29,6 +33,9 @@ HERE = pathlib.Path(__file__).resolve().parent
 FILES = HERE / "files"
 BACKUP = "madrid-homecity-backup"
 ART = "WoL\\Spanish\\"                       # beside art\homecity
+# Two places for the script: the middle of the city, where the clips of the vehicles begin, and one far behind the houses for
+# those that are locked. They are guard places because no walker of Madrid goes to one.
+PLACES = ("bone_main", "bone_shadowclip")
 CITY, PROPS, PEOPLE = "data/homecityspanish.xml", "data/homecityprops.xml", "data/homecityprotounits.xml"
 LONDON = "data/homecitybritish.xml"
 TABLES = ("data/stringtabley.xml", "translations/_originals/stringtabley.xml", "translations/ES-LA/stringtabley.xml")
@@ -68,6 +75,8 @@ STRINGS = {
     691004: "A light cab for two, with its driver high at the back, joins the carriages of the city.",
     691005: "Upper Class Kid",
     691006: "A child in a sailor suit joins the people of the city.",
+    691007: "Lacquered Brougham",
+    691008: "A closed carriage of lacquered wood joins the black one in the streets of the city.",
 }
 # building in homecityspanish.xml: (the visual it must have today or None, the new visual, the new camera, its name)
 BUILDINGS = {
@@ -100,6 +109,7 @@ WESTERN = "homecity\\WoL\\western\\"
 # only tells data\\homecity\\madrid_city.xs, which moves every vehicle, that the player has unlocked it.
 VEHICLES = (
     ("Western_ElectricTram", "ManufacturingPlant", "tram_electric", "western_electric", 691001, 691002, WESTERN + "western_icon_tram"),
+    ("Western_BroughamWood", "ManufacturingPlant", "brougham_wood", "western_brougham", 691007, 691008, WESTERN + "western_icon_brougham"),
     ("Western_Hansom", "ManufacturingPlant", "hansom", "western_hansom", 691003, 691004, WESTERN + "western_icon_hansom"),
 )
 # Townspeople of every city with the culture group Europeans.
@@ -141,6 +151,15 @@ LOOKS = (
     ("Madrid_CathLamps0", "Cathedral", 0, 690991, 690992, OWN + "farolas_hoy"),
     ("Madrid_CathLamps1", "Cathedral", 8, 690993, 690994, OWN + "farolas_fernandina"),
 )
+# what older versions of this pack had and this one does not: files, strings, and the names of its props and units
+OLD_FILES = tuple("art/homecity/WoL/" + name for name in (
+    "Spanish/madrid_brougham_red*", "Spanish/madrid_brougham_green*", "Spanish/madrid_farolas_berlin_*",
+    "Spanish/madrid_farolas_petersburgo_*", "Spanish/madrid_farolas_amsterdam_*", "Spanish/madrid_farolas_fernandina_[67].gr2",
+    "Spanish/madrid_icono_farolas_berlin.ddt", "Spanish/madrid_icono_farolas_petersburgo.ddt",
+    "Spanish/madrid_icono_farolas_amsterdam.ddt", "Spanish/madrid_props_[56].gr2", "western/western_passenger_[35].*",
+    "western/western_middle_class_*male_talk[bc].gr2", "western/western_upper_class_*male_*.gr2"))
+OLD_STRINGS = range(690995, 691001)
+OWN_NAME = r"(?:Madrid_\w+|Western_\w+|UpperClassKid|ColdstreamGuard)"
 # the group of Seville's looks each of them joins: turning one of Madrid's on turns Seville's off
 GROUPS = {"Dock": "Spanish_DockTexture0", "Academy": "Spanish_AcademyTexture0", "Cathedral": "Spanish_CathedralTexture0"}
 
@@ -174,20 +193,44 @@ def once(text, old, new, where):
     return text.replace(old, new)
 
 
+def swap(text, old, new, where):
+    """once(), or nothing when an older version of this pack has put the new text there already."""
+    return text if old not in text and text.count(new) == 1 else once(text, old, new, where)
+
+
+def is_older(root):
+    """Whether the folder carries an older version of this pack inside it, with no backup of ours."""
+    return f"<visual>{ART}madrid_homecity.xml<" in read_text(root / CITY)[0]
+
+
+def without_older(text, rel):
+    """The text without the props, units and strings that an older version of this pack added to it."""
+    if rel in (CITY, PROPS):                                        # the rows of a list: what can be unlocked, what goes together
+        text = re.sub(rf"[ \t]*<prop(?: [^>]*)?>{OWN_NAME}</prop>\r?\n", "", text)
+    if rel == CITY:
+        text = re.sub(rf"[ \t]*<waypoint>\s*<bone>(?:{'|'.join(PLACES)})</bone>.*?</waypoint>\r?\n", "", text, flags=re.S)
+    if rel in (PROPS, PEOPLE):
+        for tag in ("prop", "protounit"):
+            text = re.sub(rf"[ \t]*<{tag}>\s*<name>{OWN_NAME}</name>.*?</{tag}>\r?\n", "", text, flags=re.S)
+    if rel in TABLES:
+        text = re.sub(rf"[ \t]*<String _locID='(?:{'|'.join(map(str, (*STRINGS, *OLD_STRINGS)))})'>[^<]*</String>\r?\n", "", text)
+    return text
+
+
 def edit_city(text):
     where = CITY
-    text = once(text, "<visual>spanish\\spanish_homecity.xml<", f"<visual>{ART}madrid_homecity.xml<", where)
-    text = once(text, "<backgroundvisual>spanish\\spanish_background.xml<",
+    text = swap(text, "<visual>spanish\\spanish_homecity.xml<", f"<visual>{ART}madrid_homecity.xml<", where)
+    text = swap(text, "<backgroundvisual>spanish\\spanish_background.xml<",
                 f"<backgroundvisual>{ART}madrid_background.xml<", where)
-    text = once(text, "<pathdata>spanish\\pathable_area_object.gr2<", f"<pathdata>{ART}madrid_pathable.gr2<", where)
-    text = once(text, "<xsai>generic_city<", "<xsai>madrid_city<", where)
+    text = swap(text, "<pathdata>spanish\\pathable_area_object.gr2<", f"<pathdata>{ART}madrid_pathable.gr2<", where)
+    text = swap(text, "<xsai>generic_city<", "<xsai>madrid_city<", where)
     for name, (old, new, title) in BUILDINGS.items():
         m = re.search(r"<building>\s*<name>%s</name>.*?</building>" % name, text, re.S)
         if m is None:
             sys.exit(f"apply_fix: {where} has no building {name}; nothing changed")
         block = m.group(0)
         visual = re.search(r"<file>([^<]+)</file>", block)
-        if visual is None or (old and visual.group(1).lower() != old):
+        if visual is None or (old and visual.group(1).lower() not in (old, f"{ART}{new}.xml".lower())):
             sys.exit(f"apply_fix: {where}: {name} does not have WoL's own visual; nothing changed")
         block = once(block, visual.group(0), f"<file>{ART}{new}.xml</file>", f"{where}, {name}")
         for tag, camera in (("camera", new), ("widescreencamera", new + "_wide")):
@@ -204,6 +247,9 @@ def edit_city(text):
         if re.search(r">(%s)" % "|".join(DROP), row):
             tail = once(tail, row, "", where)
     nl = "\r\n" if "\r\n" in text else "\n"
+    rows = nl.join(r for bone in PLACES for r in ("\t\t<waypoint>", f"\t\t\t<bone>{bone}</bone>",
+                                                  "\t\t\t<guardarea>1</guardarea>", "\t\t</waypoint>")) + nl
+    head = once(head, "\t</waypoints>", rows + "\t</waypoints>", where)
     rows = "".join(f"\t\t<prop>{p[0]}</prop>{nl}" for p in OBJECTS + VEHICLES)
     rows += "".join(f"\t\t<prop>{name}</prop>{nl}" for name in IN_MADRID)
     rows += "".join(f"\t\t<prop{'' if p[2] else ' active=%s1%s' % (chr(34), chr(34))}>{p[0]}</prop>{nl}" for p in LOOKS)
@@ -213,6 +259,8 @@ def edit_city(text):
 def edit_london(text):
     nl = "\r\n" if "\r\n" in text else "\n"
     old, new = IN_LONDON
+    if f"<prop>{old}</prop>" not in text and all(text.count(f"<prop>{name}</prop>") == 1 for name in new):
+        return text
     return once(text, f"\t\t<prop>{old}</prop>{nl}", "".join(f"\t\t<prop>{name}</prop>{nl}" for name in new), LONDON)
 
 
@@ -267,7 +315,7 @@ def edit_people(text):
         if len(blocks) != 1:
             sys.exit(f"apply_fix: {PEOPLE} has {len(blocks)} European units {name}, not one; nothing changed")
         m = blocks[0]
-        block = once(m.group(0), f"<visual>{old}<", f"<visual>{WESTERN}{new}.xml<", f"{PEOPLE}, {name}")
+        block = swap(m.group(0), f"<visual>{old}<", f"<visual>{WESTERN}{new}.xml<", f"{PEOPLE}, {name}")
         text = text[:m.start()] + block + text[m.end():]
     rows = ""
     for name, _building, model, script, *_ in VEHICLES:
@@ -297,7 +345,7 @@ def edit_strings(text, rel):
     if taken:
         sys.exit(f"apply_fix: {rel} has the string {taken[0]} already; nothing changed")
     text, n = re.subn(rf"(_locID\s*=\s*['\"]{NAME_ID}['\"][^>]*>)({'|'.join(OLD_NAMES)})<", r"\g<1>Madrid<", text)
-    if n != 1:
+    if n != 1 and not re.search(rf"_locID\s*=\s*['\"]{NAME_ID}['\"][^>]*>Madrid<", text):
         print(f"  {rel}: the city's name (string {NAME_ID}) is not Seville there, left as it is")
     nl = "\r\n" if "\r\n" in text else "\n"
     add = "".join(f"\t\t<String _locID='{i}'>{s}</String>{nl}" for i, s in STRINGS.items())
@@ -315,34 +363,39 @@ def apply(root):
             sys.exit(f"apply_fix: {root} has no {rel}: is this a Wars of Liberty folder?")
         if (root / (rel + ".xmb")).exists():
             sys.exit(f"apply_fix: {root / (rel + '.xmb')} exists: the game would read it instead of the edited XML")
-    files = added_files()
-    for _src, rel in files:
-        if (root / rel).exists():
-            sys.exit(f"apply_fix: {root / rel} exists already; nothing changed")
+    files, older = added_files(), is_older(root)
+    there = [rel for _src, rel in files if (root / rel).exists()]
+    if there and not older:
+        sys.exit(f"apply_fix: {root / there[0]} exists already; nothing changed")
+    gone = [p.relative_to(root).as_posix() for p in sorted((root / "art/homecity/WoL").rglob("*")) if older and p.is_file()
+            and any(fnmatch.fnmatch(p.relative_to(root).as_posix().lower(), old.lower()) for old in OLD_FILES)]
     new = []                                # every edit first, so a file that is not WoL's own stops here
     for rel, edit in ((CITY, edit_city), (PROPS, edit_props), (PEOPLE, edit_people), (LONDON, edit_london)):
         text, encoding = read_text(root / rel)
-        new.append((rel, edit(text), encoding))
+        new.append((rel, edit(without_older(text, rel) if older else text), encoding))
     for rel in TABLES:
         if (root / rel).exists():
             text, encoding = read_text(root / rel)
-            new.append((rel, edit_strings(text, rel), encoding))
+            new.append((rel, edit_strings(without_older(text, rel) if older else text, rel), encoding))
     backup.mkdir()
     manifest = {"changed": [], "added": []}
-    for rel, _t, _e in new:
+    for rel in [rel for rel, _t, _e in new] + there + gone:
         (backup / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(root / rel, backup / rel)
         manifest["changed"].append(rel)
-    manifest["added"] = [rel for _src, rel in files]
+    manifest["added"] = [rel for _src, rel in files if rel not in there]
     folders = {p.as_posix() for _src, rel in files for p in pathlib.PurePosixPath(rel).parents}
     manifest["folders"] = sorted((f for f in folders if not (root / f).exists()), key=len, reverse=True)
     (backup / "manifest.json").write_text(json.dumps(manifest, indent=1), encoding="utf-8")
+    for rel in gone:
+        (root / rel).unlink()
     for src, rel in files:
         (root / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(src, root / rel)
     for rel, text, encoding in new:
         write_text(root / rel, text, encoding)
-    print(f"applied: {len(files)} files added, {len(new)} files changed; backup in {backup}")
+    over = f" over an older version ({len(there)} of its files replaced, {len(gone)} deleted)" if older else ""
+    print(f"applied{over}: {len(files) - len(there)} files added, {len(new)} files changed; backup in {backup}")
 
 
 def restore(root):

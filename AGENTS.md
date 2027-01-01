@@ -11,6 +11,15 @@ Reverse engineer Age of Empires III: The Asian Dynasties (`age3y.exe`) with REA,
 
 All binary analysis goes through the REA MCP server (`mcp__rea__*`, deferred tools: load them with ToolSearch). Load the `reverse-engineer-anything` skill before the first REA call. When the code or a test in the game does not settle a question, go to REA before more attempts: guessing at a closed binary has cost more time here than looking.
 
+## Before a change, and after it
+
+The user's rule (2026-12-31), for anything made or retouched: a unit, a building, a home city, the interface, a key.
+
+1. **Before:** read its card (`CARD.md` in its pack; for a key, its section of the guide) and write down everything it does today: how it moves, turns, looks and sounds, and the key, clip, file or value each thing depends on. For each line or clip you are going to touch, find **all** it does, not only the part in the way. Film it as it is. Tell the user in a few lines what will change and what else it can reach; nothing it already does goes without their yes.
+2. **After:** go through that list point by point, show before and after, and write the card: what it does now, what changed and when the user said yes, and how it was made, so that the next one starts from it.
+
+On 2026-12-31 a line was taken out to make a gun turn faster, and the same line bent its horse: only the times were measured, and the user found it. `check.py` stops a commit that changes a pack without its card ([the form](wol-fixes/README.md#the-card)).
+
 ## Commands
 
 CMake and MSVC come from Visual Studio 2026 and are not on PATH. `vswhere` finds them in any edition:

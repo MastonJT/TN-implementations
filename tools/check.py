@@ -15,12 +15,13 @@ our packs has its animations in every mode), and that no tracked file
 keeps the conflict markers of a merge (README.md did, on 2026-12-19, and nothing saw it) and every picture and video the
 .md files link is in the repo (two MP4s were not, the same day), and no feature keeps the world's bare address to know its
 match by (src/worldref.h: it broke multiplayer matches by chance, 2026-12-30), and no home city of our packs has a path that
-a match loses (all 19 of homecity-models were black in multiplayer until 2026-12-31). They read the files
-in the working folder, not what is staged. tools/githooks runs this at every commit and merge
+a match loses (all 19 of homecity-models were black in multiplayer until 2026-12-31), and no pack changes what it does to the
+game without its CARD.md (wol-fixes/README.md, "The card"). They read the files in the working folder, not what is staged. tools/githooks runs this at every commit and merge
 (git config core.hooksPath tools/githooks, once per clone) and .github/workflows/checks.yml at every pull request.
 """
 import argparse
 import concurrent.futures
+import json
 import os
 import pathlib
 import posixpath
@@ -95,6 +96,57 @@ def home_city_visuals():
     return (1 if found else 0), "\n".join(found)
 
 
+def git(*args):
+    done = subprocess.run(["git", "-c", "core.quotePath=false", *args], cwd=ROOT, stdout=subprocess.PIPE,
+                          stderr=subprocess.DEVNULL, text=True, encoding="utf-8", errors="replace")
+    return done.stdout.strip() if done.returncode == 0 else None
+
+
+def compared_with():
+    """The commit of main this work started from. In a merge, the newest one that either side has: what main brings in is
+    not this work's. On GitHub, the commit before the pull request's merge (checks.yml fetches two)."""
+    if os.environ.get("GITHUB_ACTIONS"):
+        return git("rev-parse", "--verify", "-q", "HEAD^1")
+    base = git("merge-base", "HEAD", "origin/main")
+    merged = git("rev-parse", "--verify", "-q", "MERGE_HEAD") and git("merge-base", "MERGE_HEAD", "origin/main")
+    return merged if merged and (not base or git("merge-base", "--is-ancestor", base, merged) is not None) else base
+
+
+def cards_behind():
+    """A pack whose files, installer or keys changed, and whose card did not: on 2026-12-31 a line taken out to make a gun
+    turn faster also took away the bend of its horse, and nothing said so."""
+    base = compared_with()
+    if not base:
+        return 0, ""
+    changed = (git("diff", "--name-only", "--no-renames", base, "--", "wol-fixes") or "").splitlines()
+    changed += (git("ls-files", "--others", "--exclude-standard", "--", "wol-fixes") or "").splitlines()
+    packs = {}
+    for name in changed:
+        parts = name.split("/")
+        if len(parts) > 2 and parts[1] != "_common" and (ROOT / "wol-fixes" / parts[1] / "pack.json").is_file():
+            packs.setdefault(parts[1], set()).add("/".join(parts[2:]))
+    behind = []
+    for pack, files in sorted(packs.items()):
+        touched = sorted(f for f in files if f.startswith("files/") or f.endswith((".py", ".zip")))
+        if "pack.json" in files:    # its hashes, size and version are written by a script
+            before, now = git("show", f"{base}:wol-fixes/{pack}/pack.json"), (ROOT / "wol-fixes" / pack / "pack.json").read_text(encoding="utf-8")
+            if before is None or json.loads(before).get("keys") != json.loads(now).get("keys"):
+                touched.append("the keys of pack.json")
+        if not touched:
+            continue
+        card = ROOT / "wol-fixes" / pack / "CARD.md"
+        text = card.read_text(encoding="utf-8") if card.is_file() else ""
+        does, _, changes = text.partition("\n## Changes")
+        if "CARD.md" not in files or not text:
+            behind.append(f"wol-fixes/{pack}: {touched[0]}{f' and {len(touched) - 1} more' if len(touched) > 1 else ''} changed and "
+                          f"{'CARD.md did not' if text else 'it has no CARD.md'}")
+        elif not re.search(r"^## What it does\n+\S", does, re.M) or not re.search(r"^- \d{4}-\d\d-\d\d: \S", changes, re.M):
+            behind.append(f"wol-fixes/{pack}/CARD.md: it needs \"## What it does\" and \"## Changes\" with a line \"- YYYY-MM-DD: ...\"")
+    if behind:
+        behind.append("Go through what it did before, point by point, and write the card: wol-fixes/README.md, \"The card\".")
+    return (1 if behind else 0), "\n".join(behind)
+
+
 def main(argv):
     ap = argparse.ArgumentParser(description="The checks before a commit.")
     ap.add_argument("--fix", action="store_true", help="write the generated files first")
@@ -120,6 +172,8 @@ def main(argv):
     results.append(bare_worlds())
     checks.append(["home cities that a match would lose"])
     results.append(home_city_visuals())
+    checks.append(["packs changed without their card"])
+    results.append(cards_behind())
     failed = stale = 0
     for command, (code, text) in zip(checks, results):
         if code:

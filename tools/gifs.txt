@@ -560,6 +560,8 @@ fadeAttached-wol 0.8 13 1.1 800:534:160:0
 fadeAttached-wol-control 0.8 13 1.1 800:534:160:0
 madridHomeCity-wol 0 36 3
 madridHomeCity-wol-control 0 7 1
+madridPeople-wol 0 24 2
+madridPeople-wol-control 0 24 2
 cuetero-wol 5.5 18.5 1.9
 cuetero-wol-control 5.5 18.5 1.9
 fireLance-wol 5.5 18.5 1.9
@@ -574,6 +576,8 @@ landBroadside-wol 2 14 1.2
 landBroadside-wol-control 2 14 1.2
 broadsideMuzzleEffect-wol 2 14 1.2
 broadsideMuzzleEffect-wol-control 2.5 14 1.2
+carretaFlash-wol 0 4 0.5
+carretaFlash-wol-control 0 4 0.5
 broadsideAim-wol 10.5 12 1.2 800:540:0:0+800:72:0:708
 broadsideAim-wol-control 10.5 12 1.2 800:540:0:0
 commandPages-wol 2 23 2 800:340:563:410+800:260:1123:863

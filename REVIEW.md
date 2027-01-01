@@ -18,6 +18,7 @@ publish what must not be:
 - **Code copied from `reference/AoE3UnHardcoded`**, which has no license, or from any other closed DLL.
 - **A name that must stay out of the exported files**, in a comment or a string where `export_public.py` has no pattern
   for it (it checks the ones in its `BANNED` list).
+- **Something a unit, a building or a city already did that is gone**, and its `CARD.md` does not say that the user agreed.
 - **A document that says a feature was tested in the game** when the change shows no log, video or screenshot of it.
 
 ## Leave out

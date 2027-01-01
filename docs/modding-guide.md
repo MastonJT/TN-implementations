@@ -6971,6 +6971,22 @@ broadsideMuzzleEffect [log]
   flame went up. They also start at a distance from it (`initialdistance` in the `.particle` file): 1.15 to 1.5 m for the musket's,
   which are made for the hand that holds it, so `building_rifle_shot` shows that far from the muzzle; 0 to 0.3 m for the pistol's.
   The pack adds a set of its own, `carreta_blindada_shot`, with the four `effects\weapon_fire\pistol_*_A` particles and no bone.
+- **Shots that are not a broadside (2026-12-31):** this key does not touch them. The pack's cart fires through a clip in its Melee
+  stance and at a building, and there the flash is the clip's `Particles` tag, which the game blows the way the unit faces, not
+  the way the bone looks: out of a side gun it ran along the wall to the horse. The pack now has a set a side,
+  `carreta_blindada_shot_r` and `_l`, with copies of the four pistol particles turned 90 degrees to that side (`<offplane>` in the
+  `.particle` file).
+
+  ![The cart's flash at a building and in the Melee stance](media/carretaFlash-wol.gif)
+
+  *In WoL (2026-12-31), one `WoLWarWagon` with the pack fires at a building, then in the Melee stance, at half speed: the flame and
+  the smoke leave the way the rifle points.* [Full video (MP4)](media/carretaFlash-wol.mp4).
+
+  ![The same shots with the pack as it was](media/carretaFlash-wol-control.gif)
+
+  *Control, the pack before 2026-12-31: at the building the aim is the same, in the Melee stance the soldier stands elsewhere.
+  Both run along the wall towards the horse.* [Full video (MP4)](media/carretaFlash-wol-control.mp4).
+
 - **A bad name:** a name with spaces or longer than 63 characters is logged when the data loads and ignored
   (`broadsideMuzzleEffect: WoLWarWagon/DefendRangedAttack (tactics): <BroadsideMuzzleEffect>two words</BroadsideMuzzleEffect> is
   not a particle set name (1 to 63 characters, no spaces) or none; ignored`). A name no particle set has shows nothing, as
@@ -17754,7 +17770,7 @@ European ones.
 | Palacio Real | Colonial Office | Royal Guards |
 | Cuartel de la Montaña | Torre del Oro | Royal Guards; the look of the Cuartel de Monteleón |
 | Ermitas de San Antonio | Cathedral | Ermita de la Virgen del Puerto (left), Ermita de San Isidro (right); the Fernandinas, another set of street lamps; Upper Class Kid |
-| Puerta de San Vicente | Manufacturing Plant | an electric tram in place of the horse tram, with its poles and wires; a hansom cab |
+| Puerta de San Vicente | Manufacturing Plant | an electric tram in place of the horse tram, with its poles and wires; a second brougham, of lacquered wood; a hansom cab |
 | Estación del Norte | Harbor | the looks of the Estación del Mediodía and the Estación de Delicias |
 
 - **Each camera shows its whole building** in the part of the screen that the Customize panel or the cards leave free,
@@ -17781,8 +17797,9 @@ European ones.
   Saint Petersburg and Amsterdam are out of the pack; a city saved with them shows Madrid's own.
 - **Royal Guards** wear the uniform and the gala tricorne of WoL's Guard Alabardero since 2026-12-30 (JTMaston). The pack has its
   own copies of both models, so it does not depend on the WoL version.
-- **Trams and carriages** (JTMaston's request #162): a horse tram on two dark iron rails and four broughams, red, black, green and
-  plain wood, from the start. The tram goes from the hermitages to the gate, round its south side, along the quay's
+- **Trams and carriages** (JTMaston's request #162): a horse tram on two dark iron rails and a black brougham from the start; a
+  lacquered brougham, an electric tram and a hansom to unlock. Each home city is to have its own broughams (JTMaston, 2026-12-31), so the
+  red and the green one, which drove in Madrid until then, stay in `western\` for others. The tram goes from the hermitages to the gate, round its south side, along the quay's
   balustrade and back before the palace and the north of the gate, in one wide loop (JTMaston, 2026-12-31; until then it had a second,
   small loop and crossed its own rails before the palace); the
   carriages also take the ramp between the station and the palace. All of them leave the city at its west end, and the carriages
@@ -17803,20 +17820,45 @@ European ones.
   it. JTMaston had asked for no wires, so it is a unit of its own (`madrid_tram_wires`) that nothing else
   needs: to take it out, delete the three lines of `madrid_city.xs` that name `gWires`.
 - **They follow a timetable of five minutes,** so no vehicle meets another.
+- **A clip of yours that ends where the vehicle stands needs a key right before its last one.** The game plays these clips as a loop:
+  after the last key but one, each part goes toward the clip's first key. Until 2026-12-31 that key was missing, and for a quarter of a
+  second at every stop the vehicles slid out of place, and the broughams also sank into the street, the body further than the wheels.
+- **Never hide a vehicle that a clip carries.** `hcUnitSetVisible` empties the unit's queue, so it goes back to its first clip and jumps
+  when the next one begins. Until 2026-12-31 the electric tram did so when a player unlocked it on the way: it drove off from the gate
+  again and then leapt to the palace. The locked vehicles now run their clips far behind the houses, and `hcUnitTeleportToWPID` brings
+  them in. It needs two `<waypoint>`s of the city, `bone_main` and `bone_shadowclip`, with `<guardarea>`, where no walker of Madrid goes.
 - **What they cost** (2026-12-29, the mean of three starts each, from the gate's camera and from the palace's): 448 and 436 frames a
-  second before the vehicles, 413 and 395 with the horse tram and the broughams, 388 and 368 with the electric tram, its line and the
-  hansom. That is 0.2 to 0.4 ms a frame; one start differs from the next by up to 10 %.
+  second before the vehicles, 413 and 395 with the horse tram and four broughams, 388 and 368 with the electric tram, its line and the
+  hansom beside the same four; since 2026-12-31 there are two broughams at most. That is 0.2 to 0.4 ms a frame; one start differs from the next by up to 10 %.
 - **The city has only what its cameras show** (2026-12-30, JTMaston asked for Seville's count or less with the line up): 55,932
   triangles with the rails and its own lamps, 57,216 with the electric tram's line, against Seville's 60,133. The 6,666 taken out show
   from no tab, on no way from one tab to another, on no screen up to 21:9, nor in the water, and no shadow in sight is theirs, in either
   light. A new camera for this city, or a tab camera moved, can show a hole: take those models again from before this change.
-- **The townspeople let them pass.** They walk where they like, and only when a tram or a carriage comes do those in its way step to
-  the side with room, turn to it, wait until it has gone by and go on. The units of a home city do not avoid each other, so the
-  city's script does it: it knows from the timetable where every vehicle is. Street artists and sellers are left alone, because their
-  own scripts would not finish; the places where they perform and sell stand 3.3 m or more from every lane instead. Since
-  2026-12-30 the script knows the tram as it stands in a curve, bent where the horses or the front half turn, and not as a straight
-  line. In six rounds of the timetable (29 minutes, 2026-12-31) people were inside a vehicle for 9.2 seconds in all, against
-  19.5 before that: now and then someone still brushes a vehicle that passes. The units of a shipment step aside too, and then go on to the ship.
+- **The townspeople let them pass, each in their own way** (redone on 2026-12-31). They walk where they like. When a tram or a carriage
+  is going to be in their way within the next seconds, they do the first of these that is safe: wait on the pavement before the street
+  and then cross; go on across, faster if need be, when there is time; go to the nearest pavement and wait there; or, in the open
+  square, where no pavement is near, step out of the way. How soon they notice it, how fast they walk, how far from the edge they stop,
+  where they look and how long they wait after it has gone by differ from one to another. The units of a home city do not avoid each
+  other, so the city's script does it (`people`, `look` and `decide` in `madrid_city.xs`): it knows from the timetable where every
+  vehicle will be, bent where the horses or the front half turn, and it carries a map of the pavement in cells of a metre. **When the
+  streets, the pavements or the timetable change, that map and those tables have to be written again.** Two pavements on the north side
+  of the long street, by the barracks and before the palace, were outside the ground people can walk on (`madrid_pathable.gr2`) and
+  are in it since the same day. Street artists and sellers are
+  left alone, because their own scripts would not finish; the places where they perform and sell stand 3.3 m or more from every lane.
+  A shipment's units let the vehicles pass too, and then go on to the ship. Counted over five rounds (25 minutes of the city)
+  at the same speed: 41 % of the stops beside a vehicle are on the pavement, against 1 % with the rule before, in which everybody
+  stepped to the same distance and waited the same time. Nobody is told to walk into a vehicle, but now and then someone brushes one:
+  2.8 seconds in all for the 21 people, 0.7 with the rule before.
+
+  ![People wait on the pavement while the vehicles go by](media/madridPeople-wol.gif)
+
+  *In WoL (2026-12-31), Spanish, a crossing from close by, at twice the speed: who is about to cross stops on the pavement and goes
+  on when the vehicle has gone by, each in their own time. The full video goes on with a second crossing.* [Full video (MP4)](media/madridPeople-wol.mp4).
+
+  ![The same crossing with the rule before](media/madridPeople-wol-control.gif)
+
+  *Control: the same places and the same seconds of the timetable, with the rule before.* [Full video (MP4)](media/madridPeople-wol-control.mp4).
+
 - **Townspeople** (JTMaston's request #162, 2026-12-30): new figures of 246 to 282 triangles (the scholar's books and what a
   carrier carries, the game's own, come on top) with one 128 x 128 texture each, on the skeletons and clips of the game's own
   people. Their hats fit the head all round and are closed underneath. A figure that takes the place of a unit keeps the unit's name.
@@ -17842,16 +17884,22 @@ European ones.
 - **The quays:** tall houses stand on both, make a street with the hermitages and the station, and those of the front quay are
   turned to the gate, with closed crates before them (JTMaston). The planks he asked for on the river's side are the quay's own
   boardwalk: since 2026-12-28 it runs whole along the rail, and each row's pavement ends in a kerb against it. Until then planks of
-  ours lay over it, a step higher and in another grain. Every house stands whole on its own pavement, and every tree clear of the
+  ours lay over it, a step higher and in another grain. At the corner by the pier it is 3 m wide on both sides since 2026-12-31: the
+  post, the wall and the balustrade stand 2.7 m further out, and the pier's root, two of its bollards and the rocks beside it moved with
+  them. Until then the boardwalk narrowed to half a metre there, and the strip of dirt that follows a kerb lay across the street. Every house stands whole on its own pavement, and every tree clear of the
   walls. Every house, gate and rail a camera can see from behind is closed there, and the ground goes on to the painted horizon.
+- **Over an older version:** when a mod's own files already hold an earlier Madrid, `apply_fix.py` puts this one over it: it takes
+  out what the older one added and this one does not have, and `--restore` brings the older one back. Tried over JTMaston's update of
+  2026-12-31. Until then it refused.
 - **A Spanish city saved with Seville's props on** shows none of them: until 2026-12-27 its flags, sign and buntings
   hung in the air, because the game puts a saved prop on the bone of the same name.
 
 ![Madrid with its trams and carriages](media/madridHomeCity-wol.gif)
 
-*In WoL (2026-12-31), Spanish, at three times the speed: the horse tram out along the quay and back below the palace's wall, with a
-brougham in front of it, and the electric tram on the same way under its line. The full video goes on with a brougham and the hansom
-before the Cuartel, both trams before the palace, and Customize, where the electric tram and the hansom are unlocked.* [Full video (MP4)](media/madridHomeCity-wol.mp4).
+*In WoL (2026-12-31), Spanish, at three times the speed: the horse tram out along the quay and back below the palace's wall, with the
+lacquered brougham between, and the electric tram on the same way under its line. The full video goes on with the lacquered brougham
+and the hansom before the Cuartel, both trams before the palace, and Customize, where the electric tram, the lacquered brougham and the
+hansom are unlocked.* [Full video (MP4)](media/madridHomeCity-wol.mp4).
 
 ![Seville, the same screen without the pack](media/madridHomeCity-wol-control.gif)
 
@@ -17868,7 +17916,10 @@ before the Cuartel, both trams before the palace, and Customize, where the elect
   Again on 2026-12-30: with JTMaston's lamps, gate, guards and houses beside the vehicles: the main view and the five
   tabs with the Fernandinas, the electric tram and its line, the hansom and the guards on, and the distances between lamps, poles,
   wires, island and vehicles measured on the models. Played between two players on 2026-12-30
-  (`packs-mapuche`), in the version without the vehicles: in step on both. Not tested: this version in multiplayer.
+  (`packs-mapuche`), in the version without the vehicles: in step on both. On 2026-12-31, with the two broughams, between two players
+  who had unlocked different vehicles (`packs-madrid-homecity`): each sees their own and the match stays in step, and so it does with the
+  pack put over the older version inside JTMaston's update. In a match at some 240 frames a second the city, any city, runs at about a
+  quarter of its speed: the game moves it by one frame's time at each step of the match.
 - The limits of a home city's models, and how its looks work, are in aoe3-blender-tools' `docs/game-formats.md`, "The pieces of a
   home city".
 

@@ -26,8 +26,12 @@ PARTICLES = "art/effects/particlesets_wol.xml"
 # at the muzzle, on bones whose y axis looks out of the loophole. The musket's start 1.15 to 1.5 m ahead of the soldier's
 # hand, a musket's length: on the cart they showed above the roof.
 FLASH = "carreta_blindada_shot"
-# The Melee stance fires through a clip, whose tag names the set: the same flash at the muzzle of the man who fires.
-FLASH_SETS = ((FLASH, ""), (FLASH + "_r", "bone_muzzler02"), (FLASH + "_l", "bone_muzzlel02"))
+# The Melee stance and the attack on a building fire through a clip, whose tag names the set: the same flash at the muzzle of
+# the man who fires. The game blows a tag's set the way the unit faces, so each side has copies of the four particles turned
+# 90 degrees to it (<offplane>, muzzle_fx.py --turn of aoe3-blender-tools), or the flash would go to the horse.
+FLASH_SETS = ((FLASH, "", "effects\\weapon_fire\\"),
+              (FLASH + "_r", "bone_muzzler02", "WoL\\units\\carreta_blindada\\carreta_blindada_right_"),
+              (FLASH + "_l", "bone_muzzlel02", "WoL\\units\\carreta_blindada\\carreta_blindada_left_"))
 # The dust of the fall, at three places of the wreck.
 DUST = "carreta_blindada_dust"
 FLASH_PARTICLES = ("pistol_fire_A", "pistol_spark_A", "pistol_flair_A", "pistol_smoke_A")
@@ -116,22 +120,27 @@ def edit_proto(text):
 
 
 def edit_particles(text):
-    """The particle sets FLASH_SETS and DUST added at the end. Every other byte is kept."""
-    missing = [(name, bone) for name, bone in FLASH_SETS + ((DUST, None),)
-               if not re.search(rf'<particleset\s+name\s*=\s*"{name}"', text, re.I)]
+    """The particle sets FLASH_SETS and DUST added at the end. Every other byte is kept. A side's set that is there with the
+    game's particles, from a mod that already carries this pack as it was before 2026-12-31, gets the turned ones."""
+    for name, _, stem in FLASH_SETS[1:]:
+        text = re.sub(rf'<particleset\s+name\s*=\s*"{name}".*?</particleset>',
+                      lambda m: re.sub(r'(filename\s*=\s*")effects[\\/]weapon_fire[\\/](?=pistol_)', lambda f: f[1] + stem, m[0], flags=re.I),
+                      text, flags=re.S | re.I)
+    missing = [entry for entry in FLASH_SETS + ((DUST, None, None),)
+               if not re.search(rf'<particleset\s+name\s*=\s*"{entry[0]}"', text, re.I)]
     if not missing:
         return text
     end = one(r"[ \t]*</particlesetdef>", text, f"the end of {PARTICLES}")
     newline = "\r\n" if "\r\n" in text else "\n"
     lines = []
-    for name, bone in missing:
+    for name, bone, stem in missing:
         lines.append(f'\t<particleset name="{name}">')
         if name == DUST:
             particle = "WoL\\units\\carreta_blindada\\carreta_blindada_dust"
             lines += [f'\t\t<particle filename="{particle}.particle" bone="bone_dust{i}"/>' for i in (1, 2, 3)]
         else:
             where = f' bone="{bone}"' if bone else ""
-            lines += [f'\t\t<particle filename="effects\\weapon_fire\\{p}.particle"{where}/>' for p in FLASH_PARTICLES]
+            lines += [f'\t\t<particle filename="{stem}{p}.particle"{where}/>' for p in FLASH_PARTICLES]
         lines.append("\t</particleset>")
     block = "".join(line + newline for line in lines)
     head = text[:end.start()]

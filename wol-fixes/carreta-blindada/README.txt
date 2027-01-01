@@ -29,6 +29,8 @@ What it is
   enough apart for the horses, so the carts no longer go through one another on the march.
 - Each shot shows a small flash and a puff of smoke at the muzzle of its gun (the particle set carreta_blindada_shot,
   made of the game's own particles) and plays the musket sound (RifleShot), not a ship's cannon smoke and roar.
+- In the Melee stance and at a building the flash and the smoke leave the way the rifle points, too (2026-12-31; before, they
+  ran along the wall to the horse).
 - Damage: 15 a shot, about one shot a second a side (the stock cart: 44 every 3 s, in one direction). Range 16, as
   before. The hand attack and the attack on buildings are unchanged. The German War Wagon, which uses the same
   stock files, is left alone.
@@ -50,8 +52,9 @@ Files it adds
 - art\WoL\units\carreta_blindada\: carreta_blindada.xml (its anim file); the whole cart, _age1.gr2 and _age2.gr2 (577 and
   583 triangles, 2 meshes, 3 draw groups); _damaged_age1/2.gr2 (1,245 and 1,234 with the four men, 5 meshes, 6 groups, only on
   a cart that is hurt); _wreck_age1/2.gr2 (1,016 triangles and 1,001, one mesh, 2 groups) and its clip (_wreck.gr2);
-  carreta_blindada.dmg (what breaks and where); three particles (fire, smoke and dust of the wreck, made from WoL's own); 9
-  textures of its own: one sheet a look for the cart, the men and the rifles, its bump map, and the sheet burnt (the stock
+  carreta_blindada.dmg (what breaks and where); three particles (fire, smoke and dust of the wreck, made from WoL's own)
+  and eight for the flash of the Melee stance and at a building (the game's four pistol particles, turned to the right and to
+  the left); 9 textures of its own: one sheet a look for the cart, the men and the rifles, its bump map, and the sheet burnt (the stock
   files are not touched); and six clips (attackL, attackR, idle_110/120/130, walk): the stock ones under new names, the two
   attacks with the kick of the man who fires. Also the horse's anim file (_horse.xml, the stock one plus two animations) and its
   two clips for the turns (_horse_left.gr2, _horse_right.gr2: the walk of the stock horse, stepping to a side). The clips
@@ -65,8 +68,9 @@ Files it changes
   two ranged ProtoActions; the flag RotateInPlace added (without it the cart never turns to fire, as a moving unit
   must be allowed to turn on the spot).
 - art\effects\particlesets_wol.xml: four particle sets added at the end: carreta_blindada_shot (the four pistol particles of
-  the game, which start at the muzzle; the musket's start 1.15 to 1.5 m ahead of it), the same for the Melee stance's shots
-  (_shot_r, _shot_l) and carreta_blindada_dust.
+  the game, which start at the muzzle; the musket's start 1.15 to 1.5 m ahead of it), one a side for the shots of the Melee
+  stance and at a building (_shot_r, _shot_l), with this pack's turned particles, and carreta_blindada_dust. A mod that has
+  _shot_r and _shot_l from an older version of this pack gets the turned particles in them.
 - The cfg: the eight key lines, in engine-ext\engine-ext.cfg when that folder exists, else in Startup\wol.cfg.
   --no-cfg leaves every cfg alone (Engine Ext Manager writes the keys itself).
 
@@ -114,6 +118,8 @@ Tested (2026-12-21, single player, minimized interface)
 - The final pack with its eight keys beside WoL's own uhc.dll, with our dinput8.dll, in a short skirmish against an AI: all applied,
   the carts turned and fought, no script error.
 - Played between two players on 2026-12-30, in step.
+- The flash of the Melee stance and at a building (2026-12-31, matches between two copies on one PC): seen on both sides, against
+  the pack as it was; the match stays in step.
 
 ESPAÑOL
 -------
@@ -145,6 +151,8 @@ Qué es
 - Cada tiro muestra un fogonazo pequeño y un poco de humo en la boca de su arma (el juego de partículas
   carreta_blindada_shot, hecho con partículas del propio juego) y suena a mosquete (RifleShot), no el humo y el
   estruendo del cañón de un barco.
+- En la postura cuerpo a cuerpo y contra un edificio el fogonazo y el humo también salen por donde apunta el rifle (2026-12-31;
+  antes corrían por la pared hacia el caballo).
 - Daño: 15 por tiro, más o menos un tiro por segundo por costado (la carreta original: 44 cada 3 s, en una sola
   dirección). Alcance 16, como antes. El ataque cuerpo a cuerpo y el ataque a edificios no cambian. La War Wagon
   alemana, que usa los mismos archivos originales, no se toca.
@@ -160,7 +168,8 @@ Qué necesita
 
 Archivos
 - Añade art\WoL\units\carreta_blindada\ (el archivo de animación, los modelos enteros, dañados y de los restos, el .dmg, una
-  hoja de textura por aspecto, el fuego, el humo y el polvo, el clip de los restos, el archivo de animación del caballo con sus
+  hoja de textura por aspecto, el fuego, el humo y el polvo, ocho partículas para el fogonazo de la postura cuerpo a cuerpo (las de pistola del
+  juego, giradas a cada lado), el clip de los restos, el archivo de animación del caballo con sus
   dos clips de giro y seis clips copiados de los originales con
   otro nombre, sin .precomp, para que el juego lea los puntos del modelo) y data\tactics\carretablindada.tactics.
 - Cambia data\protoy.xml (solo WoLWarWagon: su AnimFile y Tactics, daño 15 y ROF 1 en sus dos ataques a distancia,
@@ -203,4 +212,6 @@ Probado (2026-12-21, un jugador, interfaz minimizada)
   movimiento, 115,3 y 116,1 (119,2 y 118,3). 12 carretas en combate: unos 0,03 ms más por fotograma.
 - El paquete final con sus ocho claves junto al uhc.dll de WoL, con nuestro dinput8.dll, en una escaramuza corta contra una IA: todas
   aplicadas, las carretas giraron y combatieron, sin errores de script.
-- No probado: multijugador.
+- Jugado entre dos jugadores el 2026-12-30, sin desincronizarse.
+- El fogonazo de la postura cuerpo a cuerpo y contra un edificio (2026-12-31, partidas entre dos copias en un PC): visto en los
+  dos lados, frente al paquete anterior; la partida no se desincroniza.

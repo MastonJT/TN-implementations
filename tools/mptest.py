@@ -107,6 +107,7 @@ class Case:
     bare: bool = False      # no Town Center of ours at 0.23, 0.23 (player 1) and 0.77, 0.77 (player 2)
     cards: dict = dataclasses.field(default_factory=dict)  # {"me": [techs of the deck], "op": [...]}, of level 10 or less;
                             # without it the game makes the deck of data/homecity<civ>.xml
+    unlocked: dict = dataclasses.field(default_factory=dict)  # {"me": [props of the home city], "op": [...]}: what each has bought in it
     packs: tuple = ()       # packs of wol-fixes/ applied in both copies (in `mixed`, in "me"'s alone), except in the control
     packs_in_control: bool = False  # the packs are part of the scene: the control and both copies of `mixed` keep them
     empty_crates: bool = True  # the crates that every player starts with hold 1 of their resource, not 100
@@ -222,7 +223,7 @@ class Copy:
             text = re.sub(rf"<{tag}>[^<]*<", lambda m: f"<{tag}>{value}<", text, count=1)
         path.write_bytes(text.encode("utf-16"))
 
-    def home_city(self, civ, cards=()):
+    def home_city(self, civ, cards=(), unlocked=()):
         """The file of a saved home city of this civilization, written anew: the game keeps its last deck in it."""
         folder, mine = self.tb.my_games(self.bed) / "Savegame", f"sp_MP{civ}_homecity.xml"
         civs = (self.bed / "data" / "civs.xml").read_text(encoding="utf-8", errors="replace")
@@ -240,6 +241,7 @@ class Copy:
             deck = "".join(f'<card dbid ="{i}">{n}</card>' for i, n in own)
             text = text.replace("<decks>\n", f"<decks>\n<deck><name>Test</name><gameid>4</gameid><cards>{deck}</cards></deck>\n")
             text = text.replace("<activetechs>\n", "<activetechs>\n" + "".join(f'<tech dbid ="{i}">{n}</tech>\n' for i, n in own))
+        text = text.replace("<activeprops>\n", "<activeprops>\n" + "".join(f'<prop enabled ="1">{p}</prop>\n' for p in unlocked))
         (folder / mine).write_text(text, encoding="utf-16")
         return mine
 
@@ -1003,7 +1005,7 @@ def prepare_case(case, mode, copies, me):
                         "gamefilename": case.map if isinstance(case.map, str) else TEST_MAP, "gamestartingage": case.age,
                         "gamerestrictpause": "false", "gamerecordgame": "true", "gamecampaignshownhcnote": str("obs" in case.seats).lower(),
                         "gameallowcheats": "false", "gamestartwithtreaty": "false"},
-                       [("LastSelectedSPHC", c.home_city(case.civs[c.player == op if c.player < 3 else (c.player - 1) % len(case.civs)], case.cards.get("op" if c.player == op else "me", ())))])
+                       [("LastSelectedSPHC", c.home_city(case.civs[c.player == op if c.player < 3 else (c.player - 1) % len(case.civs)], *(d.get("op" if c.player == op else "me", ()) for d in (case.cards, case.unlocked))))])
     if case.new_ui():
         both(copies, lambda c: pack_script(c, NEW_UI, "--no-cfg"))
     for pack in case.packs if mode != "off" or case.packs_in_control else ():
@@ -1409,8 +1411,10 @@ def main(argv):
         a = rest.pop(0)
         if a in opts:
             opts[a] = rest.pop(0)
-        elif not a.startswith("--"):
+        elif not a.startswith("-"):
             names.append(a)
+        elif a != "--again":  # with no name a run plays every case: --help must not start them all
+            sys.exit(f"mptest: no option {a}\n\n{__doc__}")
     if argv[0] == "prepare":
         return prepare([int(p) for p in opts["--pairs"].split(",")])
     if argv[0] == "clean":
